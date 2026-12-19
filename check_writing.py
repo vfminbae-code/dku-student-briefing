@@ -419,36 +419,94 @@ def kakao(topics):
     res += ['', '※ 세부 내용', HOME + '#special']
     return '\n'.join(res) + '\n', counts
 
+def kakao_report(topics):
+    """카카오톡 보고 복사 문구 전체(app.js spKakao와 같은 순서): 본문 + 규정 확인 블록 + 세부 내용 링크."""
+    body, counts = kakao(topics)
+    lines = body.rstrip('\n').split('\n')
+    tail = ['', '※ 세부 내용', HOME + '#special']
+    head = lines[:-len(tail)] if lines[-len(tail):] == tail else lines
+    return '\n'.join(head + rule_footer() + tail) + '\n', counts
+
 # ── 규정 확인 필요 블록 재현(화면 ruleIssues·ruleFooter와 같은 규칙, 2026-12-18) ──
 # 특별보고 심층 판정과 자치 소식 '회칙 준수' 판정 가운데 [확인 필요]·[기한 초과 의심]만 모은다.
 # 특별보고 사안의 posts에 연결된 게시물은 같은 사안이므로 1건으로 합산한다.
 # 2026-12-18 저녁: 보고 줄은 `- [판정] 사안명: 문제 요지 → 확인할 곳`, [기한 초과 의심]을 [확인 필요]보다 먼저 정렬.
+# 2026-12-19: 규정 확인 집계는 현재 특별 보고 탭에 게시 중인 사안(종결·마감 지난 사안 제외)만 센다.
 RULE_JUDGE = re.compile(r'^\s*\[(확인 필요|기한 초과 의심)\]')
 RULE_RANK = {'기한 초과 의심': 0, '확인 필요': 1}
+RULE_NEED_RE = re.compile(r'\[(확인 필요|기한 초과 의심)\]')
 
 def rule_where(x):
     m = re.search(r'확인\s*:\s*([^\n]+)$', str(x or '').strip())
     return re.sub(r'[.\s]+$', '', m.group(1)) if m else ''
 
+def rule_clamp(x, cap=70):
+    """문제 요지가 cap자를 넘으면 문장 끝(마침표)을 우선 쓰고, 없으면 쉼표·절 경계나 어절 경계에서 자른다(app.js ruleClamp와 같은 규칙)."""
+    t = re.sub(r'[.\s]+$', '', str(x or '').strip())
+    if len(t) <= cap:
+        return t
+    acc = ''
+    for q in re.split(r'(?<=[.!?])\s+', t):
+        if acc and len(acc) + len(q) + 1 > cap:
+            break
+        if len(q) > cap:
+            break
+        acc += (' ' if acc else '') + q
+    if acc:
+        return re.sub(r'[.\s]+$', '', acc)
+    c = t[:cap]
+    i = max(c.rfind(', '), c.rfind('· '), c.rfind('; '), c.rfind(') '))
+    if i >= 20:
+        return re.sub(r'[.\s]+$', '', c[:i])
+    sp = c.rfind(' ')
+    return re.sub(r'[.\s]+$', '', c[:sp] if sp >= 20 else c)
+
 def rule_point(x, ov=None):
     """문제 요지: data.js의 rule_point(짧은 한 줄)를 쓰고, 없으면 판정 이유 첫 문장에서 앞말을 덜어낸다."""
     o = str(ov or '').strip()
     if o:
-        return re.sub(r'[.\s]+$', '', o)
+        return rule_clamp(re.sub(r'[.\s]+$', '', o))
     t = re.sub(r'^\s*\[(확인 필요|기한 초과 의심)\]\s*', '', str(x or '').strip())
     t = re.sub(r'^규정\s*적용\s*:\s*', '', t)
     t = re.sub(r'확인\s*:[\s\S]*$', '', t).strip()
     t = re.split(r'(?<=[.])\s+', t)[0] if t else t
-    return re.sub(r'[.\s]+$', '', t)[:70]
+    return rule_clamp(re.sub(r'[.\s]+$', '', t))
+
+def sp_rule_texts(t):
+    xs = []
+    for sec in ((t.get('deep') or {}).get('sec') or []):
+        xs += [str(x) for x in (sec.get('p') or []) + (sec.get('li') or [])]
+        xs += [str(r[1]) for r in (sec.get('tl') or []) if isinstance(r, (list, tuple)) and len(r) == 2]
+    return [x for x in xs if RULE_JUDGE.match(x)]
+
+def active_topics():
+    """현재 특별 보고 탭에 게시 중인 사안: 종결(closed) 아님, from ≤ 기준일 ≤ until, 연결 게시물·보도 있음."""
+    pids = {str(p.get('id')) for p in o.get('posts', [])}
+    res = []
+    for t in o['meta'].get('special', {}).get('topics', []):
+        if t.get('closed'):
+            continue
+        frm, until = str(t.get('from') or '')[:10], str(t.get('until') or '')[:10]
+        if frm and REF < frm:
+            continue
+        if until and REF > until:
+            continue
+        if not any(str(i) in pids for i in (t.get('posts') or [])) and not any(k in PRESS for k in (t.get('press') or [])):
+            continue
+        res.append(t)
+    return res
+
+def post_rule_need(p):
+    """게시물의 '회칙 준수' 판정 또는 요약 끝 [확인 필요]·[기한 초과 의심] 라벨 유무(app.js ruleNeed와 같은 규칙)."""
+    for f in (p.get('facts') or []):
+        if isinstance(f, (list, tuple)) and len(f) > 1 and str(f[0]) == '회칙 준수' and RULE_NEED_RE.search(str(f[1] or '')):
+            return True
+    return bool(RULE_NEED_RE.search(str(p.get('sum') or '')))
 
 def rule_issues():
     out, cov = [], set()
-    for t in o['meta'].get('special', {}).get('topics', []):
-        xs = []
-        for sec in ((t.get('deep') or {}).get('sec') or []):
-            xs += [str(x) for x in (sec.get('p') or []) + (sec.get('li') or [])]
-            xs += [str(r[1]) for r in (sec.get('tl') or []) if isinstance(r, (list, tuple)) and len(r) == 2]
-        xs = [x for x in xs if RULE_JUDGE.match(x)]
+    for t in active_topics():
+        xs = sp_rule_texts(t)
         if not xs:
             continue
         ov = t.get('rule_point')
@@ -475,11 +533,21 @@ def rule_issues():
     out.sort(key=lambda g: min(RULE_RANK.get(it['label'], 9) for it in g['items']))
     return out
 
+def rule_source_counts():
+    """규정 확인 건수의 출처별 내역(app.js ruleSourceCounts와 같은 규칙): 자치 소식·특별 보고 사안·중복."""
+    sp = [t for t in active_topics() if sp_rule_texts(t)]
+    fd = [p for p in o.get('posts', []) if post_rule_need(p)]
+    sp_ids = {str(i) for t in sp for i in (t.get('posts') or [])}
+    ov = [p for p in fd if str(p.get('id')) in sp_ids]
+    return {'feed': len(fd), 'sp': len(sp), 'ov': len(ov)}
+
 def rule_footer(key=None):
     L = [g for g in rule_issues() if key is None or g['key'] == key]
     if not L:
         return []
-    res = ['', f'※ 규정 확인 {len(L)}건']
+    c = rule_source_counts() if key is None else None
+    head = f'※ 규정 확인 {len(L)}건' + (f" (자치 소식 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
+    res = ['', head]
     for g in L:
         for it in g['items']:
             res.append(f"- [{it['label']}] {g['name']}: {it['point'] + ' ' if it['point'] else ''}→ {it['where']}")
@@ -973,7 +1041,7 @@ for t in topics:
         if k not in titles:
             out.append(f'{w}: 없는 보도 제목 "{k}"')
 
-text, counts = kakao(topics)
+text, counts = kakao(active_topics())
 if len(text) > KAKAO_MAX:
     out.append(f'카카오톡 보고 본문 {len(text)}자(상한 {KAKAO_MAX}자 · 규정 확인 블록 제외)')
 for i, n in enumerate(counts):
@@ -1000,6 +1068,57 @@ for ln in [x for x in rule_footer() if x.startswith('- ')]:
         if r < _prev_rank:
             out.append(f'규정 확인 줄 정렬 오류 — [기한 초과 의심]이 [확인 필요]보다 앞에 와야 함 — {ln[:40]}…')
         _prev_rank = r
+
+# ── 카카오톡 보고 문구 검사 (2026-12-19 추가) ──
+# 1) `규정 확인 N건 (자치 소식 A·특별 보고 B, 중복 C)`에서 A + B − C == N이고, B가 현재 게시 중인
+#    특별 보고 사안의 규정 확인 건수와 같은지(raw 데이터에서 독립적으로 다시 센다).
+# 2) 각 항목 줄이 문장 중간(→·…·미완결 조사 등)에서 잘려 끝나지 않는지.
+KAKAO_FULL, _kcounts = kakao_report(active_topics())
+_khead = re.compile(r'^※ 규정 확인 (\d+)건 \(자치 소식 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
+_khl = [x for x in KAKAO_FULL.split('\n') if x.startswith('※ 규정 확인 ')]
+if RULE_ITEMS:
+    if len(_khl) != 1:
+        out.append(f'카카오톡 보고 문구: 규정 확인 건수 줄이 {len(_khl)}개(1개여야 함)')
+    else:
+        _hm = _khead.match(_khl[0])
+        if not _hm:
+            out.append(f'카카오톡 보고 문구: 규정 확인 건수 줄 형식 오류 — {_khl[0][:60]}')
+        else:
+            _n, _a, _b, _c = map(int, _hm.groups())
+            if _a + _b - _c != _n:
+                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 자치 소식 {_a} + 특별 보고 {_b} − 중복 {_c}')
+            if _n != len(RULE_ITEMS):
+                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 실제 규정 확인 항목 {len(RULE_ITEMS)}건')
+            # 현재 게시 중인 특별 보고 사안(종결 아님·게시 기간 내·연결 게시물/보도 있음) 중 규정 확인 항목이 있는 사안 수
+            _pids = {str(p.get('id')) for p in o.get('posts', [])}
+            _posted = [t for t in o['meta'].get('special', {}).get('topics', [])
+                       if not t.get('closed')
+                       and (not t.get('from') or REF >= str(t['from'])[:10])
+                       and (not t.get('until') or REF <= str(t['until'])[:10])
+                       and (any(str(i) in _pids for i in (t.get('posts') or []))
+                            or any(k in PRESS for k in (t.get('press') or [])))]
+            _b_sp = [t for t in _posted if sp_rule_texts(t)]
+            if _b != len(_b_sp):
+                out.append(f'카카오톡 보고 문구: 특별 보고 {_b}건 ≠ 현재 게시 중인 특별 보고 사안의 규정 확인 {len(_b_sp)}건(게시 사안 {len(_posted)}건)')
+            if _b > len(_posted):
+                out.append(f'카카오톡 보고 문구: 특별 보고 {_b}건이 현재 게시 중인 특별 보고 사안 {len(_posted)}건보다 많음 — 내려간 사안을 세고 있음')
+CUT_END_RE = re.compile(r'(?:(?:→|…|\.\.\.)|[,;:·]|(?:[\d)\]}>A-Za-z.])\s?(?:이|가|은|는|을|를|의|에|와|과|도|로|만|부터|까지|에서|에게|으로)|(?:하며|하고|하여|이며|이나|지만|면서|어서|아서|여서))\s*$')
+for _ln in KAKAO_FULL.split('\n'):
+    if not re.match(r'^(?:\d+\. |- )', _ln):
+        continue
+    if re.search(r'(?:→|…|\.\.\.)\s*$', _ln):
+        out.append(f'카카오톡 보고 문구: 줄이 문장 중간에서 잘림 — {_ln[:40]}')
+        continue
+    if _ln.startswith('- [') and re.match(r'^- \[(기한 초과 의심|확인 필요)\] ', _ln):
+        _m = RULE_LINE_RE.match(_ln)
+        if not _m:
+            out.append(f'카카오톡 보고 문구: 규정 확인 줄 형식 오류 — {_ln[:40]}…')
+        elif ' → ' in _ln and ': ' in _ln:
+            _pt = _ln.split(': ', 1)[1].rsplit(' → ', 1)[0]
+            if CUT_END_RE.search(_pt):
+                out.append(f'카카오톡 보고 문구: 문제 요지가 문장 중간에서 끊김 — {_ln[:40]}…')
+    elif CUT_END_RE.search(_ln):
+        out.append(f'카카오톡 보고 문구: 줄이 문장 중간에서 끝남 — {_ln[:40]}…')
 
 for x in o['meta'].get('press', {}).get('items', []):
     w = '언론 보도 ' + (x.get('title') or '')[:24]

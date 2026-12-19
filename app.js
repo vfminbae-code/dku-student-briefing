@@ -368,22 +368,31 @@ const RULE_JUDGE_RE=/^\s*\[(확인 필요|기한 초과 의심)\]/;
 const RULE_RANK={'기한 초과 의심':0,'확인 필요':1};
 const ruleJudge=s=>{const m=RULE_JUDGE_RE.exec(String(s??''));return m?m[1]:''};
 const ruleWhere=s=>{const m=/확인\s*:\s*([^\n]+)$/.exec(String(s??'').trim());return m?rpt(m[1]).replace(/[.\s]+$/,''):''};
-/* 문제 요지: data.js의 rule_point(짧은 한 줄)를 쓰고, 없으면 판정 이유 첫 문장에서 앞말을 덜어냄. */
-const rulePoint=(s,ov)=>{const o=String(ov??'').trim();if(o)return rpt(o).replace(/[.\s]+$/,'');
+/* 문제 요지: data.js의 rule_point(짧은 한 줄)를 쓰고, 없으면 판정 이유 첫 문장에서 앞말을 덜어냄.
+   70자를 넘으면 문장 끝(마침표)을 우선 쓰고, 없으면 쉼표·절 경계나 어절 경계에서 잘라 문장 중간에서 끊기지 않게 함(2026-12-19). */
+const ruleClamp=(x,cap=70)=>{const t=rpt(x).replace(/[.\s]+$/,'');if(t.length<=cap)return t;
+ let acc='';for(const q of t.split(/(?<=[.!?])\s+/)){if(acc&&(acc.length+q.length+1)>cap)break;if(q.length>cap)break;acc+=(acc?' ':'')+q}
+ if(acc)return acc.replace(/[.\s]+$/,'');
+ const c=t.slice(0,cap);const i=Math.max(c.lastIndexOf(', '),c.lastIndexOf('· '),c.lastIndexOf('; '),c.lastIndexOf(') '));
+ if(i>=20)return c.slice(0,i).replace(/[.\s]+$/,'');
+ const sp=c.lastIndexOf(' ');return (sp>=20?c.slice(0,sp):c).replace(/[.\s]+$/,'')};
+const rulePoint=(s,ov)=>{const o=String(ov??'').trim();if(o)return ruleClamp(o);
  let t=String(s??'').trim().replace(RULE_JUDGE_RE,'').replace(/^규정\s*적용\s*:\s*/,'').replace(/확인\s*:[\s\S]*$/,'').trim();
- t=(t.split(/(?<=[.])\s+/)[0]||t).replace(/[.\s]+$/,'');return rpt(t).slice(0,70)};
+ t=(t.split(/(?<=[.])\s+/)[0]||t);return ruleClamp(t)};
 const ruleItem=(x,ov)=>({label:ruleJudge(x),point:rulePoint(x,ov),where:ruleWhere(x)});
 const ruleSort=L=>{L.forEach(g=>g.items.sort((a,b)=>(RULE_RANK[a.label]??9)-(RULE_RANK[b.label]??9)));L.sort((a,b)=>Math.min(...a.items.map(i=>RULE_RANK[i.label]??9))-Math.min(...b.items.map(i=>RULE_RANK[i.label]??9)));return L};
 const spRuleTexts=t=>((t.deep&&t.deep.sec)||[]).flatMap(s=>[...(s.p||[]),...(s.li||[]),...((s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):''))]).filter(x=>ruleJudge(x));
 const postRuleText=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');return f&&ruleJudge(f[1])?String(f[1]):''};
+/* 현재 특별 보고 탭에 게시 중인 사안만 규정 확인 집계에 포함(종결·마감 지난 사안 제외, 2026-12-19). */
+const spActive=()=>T_.filter(t=>!t.closed&&(!t.until||t.until>=today()));
 const ruleIssues=()=>{const out=[],cov=new Set();
- T_.forEach(t=>{const xs=spRuleTexts(t);if(!xs.length)return;const ov=t.rule_point;out.push({key:t.key||t.short||t.title,name:rpt(t.rule_short||t.short||t.title),items:xs.map((x,i)=>ruleItem(x,Array.isArray(ov)?ov[i]:ov))});(t.posts||[]).forEach(id=>cov.add(id))});
+ spActive().forEach(t=>{const xs=spRuleTexts(t);if(!xs.length)return;const ov=t.rule_point;out.push({key:t.key||t.short||t.title,name:rpt(t.rule_short||t.short||t.title),items:xs.map((x,i)=>ruleItem(x,Array.isArray(ov)?ov[i]:ov))});(t.posts||[]).forEach(id=>cov.add(id))});
  P.forEach(p=>{if(cov.has(p.id)||!ruleNeed(p))return;const x=postRuleText(p)||String(p.sum||'');out.push({key:'',name:rpt(p.rule_short||p.title),items:[ruleItem(x,p.rule_point)]})});
  return ruleSort(out)};
 /* 자치 소식 게시물에 붙은 규정 확인([확인 필요]·[기한 초과 의심]) 건수 — 자치 소식 필터 버튼과 첫 화면 요약의 같은 숫자. */
 const ruleCount=()=>P.filter(ruleNeed).length;
 /* 규정 확인 건수의 출처별 내역: 자치 소식 게시물 수·특별 보고 사안 수·중복(특별 보고 사안에 연결된 게시물) 수. 총계 = 자치 소식 + 특별 보고 − 중복. */
-const ruleSourceCounts=()=>{const SPA=(M.special&&M.special.topics)||[],SP=SPA.filter(t=>spRuleTexts(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
+const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleTexts(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
 /* 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록. key를 주면 그 사안만. 건수 옆에 출처별 건수와 중복 건수를 적는다. */
 const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 ${L.length}건`+(c?` (자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
 /* 상세 보고 한 사안분: 같은 주소는 문서 전체에서 한 번만 넣습니다. */
