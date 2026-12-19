@@ -3,11 +3,18 @@
 - 최소 항목 수·최소 글자 수 검사는 없다(2026-12-18 폐지).
 - 금지 표현, 요약·심층 반복, 줄임말(정식 명칭 있음), 개인정보, 수치·날짜 불일치,
   지난 행사 시제, 복사문 중복 링크, 분량 상한을 검사한다.
-- 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록을 data.js 판정 라벨에서
+- 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 필요 ○건' 블록을 data.js 판정 라벨에서
   재현해 건별 한 줄(`- [판정] 사안명: 문제 요지 → 확인할 곳`, 100자 이내), 정렬([기한 초과 의심] 먼저),
-  사안 중복 합산을 점검한다(2026-12-18). 화면의 자치 소식 `규정 판정 ○` 버튼 숫자와 첫 화면
-  `규정 확인 ○건`(휴대폰 `규정 ○`)은 자치 소식 게시물 판정(`postRuleLabel`)만 세고 필터 연동·전체 펼침을 따르는지
+  사안 중복 합산을 점검한다(2026-12-18). 화면의 자치 소식 필터 버튼 숫자와 첫 화면 바로가기
+  `규정 확인 필요 ○건`(휴대폰도 같은 문구)은 자치 소식 게시물 판정(`postRuleLabel`)만 세고 필터 연동·전체 펼침을 따르는지
   index.html에서 확인한다(2026-12-18 밤 9차: 버튼을 기구·기간 옆으로 옮기고 ✓·✕·부드러운 이동·목록 강조, 첫 화면 바로가기 휴대폰 한 줄 배치).
+- 2026-12-19 15:2x(규정 확인 필요 통일·첫 화면 시각 중복 제거·단계 말풍선): '규정 확인' 집계 문구를 모두
+  `규정 확인 필요 ○건`으로 통일하고(첫 화면 바로가기 `규정 확인 필요 4건 ›`·`12.20.(일) 일정 1건 ›`, 자치 소식 필터 버튼,
+  특별 보고 머리, 카카오톡 보고 문구), 첫 화면 남색 상자 `.tref`는 기준 시각·다음 시각 없이 단계 딱지만 둔다.
+  단계 딱지(평시·관심·주의·긴급)와 상태 딱지(추가 동향·변동 없음·종결·신규)는 `<button type="button">` +
+  `aria-expanded` + `aria-controls="lv-tip"`로 누르면 한 줄 설명 말풍선(`#lv-tip`)이 뜨고, 바깥 클릭·재클릭·Escape로
+  닫히며 360px에서도 잘리지 않게 위치를 자동 보정한다. 업무 참고 단계 설명은 잠금을 푼 화면에서만 보인다
+  (잠긴 업무 참고 `.tref` 단계 딱지는 평범한 span).
 - 사안마다 data.js에 저장한 사실표(facts_key)와 요약·심층 분석·meta.press·카카오톡 문구를
   교차 검증한다: 기준일, 건수, 채널 수(「이상」 포함), 요구 대상, 발언자별 발언, 한 번만 쓸 문구.
 - 좋아요 수·댓글 수·조회수·찬성률·날짜를 사실표(likes/comments/facts/ev/at, facts_key.views·rates)와
@@ -548,7 +555,7 @@ def rule_footer(key=None):
     if not L:
         return []
     c = rule_source_counts() if key is None else None
-    head = f'※ 규정 확인 {len(L)}건' + (f" (자치 소식 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
+    head = f'※ 규정 확인 필요 {len(L)}건' + (f" (자치 소식 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
     res = ['', head]
     for g in L:
         for it in g['items']:
@@ -1076,8 +1083,8 @@ for ln in [x for x in rule_footer() if x.startswith('- ')]:
 #    특별 보고 사안의 규정 확인 건수와 같은지(raw 데이터에서 독립적으로 다시 센다).
 # 2) 각 항목 줄이 문장 중간(→·…·미완결 조사 등)에서 잘려 끝나지 않는지.
 KAKAO_FULL, _kcounts = kakao_report(active_topics())
-_khead = re.compile(r'^※ 규정 확인 (\d+)건 \(자치 소식 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
-_khl = [x for x in KAKAO_FULL.split('\n') if x.startswith('※ 규정 확인 ')]
+_khead = re.compile(r'^※ 규정 확인 필요 (\d+)건 \(자치 소식 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
+_khl = [x for x in KAKAO_FULL.split('\n') if x.startswith('※ 규정 확인 필요 ')]
 if RULE_ITEMS:
     if len(_khl) != 1:
         out.append(f'카카오톡 보고 문구: 규정 확인 건수 줄이 {len(_khl)}개(1개여야 함)')
@@ -2092,7 +2099,7 @@ if os.path.exists(H):
         ('white-space:nowrap', '첫 화면 바로가기 항목 중간 줄바꿈 방지'),
         ('data-lbl=', '접기·펼치기 문구 동적 변경'),
         ('id="sp-rc"', '특별 보고 첫 화면 규정 확인 건수 표시'),
-        ('규정 확인 ${rc}건', '특별 보고 첫 화면 건수 문구(규정 확인 ○건)'),
+        ('규정 확인 필요 ${rc}건', '특별 보고 첫 화면 건수 문구(규정 확인 필요 ○건)'),
         ('기한 초과 의심', '규정 판정 라벨 자동 집계'),
         ('id="rnb"', '자치 소식 규정 확인 필요 필터 버튼'),
         ('jd-ok', '규정 판정 색 딱지(이상 없음 회색)'),
@@ -2109,10 +2116,14 @@ if os.path.exists(H):
         ('rule_point', '규정 확인 줄 문제 요지 필드'),
         ('RULE_RANK', '규정 확인 줄 정렬([기한 초과 의심] 먼저)'),
         ('→ ${it.where}', '규정 확인 줄 형식(문제 요지 → 확인할 곳)'),
-        ('※ 규정 확인 ${L.length}건', '보고 문안 규정 확인 머리글(※ 규정 확인 ○건)'),
+        ('※ 규정 확인 필요 ${L.length}건', '보고 문안 규정 확인 머리글(※ 규정 확인 필요 ○건)'),
         ('class="rnc"', '자치 소식 버튼 숫자 표시'),
-        ('규정 확인 <span class="rnc">', '자치 소식 규정 확인 버튼 표기(규정 확인 ○건)'),
-        ('<b>${rc}</b>건</span>', '자치 소식 규정 확인 버튼 건수 표기(규정 확인 ○건)'),
+        ('규정 확인 필요 <span class="rnc">', '자치 소식 규정 확인 버튼 표기(규정 확인 필요 ○건)'),
+        ('<b>${rc}</b>건</span>', '자치 소식 규정 확인 버튼 건수 표기(규정 확인 필요 ○건)'),
+        ('<span class="ls">${E(x.ls)} <b>${x.n}</b>건</span>', '첫 화면 요약 휴대폰 문구 건수 표기(○건)'),
+        ('규정 확인이 필요한 게시물 모아 보기', '자치 소식 규정 확인 필요 버튼 설명(title)'),
+        ('id="lv-tip"', '딱지 설명 말풍선(#lv-tip)'),
+        ('role="tooltip"', '딱지 설명 말풍선 역할(tooltip)'),
         ('class="rnk"', '규정 판정 버튼 켜짐 표시(✓)'),
         ('class="rnx"', '규정 판정 버튼 해제 표시(✕)'),
         ("if(ruleOnly&&!(T.length||cat!='전체'||o||n))", '규정 확인 필터 단독일 때 상태줄 숨김(규정 확인 ○건 줄 없음)'),
@@ -2121,8 +2132,8 @@ if os.path.exists(H):
         ('<b>${x.n}</b>건', '첫 화면 요약 숫자 굵게 표시'),
         ('#lead .lk b{font-weight:700', '첫 화면 요약 숫자만 굵게'),
         ('#lead .lk .ls{display:none}', '첫 화면 요약 휴대폰 짧은 라벨·전체 라벨 분기'),
-        ('lf:\'규정 확인\',ls:\'규정\'', '휴대폰 첫 화면 요약 짧은 문구(규정 4)'),
-        ('leadItemFull', '첫 화면 요약 전체 문구(규정 확인 ○건)'),
+        ('lf:\'규정 확인 필요\',ls:\'규정 확인 필요\'', '첫 화면 요약 문구(규정 확인 필요 ○건)'),
+        ('leadItemFull', '첫 화면 요약 전체 문구(규정 확인 필요 ○건)'),
         ('STALE_MS=14*3600*1000', '갱신 중단 경고 14시간 기준'),
         ('vdBlock', '특별 보고 3줄 결론 표시 함수'),
         ('다음 확인일', '특별 보고 3줄 결론(다음 확인일)'),
@@ -2287,9 +2298,54 @@ if os.path.exists(H):
     # 8~12번 그래프·표시 규칙(styles.css)
     _cssp = os.path.join(HERE, 'styles.css')
     _css = open(_cssp, encoding='utf8').read() if os.path.exists(_cssp) else ''
-    for _oldq in ('규정 판정', '규정 확인 필요'):
-        if _oldq in _app or _oldq in _idx or _oldq in _css:
-            out.append(f'화면 문구에 "{_oldq}"가 남아 있음 — "규정 확인"으로 통일할 것')
+    if '규정 판정' in _app or '규정 판정' in _idx or '규정 판정' in _css:
+        out.append('화면 문구에 "규정 판정"이 남아 있음 — "규정 확인 필요"로 통일할 것')
+    # 2026-12-19 15:2x: 집계 문구는 "규정 확인 필요 ○건" 하나로 통일한다(옛 "규정 확인 ○건" 금지).
+    for _oldrx, _why in [
+        (r'id="sp-rc">\s*규정 확인 (?!필요)', '특별 보고 머리'),
+        (r'※ 규정 확인 (?!필요)', '카카오톡·상세 보고 문구'),
+        (r'규정 확인 <span class="rnc">', '자치 소식 필터 버튼'),
+        (r"lf:'규정 확인',", '첫 화면 바로가기'),
+        (r'규정 확인 [0-9]+건', '화면 문구'),
+    ]:
+        if re.search(_oldrx, h):
+            out.append(f'화면 문구에 옛 표기 "규정 확인 ○건"가 남아 있음({_why}) — "규정 확인 필요 ○건"으로 통일할 것')
+    # 2026-12-19 15:2x: 단계·상태 딱지 말풍선(버튼·aria-expanded·Escape·바깥 클릭 닫기·360px 위치 보정)과 잠금 보호 검사
+    for _need, _why in [
+        ('const TIP_STAGE=', '단계 딱지 설명 정의(TIP_STAGE: 평시·관심·주의·긴급)'),
+        ('const TIP_STAGE_IV=', '단계별 확인 주기 문구(TIP_STAGE_IV)'),
+        ('const TIP_STAT=', '상태 딱지 설명 정의(TIP_STAT: 추가 동향·변동 없음·종결·신규)'),
+        ('const tipBtn=', '딱지 버튼 렌더러(tipBtn)'),
+        ('class="lv ${cls} lvtip" aria-expanded="false" aria-controls="lv-tip" data-tip="${E(tip)}"', '딱지 버튼(type=button·aria-expanded·aria-controls·data-tip)'),
+        ("b.setAttribute('aria-expanded','true')", '딱지 열림 시 aria-expanded=true'),
+        ("tipOn.setAttribute('aria-expanded','false')", '딱지 닫힘 시 aria-expanded=false'),
+        ("e.key==='Escape'&&tipOn", 'Escape 키로 말풍선 닫기'),
+        ("e.target.closest('.lvtip')", '딱지 클릭 처리(같은 딱지 다시 누르면 닫기)'),
+        ("e.target.closest('#lv-tip')", '바깥 클릭 시 말풍선 닫기(말풍선 안 클릭 제외)'),
+        ("b.setAttribute('aria-describedby','lv-tip')", '열린 딱지와 말풍선 연결(aria-describedby)'),
+        ("tipOn.focus()", 'Escape로 닫을 때 딱지로 초점 복귀'),
+        ('Math.min(innerWidth-m-w,Math.round(cx-w/2))', '360px 화면에서 말풍선이 화면 밖으로 잘리지 않게 가로 위치 보정'),
+        ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
+        ("if(k==='feed')return b;", '자치 소식 첫 화면 남색 상자 .tref는 단계 딱지만 표시(기준 시각·다음 시각 제거)'),
+        ("const lk=k==='everytime'&&ENC&&!M.everytime;", '업무 참고 잠김 판정(잠긴 동안 단계 딱지 설명 금지)'),
+        ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 사안 카드 단계 딱지 말풍선'),
+        ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: {_why} 없음 — {_need}')
+    if 'tipBtn(c,s,TIP_STAT[s])' not in _app:
+        out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)을 쓰지 않음')
+    _tref_line = next((_l for _l in _app.splitlines() if 'const trefHtml=' in _l), '')
+    if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tref_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tref_line:
+        out.append('app.js: 업무 참고 잠김 화면의 .tref 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
+    if not re.search(r'\.lv-tip\{[^}]*max-width:min\(300px,calc\(100vw - 16px\)\)[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55', _css):
+        out.append('styles.css: 딱지 설명 말풍선(.lv-tip: max-width calc(100vw - 16px)·--fs-meta 12.5px·line-height 1.55) 스타일 없음')
+    if not re.search(r'\.lv-tip\.below::after\{[^}]*top:-5px', _css):
+        out.append('styles.css: 말풍선이 위쪽에 자리가 없을 때 아래로 뒤집는 화살표(.lv-tip.below::after) 스타일 없음')
+    if not re.search(r'button\.lv\.lvtip\{[^}]*appearance:none', _css):
+        out.append('styles.css: 딱지 버튼 기본 모양 제거(button.lv.lvtip appearance:none) 없음')
+    if '#v-everytime .et-mini-list li.et-mini-li{' not in _css or not re.search(r'#v-everytime \.et-mini-row\{[^}]*grid-template-columns:minmax\(0,1fr\) 96px auto', _css):
+        out.append('styles.css: 미니 추이 한 줄(.et-mini-li·.et-mini-row)이 단계 딱지 버튼과 겹치지 않는 격자(딱지 + 이름·미니선·방향)가 아님')
     # ── 2026-12-19: 규정 확인 상자 '검토 의견' 두 칸 구조 검사 ──
     # 위 칸(근거·소관, #fafbfc) / 점선 구분선 한가운데 '검토 의견' 라벨 / 아래 칸(권장 대응·시급도, #fff).
     # 노란 '검토 의견' 딱지와 상자 밑 각주 문장은 없앤다. 게시물 상세 모달과 특별 보고 모두 같은 rjHtml을 쓴다.
@@ -2451,7 +2507,7 @@ if os.path.exists(H):
     if 'font-size:var(--fs-sub)' not in _subrule or 'color:var(--mute)' not in _subrule or 'line-height:1.55' not in _subrule:
         out.append('styles.css: 안내 문구(.et-sub) 글자 규칙(--fs-sub 14px·var(--mute)·line-height 1.55) 없음')
     for _etcneed in ('<section class="tp evs ettp et-etc" id="et-etc">',
-                     '<span class="lv ${sev(\'평시\')}">평시</span><span class="et-tag">기타 동향</span>',
+                     "${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}<span class=\"et-tag\">기타 동향</span>",
                      '<h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3>',
                      '<ul class="et-etc-list">'):
         if _etcneed not in _app:
@@ -2530,7 +2586,8 @@ if os.path.exists(H):
         ('const trefHtml=', '탭 제목 옆 기준 시각·단계 딱지·다음 시각 렌더러(trefHtml)'),
         ('const tsubHtml=', '탭 제목 아래 단계 이유·점검 간격 렌더러(tsubHtml)'),
         ('const paintTrefs=', '탭 머리말 1분 주기 갱신(paintTrefs)'),
-        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '탭 제목 옆 단계 딱지(.tref .lv) 렌더링'),
+        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '탭 제목 옆 단계 딱지(.tref .lv) 렌더링(잠긴 업무 참고)'),
+        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인')", '탭 제목 옆 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
         ("'<span class=\"late\">업데이트 지연</span>'", '탭별 업데이트 지연 표시(.tref .late)'),
         ('const nextEtAfter=', '에브리타임 다음 점검 시각 계산(정기 갱신 + 빠른 점검)'),
         ('QUICK_H=[1,3,7,9,11,13,15,17,19,21,23]', '빠른 점검 시각 목록(01·03·07·09·11·13·15·17·19·21·23시)'),

@@ -355,6 +355,25 @@ const copy=async(t,m)=>{
  try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(e);e.select();e.setSelectionRange(0,t.length);const ok=document.execCommand('copy');e.remove();if(ok){toast(m);return}}catch{}
  $('#man textarea').value=t;$('#man').showModal();$('#man textarea').select()
 };
+/* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지(버튼)를 누르면 한 줄 설명을 작은 말풍선(#lv-tip)으로 띄웁니다.
+   단계 정의는 출처와 관계없이 같게 두고 확인 주기 꼬리는 그 화면의 실제 점검 간격에 맞춥니다(업무 참고=3·2·1시간, 공개 탭=정기 갱신 때마다).
+   업무 참고처럼 잠긴 탭의 단계 딱지는 잠금을 푼 화면에서만 버튼(말풍선)으로 바꿉니다. */
+const TIP_STAGE={'평시':'평상 상태','관심':'시국선언·주요 성명·주요 언론 보도','주의':'집회 예고·집단행동 추진·학내 갈등 확산','긴급':'중대 사고·긴급 집회·대학의 중대 위기'};
+const TIP_STAGE_IV={'평시':'정기 갱신 때마다 확인','관심':'3시간마다 확인','주의':'2시간마다 확인','긴급':'1시간마다 확인'};
+const TIP_STAT={'신규':'직전 보고에 없던 새 사안','추가 동향':'직전 보고 이후 새 게시물·보도·수치 변화가 있음','변동 없음':'직전 보고 이후 새 소식이나 변동 없음','종결':'마무리된 사안으로 곧 목록에서 내려감'};
+const stageTip=(lv,iv)=>TIP_STAGE[lv]?`${TIP_STAGE[lv]} 단계, ${iv||TIP_STAGE_IV[lv]}`:'';
+const tipBtn=(cls,label,tip)=>tip?`<button type="button" class="lv ${cls} lvtip" aria-expanded="false" aria-controls="lv-tip" data-tip="${E(tip)}">${E(label)}</button>`:`<span class="lv ${cls}">${E(label)}</span>`;
+const stgBadgeHtml=(lv,iv)=>stageTip(lv,iv)?tipBtn(sev(lv),lv,stageTip(lv,iv)):`<span class="lv ${sev(lv)}">${E(lv)}</span>`;
+let tipOn=null;
+const tipBox=()=>$('#lv-tip');
+const tipPlace=(b,t)=>{const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,m=8,cx=r.left+r.width/2;let left=Math.max(m,Math.min(innerWidth-m-w,Math.round(cx-w/2)));let top=Math.round(r.top-h-8),below=false;if(top<m){top=Math.round(r.bottom+8);below=true}if(top+h>innerHeight-m)top=Math.max(m,innerHeight-m-h);t.style.left=left+'px';t.style.top=top+'px';t.style.setProperty('--ax',Math.max(9,Math.min(w-9,Math.round(cx-left)))+'px');t.classList.toggle('below',below)};
+const tipClose=(refocus)=>{const t=tipBox();if(!t||!tipOn)return;t.hidden=true;t.textContent='';if(tipOn.isConnected){tipOn.setAttribute('aria-expanded','false');tipOn.removeAttribute('aria-describedby');if(refocus)tipOn.focus()}tipOn=null};
+const tipOpen=b=>{const t=tipBox();if(!t||!b.dataset.tip)return;if(tipOn===b){tipClose();return}if(tipOn){tipOn.setAttribute('aria-expanded','false');tipOn.removeAttribute('aria-describedby')}tipOn=b;t.textContent=b.dataset.tip;t.hidden=false;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','lv-tip');tipPlace(b,t)};
+const tipKeep=()=>{if(!tipOn)return;if(!tipOn.isConnected){tipClose();return}const t=tipBox();if(t&&!t.hidden)tipPlace(tipOn,t)};
+document.addEventListener('click',e=>{const hit=e.target&&e.target.closest?e.target.closest('.lvtip'):null;if(hit){e.preventDefault();e.stopPropagation();tipOpen(hit);return}if(tipOn&&!(e.target&&e.target.closest&&e.target.closest('#lv-tip')))tipClose()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tipOn){e.stopPropagation();tipClose(true)}},true);
+addEventListener('scroll',tipKeep,true);
+addEventListener('resize',tipKeep);
 const terms=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 /* 검색은 소식뿐 아니라 특별보고(사안 요약·심층 분석)까지 찾습니다(2026-12-18). */
 const spHay=t=>[t.title,t.short,t.gist,t.spread,t.impact,t.area,t.kind,(t.brief||[]).join(' '),
@@ -581,7 +600,7 @@ function feed(){
  /* 필터(기간·기구·분류·검색)를 먼저 적용한 목록(B)에서 규정 확인이 붙은 게시물 수를 세어 버튼 숫자로 씁니다(2026-12-18 밤). */
  const B=P.filter(p=>(cat=='전체'||p.cat==cat)&&(!o||p.acc.includes(o)||(o[0]=='@'&&p.acc.some(a=>A[a]?.lv==o.slice(1))))&&p.at.slice(0,10)>=min&&T.every(t=>hay(p).includes(t)));
  const rc=B.filter(ruleNeed).length;
- const rnb=$('#rnb');if(rnb){rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}
+ const rnb=$('#rnb');if(rnb){rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}
  const F=ruleOnly?B.filter(ruleNeed):B;
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
  if(hit){const L=hit.map(h=>h.p);s.innerHTML=`<img alt="찾는 이미지" src="${hitUrl}"><span>${hit[0]?.s>.9?'가장 비슷한 게시물입니다.':'똑같은 이미지는 없습니다. 비슷한 순서로 보여 드립니다.'}</span><button class="b" id="hx">지우기</button>`;$('#list').innerHTML='<div class="c" style="margin-top:14px">'+L.map(p=>card(p)).join('')+'</div>';observeNew();return}
@@ -634,7 +653,7 @@ const spBase=()=>add(String(M.updated).slice(0,10),-1);
 const spNew=t=>{const b=spBase();return (t.first||'')>=b?'신규':spUpd(t)>=b?'추가 동향':'변동 없음'};
 /* 전일 대비 분류는 직전 정상 보고 스냅샷과 비교해 data.js에 적어 둔 status_change를 먼저 씁니다. */
 const spStat=t=>t.closed?'종결':(t.status_change||spNew(t));
-const spBadge=t=>{const s=spStat(t),c=s=='신규'?'ln':s=='추가 동향'?'la':'l2';return `<span class="lv ${c}">${E(s)}</span>`};
+const spBadge=t=>{const s=spStat(t),c=s=='신규'?'ln':s=='추가 동향'?'la':'l2';return tipBtn(c,s,TIP_STAT[s])};
 const spOf=p=>T_.filter(t=>(t.posts||[]).includes(p.id));
 const spAnchor=t=>'sp-'+encodeURIComponent(t.key||t.short||t.title);
 const rdateKo=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return '-';const d=dt(s.slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
@@ -679,12 +698,12 @@ const tabState=()=>{const S=stgInfo(),igRef=M.updated_ig||M.updated,prRef=M.upda
  return{feed:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},schedule:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},press:{level:S.press.level,ref:prRef,next:prNext,iv:'정기 갱신 때마다 확인',reason:S.press.reason},everytime:{level:S.everytime.level,ref:S.everytime.collected_at||etRef,next:etNext,iv:etIv,reason:S.everytime.reason,new_posts:S.everytime.new_posts,usage_saver:S.everytime.usage_saver,last_check:S.everytime.last_check,last_check_note:S.everytime.last_check_note},special:{level:sp.level,ref:spRef,next:sp.next,iv:sp.iv,reason:sp.reason,src:sp.key,usage_saver:false}};
 };
 const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?n.t:`${n.k.slice(5,7)}.${n.k.slice(8,10)}.(${W[dt(n.k).getDay()]}) ${n.t}`};
-const trefHtml=k=>{const t=tabState()[k];if(!t||!t.ref)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';return `${refStamp(t.ref)} · <span class="lv ${sev(t.level)}">${E(t.level)}</span>${nx?' · '+nx:''}`};
+const trefHtml=k=>{const t=tabState()[k];if(!t||!t.ref)return '';const lk=k==='everytime'&&ENC&&!M.everytime;const b=lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`:stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인');if(k==='feed')return b;const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';return `${refStamp(t.ref)} · ${b}${nx?' · '+nx:''}`};
 const tsubHtml=k=>{const t=tabState()[k];if(!t)return '';
  if(k==='everytime'){const hm=String(t.last_check||'').slice(11,16)||'-',parts=[`마지막 점검 ${hm}${t.last_check_note?`(${t.last_check_note})`:''}`];if(t.new_posts!=null&&t.new_posts!=='')parts.push(`새 글 ${t.new_posts}건`);if(t.level!=='평시'){parts.push(t.iv+(t.usage_saver?' (사용량 절약)':''));if(t.reason)parts.push(t.reason)}return parts.join(' · ')}
  if(t.level==='평시')return '';const tail=t.usage_saver?' (사용량 절약)':'';return `${t.reason?t.reason+' · ':''}${t.iv}${tail}`};
 /* 탭 제목 옆 `.tref`(기준 시각 · 단계 딱지 · 다음 시각/지연)와 제목 아래 `.tsub`(단계 이유·점검 간격)를 1분마다 다시 그립니다. */
-const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});document.querySelectorAll('[data-tsub]').forEach(el=>{const s=tsubHtml(el.getAttribute('data-tsub'));if(el.textContent!==s)el.textContent=s})};
+const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});document.querySelectorAll('[data-tsub]').forEach(el=>{const s=tsubHtml(el.getAttribute('data-tsub'));if(el.textContent!==s)el.textContent=s});if(tipOn&&!tipOn.isConnected)tipClose()};
 /* 상단 부제: 700px 이상 `학생팀 · 인스타그램 12.18.(금) 16:50 기준 · 다음 업데이트 22:40`, 휴대폰 `인스타그램 16:50 기준 · 다음 22:40`. 다음 예정 시각이 다른 날이면 날짜를 붙이고, 예정 시각을 30분 넘겨도 기준 시각이 갱신되지 않았으면 빨간 '업데이트 지연'(2026-12-18 밤 10차). */
 const paintUpd=()=>{const u=$('#upd');if(!u||!M||!M.updated)return;const cl=chkLabel(),at=String(chkAt()||''),hm=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(at)?at.slice(11,16):'-',ns=nextSlot(),now=Date.now(),mob=innerWidth<700,n=kstNow(),cur=`${n.y}-${pad(n.m)}-${pad(n.d)}`;let nx='';
  if(ns){if(now>ns.ms+LATE_MS)nx='<span class="late">업데이트 지연</span>';else{const lab=ns.k==cur?ns.t:`${ns.k.slice(5,7)}.${ns.k.slice(8,10)}.(${W[dt(ns.k).getDay()]}) ${ns.t}`;nx=mob?`다음 ${lab}`:`다음 업데이트 ${lab}`}}
@@ -741,7 +760,7 @@ const ruleCount=()=>P.filter(ruleNeed).length;
 /* 규정 확인 건수의 출처별 내역: 자치 소식 게시물 수·특별 보고 사안 수·중복(특별 보고 사안에 연결된 게시물) 수. 총계 = 자치 소식 + 특별 보고 − 중복. */
 const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleTexts(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
 /* 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록. key를 주면 그 사안만. 건수 옆에 출처별 건수와 중복 건수를 적는다. */
-const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 ${L.length}건`+(c?` (자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
+const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 필요 ${L.length}건`+(c?` (자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
 /* 상세 보고 한 사안분: 같은 주소는 문서 전체에서 한 번만 넣습니다. */
 const spBody=(t,used)=>{
  const out=[],put=u=>{if(!u||used.has(u))return false;used.add(u);return true};
@@ -816,7 +835,7 @@ function special(){
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map(t=>`<b>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStat(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const rc=spRuleNeedN();
- v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${E(tsubHtml('special'))}</p></div>`+spTop()+T_.map((t,i)=>{const L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0)),sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'';return `<section class="tp" id="${spAnchor(t)}"${snid}><div${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${spBadge(t)}${E(t.area)}${t.until?` · ${fd(t.until)}까지 게시`:''}</p><h2>${E(t.title)}</h2></div>`+vdBlock(t)+(t.change_detail?`<p class="chg"><b>전일 대비</b>${E(t.change_detail)}</p>`:'')+(g3(spRows(t))||(t.note?`<p class="t">${jd(t.note)}</p>`:''))+dpBlock(t)+(sg&&L.length>1?`<details class="pdc"><summary data-lbl="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기" data-lbl-open="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 접기">${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기</summary>${sg}</details>`:sg)+prBlock(t.PL)+(t.legal?legalBox(t.legal):'')+'</section>'}).join('')+$('#crit').innerHTML;
+ v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${E(tsubHtml('special'))}</p></div>`+spTop()+T_.map((t,i)=>{const L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0)),sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'';return `<section class="tp" id="${spAnchor(t)}"${snid}><div${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${spBadge(t)}${E(t.area)}${t.until?` · ${fd(t.until)}까지 게시`:''}</p><h2>${E(t.title)}</h2></div>`+vdBlock(t)+(t.change_detail?`<p class="chg"><b>전일 대비</b>${E(t.change_detail)}</p>`:'')+(g3(spRows(t))||(t.note?`<p class="t">${jd(t.note)}</p>`:''))+dpBlock(t)+(sg&&L.length>1?`<details class="pdc"><summary data-lbl="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기" data-lbl-open="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 접기">${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기</summary>${sg}</details>`:sg)+prBlock(t.PL)+(t.legal?legalBox(t.legal):'')+'</section>'}).join('')+$('#crit').innerHTML;
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고 문구를 복사했습니다.')};
  observeNew();
 }
@@ -879,7 +898,7 @@ const etDirCls=d=>ET_DIRS[String(d||'').replace(/^[↑→↓—]\s*/,'')]||'flat
 const etSpark=t=>{const a=t&&t.spark7;if(!Array.isArray(a)||a.length!==7)return '';const s=a.map(x=>Math.max(0,+x||0)),mx=Math.max(1,...s),W=96;
  const px=i=>4+i*((W-8)/6),py=v=>19-(v/mx)*15,pts=s.map((v,i)=>px(i).toFixed(1)+','+py(v).toFixed(1)).join(' ');
  return `<svg class="et-spark" viewBox="0 0 96 22" width="96" height="22" role="img" aria-label="최근 7일 새 글 수 ${s.join(', ')}"><polyline points="${pts}" fill="none" stroke="#1d458f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${px(6).toFixed(1)}" cy="${py(s[6]).toFixed(1)}" r="2.4" fill="#1d458f"/></svg>`};
-const etMini=(L,so)=>{if(!L.length)return '';const isHi=t=>{const lv=String(t.level||'평시');return lv==='긴급'||lv==='경계'||lv==='주의'};const hi=L.filter(isHi),lo=L.filter(t=>!isHi(t));const row=t=>{const i=so.indexOf(t),d=String(t.direction||'');return `<li><button type="button" class="et-mini-row" data-et-go="et-card-${i}"><span class="lv ${sev(String(t.level||'평시'))}">${E(t.level||'평시')}</span><span class="et-mini-name">${E(t.short||t.title||t.judgment||'')}</span>${etSpark(t)}<span class="et-dir ${etDirCls(d)}">${E(d)}</span></button></li>`};const list=(a,al)=>`<ul class="et-mini-list"${al?` aria-label="${al}"`:''}>`+a.map(row).join('')+`</ul>`;let h=hi.length?list(hi,'사안별 최근 7일 추이'):'';if(lo.length)h+=`<details class="et-mini-more"><summary data-lbl="관심·평시 ${lo.length}건 더 보기" data-lbl-open="관심·평시 ${lo.length}건 접기">관심·평시 ${lo.length}건 더 보기</summary>`+list(lo,'관심·평시 사안별 최근 7일 추이')+`</details>`;return h};
+const etMini=(L,so)=>{if(!L.length)return '';const isHi=t=>{const lv=String(t.level||'평시');return lv==='긴급'||lv==='경계'||lv==='주의'};const hi=L.filter(isHi),lo=L.filter(t=>!isHi(t));const row=t=>{const i=so.indexOf(t),d=String(t.direction||''),lv=String(t.level||'평시');return `<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}<button type="button" class="et-mini-row" data-et-go="et-card-${i}"><span class="et-mini-name">${E(t.short||t.title||t.judgment||'')}</span>${etSpark(t)}<span class="et-dir ${etDirCls(d)}">${E(d)}</span></button></li>`};const list=(a,al)=>`<ul class="et-mini-list"${al?` aria-label="${al}"`:''}>`+a.map(row).join('')+`</ul>`;let h=hi.length?list(hi,'사안별 최근 7일 추이'):'';if(lo.length)h+=`<details class="et-mini-more"><summary data-lbl="관심·평시 ${lo.length}건 더 보기" data-lbl-open="관심·평시 ${lo.length}건 접기">관심·평시 ${lo.length}건 더 보기</summary>`+list(lo,'관심·평시 사안별 최근 7일 추이')+`</details>`;return h};
 let etCur={so:[],hm:''};
 const etTicks=n=>{if(n<=3)return Array.from({length:n+1},(_,i)=>i);if(n%3===0)return [0,n/3,n*2/3,n];if(n%2===0)return [0,n/2,n];return [0,Math.round(n/3),Math.round(n*2/3),n]};
 const etPts=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(s||''));return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])):null};
@@ -1009,7 +1028,7 @@ function everytime(){
   const pk=(t.picks||[]).filter(p=>p&&((+p.likes||0)+(+p.comments||0)>0)).slice(0,3),
         cf=(t.confirm||[]).filter(Boolean).slice(0,2),mr=(t.more||[]).filter(p=>p&&((+p.likes||0)+(+p.comments||0)>0)),
         en=isNewEt(t),enid=en?` data-nid="${E(NBK.everytime(etKey(t)))}"`:'';
-  const top=`<div class="et-top"${enid}>${en?NEWB:''}<span class="lv ${sev(lv)}">${E(lv)}</span>${t.tag?`<span class="et-tag">${E(t.tag)}</span>`:''}${ch}</div>`;
+  const top=`<div class="et-top"${enid}>${en?NEWB:''}${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}${t.tag?`<span class="et-tag">${E(t.tag)}</span>`:''}${ch}</div>`;
   const ttl=`<h3 class="et-judge et-title">${E(t.title||t.judgment||'')}</h3>`;
   const sitL=Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text):null;
   const sit=sitL&&sitL.length?`<dl class="et-sit" aria-label="사실·미확인·커뮤니티 주장">${sitL.map(x=>{const k=x.label==='확인된 사실'?'fact':x.label==='미확인 사항'?'unknown':x.label==='커뮤니티 주장'?'claim':'';return `<div><dt${k?` data-k="${k}"`:''}>${E(x.label)}</dt><dd>${E(x.text)}</dd></div>`}).join('')}</dl>`:(t.situation||t.judgment)?`<p class="et-sit">${E(typeof t.situation==='string'?t.situation:(t.judgment||''))}</p>`:'';
@@ -1026,7 +1045,7 @@ function everytime(){
  const gh=etP==='all'?`<b>전체 주요 동향</b><span>${cnt.all}건</span>${shint}`:etP==='today'?`<b>오늘 주요 동향</b><span>${md(base)} 기준 · ${cnt.today}건</span>${shint}`:`<b>최근 7일 주요 동향</b><span>${md(wk0)}~${md(base)} · ${cnt.week}건</span>${shint}`;
  const body=L.length?`<div class="eth">${gh}</div>`+L.map(card).join(''):`<p class="et-none">이 기간에는 업무상 별도 확인이 필요한 주요 동향이 없습니다.</p>`;
  etCur={so,hm};
- const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top"><span class="lv ${sev('평시')}">평시</span><span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
+ const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top">${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}<span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
  v.innerHTML=warn+hd+sub+fline+xs+etMini(L,so)+body+etc+crit+note+foot;
  bindEt(v);etFitCums(v);etObserveCums(v);
 }
@@ -1139,14 +1158,14 @@ function head(){
 /* 2026-12-18 밤 9차: 휴대폰(700px 미만)은 `특별 보고 3 › · 규정 4 › · 새 글 2 › · 일정 7 ›`처럼 짧게 한 줄에, 700px 이상은 전체 문구를 한 줄에 보여 줍니다. 숫자만 굵게 표시합니다. */
 const leadItems=()=>{if(!LEAD)return [];const{t,n,td,nx,N}=LEAD,out=[];
  /* 2026-12-19: 바로 아래 .sp 박스에 특별 보고가 이미 있어 첫 화면 요약 줄에서는 뺀다. */
- const rc=ruleCount();if(rc)out.push({k:'rule',n:rc,lf:'규정 확인',ls:'규정'});
+ const rc=ruleCount();if(rc)out.push({k:'rule',n:rc,lf:'규정 확인 필요',ls:'규정 확인 필요'});
  if(!isStale()&&n)out.push({k:'new',n,lf:'새 글',ls:'새 글'});
- if(td)out.push({k:'sched',n:td,lf:'오늘 일정',ls:'일정',d:t});
- else if(N&&N.length)out.push({k:'sched',n:N.length,lf:`${fd(nx)} 일정`,ls:`${nx.slice(5,7)}.${nx.slice(8,10)}. 일정`,d:nx});
+ if(td)out.push({k:'sched',n:td,lf:'오늘 일정',ls:'오늘 일정',d:t});
+ else if(N&&N.length)out.push({k:'sched',n:N.length,lf:`${fd(nx)} 일정`,ls:`${fd(nx)} 일정`,d:nx});
  return out};
 const leadItemFull=x=>`${x.lf} ${x.n}건`;
 const leadText=()=>leadItems().map(leadItemFull).join(' · ');
-const leadHtml=()=>{const I=leadItems();return I.map((x,i)=>`<span class="lw"><button type="button" class="lk" data-lk="${x.k}"${x.d?` data-d="${x.d}"`:''}><span class="lf">${E(x.lf)} <b>${x.n}</b>건</span><span class="ls">${E(x.ls)} <b>${x.n}</b></span><span class="la" aria-hidden="true">›</span></button>${i<I.length-1?'<span class="lsep" aria-hidden="true">·</span>':''}</span>`).join('')};
+const leadHtml=()=>{const I=leadItems();return I.map((x,i)=>`<span class="lw"><button type="button" class="lk" data-lk="${x.k}"${x.d?` data-d="${x.d}"`:''}><span class="lf">${E(x.lf)} <b>${x.n}</b>건</span><span class="ls">${E(x.ls)} <b>${x.n}</b>건</span><span class="la" aria-hidden="true">›</span></button>${i<I.length-1?'<span class="lsep" aria-hidden="true">·</span>':''}</span>`).join('')};
 const paintLead=()=>{const l=$('#lead');if(!l||!LEAD)return;const h=leadHtml();if(l.dataset.h===h)return;l.dataset.h=h;l.innerHTML=h};
 leadTick=()=>paintLead();
 const shareUrl=()=>{const d=$('#dlg');if(d&&d.open&&selPost)return home()+'#'+slug(selPost);if(tabNow()=='special'&&selSp)return home()+'#'+selSp;return home()+'#'+tabNow()};

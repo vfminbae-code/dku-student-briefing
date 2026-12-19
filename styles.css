@@ -580,6 +580,13 @@ aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .lv.l0,.lv.ln{background:#eaf0ff;color:#1e3a8a;border-color:#c7d5f5}
 .lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
 .lv.la{background:#fff;color:#1d458f;border-color:#1d458f;box-shadow:none}
+/* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지 모양은 그대로 두고 button 기본 모양만 없앤 뒤, 누르면 #lv-tip 말풍선을 띄웁니다. */
+button.lv.lvtip{appearance:none;-webkit-appearance:none;font-family:inherit;letter-spacing:inherit;text-align:center;vertical-align:baseline;cursor:pointer}
+button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wk .lv.lvtip:focus-visible{outline-color:#fff}
+.lv-tip{position:fixed;z-index:60;left:0;top:0;max-width:min(300px,calc(100vw - 16px));padding:6px 10px 7px;border-radius:8px;background:#14284f;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-meta);font-weight:500;line-height:1.55;letter-spacing:-.01em;text-align:left;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 6px 18px #0000002e}
+.lv-tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:9px;height:9px;background:#14284f;transform:translateX(-50%) rotate(45deg)}
+.lv-tip.below::after{bottom:auto;top:-5px}
 .b{min-height:32px;padding:0 11px;border-radius:4px;border:1px solid #d5dbe6;background:none;color:var(--ink);font-size:var(--fs-sub);font-weight:500;letter-spacing:-.01em;box-shadow:none;transition:background-color .14s,border-color .14s,color .14s}
 .b:hover{background:var(--soft);border-color:#9aa3b2;box-shadow:none;filter:none}
 .b:active{transform:none}
@@ -837,7 +844,8 @@ header.compact nav{order:0;flex:1 0 100%}}
 #v-everytime .et-chip .et-dn{color:#1d458f;font-weight:700}
 #v-everytime .et-mini-list{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
 #v-everytime .et-mini-list li{border-bottom:1px dashed var(--line)}
-#v-everytime .et-mini-row{display:grid;grid-template-columns:auto minmax(0,1fr) 96px auto;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 0;border:0;background:none;cursor:pointer;text-align:left;color:var(--ink)}
+#v-everytime .et-mini-list li.et-mini-li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+#v-everytime .et-mini-row{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 0;border:0;background:none;cursor:pointer;text-align:left;color:var(--ink)}
 #v-everytime .et-mini-row .lv{font-size:var(--fs-badge);padding:1px 7px;flex:none}
 #v-everytime .et-mini-name{min-width:0;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-everytime .et-spark{display:block;width:96px;height:22px;flex:none;stroke:none;stroke-width:0}
