@@ -1206,6 +1206,14 @@ else:
             out.append(f'meta.source_status.everytime.{_k} 없음/형식 오류 — 기준 시각(collected_at)과 마지막 점검(last_check)을 분리 기록할 것')
     if not str(_etss.get('last_check_note') or '').strip():
         out.append('meta.source_status.everytime.last_check_note 없음 — 마지막 점검 결과(예: 변동 없음)를 기록할 것')
+    if not isinstance(_etss.get('checked_count'), int) or isinstance(_etss.get('checked_count'), bool) or _etss.get('checked_count') < 0:
+        out.append('meta.source_status.everytime.checked_count 없음/오류 — 이번 점검에서 확인한 글 수(0 이상 정수)를 기록할 것')
+    if not isinstance(_etss.get('new_related_posts'), int) or isinstance(_etss.get('new_related_posts'), bool) or _etss.get('new_related_posts') < 0:
+        out.append('meta.source_status.everytime.new_related_posts 없음/오류 — 이번 점검에서 새로 반영한 관련 글 수(0 이상 정수)를 기록할 것')
+    elif _etss.get('new_related_posts') > 0 and '변동 없음' in str(_etss.get('last_check_note') or ''):
+        out.append(f"meta.source_status.everytime.new_related_posts {_etss.get('new_related_posts')}건인데 last_check_note에 '변동 없음'이 들어감 — 새 관련 글이 0건일 때만 변동 없음으로 쓸 것")
+    elif _etss.get('new_related_posts') == 0 and '변동 없음' not in str(_etss.get('last_check_note') or ''):
+        out.append('meta.source_status.everytime.new_related_posts가 0건이면 last_check_note에 "변동 없음"을 기록할 것')
     if _etss.get('last_check') and _etss.get('last_check') != str(o.get('meta', {}).get('updated_et') or ''):
         out.append(f"meta.source_status.everytime.last_check {_etss.get('last_check')} ≠ meta.updated_et {o.get('meta', {}).get('updated_et')} — 같은 값으로 맞출 것")
 if o.get('et_enc') and o['et_enc'].get('kdf') != 'argon2id':
@@ -2604,6 +2612,18 @@ if os.path.exists(H):
         out.append('app.js: 업무 참고 지연 판정은 "다음 ○○:○○"(t.next) + 30분 기준이어야 함 — lateNext 없이 t.next로 지연 표시')
     if 'ref:S.everytime.collected_at||etRef' not in _app or '마지막 점검 ${hm}' not in _app or 'last_check' not in _app:
         out.append('app.js: 업무 참고 기준 시각(.tref)은 collected_at, 마지막 점검 시각은 .tsub에 따로 표시해야 함')
+    for _need2, _why2 in [
+        ('확인한 글 ${t.checked_count}건', '확인한 글 수 표시(checked_count)'),
+        ('새 글 ${t.new_posts}건', '새 글 수 표시(new_posts)'),
+        ('새 관련 글 ${nr}건 추가', '새 관련 글 추가 표시(new_related_posts > 0)'),
+        ('새 관련 글 0건(변동 없음)', '새 관련 글 0건일 때만 변동 없음 표시'),
+        ('const nr=Number(t.new_related_posts)||0', '새 관련 글 수 해석'),
+    ]:
+        if _need2 not in _app:
+            out.append(f'app.js: 업무 참고 회색 줄(.tsub)에 {_why2} 없음 — {_need2}')
+        if 'last_check_note)}`' in _app:
+            out.append('app.js: 마지막 점검 옆에 last_check_note를 괄호로 붙이던 옛 표시가 남아 있음 — 확인한 글·새 글·새 관련 글(0건일 때만 변동 없음)을 따로 표시할 것')
+            break
     if '자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}' not in _app:
         out.append('app.js: 규정 확인 건수 옆 출처별 건수·중복 건수 표기 없음 (예: (자치 소식 4·특별 보고 3, 중복 1))')
     if 'dataFail' not in _app or '자료를 불러오지 못했습니다. 새로고침해 주세요' not in _app:
