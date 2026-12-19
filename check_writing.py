@@ -2439,6 +2439,10 @@ if os.path.exists(H):
         out.append('styles.css: 그래프 글자 크기(--fs-meta) 없음')
     if 'Array.isArray(t.situation)' not in _app:
         out.append('app.js: situation 항목 목록(확인된 사실·미확인 사항·커뮤니티 주장) 렌더링 없음')
+    if 'x.post_id' not in _app or 'et-sit-link' not in _app:
+        out.append('app.js: situation 항목의 공식 자료 링크(post_id → 자치 소식 게시물 열기, .et-sit-link) 렌더링 없음')
+    if '#v-everytime .et-sit dd a.et-sit-link' not in _css:
+        out.append('styles.css: 공식 자료 링크(.et-sit-link) 스타일 없음')
     # 2026-12-19 02:49 지시: 제목 아래 gist 문단 제거, 카드 순서 top → 제목 → sit → 그래프 → 업무상 확인사항 → 관련 글(et-d7)
     if 'et-gist' in _app or 'et-gist' in _css:
         out.append('app.js/styles.css: 게시글 간추린 내용(.et-gist)이 남아 있음 — 제목 아래 문단 제거')
@@ -2876,6 +2880,66 @@ def et_post_date(p, t):
         return None
 
 
+# ── 업무 참고 '공식 … 미확인/없음' ↔ 자치 소식 학생회 공식 계정 게시물 대조 (2026-12-20) ──
+# 업무 참고(everytime.topics)에 '공식 … 미확인'·'공식 … 없음'이라고 적었는데, data.js posts의 학생회 공식 계정
+# (중앙자치기구) 게시물 가운데 같은 주제 키워드(총회·소집·총의조사·시국선언·탄핵 등)가 제목·요약·이미지·사실표에
+# 든 글이 이미 있거나 이후에 올라온 경우 실패. 공개 출처(자치 소식)를 대조하지 않고 업무 참고만 갱신한 어긋남을 막는다.
+ET_OFFICIAL_HANDLES = ('dku_loud', 'dku_cheongui', 'dku_weave', 'dku_union_student')
+ET_TOPIC_KWS = ('총의조사', '총의', '학생총회', '전체학생총회', '총회', '소집', '시국선언', '탄핵', '대법원장', '집회', '서명운동')
+ET_NO_OFFICIAL_RE = re.compile(r'공식[^.\n]{0,24}(?:미확인|없음)')
+
+def et_official_sync_check(et):
+    errs = []
+    posts = o.get('posts') if isinstance(o, dict) else None
+    if not isinstance(posts, list):
+        return errs
+    official = []
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+        acc = p.get('acc') or []
+        if not any(h in acc for h in ET_OFFICIAL_HANDLES):
+            continue
+        ftxt = []
+        for f in (p.get('facts') or []):
+            ftxt.append(' '.join(str(x) for x in f) if isinstance(f, (list, tuple)) else str(f))
+        txt = ' '.join([str(p.get('title') or ''), str(p.get('sum') or ''), str(p.get('img') or '')] + ftxt)
+        official.append((p, txt))
+    if not official:
+        return errs
+    for i, t in enumerate([t for t in (et.get('topics') or []) if isinstance(t, dict)]):
+        sit = t.get('situation')
+        sit_items = [x for x in sit if isinstance(x, dict)] if isinstance(sit, list) else []
+        fields = [str(t.get('title') or ''), str(t.get('short') or ''), str(t.get('gist') or ''),
+                  str(t.get('tag') or '')]
+        fields += [str(x or '') for x in (t.get('confirm') or [])]
+        fields += [str(x or '') for x in (t.get('spread') or [])]
+        fields += [str(x.get('text') or '') for x in sit_items]
+        topic_txt = ' '.join(fields)
+        kws = [k for k in ET_TOPIC_KWS if k in topic_txt]
+        if not kws:
+            continue
+        for fld_txt in fields:
+            if not ET_NO_OFFICIAL_RE.search(fld_txt):
+                continue
+            hits = []
+            for p, ptxt in official:
+                hit = [k for k in kws if k in ptxt]
+                if hit:
+                    hits.append((p, hit))
+            if not hits:
+                continue
+            plist = ', '.join(
+                f"{p.get('id')}({str(p.get('at') or '')[:16].replace('T', ' ')} · {'/'.join(h)})"
+                for p, h in hits[:4]
+            )
+            errs.append(
+                f'everytime 사안 {i + 1}: "{fld_txt[:36]}"에 "공식 … 미확인/없음" 표현이 있으나 같은 주제의 학생회 공식 계정 게시물이 자치 소식에 있음 — '
+                f'{plist} · 자치 소식(posts)을 대조해 공식 사실로 고치고 situation 항목에 post_id를 넣을 것'
+            )
+            break
+    return errs
+
 def check_everytime(et):
     """everytime 객체를 검사해 오류 목록을 돌려준다."""
     errs = []
@@ -2969,6 +3033,12 @@ def check_everytime(et):
                     continue
                 _lab = str(_item['label']).strip()
                 _txt = str(_item['text']).strip()
+                _pid = _item.get('post_id')
+                if _pid is not None:
+                    if not isinstance(_pid, str) or not _pid.strip():
+                        errs.append(f'{w}: situation "{_lab}" post_id 형식 오류 — 자치 소식 게시물 ID 문자열이어야 함')
+                    elif not any(isinstance(p, dict) and p.get('id') == _pid.strip() for p in (o.get('posts') or [])):
+                        errs.append(f'{w}: situation "{_lab}" post_id "{_pid}"가 data.js posts에 없음 — 자치 소식 게시물 ID 확인')
                 if _lab not in ET_SIT_LABELS:
                     errs.append(f'{w}: situation 항목 이름 "{_lab}" 오류 — 확인된 사실·미확인 사항·커뮤니티 주장 가운데 하나')
                 if _lab in _labels:
@@ -3207,6 +3277,7 @@ def check_everytime(et):
         for e2 in out[_n0:]:
             errs.append(e2)
         del out[_n0:]
+    errs.extend(et_official_sync_check(et))
     return errs
 
 def et_load():
