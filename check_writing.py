@@ -25,6 +25,7 @@
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
 - 2026-12-19 신규 배지 키 기준: 업무 참고 사안마다 고정 key(영문 소문자·숫자·하이픈 슬러그, 중복 금지)를 확인하고, 실제 app.js를 Playwright로 구동해 새 id·새 URL·새 key·새 관련 글·단계 상승 없이 ① 점검 시각만 변경 ② 조회수·숫자·문구(change_detail)만 변경 ③ 제목 표현만 수정 했을 때 신규 배지가 1건이라도 뜨면 exit 1로 실패한다(양성 대조: 새 게시물·새 일정·새 보도 URL·특별 보고 last/단계 상승·업무 참고 새 관련 글/단계 상승/새 key·일정 날짜 변경).
+- 2026-12-19 GoatCounter 방문 통계 연동 검사: 외부 CDN(gc.zgo.at) 참조 금지와 count.js 직접 번들, 전송 주소 https://dku-briefing.goatcounter.com/count·no_onload:true·제목 'D:briefing' 고정, 환경 구분(웹 github.io=/web, 피클 미니앱 등 그 밖=/app) + 5개 탭 화이트리스트 경로, #nocount(localStorage.skipgc='t')·#count 해제·skipgc 차단, 이벤트 이름 4종(업무 참고 잠금 해제·카카오톡 보고 복사·링크 복사·이용 안내 열기)만 전송, 쿼리(q)·이전 주소(r) 삭제, 화면·이용 안내에 통계 관련 문구 금지 규칙이 지켜지는지 확인한다.
 """
 import json, os, re, sys, datetime
 import base64 as _b64
@@ -2609,6 +2610,47 @@ if os.path.exists(H):
     _sset2 = (o.get('meta', {}).get('source_status') or {}).get('everytime') or {}
     if str(_sset2.get('reason') or '').strip():
         out.append('data.js(et_enc 바깥): source_status.everytime.reason이 평문에 남아 있음 — et_enc 안으로 옮길 것')
+
+    # ── 2026-12-19 GoatCounter 방문 통계 연동 검사 ─────────────────────────────
+    # 외부 CDN 없이 count.js를 app.js에 직접 번들하고, 정해진 경로(/web|/app + 5개 탭)와
+    # 이벤트 이름 4개만 보내며, 제목은 'D:briefing' 고정, #nocount/#count·skipgc 규칙을 지킨다.
+    for _fn2, _txt2 in (('index.html', _idx), ('styles.css', _css), ('app.js', _app)):
+        if 'gc.zgo.at' in _txt2:
+            out.append(f'{_fn2}: 외부 CDN gc.zgo.at 참조가 남아 있음 — count.js를 app.js에 직접 번들할 것')
+        if _fn2 == 'index.html' and re.search(r'<script[^>]+src=["\']https?://', _txt2, re.I):
+            out.append('index.html: 외부 스크립트 CDN 참조가 있음 — 스크립트는 직접 번들할 것')
+    if 'https://dku-briefing.goatcounter.com/count' not in _app:
+        out.append('app.js: GoatCounter 전송 주소(https://dku-briefing.goatcounter.com/count) 없음')
+    if 'window.goatcounter={' not in _app or 'no_onload:true' not in _app:
+        out.append('app.js: GoatCounter 설정(no_onload:true) 없음 — 자동 페이지뷰를 끄고 정해진 경로만 직접 보낼 것')
+    if "title:'D:briefing'" not in _app or "d.t='D:briefing'" not in _app:
+        out.append("app.js: GoatCounter 제목 고정('D:briefing') 없음")
+    if '// GoatCounter: https://www.goatcounter.com' not in _app or 'window.goatcounter.count' not in _app:
+        out.append('app.js: GoatCounter count.js 직접 번들 또는 count() 호출 없음')
+    if "location.hostname==='vfminbae-code.github.io'?'web':'app'" not in _app:
+        out.append("app.js: GoatCounter 환경 구분(웹 github.io=/web, 피클 미니앱 등 그 밖=/app) 없음")
+    if "const GC_TABS=['feed','schedule','special','press','everytime'];" not in _app:
+        out.append('app.js: GoatCounter 탭 화이트리스트(GC_TABS 5개 탭) 없음')
+    if "GC_TABS.includes(tab)?'/'+GC_ENV+'/'+tab:null" not in _app:
+        out.append("app.js: GoatCounter 경로가 '/web 또는 /app + 탭' 화이트리스트로만 만들어지지 않음")
+    if "h==='#nocount'" not in _app or "localStorage.setItem('skipgc','t')" not in _app:
+        out.append("app.js: GoatCounter #nocount 제외(localStorage.skipgc='t') 처리 없음")
+    if "h==='#count'" not in _app or "localStorage.removeItem('skipgc')" not in _app:
+        out.append('app.js: GoatCounter #count 해제(localStorage.removeItem(skipgc)) 처리 없음')
+    if "localStorage.getItem('skipgc')==='t'" not in _app:
+        out.append("app.js: GoatCounter skipgc=='t' 전송 차단 확인 없음")
+    for _ev in ('업무 참고 잠금 해제', '카카오톡 보고 복사', '링크 복사', '이용 안내 열기'):
+        if f"'{_ev}'" not in _app:
+            out.append(f'app.js: GoatCounter 이벤트 "{_ev}" 이름 없음')
+    for _evcall, _why in (('gcEvent(GC_EVENTS.unlock)', '업무 참고 잠금 해제'), ('gcEvent(GC_EVENTS.kakao)', '카카오톡 보고 복사'),
+                          ('gcEvent(GC_EVENTS.link)', '링크 복사'), ('gcEvent(GC_EVENTS.about)', '이용 안내 열기')):
+        if _evcall not in _app:
+            out.append(f'app.js: GoatCounter 이벤트 호출({_why}) 없음')
+    if 'delete d.q' not in _app or 'delete d.r' not in _app:
+        out.append('app.js: GoatCounter 전송에서 쿼리(q)·이전 주소(r) 삭제 없음')
+    for _w in ('GoatCounter', 'goatcounter', '방문 통계', '방문자', '통계'):
+        if _w in _idx:
+            out.append(f'index.html: 화면·이용 안내에 통계 관련 문구("{_w}")가 들어감 — UI 문구 금지')
 
 
 # ── 업무 참고(everytime) 요약 중심 압축 개편 검사 (2026-12-18 밤) ──────────
