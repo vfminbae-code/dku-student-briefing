@@ -2290,6 +2290,33 @@ if os.path.exists(H):
     for _oldq in ('규정 판정', '규정 확인 필요'):
         if _oldq in _app or _oldq in _idx or _oldq in _css:
             out.append(f'화면 문구에 "{_oldq}"가 남아 있음 — "규정 확인"으로 통일할 것')
+    # ── 2026-12-19: 규정 확인 상자 '검토 의견' 두 칸 구조 검사 ──
+    # 위 칸(근거·소관, #fafbfc) / 점선 구분선 한가운데 '검토 의견' 라벨 / 아래 칸(권장 대응·시급도, #fff).
+    # 노란 '검토 의견' 딱지와 상자 밑 각주 문장은 없앤다. 게시물 상세 모달과 특별 보고 모두 같은 rjHtml을 쓴다.
+    for _need, _why in [
+        ('<dl class="rj rj-t">', '규정 확인 상자 위 칸(rj-t: 근거·소관)'),
+        ('<div class="rj-div"><span class="rj-h">검토 의견</span></div>', '점선 한가운데 검토 의견 라벨(rj-div·rj-h)'),
+        ('<p class="rj-s">확인 결과에 따라 달라질 수 있음</p>', '검토 의견 부제 문구(rj-s)'),
+        ('<dl class="rj rj-o">', '규정 확인 상자 아래 칸(rj-o: 권장 대응·시급도)'),
+        ('${rjHtml(p.rule_detail)}', '게시물 상세 모달의 규정 확인 상자'),
+        ('return rjHtml(d)', '특별 보고 심층 분석의 규정 확인 상자'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: 규정 확인 상자 새 구조 없음 — {_why}')
+    if 'class="rv"' in _app or 'class="rv"' in _idx or re.search(r'\.rv\b', _css):
+        out.append('app.js·styles.css: 노란 검토 의견 딱지(.rv)가 남아 있음 — 점선 구분선의 검토 의견 라벨(.rj-h)로 바꿀 것')
+    if '권장 대응과 시급도는 검토 의견이며' in _app or '권장 대응과 시급도는 검토 의견이며' in _idx or '권장 대응과 시급도는 검토 의견이며' in _css:
+        out.append('app.js·index.html: 규정 확인 상자 밑 각주("권장 대응과 시급도는 검토 의견이며, 확인 결과에 따라 달라질 수 있습니다.")가 남아 있음 — 삭제할 것')
+    for _rx, _why in [
+        (r'\.rjw\{[^}]*border:1px solid var\(--line\)[^}]*background:#fff', '규정 확인 상자 바깥 테두리·흰 바탕(.rjw)'),
+        (r'\.rj-t\{[^}]*background:#fafbfc', '위 칸 연회색 배경(.rj-t #fafbfc)'),
+        (r'\.rj-o\{[^}]*background:#fff', '아래 칸 흰 배경(.rj-o #fff)'),
+        (r'\.rj-div\{[^}]*border-top:1px dashed', '두 칸 사이 점선 구분선(.rj-div)'),
+        (r'\.rj-h\{[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:600[^}]*color:#6a7180[^}]*background:#fff[^}]*border:1px solid #dfe2e8[^}]*border-radius:', '검토 의견 라벨(.rj-h: 12px·600·#6a7180·#fff·#dfe2e8·둥근 모서리)'),
+        (r'\.rj-s\{[^}]*text-align:center[^}]*font-size:var\(--fs-badge\)[^}]*color:#8a909c', '검토 의견 부제(.rj-s: 가운데 정렬·12px·#8a909c)'),
+    ]:
+        if not re.search(_rx, _css):
+            out.append(f'styles.css: {_why} 스타일 없음')
     if not re.search(r'#v-everytime \.etx\{[^}]*background:#f5f6f8', _css):
         out.append('styles.css: 핵심 요약(.etx)이 연한 회색 상자(#f5f6f8)가 아님')
     _exms = list(re.finditer(r'#v-everytime \.etx\{([^}]*)\}', _css))

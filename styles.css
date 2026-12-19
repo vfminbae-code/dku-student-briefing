@@ -612,22 +612,29 @@ aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .jd-bad{background:#fdf0ef;color:#b42a20;border-color:#f1bdb8}
 .s .jd{font-size:var(--fs-badge);padding:1px 7px;margin-inline-end:3px}
 .jr{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:var(--fs-sub);line-height:1.55;color:var(--ink)}
-/* 2026-12-18 밤: 규정 확인 4항목(근거·소관·권장 대응·시급도) — 카드 상세(모달)와 특별 보고 심층 분석의 판정 아래에만 표시하고 접힌 카드에는 두지 않습니다. 권장 대응·시급도는 '검토 의견' 라벨로 구분합니다 */
-.rjw{margin:8px 0 2px}
-.rj{margin:0;padding:7px 11px 8px;border:1px solid var(--line);border-radius:4px;background:#fafbfc}
+/* 2026-12-19: 규정 확인 4항목(근거·소관·권장 대응·시급도) — 카드 상세(모달)와 특별 보고 심층 분석의 판정 아래에만 표시하고 접힌 카드에는 두지 않습니다.
+   위 칸(근거·소관, #fafbfc)과 아래 칸(권장 대응·시급도, #fff)을 점선 구분선으로 나누고, 점선 한가운데 '검토 의견' 라벨을 얹습니다. 노란 딱지와 상자 밑 각주는 없앴습니다. */
+.rjw{margin:8px 0 2px;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
+.rj{margin:0;padding:7px 11px 8px;border:0;border-radius:0;background:transparent}
+.rj-t{padding-bottom:10px;background:#fafbfc}
+.rj-div{position:relative;height:0;border-top:1px dashed #dfe2e8}
+.rj-h{position:absolute;left:50%;top:0;translate:-50% -50%;display:inline-block;font-style:normal;font-size:var(--fs-badge);font-weight:600;line-height:1.55;color:#6a7180;background:#fff;border:1px solid #dfe2e8;border-radius:10px;padding:1px 10px;white-space:nowrap}
+.rjw .rj-s{margin:16px 0 8px;padding:0 11px;text-align:center;font-size:var(--fs-badge);line-height:1.55;color:#8a909c}
+.rj-o{padding:0 11px 8px;background:#fff}
 .rj>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:3px 0;border:0}
 .rj dt{font-size:var(--fs-meta);font-weight:700;color:var(--mute);line-height:1.55;letter-spacing:-.01em}
-.rj dt .rv{display:inline-block;margin-inline-start:4px;font-style:normal;font-size:var(--fs-badge);font-weight:600;color:#6b4a00;background:#fff4c7;border:1px solid #e3c35a;border-radius:3px;padding:1px 7px;line-height:1.55;vertical-align:1px;white-space:nowrap}
 .rj dd{margin:0;font-size:var(--fs-body);line-height:1.55;font-weight:400;word-break:keep-all}
 .rj .urg{display:inline-block;font-weight:700;font-size:var(--fs-badge);padding:1px 7px;border-radius:4px;border:1px solid #d5dbe6;background:#fff;color:var(--ink)}
 .rj .urg.u0{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
 .rj .urg.u1{background:#fff4c7;color:#6b4a00;border-color:#e3c35a}
 .rj .urg.u2{background:#f3f4f6;color:#525968;border-color:#dfe2e8}
-.rjn{margin:4px 0 0!important;font-size:var(--fs-sub)!important;line-height:1.55!important;color:var(--mute)}
 @media(max-width:699px){.rj>div{grid-template-columns:86px minmax(0,1fr);gap:8px}
 .rj dd{font-size:var(--fs-body)}
 .rj dt{font-size:var(--fs-meta)}
 .rj{padding:7px 9px 8px}
+.rj-t{padding-bottom:10px}
+.rjw .rj-s{padding:0 9px}
+.rj-o{padding:0 9px 8px}
 .dd .rjw{order:3}}
 /* 2026-12-18 밤 9차: 규정 확인 필터 버튼을 '모든 기구'·'전체 기간' 선택 칸 옆(.g)에 같은 높이로 두고, 켜면 ✓·✕ 표시와 함께 목록 맨 위로 부드럽게 이동해 잠깐 강조합니다 */
 .g>select{flex:none}

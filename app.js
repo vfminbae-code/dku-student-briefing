@@ -368,11 +368,13 @@ const jd=s=>{const[k,x]=jdParts(s);return jdFill(E(x),k)};
 const hl=(s,T)=>{const[k,x]=jdParts(s);if(!T.length)return jdFill(E(x),k);const r=new RegExp('('+T.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return jdFill(x.split(r).map((q,i)=>i%2?'<mark>'+E(q)+'</mark>':E(q)).join(''),k)};
 const JDSPLIT=s=>{const x=String(s??''),i=x.search(/\[(이상 없음|확인 필요|기한 초과 의심)\]/);return i<0?[x,'']:[x.slice(0,i).trim(),x.slice(i).trim()]};
 const RJ_UC={'즉시':'u0','이번 주 확인':'u1','지켜보기':'u2'};
-/* 규정 확인 4항목(근거·소관·권장 대응·시급도): 카드 상세(모달)와 특별 보고 심층 분석 판정 아래에 순서대로 표시. 권장 대응·시급도는 검토 의견. */
+/* 규정 확인 4항목(근거·소관·권장 대응·시급도): 카드 상세(모달)와 특별 보고 심층 분석 판정 아래에 순서대로 표시. 위 칸(근거·소관)과 아래 칸(권장 대응·시급도)을 점선 구분선으로 나누고, 점선 한가운데 '검토 의견' 라벨을 얹습니다(2026-12-19 개편). */
 const rjHtml=d=>{if(!d||typeof d!=='object'||!d.basis)return '';
  const urs=d.urgency_reason?` — ${E(d.urgency_reason)}`:'';
- const rows=[['근거',E(d.basis),0],['소관',E(d.owner),0],['권장 대응',E(d.response),1],['시급도',`<span class="urg ${RJ_UC[d.urgency]||''}">${E(d.urgency)}</span>${urs}`,1]];
- return `<div class="rjw"><dl class="rj" aria-label="규정 확인 근거·소관·권장 대응·시급도">`+rows.map(([k,v,rv])=>`<div><dt>${k}${rv?'<span class="rv">검토 의견</span>':''}</dt><dd>${v}</dd></div>`).join('')+`</dl><p class="rjn">권장 대응과 시급도는 검토 의견이며, 확인 결과에 따라 달라질 수 있습니다.</p></div>`};
+ const rjrow=([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+ const rjtop=[['근거',E(d.basis)],['소관',E(d.owner)]].map(rjrow).join('');
+ const rjbot=[['권장 대응',E(d.response)],['시급도',`<span class="urg ${RJ_UC[d.urgency]||''}">${E(d.urgency)}</span>${urs}`]].map(rjrow).join('');
+ return `<div class="rjw" role="group" aria-label="규정 확인 근거·소관·검토 의견"><dl class="rj rj-t">${rjtop}</dl><div class="rj-div"><span class="rj-h">검토 의견</span></div><p class="rj-s">확인 결과에 따라 달라질 수 있음</p><dl class="rj rj-o">${rjbot}</dl></div>`};
 const RULE_NEED_RE=/\[(확인 필요|기한 초과 의심)\]/;
 /* 게시물에 붙은 규정 확인 라벨('확인 필요' 또는 '기한 초과 의심'): '회칙 준수' 사실표 판정을 먼저 보고, 없으면 요약 끝 판정을 봅니다. */
 const postRuleLabel=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');const m=RULE_NEED_RE.exec(f?String(f[1]||''):'');if(m)return m[1];const m2=RULE_NEED_RE.exec(String(p.sum||''));return m2?m2[1]:''};
