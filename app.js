@@ -246,17 +246,7 @@ window.goatcounter={endpoint:'https://dku-briefing.goatcounter.com/count',no_onl
 		})
 	}
 
-	// Make it easy to skip your own views.
-	if (location.hash === '#toggle-goatcounter') {
-		if (localStorage.getItem('skipgc') === 't') {
-			localStorage.removeItem('skipgc', 't')
-			alert('GoatCounter tracking is now ENABLED in this browser.')
-		}
-		else {
-			localStorage.setItem('skipgc', 't')
-			alert('GoatCounter tracking is now DISABLED in this browser until ' + location + ' is loaded again.')
-		}
-	}
+	// #nocount(집계 제외)·#count(다시 집계)는 이 페이지의 GC 모듈에서 처리합니다(알림 대화상자 없음).
 
 	if (!goatcounter.no_onload)
 		on_load(function() {
