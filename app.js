@@ -82,51 +82,77 @@ const RULE_NEED_RE=/\[(확인 필요|기한 초과 의심)\]/;
 /* 게시물에 붙은 규정 확인 라벨('확인 필요' 또는 '기한 초과 의심'): '회칙 준수' 사실표 판정을 먼저 보고, 없으면 요약 끝 판정을 봅니다. */
 const postRuleLabel=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');const m=RULE_NEED_RE.exec(f?String(f[1]||''):'');if(m)return m[1];const m2=RULE_NEED_RE.exec(String(p.sum||''));return m2?m2[1]:''};
 const ruleNeed=p=>!!postRuleLabel(p);
-const ev=()=>P.flatMap(p=>(p.ev||[]).map(e=>({...e,p})));
-/* ── 메뉴별 신규 개수 배지·카드 신규 표시 (2026-12-18) ──
+const ev=()=>P.flatMap(p=>(p.ev||[]).map((e,i)=>({...e,p,_i:e.id!=null?String(e.id):String(i)})));
+/* ── 메뉴별 신규 개수 배지·카드 신규 표시 (2026-12-18 · 2026-12-19 키 기준 재설계) ──
    localStorage 'dku.seen.v1'에 마지막으로 본 항목 기준을 저장합니다.
-   - 키가 없는 첫 방문자는 지금 자료를 모두 본 것으로 기준을 저장해 배지 0·신규 표시 없이 시작합니다.
-   - 재방문 때 기준 이후 새 항목만 카드에 '신규' 표시(이번 화면에 머무는 동안 유지)를 붙이고, 메뉴 탭 배지는 아직 안 본 항목 수를 보여 줍니다.
+   - '신규'는 새 게시물·새 일정·새 보도·새 사안·새 관련 글·단계 상승일 때만. 점검 시각, 조회수·반응 숫자, 문구 수정은 신규가 아닙니다.
+   - 첫 방문자와 키 체계를 바꾼 첫 배포(v3 이전 기준)는 지금 올라와 있는 모든 항목을 본 것으로 다시 잡아 배지가 한꺼번에 뜨지 않게 합니다.
+   - 항목 키: 자치 소식=게시물 id, 일정=게시물 id+일정 순번(같은 키의 날짜 변경은 '일정 변경'), 특별 보고=사안 key·last 날짜·단계 상승, 언론 보도=정규화한 기사·영상 URL, 업무 참고=사안 key(새 관련 글 시각 또는 단계 상승만).
    - 카드가 화면에 절반 이상 1초 넘게 보이거나(IntersectionObserver threshold 0.5 + 1000ms), 카드를 눌러 상세·원문·심층 분석을 열면 '봤음'으로 기록해 탭 배지가 바로 줄어듭니다.
    - 기준 없는 신규 항목은 발견 시점 또는 게시 시점부터 7일이 지나면 자동으로 뺍니다. 값은 이 기기의 localStorage에만 저장됩니다. */
-const SEENK='dku.seen.v1',NEWB='<span class="newb">신규</span>',EXPIRE_MS=7*24*3600*1000,SEEN_MS=1000;
+const SEENK='dku.seen.v1',NEWB='<span class="newb">신규</span>',CHGB='<span class="newb chgb">일정 변경</span>',EXPIRE_MS=7*24*3600*1000,SEEN_MS=1000;
 let SEEN_OK=true,SEEN=null;
-const NEW={feed:new Set(),schedule:new Set(),special:new Set(),press:new Set(),etNew:new Set()};
+const NEW={feed:new Set(),schedule:new Set(),schedChg:new Set(),special:new Set(),press:new Set(),etNew:new Set()};
 const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
-const evKey=e=>[e.p.id,e.s,e.e,e.t].join('|');
+/* 일정 키: 제목이 아니라 게시물 id + 일정 순번(일정 자체에 id가 있으면 그 id). 같은 키의 날짜(s/e) 변경은 '일정 변경'으로 구분합니다. */
+const evKey=e=>[e.p.id,e._i].join('#');
+const evSig=e=>String(e.s||'')+'~'+String(e.e||'');
 const spKey=t=>String(t.key||t.short||t.title);
-/* '추가 동향' 사안은 변경 버전(마지막 소식·변동 문구)이 바뀔 때 새 항목으로 봅니다. 모든 사안에 같은 값으로 찍히는 status_asof만으로는 새 항목으로 보지 않습니다. */
-const spVer=t=>[t.last||'',t.change_detail||''].join('~');
-const spVNew=t=>t.status_change==='추가 동향'&&!t.closed&&(!SEEN||((SEEN.spv||{})[spKey(t)]!==spVer(t)));
-const prKey=x=>{const l=(x.links||[]).find(l=>l&&l.url);return [x.title,x.date,l?l.url:''].join('|')};
-const etTitles=()=>((M.everytime&&Array.isArray(M.everytime.topics))?M.everytime.topics:[]).filter(Boolean).map(t=>String(t.title||t.judgment||etSitPlain(t)||'')).filter(Boolean);
-const NBK={feed:id=>'f:'+id,schedule:k=>'e:'+k,special:k=>'s:'+k,press:k=>'p:'+k,everytime:t=>'t:'+t};
-const isNewEt=t=>NEW.etNew.has(String(t.title||t.judgment||etSitPlain(t)||''));
+/* 특별 보고 버전: 마지막 관련 게시물·보도 날짜(last)만. change_detail·조회수·문구 수정은 신규가 아닙니다. 단계(참고→주요→긴급) 상승도 신규로 봅니다. */
+const SPLV={'참고':0,'주요':1,'긴급':2};
+const spLvRank=t=>Object.prototype.hasOwnProperty.call(SPLV,String((t&&t.level)||''))?SPLV[String(t.level)]:0;
+const spVer=t=>String(t.last||'');
+const spVNew=t=>{const k=spKey(t);if(!SEEN||!has(SEEN.sp,k)||t.closed)return false;if(has(SEEN.spv,k)&&String(SEEN.spv[k]||'')!==spVer(t))return true;const prev=has(SEEN.spl,k)?SEEN.spl[k]:spLvRank(t);return spLvRank(t)>prev};
+/* 언론 보도 키: 제목이 아니라 기사·영상 URL(정규화·정렬한 조합). */
+const prNormUrl=u=>{const s=String(u||'').trim();try{const x=new URL(s),h=x.hostname.toLowerCase().replace(/^www\./,''),p=x.pathname.replace(/\/+$/,''),q=[];x.searchParams.forEach((v,k)=>{if(!/^(utm_|fbclid$|gclid$|igshid$)/i.test(k))q.push([k,v])});q.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);return h+p+(q.length?'?'+q.map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&'):'')}catch{return s.replace(/[?#].*$/,'').replace(/\/+$/,'')}};
+const prKey=x=>{const us=(x.links||[]).map(l=>l&&l.url).filter(Boolean).map(prNormUrl).filter(Boolean).sort();return us.length?us.join(' '):'nourl|'+String(x.date||'')};
+const etTopics=()=>((M.everytime&&Array.isArray(M.everytime.topics))?M.everytime.topics:[]).filter(Boolean);
+/* 업무 참고: 자료 안에 넣은 사안별 고정 key로 비교합니다(제목 아님). */
+const etKey=t=>String((t&&(t.key||t.title||t.judgment))||'');
+const ETLV={'평시':0,'관심':1,'주의':2,'경계':3,'긴급':4};
+const etLvRank=v=>Object.prototype.hasOwnProperty.call(ETLV,String(v||''))?ETLV[String(v||'')]:0;
+const etTopicLv=t=>etLvRank(t&&t.level?t.level:(M.everytime&&M.everytime.mode));
+const etSeenOf=t=>{const k=etKey(t);return (SEEN&&SEEN.et&&SEEN.et.t&&typeof SEEN.et.t==='object'&&has(SEEN.et.t,k))?SEEN.et.t[k]:null};
+function etMarkSeen(t,now){if(!SEEN)return;if(!SEEN.et||typeof SEEN.et!=='object')SEEN.et={s:'',t:{}};if(!SEEN.et.t||typeof SEEN.et.t!=='object'||Array.isArray(SEEN.et.t))SEEN.et.t={};SEEN.et.t[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t),t:now}}
+/* 같은 사안: 새 관련 글(관련 글 최신 시각이 본 시점보다 뒤)이거나 단계(level)가 올라간 경우만 신규. 점검 시각·숫자·문구 변경은 신규 아님. */
+const etTopicNew=t=>{const st=etSeenOf(t);if(!st||typeof st!=='object')return true;const lv=etTopicLv(t);if(etLatestMs(t)>(st.p!=null?+st.p:0))return true;const sl=(st.l!=null&&st.l!=='')?+st.l:-1;if(lv>sl)return true;return false};
+const NBK={feed:id=>'f:'+id,schedule:k=>'e:'+k,special:k=>'s:'+k,press:k=>'p:'+k,everytime:k=>'t:'+k};
+const isNewEt=t=>NEW.etNew.has(etKey(t));
 const parseKst=v=>{const s=String(v||'');if(!s)return NaN;if(/^\d{4}-\d{2}-\d{2}$/.test(s))return new Date(s+'T00:00:00+09:00').getTime();const m=/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(s);return m?new Date(m[1]+'T'+m[2]+':'+m[3]+':00+09:00').getTime():NaN};
 const oldContent=v=>{const t=parseKst(v);return !isNaN(t)&&Date.now()-t>EXPIRE_MS};
 const nwOld=nid=>{const t=SEEN&&SEEN.nw&&has(SEEN.nw,nid)?SEEN.nw[nid]:0;return !!t&&Date.now()-t>EXPIRE_MS};
 function baselineSeen(){
- const now=Date.now(),o={v:2,feed:{},ev:{},sp:{},spv:{},pr:{},et:{s:String(M.updated_et||''),t:null},nw:{}};
+ const now=Date.now(),o={v:3,feed:{},ev:{},sp:{},spv:{},spl:{},pr:{},et:{s:String(M.updated_et||''),t:{}},nw:{}};
  P.forEach(p=>o.feed[p.id]=now);
- ev().forEach(e=>o.ev[evKey(e)]=now);
- T_.forEach(t=>{const k=spKey(t);o.sp[k]=now;if(t.status_change==='추가 동향'&&!t.closed)o.spv[k]=spVer(t)});
+ ev().forEach(e=>{o.ev[evKey(e)]={t:now,d:evSig(e)}});
+ T_.forEach(t=>{const k=spKey(t);o.sp[k]=now;o.spv[k]=spVer(t);o.spl[k]=spLvRank(t)});
  prItems().forEach(x=>o.pr[prKey(x)]=now);
- if(M.everytime){const o2={};etTitles().forEach(x=>o2[x]=now);o.et.t=o2}
+ if(M.everytime){const o2={};etTopics().forEach(t=>{o2[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t)}});o.et.t=o2}
  return o;
 }
-function validSeen(s){return !!(s&&typeof s==='object'&&s.v===2&&s.feed&&s.ev&&s.sp&&s.spv&&s.pr&&s.et&&typeof s.et==='object'&&s.nw)}
+function validSeen(s){return !!(s&&typeof s==='object'&&s.v===3&&s.feed&&s.ev&&s.sp&&s.spv&&s.spl&&s.pr&&s.et&&typeof s.et==='object'&&s.et.t&&typeof s.et.t==='object'&&s.nw)}
 function lsSeenSet(v){try{localStorage.setItem(SEENK,JSON.stringify(v));return true}catch{return false}}
-/* 업무 참고는 잠금을 풀어 바로읽은 자료가 있을 때만 기준을 맞춥니다. 잠긴 동안에는 신규 여부를 계산하지 않습니다. */
+/* 키 체계를 바꾼 첫 배포 마이그레이션: 기존 기준(v2 이전)을 이어 쓰지 않고 지금 올라와 있는 모든 항목을 '본 것'으로 다시 잡습니다. */
+function migrateSeen(){return baselineSeen()}
+/* 업무 참고는 잠금을 풀어 자료가 있을 때만 기준을 맞춥니다. 점검 시각(updated_et)이 바뀌어도 본 기록(et.t)은 지우지 않습니다. */
 function etNormalize(){
  if(!SEEN||!M.everytime)return false;
  const cur=String(M.updated_et||M.everytime.updated||'');
  if(!SEEN.et||typeof SEEN.et!=='object'){SEEN.et={s:cur,t:{}};return true}
- if(String(SEEN.et.s||'')!==cur){SEEN.et={s:cur,t:{}};return true}
- if(!SEEN.et.t||typeof SEEN.et.t!=='object'){const o={},now=Date.now();etTitles().forEach(x=>o[x]=now);SEEN.et.t=o;return true}
- return false;
+ let changed=false;
+ if(String(SEEN.et.s||'')!==cur){SEEN.et.s=cur;changed=true}
+ if(!SEEN.et.t||typeof SEEN.et.t!=='object'||Array.isArray(SEEN.et.t)){SEEN.et.t={};changed=true}
+ const tv=Object.values(SEEN.et.t);
+ if(tv.some(v=>typeof v!=='object'||v===null)){
+  const o={};etTopics().forEach(t=>{o[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t)}});SEEN.et.t=o;return true
+ }
+ if(!Object.keys(SEEN.et.t).length){
+  const T=etTopics();if(T.some(t=>etKey(t))){const o={};T.forEach(t=>{o[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t)}});SEEN.et.t=o;return true}
+ }
+ return changed;
 }
 function collect(stamp){
- const R={feed:new Set(),schedule:new Set(),special:new Set(),press:new Set(),everytime:new Set()};
+ const R={feed:new Set(),schedule:new Set(),schedChg:new Set(),special:new Set(),press:new Set(),everytime:new Set()};
  if(!SEEN_OK||!SEEN)return R;
  const now=Date.now();if(stamp&&!SEEN.nw)SEEN.nw={};const nw=SEEN.nw||{};
  const add=(tab,table,id,content)=>{
@@ -137,22 +163,43 @@ function collect(stamp){
   R[tab].add(id);
  };
  P.forEach(p=>{if(!has(SEEN.feed,p.id))add('feed',SEEN.feed,p.id,p.at)});
- ev().forEach(e=>{const k=evKey(e);if(!has(SEEN.ev,k))add('schedule',SEEN.ev,k,e.p.at)});
- T_.forEach(t=>{const k=spKey(t);if(has(SEEN.sp,k)&&!spVNew(t))return;const nid=NBK.special(k),ct=t.status_asof||t.last||t.first;
-  if(nwOld(nid)||oldContent(ct)){if(stamp){if(!has(SEEN.sp,k))SEEN.sp[k]=now;if(t.status_change==='추가 동향'&&!t.closed)SEEN.spv[k]=spVer(t);delete nw[nid]}return}
+ ev().forEach(e=>{
+  const k=evKey(e),nid=NBK.schedule(k),sig=evSig(e);
+  if(!has(SEEN.ev,k)){
+   if(e.p.at!=null&&oldContent(e.p.at)){if(stamp){SEEN.ev[k]={t:now,d:sig};delete nw[nid]}return}
+   if(nwOld(nid)){if(stamp){SEEN.ev[k]={t:now,d:sig};delete nw[nid]}return}
+   if(stamp&&!has(nw,nid))nw[nid]=now;
+   R.schedule.add(k);return;
+  }
+  const s0=SEEN.ev[k];
+  if(!s0||typeof s0!=='object'){if(stamp)SEEN.ev[k]={t:now,d:sig};return}
+  if(String(s0.d||'')!==sig){
+   if(nwOld(nid)){if(stamp){SEEN.ev[k]={t:now,d:sig};delete nw[nid]}return}
+   if(stamp&&!has(nw,nid))nw[nid]=now;
+   R.schedChg.add(k);
+  }
+ });
+ T_.forEach(t=>{const k=spKey(t),isNewTopic=!has(SEEN.sp,k),upd=spVNew(t);if(!isNewTopic&&!upd)return;const nid=NBK.special(k),ct=t.status_asof||t.last||t.first;
+  if(nwOld(nid)||oldContent(ct)){if(stamp){if(isNewTopic)SEEN.sp[k]=now;if(!t.closed){SEEN.spv[k]=spVer(t);SEEN.spl[k]=spLvRank(t)}delete nw[nid]}return}
   if(stamp&&!has(nw,nid))nw[nid]=now;R.special.add(k)});
  prItems().forEach(x=>{const k=prKey(x);if(!has(SEEN.pr,k))add('press',SEEN.pr,k,x.date)});
- if(M.everytime&&SEEN.et&&SEEN.et.t&&typeof SEEN.et.t==='object')etTitles().forEach(title=>{if(!has(SEEN.et.t,title))add('everytime',SEEN.et.t,title,String(M.updated_et||(M.everytime&&M.everytime.updated)||''))});
+ if(M.everytime&&SEEN.et&&SEEN.et.t&&typeof SEEN.et.t==='object')etTopics().forEach(t=>{
+  if(!etTopicNew(t))return;
+  const k=etKey(t),nid=NBK.everytime(k),ct=String(M.updated_et||(M.everytime&&M.everytime.updated)||'');
+  if(nwOld(nid)||oldContent(ct)){if(stamp){etMarkSeen(t,now);delete nw[nid]}return}
+  if(stamp&&!has(nw,nid))nw[nid]=now;
+  R.everytime.add(k);
+ });
  return R;
 }
 function initSeen(){
  let raw=null;try{raw=localStorage.getItem(SEENK)}catch{SEEN_OK=false;return}
  let s=null;try{s=raw==null?null:JSON.parse(raw)}catch{}
- if(!validSeen(s)){SEEN=baselineSeen();SEEN_OK=lsSeenSet(SEEN);return}  /* 첫 방문: 지금 올라와 있는 글을 모두 본 것으로 기준 저장 */
+ if(!validSeen(s)){SEEN=(s&&typeof s==='object')?migrateSeen(s):baselineSeen();SEEN_OK=lsSeenSet(SEEN);return}  /* 첫 방문·키 체계 변경 첫 배포: 지금 올라와 있는 항목을 모두 본 것으로 기준 저장 */
  SEEN=s;
  if(M.everytime)etNormalize();
  const R=collect(true);
- NEW.feed=R.feed;NEW.schedule=R.schedule;NEW.special=R.special;NEW.press=R.press;NEW.etNew=R.everytime;
+ NEW.feed=R.feed;NEW.schedule=R.schedule;NEW.schedChg=R.schedChg;NEW.special=R.special;NEW.press=R.press;NEW.etNew=R.everytime;
  lsSeenSet(SEEN);
 }
 function etUnlocked(){   /* 잠금 해제 직후: 기준을 맞추고 새 주제를 이번 화면의 '신규'로 표시 */
@@ -181,10 +228,10 @@ function markSeenNid(nid){
  if(!SEEN_OK||!SEEN||!nid)return;
  const i=nid.indexOf(':');if(i<0)return;const kind=nid.slice(0,i),id=nid.slice(i+1),now=Date.now();
  if(kind=='f'){if(has(SEEN.feed,id))return;SEEN.feed[id]=now}
- else if(kind=='e'){if(has(SEEN.ev,id))return;SEEN.ev[id]=now}
- else if(kind=='s'){const t=T_.find(t=>spKey(t)===id);if(!t)return;if(has(SEEN.sp,id)&&(t.status_change!=='추가 동향'||t.closed||(SEEN.spv||{})[id]===spVer(t)))return;SEEN.sp[id]=now;if(t.status_change==='추가 동향'&&!t.closed)SEEN.spv[id]=spVer(t)}
+ else if(kind=='e'){const e=ev().find(x=>evKey(x)===id);if(!e)return;const s0=has(SEEN.ev,id)?SEEN.ev[id]:null,sig=evSig(e);if(s0&&typeof s0==='object'&&String(s0.d||'')===sig)return;SEEN.ev[id]={t:now,d:sig}}
+ else if(kind=='s'){const t=T_.find(t=>spKey(t)===id);if(!t)return;const un=!has(SEEN.sp,id)||spVNew(t);if(!un)return;SEEN.sp[id]=now;if(!t.closed){SEEN.spv[id]=spVer(t);SEEN.spl[id]=spLvRank(t)}}
  else if(kind=='p'){if(has(SEEN.pr,id))return;SEEN.pr[id]=now}
- else if(kind=='t'){if(!M.everytime||!SEEN.et)return;if(!SEEN.et.t||typeof SEEN.et.t!=='object')SEEN.et.t={};if(has(SEEN.et.t,id))return;SEEN.et.t[id]=now}
+ else if(kind=='t'){if(!M.everytime||!SEEN.et)return;const t=etTopics().find(x=>etKey(x)===id);if(!t||!etTopicNew(t))return;etMarkSeen(t,now)}
  else return;
  delete SEEN.nw[nid];lsSeenSet(SEEN);paintBadges();
 }
@@ -192,10 +239,13 @@ function markAllSeen(tab){
  if(!SEEN_OK||!SEEN)return;
  const R=collect(false),now=Date.now();let n=0;
  if(tab=='feed')R.feed.forEach(id=>{if(!has(SEEN.feed,id)){SEEN.feed[id]=now;n++}delete SEEN.nw[NBK.feed(id)]});
- else if(tab=='schedule')R.schedule.forEach(k=>{if(!has(SEEN.ev,k)){SEEN.ev[k]=now;n++}delete SEEN.nw[NBK.schedule(k)]});
- else if(tab=='special')R.special.forEach(k=>{const t=T_.find(t=>spKey(t)===k);if(!has(SEEN.sp,k)){SEEN.sp[k]=now;n++}if(t&&t.status_change==='추가 동향'&&!t.closed)SEEN.spv[k]=spVer(t);delete SEEN.nw[NBK.special(k)]});
+ else if(tab=='schedule'){
+  R.schedule.forEach(k=>{const e=ev().find(x=>evKey(x)===k);if(!has(SEEN.ev,k)){SEEN.ev[k]={t:now,d:e?evSig(e):''};n++}delete SEEN.nw[NBK.schedule(k)]});
+  R.schedChg.forEach(k=>{const e=ev().find(x=>evKey(x)===k);if(e){const s0=SEEN.ev[k];SEEN.ev[k]={t:(s0&&typeof s0==='object'&&s0.t)||now,d:evSig(e)}}delete SEEN.nw[NBK.schedule(k)]});
+ }
+ else if(tab=='special')R.special.forEach(k=>{const t=T_.find(t=>spKey(t)===k);if(!has(SEEN.sp,k)){SEEN.sp[k]=now;n++}if(t&&!t.closed){SEEN.spv[k]=spVer(t);SEEN.spl[k]=spLvRank(t)}delete SEEN.nw[NBK.special(k)]});
  else if(tab=='press')R.press.forEach(k=>{if(!has(SEEN.pr,k)){SEEN.pr[k]=now;n++}delete SEEN.nw[NBK.press(k)]});
- else if(tab=='everytime'&&M.everytime&&SEEN.et){if(!SEEN.et.t||typeof SEEN.et.t!=='object')SEEN.et.t={};R.everytime.forEach(title=>{if(!has(SEEN.et.t,title)){SEEN.et.t[title]=now;n++}delete SEEN.nw[NBK.everytime(title)]})}
+ else if(tab=='everytime'&&M.everytime&&SEEN.et){if(!SEEN.et.t||typeof SEEN.et.t!=='object')SEEN.et.t={};R.everytime.forEach(k=>{const t=etTopics().find(x=>etKey(x)===k);if(!t||!etTopicNew(t))return;etMarkSeen(t,now);n++;delete SEEN.nw[NBK.everytime(k)]})}
  else return;
  if(!n)return;
  lsSeenSet(SEEN);paintBadges();
@@ -262,7 +312,7 @@ function feed(){
 }
 const spJ=p=>{const L=spOf(p);return L.length?`<a class="spj" href="#${spAnchor(L[0])}">특별 보고 보기</a>`:''};
 const evTitle=e=>e.end?e.t+' 종료':e.t;
-const row=(e,a='')=>`<button class="e" data-id="${E(e.p.id)}"${NEW.schedule.has(evKey(e))?` data-nid="${E(NBK.schedule(evKey(e)))}"`:''}>${NEW.schedule.has(evKey(e))?NEWB:''}<b>${E(evTitle(e))}</b><span>${E([a,e.e>e.s&&!a&&!e.end?fd(e.e)+'까지':'',e.time,org(e.p)].filter(Boolean).join(' · '))}</span></button>`;
+const row=(e,a='')=>{const k=evKey(e),isN=NEW.schedule.has(k),isC=!isN&&NEW.schedChg.has(k),tag=isN?NEWB:isC?CHGB:'';return `<button class="e" data-id="${E(e.p.id)}"${isN||isC?` data-nid="${E(NBK.schedule(k))}"`:''}>${tag}<b>${E(evTitle(e))}</b><span>${E([a,e.e>e.s&&!a&&!e.end?fd(e.e)+'까지':'',e.time,org(e.p)].filter(Boolean).join(' · '))}</span></button>`};
 const on=k=>ev().filter(e=>e.s==k||(e.e==k&&e.s<k)).map(e=>(e.e==k&&e.s<k)?{...e,end:true}:e).sort((a,b)=>((a.end?1:0)-(b.end?1:0))||((a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:0));
 function week(){const t=today();day=day||t;$('#ds').innerHTML=[0,1,2,3,4,5,6].map(n=>{const k=add(t,n),d=dt(k);return `<button data-d="${k}" class="${on(k).length?'y':''}" aria-pressed="${k==day}" aria-label="${fd(k)} 일정 ${on(k).length}건">${n?W[d.getDay()]:'오늘'}<i>${d.getDate()}</i></button>`}).join('');
  const L=on(day),cap=3,S=deOpen?L:L.slice(0,cap);
@@ -573,7 +623,6 @@ addEventListener('resize',()=>{const v=$('#v-everytime');if(v&&!v.hidden)etFitCu
 const etPost=(p,withTime)=>`<li><span class="et-l">${withTime&&p.t?`<span class="et-tm">${E(p.t)}</span>`:''}<span class="et-ttl">${E(p.title)}</span></span><span class="et-num">공감 ${+p.likes||0} · 댓글 ${+p.comments||0}</span></li>`;
 const etRich=s=>E(s).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
 const etSitPlain=t=>Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text).map(x=>x.label+': '+x.text).join(' / '):String(t.situation||'');
-const etKey=t=>String(t.title||t.judgment||etSitPlain(t)||'');
 const etHiLv=lv=>lv==='긴급'||lv==='경계'||lv==='주의';
 const etPostMs=(p,t)=>{const ts=String((p&&p.t)||'').trim(),f=String((t&&t.from)||''),to=String((t&&t.to)||''),base=(to||f||'2026-12-19').slice(0,10),y=+base.slice(0,4);let m;
  if(m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(ts))return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])).getTime();

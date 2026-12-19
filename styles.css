@@ -656,6 +656,7 @@ nav button .nb.on{display:block}
 .p .newb{margin-inline-end:4px;vertical-align:middle}
 .e .newb{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:var(--fs-badge);line-height:1.55;color:#fff;margin-inline-end:6px;vertical-align:1px}
 .prc .k .newb,.tp .k .newb,.evs .k .newb,.spc .k .newb{margin-inline-end:2px}
+.newb.chgb{background:#5b6472}
 @media(max-width:430px){nav button .nb{min-width:16px;height:16px;font-size:10px;line-height:16px;padding:0 3.5px;top:0;right:0}}
 /* 메뉴 상단 '모두 읽음' 버튼(안 본 신규 항목이 있을 때만 보임) */
 .arw{display:flex;justify-content:flex-end;margin:0 0 8px}

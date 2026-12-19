@@ -24,6 +24,7 @@
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
+- 2026-12-19 신규 배지 키 기준: 업무 참고 사안마다 고정 key(영문 소문자·숫자·하이픈 슬러그, 중복 금지)를 확인하고, 실제 app.js를 Playwright로 구동해 새 id·새 URL·새 key·새 관련 글·단계 상승 없이 ① 점검 시각만 변경 ② 조회수·숫자·문구(change_detail)만 변경 ③ 제목 표현만 수정 했을 때 신규 배지가 1건이라도 뜨면 exit 1로 실패한다(양성 대조: 새 게시물·새 일정·새 보도 URL·특별 보고 last/단계 상승·업무 참고 새 관련 글/단계 상승/새 key·일정 날짜 변경).
 """
 import json, os, re, sys, datetime
 import base64 as _b64
@@ -2791,9 +2792,17 @@ def check_everytime(et):
                 nn = et_norm(ti)
                 if len(nn) >= 4 and nn in nl:
                     errs.append(f'everytime: {where}에 게시글 제목 "{ti}" 포함 — 제목은 사안 카드(주요 게시글)에만 둘 것')
+    _seen_topic_keys = []
     for i, t in enumerate(T):
         w = f'everytime 사안 {i + 1} ({str(t.get("tag") or "")})'
         lv = str(t.get('level') or '').strip()
+        _tk = t.get('key')
+        if not isinstance(_tk, str) or not re.match(r'^[a-z0-9][a-z0-9-]{1,47}$', _tk):
+            errs.append(f'{w}: 사안 고정 키(key: 영문 소문자·숫자·하이픈 슬러그) 없음/형식 오류 — 신규 배지 비교에 쓰는 고정 key')
+        elif _tk in _seen_topic_keys:
+            errs.append(f'{w}: 사안 고정 키(key) "{_tk}" 중복 — 사안마다 다른 key')
+        else:
+            _seen_topic_keys.append(_tk)
         if lv not in ('긴급', '경계', '주의', '관심', '평시', '참고', '주목'):
             errs.append(f'{w}: 모니터링 단계(level) 없음/오류 — 주의·관심·평시 등')
         ttl = str(t.get('title') or '').strip()
@@ -3108,6 +3117,323 @@ else:
     for _bad in _LEAK['old']:
         if _bad in _etraw:
             out.append(f'everytime: "{_bad}" 표현이 남아 있음 — 학과명은 "전자전기공학과"로 통일하고 근거 없는 표현은 정리할 것')
+
+
+# ── 신규 배지 키 기준 자동 검증 (2026-12-19) ─────────────────────────────────
+# 실제 app.js를 Playwright로 구동해, 지금 data.js(+업무 참고 평문)를 '이미 본' 기준으로 두고
+# 새 id·새 URL·새 key·새 관련 글·단계 상승 없는 세 가지 변경(점검 시각·조회수/문구·제목 표현) 뒤에
+# 신규 배지가 1건이라도 뜨면 실패한다. 양성 대조로 실제 새 항목은 배지가 뜨는지도 함께 본다.
+def check_badge_redesign():
+    errs = []
+    if not isinstance(o, dict) or not isinstance(ET, dict):
+        return ['배지 자동 검증: data.js·업무 참고 자료를 읽지 못해 실행할 수 없음']
+    import copy as _copy
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'배지 자동 검증: Playwright를 불러오지 못해 실행할 수 없음 — {exc}']
+    _here = os.path.abspath(HERE)
+    _anc = []
+    _c = _here
+    while True:
+        _anc.append(_c)
+        _p = os.path.dirname(_c)
+        if _p == _c:
+            break
+        _c = _p
+    _chrome = None; _libdir = None
+    for _r in _anc:
+        _pb = os.path.join(_r, '.pw-browsers')
+        if _chrome is None and os.path.isdir(_pb):
+            for _d in sorted(os.listdir(_pb)):
+                for _rel in ('chrome-linux64/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell'):
+                    _pth = os.path.join(_pb, _d, _rel)
+                    if os.path.exists(_pth):
+                        _chrome = _pth
+                        break
+                if _chrome:
+                    break
+        _ld = os.path.join(_r, 'deps', 'root', 'usr', 'lib', 'x86_64-linux-gnu')
+        if _libdir is None and os.path.isdir(_ld):
+            _libdir = _ld
+    _env = dict(os.environ)
+    if _libdir:
+        _env['LD_LIBRARY_PATH'] = _libdir + (':' + _env['LD_LIBRARY_PATH'] if _env.get('LD_LIBRARY_PATH') else '')
+
+    import functools as _ft, http.server as _hs, socketserver as _ss, threading as _th
+
+    class _Handler(_hs.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    class _Server(_ss.TCPServer):
+        allow_reuse_address = True
+
+    try:
+        _srv = _Server(('127.0.0.1', 0), _ft.partial(_Handler, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return [f'배지 자동 검증: 로컬 검증 서버를 열지 못함 — {exc}']
+    _port = _srv.server_address[1]
+    _th.Thread(target=_srv.serve_forever, daemon=True).start()
+    _url = f'http://127.0.0.1:{_port}/index.html'
+
+    _base = _copy.deepcopy({k: v for k, v in o.items() if k != 'et_enc'})
+    _base['everytime'] = _copy.deepcopy(ET)
+
+    def _js(d):
+        return 'window.BRIEFING_DATA = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
+
+    _base_js = _js(_base)
+    _kst = datetime.timezone(datetime.timedelta(hours=9))
+    _td = datetime.datetime.now(_kst).date()
+    _today = _td.isoformat()
+    _day = lambda n: (_td + datetime.timedelta(days=n)).isoformat()
+
+    _status_js = """() => {
+      const nb = {};
+      document.querySelectorAll('nav button[data-tab]').forEach(b=>{const s=b.querySelector('.nb'); nb[b.dataset.tab]=s?s.textContent.trim():null});
+      const newb = {}; ['feed','schedule','special','press','everytime'].forEach(t=>{const v=document.getElementById('v-'+t); newb[t]=v?v.querySelectorAll('.newb:not(.chgb)').length:0});
+      const chg = document.querySelectorAll('#v-schedule .newb.chgb').length;
+      return {nb, newb, chg};
+    }"""
+
+    def _run(browser, mut):
+        ctx = browser.new_context(viewport={'width': 1280, 'height': 900})
+        pg = ctx.new_page()
+        perr = []
+        pg.on('pageerror', lambda e: perr.append(str(e)))
+        holder = {'body': _base_js}
+
+        def _route(r):
+            r.fulfill(status=200, content_type='application/javascript; charset=utf-8',
+                      body=holder['body'], headers={'Cache-Control': 'no-store'})
+
+        pg.route('**/data.js*', _route)
+        pg.route('**/assets/**', lambda r: r.abort())
+        st = {'nb': {}, 'newb': {}, 'chg': 0, 'errs': perr}
+        try:
+            pg.goto(_url + '?base=1', wait_until='domcontentloaded', timeout=20000)
+            pg.wait_for_function("document.querySelector('nav button[data-tab] .nb')!==null", timeout=15000)
+            holder['body'] = _js(mut)
+            pg.goto(_url + '?r=1', wait_until='domcontentloaded', timeout=20000)
+            pg.wait_for_function("document.querySelector('nav button[data-tab] .nb')!==null", timeout=15000)
+            pg.wait_for_timeout(150)
+            st = pg.evaluate(_status_js)
+            st['errs'] = perr
+        except Exception as exc:  # noqa: BLE001
+            st['errs'] = perr + [f'실행 오류: {exc}']
+        finally:
+            ctx.close()
+        return st
+
+    def _cnt(st, tab):
+        try:
+            return int(str(st.get('nb', {}).get(tab)).strip())
+        except Exception:  # noqa: BLE001
+            return -999
+
+    def _zero(st):
+        return (not st.get('errs')) and all(_cnt(st, t) == 0 for t in ('feed', 'schedule', 'special', 'press', 'everytime')) \
+            and all(int(v or 0) == 0 for v in st.get('newb', {}).values()) and int(st.get('chg') or 0) == 0
+
+    _old_time = str((_base.get('meta') or {}).get('updated_et') or '2026-12-19T00:00')
+    _new_time = '2026-12-31T23:55' if _old_time != '2026-12-31T23:55' else '2026-12-31T23:50'
+    _sp_topics = [t for t in (((_base.get('meta') or {}).get('special') or {}).get('topics') or []) if isinstance(t, dict)]
+
+    try:
+        with sync_playwright() as p:
+            launch_kw = {}
+            if _chrome:
+                launch_kw['executable_path'] = _chrome
+            if _env.get('LD_LIBRARY_PATH'):
+                launch_kw['env'] = _env
+            try:
+                br = p.chromium.launch(**launch_kw)
+            except Exception as exc:  # noqa: BLE001
+                return [f'배지 자동 검증: 브라우저를 실행하지 못함 — {str(exc)[:160]}']
+
+            # ① 점검 시각만 변경
+            m = _copy.deepcopy(_base)
+            m['meta']['updated_et'] = _new_time
+            m['meta']['updated'] = _new_time
+            ss = (m['meta'].get('source_status') or {}).get('everytime')
+            if isinstance(ss, dict):
+                ss['last_check'] = _new_time
+                ss['last_check_note'] = '변동 없음'
+            if isinstance(m.get('everytime'), dict):
+                for _k in ('updated', 'collected_at', 'analyzed_at'):
+                    m['everytime'][_k] = _new_time
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ①: 점검 시각만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} chg={st.get('chg')} errs={st.get('errs')}")
+
+            # ② 조회수·숫자·문구(change_detail)만 변경
+            m = _copy.deepcopy(_base)
+            for po in (m.get('posts') or []):
+                if isinstance(po, dict):
+                    po['likes'] = (po.get('likes') or 0) + 3
+                    po['comments'] = (po.get('comments') or 0) + 1
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if isinstance(t, dict):
+                    t['change_detail'] = str(t.get('change_detail') or '') + ' (조회수 9,999회·재확인)'
+                    t['status_asof'] = _today + 'T12:00'
+            for t in ((m.get('everytime') or {}).get('topics') or []):
+                if not isinstance(t, dict):
+                    continue
+                if 'gist' in t:
+                    t['gist'] = str(t.get('gist') or '') + ' (조회수 증가)'
+                for _k in ('picks', 'more'):
+                    for x in (t.get(_k) or []):
+                        if isinstance(x, dict):
+                            x['likes'] = (x.get('likes') or 0) + 5
+                            x['comments'] = (x.get('comments') or 0) + 2
+                mt = t.get('metrics')
+                if isinstance(mt, dict):
+                    if isinstance(mt.get('top_likes'), (int, float)) and not isinstance(mt.get('top_likes'), bool):
+                        mt['top_likes'] = mt['top_likes'] + 5
+                    if isinstance(mt.get('related'), int) and not isinstance(mt.get('related'), bool):
+                        mt['related'] = mt['related'] + 1
+                if isinstance(t.get('reaction'), str) and t.get('reaction'):
+                    t['reaction'] = '공감 101 → 106 · 댓글 20 → 22'
+                if isinstance(t.get('spread'), list):
+                    t['spread'] = [str(x) + ' (조회수 증가)' for x in t['spread']]
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ②: 조회수·숫자·문구(change_detail)만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} errs={st.get('errs')}")
+
+            # ③ 제목 표현만 수정
+            m = _copy.deepcopy(_base)
+            for po in (m.get('posts') or []):
+                if isinstance(po, dict):
+                    if isinstance(po.get('title'), str):
+                        po['title'] = po['title'] + ' (문구 정리)'
+                    for e in (po.get('ev') or []):
+                        if isinstance(e, dict) and isinstance(e.get('t'), str):
+                            e['t'] = e['t'] + ' (안내 문구)'
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if isinstance(t, dict):
+                    for _k in ('title', 'short'):
+                        if isinstance(t.get(_k), str):
+                            t[_k] = t[_k] + ' (표현 정리)'
+            for x in (((_base.get('meta') or {}).get('press') or {}).get('items') or []):
+                if not isinstance(x, dict):
+                    continue
+                if isinstance(x.get('title'), str):
+                    x['title'] = x['title'] + ' (제목 표현 수정)'
+                for l in (x.get('links') or []):
+                    if isinstance(l, dict) and isinstance(l.get('label'), str):
+                        l['label'] = l['label'] + ' 수정'
+            for t in ((m.get('everytime') or {}).get('topics') or []):
+                if not isinstance(t, dict):
+                    continue
+                if isinstance(t.get('title'), str):
+                    t['title'] = t['title'] + ' (표현 정리)'
+                if isinstance(t.get('short'), str):
+                    t['short'] = t['short'] + ' 정리'
+                for _k in ('picks', 'more'):
+                    for x in (t.get(_k) or []):
+                        if isinstance(x, dict) and isinstance(x.get('title'), str):
+                            x['title'] = x['title'] + ' (표현)'
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ③: 제목 표현만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} errs={st.get('errs')}")
+
+            # 양성 대조 1: 새 게시물 id + 새 일정 → 자치 소식 1·일정 1
+            m = _copy.deepcopy(_base)
+            posts = m.get('posts') or []
+            if posts:
+                np = _copy.deepcopy(posts[0])
+                np['id'] = 'SimCheckNewPost01'
+                np['at'] = _today + 'T12:00'
+                np['title'] = '시뮬레이션 새 게시물'
+                np['ev'] = [{'t': '시뮬레이션 새 일정', 's': _day(1), 'e': _day(1), 'time': '12:00'}]
+                posts.insert(0, np)
+                st = _run(br, m)
+                if not (_cnt(st, 'feed') == 1 and _cnt(st, 'schedule') == 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(새 게시물·새 일정): 자치 소식 {_cnt(st, 'feed')}·일정 {_cnt(st, 'schedule')} (기대 1·1) errs={st.get('errs')}")
+
+            # 양성 대조 2: 새 언론 보도 URL → 언론 보도 1
+            m = _copy.deepcopy(_base)
+            items = (((m.get('meta') or {}).get('press') or {}).get('items') or [])
+            if items:
+                px = _copy.deepcopy(items[0])
+                px['title'] = '시뮬레이션 새 보도'
+                px['date'] = _today
+                px['links'] = [{'label': '(시뮬레이션)', 'url': 'https://sim.invalid/check-new-press-1'}]
+                items.insert(0, px)
+                st = _run(br, m)
+                if not (_cnt(st, 'press') == 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(새 보도 URL): 언론 보도 {_cnt(st, 'press')} (기대 1) errs={st.get('errs')}")
+
+            # 양성 대조 3: 특별 보고 last 날짜 변경 → 특별 보고 1
+            m = _copy.deepcopy(_base)
+            _picked = False
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if not isinstance(t, dict) or t.get('closed') or not isinstance(t.get('last'), str):
+                    continue
+                if t.get('from') and not (str(t.get('from')) <= _today <= str(t.get('until') or '9999-12-31')):
+                    continue
+                t['last'] = _today if t['last'] != _today else _day(1)
+                t['status_asof'] = _today + 'T12:00'
+                _picked = True
+                break
+            if _picked:
+                st = _run(br, m)
+                if not (_cnt(st, 'special') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(특별 보고 last 날짜 변경): 특별 보고 {_cnt(st, 'special')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 4: 업무 참고 새 관련 글 → 업무 참고 1
+            m = _copy.deepcopy(_base)
+            et_topics = ((m.get('everytime') or {}).get('topics') or [])
+            if et_topics:
+                et_topics[0].setdefault('more', []).append({'t': '2099-01-01 23:59', 'title': '시뮬레이션 새 관련 글', 'likes': 1, 'comments': 1})
+                st = _run(br, m)
+                if not (_cnt(st, 'everytime') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(업무 참고 새 관련 글): 업무 참고 {_cnt(st, 'everytime')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 5: 업무 참고 새 사안 key → 업무 참고 1
+            m = _copy.deepcopy(_base)
+            et_topics = ((m.get('everytime') or {}).get('topics') or [])
+            if et_topics:
+                nt = _copy.deepcopy(et_topics[0])
+                nt['key'] = 'sim-check-new-case'
+                nt['title'] = '시뮬레이션 새 사안'
+                nt['short'] = '시뮬레이션'
+                et_topics.append(nt)
+                st = _run(br, m)
+                if not (_cnt(st, 'everytime') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(업무 참고 새 사안 key): 업무 참고 {_cnt(st, 'everytime')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 6: 같은 일정 날짜 변경 → 신규 0·일정 변경 표시 1
+            m = _copy.deepcopy(_base)
+            _chg_done = False
+            for po in (m.get('posts') or []):
+                if not isinstance(po, dict):
+                    continue
+                for e in (po.get('ev') or []):
+                    if isinstance(e, dict):
+                        e['s'] = _day(-1)
+                        e['e'] = _day(2)
+                        _chg_done = True
+                        break
+                if _chg_done:
+                    break
+            if _chg_done:
+                st = _run(br, m)
+                if not (_cnt(st, 'schedule') == 0 and int(st.get('chg') or 0) >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(일정 날짜 변경): 일정 신규 {_cnt(st, 'schedule')}·일정 변경 표시 {st.get('chg')} (기대 0·1 이상) errs={st.get('errs')}")
+
+            br.close()
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'배지 자동 검증 실행 중 오류: {exc}')
+    finally:
+        try:
+            _srv.shutdown()
+        except Exception:  # noqa: BLE001
+            pass
+    return errs
+
+out.extend(check_badge_redesign())
 
 print('\n'.join(out) or '문장 작성 기준에 맞습니다.')
 sys.exit(bool(out))
