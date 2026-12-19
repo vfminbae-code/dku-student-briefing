@@ -3559,6 +3559,69 @@ def check_badge_redesign():
             pass
     return errs
 
+
+# ── 2026-12-19 15:49 특별 보고 사안 구분(C6)·따라오는 제목줄(S2) 검사 ─────
+# 사안 구분선(사안 1 / 2), 왼쪽 3px 남색 막대, 제목(h2) 동그라미 번호(26px), 따라오는 제목줄(sticky, S2),
+# 번호 순서(카카오톡 보고·첫 화면 목록·전일 대비 변동·특별 보고 탭) 통일을 검사한다.
+# 사용자 지정 스타일(구분선 12.5px, 따라오는 제목줄 13px 등)은 7단계 변수 규칙과 별개로 이 블록에서만 확인한다.
+def check_special_section_ui():
+    errs = []
+    css = globals().get('_css', '')
+    app = globals().get('_app', '')
+    if not css or not app:
+        return errs
+    for pat, why in [
+        (r'#v-special \.tp\{[^}]*padding:0!important', '특별 보고 사안(section.tp) 여백 초기화'),
+        (r'#v-special \.tp \.tpd\{[^}]*display:flex[^}]*margin:30px 0 14px[^}]*color:#1e3a8a[^}]*font-size:var\(--fs-meta\)[^}]*font-weight:700', '사안 구분선(.tpd: 위 30px·아래 14px·#1e3a8a·12.5px·굵게)'),
+        (r'#v-special \.tp \.tpd::before,#v-special \.tp \.tpd::after\{[^}]*height:1px;background:#c9d1e3', '사안 구분선 선(#c9d1e3)'),
+        (r'#v-special \.tp \.tpb\{[^}]*border-left:3px solid #1e3a8a', '사안 본문 왼쪽 3px 남색 막대(.tpb)'),
+        (r'#v-special \.tp \.tps\{[^}]*position:sticky[^}]*top:var\(--sticky-top', '따라오는 제목줄(.tps: position sticky·top var(--sticky-top))'),
+        (r'#v-special \.tp \.tps-b\{[^}]*border:0;border-left:3px solid #1e3a8a[^}]*background:#f3f5fa[^}]*color:#2b3140[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 3px 남색 막대·#f3f5fa·13px·600·#2b3140)'),
+        (r'#v-special \.tp \.tps-b\{[^}]*visibility:hidden', '따라오는 제목줄 기본 숨김(visibility:hidden)'),
+        (r'#v-special \.tp \.tps\.on \.tps-b\{[^}]*visibility:visible', '따라오는 제목줄 표시(.tps.on .tps-b)'),
+        (r'#v-special \.tp \.tps-n\{[^}]*width:18px;height:18px;border-radius:50%;background:#1e3a8a', '따라오는 제목줄 작은 동그라미 번호(18px·#1e3a8a)'),
+        (r'#v-special \.tp \.tps-t\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '따라오는 제목줄 말줄임(…)'),
+        (r'#v-special \.tp h2\{[^}]*display:flex;align-items:flex-start', '사안 제목(h2) 두 줄 정렬(flex-start)'),
+        (r'#v-special \.tp h2 \.tpn\{[^}]*flex:0 0 auto[^}]*width:26px;height:26px;border-radius:50%;background:#1e3a8a', '제목 앞 동그라미 번호(26px·#1e3a8a·flex-shrink 0)'),
+        (r'#v-special \.tp h2 \.tpn\{[^}]*color:#fff', '동그라미 번호 흰 숫자'),
+        (r'main\{[^}]*overflow-x:clip', 'main overflow-x:clip(sticky 동작)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: {why} 없음')
+    if re.search(r'[^-]main\{[^}]*overflow-x:hidden', css):
+        errs.append('styles.css: main overflow-x:hidden이 남아 있어 sticky가 동작하지 않음 — overflow-x:clip으로 바꿀 것')
+    for need, why in [
+        ('<div class="tps"><button type="button" class="tps-b"', '따라오는 제목줄 버튼(.tps > button.tps-b) 렌더링'),
+        ('<div class="tpd" role="separator"', '사안 구분선(.tpd) 렌더링'),
+        ('사안 ${i+1} / ${T_.length}', '사안 구분선 문구 "사안 1 / 2"'),
+        ('<span class="tpn" aria-hidden="true">${i+1}</span>', '제목(h2) 앞 동그라미 번호'),
+        ('<span class="tps-n">${i+1}</span><span class="tps-t">${E(t.title)}</span>', '따라오는 제목줄 번호 + 제목'),
+        ('const spSticky=()=>', '따라오는 제목줄 표시 판정(spSticky)'),
+        ("--sticky-top", '헤더/메뉴 높이 CSS 변수(--sticky-top)'),
+        ("bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)", '제목(h2)이 헤더 아래로 나갈 때만 따라오는 제목줄 표시'),
+        ('const spGoTop=sec=>', '따라오는 제목줄 클릭 이동(spGoTop)'),
+        ('b.onclick=()=>{const sec=b.closest(\'.tp\');if(sec)spGoTop(sec)}', '따라오는 제목줄 클릭·키보드(button) 이동 연결'),
+        ('if(!stRaf)stRaf=requestAnimationFrame(spSticky)', '헤더 접힘·펼침 시 --sticky-top 갱신'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    # 번호 순서 통일: 카카오톡(i+1.) · 첫 화면 목록(.spn, i+1.) · 전일 대비 변동(spNamed = spNo+1.)이 모두 T_ 순서를 쓴다.
+    if not re.search(r'const spNo=t=>T_\.indexOf\(t\)\+1;', app) or 'const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;' not in app:
+        errs.append('app.js: 사안 번호 도우미(spNo·spNamed, T_ 순서 1부터) 없음')
+    if '<span class="spn">${i+1}.</span>${E(t.short||t.title)}' not in app:
+        errs.append('app.js: 첫 화면 특별 보고 목록(.spl3) 사안 이름 앞 번호(.spn) 없음')
+    if 'T_.slice(0,3).map((t,i)=>' not in app:
+        errs.append('app.js: 첫 화면 목록 번호가 T_ 순서(i)와 다름')
+    if 'const f=L=>L.map(spNamed).join(\', \'),' not in app:
+        errs.append('app.js: 전일 대비 변동 상자 사안 이름 앞 번호(spNamed) 없음')
+    if '<li><b>${E(spNamed(t))}</b>' not in app:
+        errs.append('app.js: 전일 대비 변동 상세 목록 사안 이름 앞 번호 없음')
+    if "T_.forEach((t,i)=>{out.push('',`${i+1}. ${rpt(t.short||t.title)} (${spStat(t)})`" not in app:
+        errs.append('app.js: 카카오톡 보고 사안 번호(i+1.)가 T_ 순서와 다름')
+    return errs
+
+out.extend(check_special_section_ui())
+
 out.extend(check_badge_redesign())
 
 print('\n'.join(out) or '문장 작성 기준에 맞습니다.')

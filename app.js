@@ -822,21 +822,38 @@ const prBlock=L=>{
  return `<div class="sppr"><p class="sppr-h">관련 언론·유튜브 보도<span>${L.length}건</span></p><ul class="splist">`+L.map(x=>{const lk=(x.links||[]).filter(l=>l&&l.url);return `<li><b>${E(x.title)}</b><span class="m">${E([x.outlet,fd(x.date)].filter(Boolean).join(' · '))}</span>${x.summary?`<p>${E(x.summary)}</p>`:''}${lk.length?`<div class="prl">${lk.map(l=>`<a class="b" href="${prSafe(l.url)}" target="_blank" rel="noopener">${E(l.label||'원문')}</a>`).join('')}</div>`:''}</li>`}).join('')+`</ul></div>`;
 };
 /* 전일 대비 달라진 내용: 직전 정상 보고 스냅샷과 비교한 결과와 구체적 변동 문구를 함께 보여 줍니다. */
-const spTop=()=>{const f=L=>L.map(t=>t.short||t.title).join(', '),
+/* 2026-12-19 15:49: 사안 번호(1, 2, …)는 카카오톡 보고·첫 화면 목록·전일 대비 변동·특별 보고 탭이 모두 T_ 순서를 씁니다. */
+const spNo=t=>T_.indexOf(t)+1;
+const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;
+const spTop=()=>{const f=L=>L.map(spNamed).join(', '),
  N=T_.filter(t=>!t.closed&&spStat(t)=='신규'),U=T_.filter(t=>!t.closed&&spStat(t)=='추가 동향'),Z=T_.filter(t=>!t.closed&&spStat(t)=='변동 없음'),X=T_.filter(t=>t.closed);
  if(T_.length&&!N.length&&!U.length&&!X.length&&Z.length===T_.length)return `<section class="dlt dlt1"><h3>전일 대비 변동 <span>변동 없음 (${T_.length}건 모두)</span></h3></section>`;
- const det=[...N,...U].filter(t=>t.change_detail).map(t=>`<li><b>${E(t.short||t.title)}</b>${E(t.change_detail)}</li>`).join('');
+ const det=[...N,...U].filter(t=>t.change_detail).map(t=>`<li><b>${E(spNamed(t))}</b>${E(t.change_detail)}</li>`).join('');
  const base=(T_.find(t=>t.prev_report)||{}).prev_report||add(String(M.updated).slice(0,10),-1);
  return `<section class="dlt"><h3>전일 대비 변동 <span>${stamp(base)} 보고 대비</span></h3>`+g3([['신규',f(N)||'없음'],['추가 동향',f(U)||'없음'],['변동 없음',f(Z)||'없음'],['종결',f(X)||'없음']])+(det?`<ul class="ev-pt">${det}</ul>`:'')+`<p class="m">‘대학 차원의 영향’과 ‘상황별 검토 및 대응사항’은 확인된 사실이 아닌 검토 의견으로, 보고 전 담당자 확인 바람</p></section>`};
 /* 특별 보고 중 [확인 필요]·[기한 초과 의심] 판정 항목이 있는 사안 수(첫 화면 상단 표시) */
 const spRuleNeedN=()=>T_.filter(t=>((t.deep&&t.deep.sec)||[]).some(s=>[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')].some(x=>/^\s*\[(확인 필요|기한 초과 의심)\]/.test(String(x))))).length;
+/* 2026-12-19 15:49 특별 보고 따라오는 제목줄(S2): 헤더/메뉴 높이를 --sticky-top으로 두고, 사안 제목(h2)이 헤더 아래로 지나가면 각 사안 안에서 sticky 제목줄을 보여 줍니다. */
+let stRaf=0,stGoT=0,spStickyRO=null;
+const spHeadH=()=>{const hd=document.querySelector('header');return hd?Math.round(hd.getBoundingClientRect().height):0};
+const spSticky=()=>{stRaf=0;const v=$('#v-special');if(!v||v.hidden)return;const H=spHeadH();document.documentElement.style.setProperty('--sticky-top',H+'px');
+ v.querySelectorAll('.tp').forEach(sec=>{const h=sec.querySelector('h2'),bar=sec.querySelector('.tps');if(!h||!bar)return;const r=h.getBoundingClientRect();bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)});
+};
+const spGoTop=sec=>{if(!sec)return;const go=()=>{const y=Math.max(0,sec.getBoundingClientRect().top+(window.scrollY||0)-spHeadH()-8);try{window.scrollTo({top:y,behavior:swReduce()?'auto':'smooth'})}catch{window.scrollTo(0,y)}};
+ go();clearTimeout(stGoT);stGoT=setTimeout(()=>{const d=sec.getBoundingClientRect().top-spHeadH()-8;if(d<-2)window.scrollTo(0,Math.max(0,(window.scrollY||0)+d));spSticky()},520);
+};
+addEventListener('scroll',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)},{passive:true});
+addEventListener('resize',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});
 function special(){
  const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';return}
- s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map(t=>`<b>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStat(t)}</i></b>`).join('')}</span>${ar(R_)}`;
+ s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStat(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const rc=spRuleNeedN();
- v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${E(tsubHtml('special'))}</p></div>`+spTop()+T_.map((t,i)=>{const L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0)),sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'';return `<section class="tp" id="${spAnchor(t)}"${snid}><div${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${spBadge(t)}${E(t.area)}${t.until?` · ${fd(t.until)}까지 게시`:''}</p><h2>${E(t.title)}</h2></div>`+vdBlock(t)+(t.change_detail?`<p class="chg"><b>전일 대비</b>${E(t.change_detail)}</p>`:'')+(g3(spRows(t))||(t.note?`<p class="t">${jd(t.note)}</p>`:''))+dpBlock(t)+(sg&&L.length>1?`<details class="pdc"><summary data-lbl="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기" data-lbl-open="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 접기">${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기</summary>${sg}</details>`:sg)+prBlock(t.PL)+(t.legal?legalBox(t.legal):'')+'</section>'}).join('')+$('#crit').innerHTML;
+ v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${E(tsubHtml('special'))}</p></div>`+spTop()+T_.map((t,i)=>{const L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0)),sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'';return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div><div class="tpd" role="separator" aria-label="사안 ${i+1} / ${T_.length}"><span>사안 ${i+1} / ${T_.length}</span></div><div class="tpb"><div${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${spBadge(t)}${E(t.area)}${t.until?` · ${fd(t.until)}까지 게시`:''}</p><h2><span class="tpn" aria-hidden="true">${i+1}</span><span class="tpht">${E(t.title)}</span></h2></div>`+vdBlock(t)+(t.change_detail?`<p class="chg"><b>전일 대비</b>${E(t.change_detail)}</p>`:'')+(g3(spRows(t))||(t.note?`<p class="t">${jd(t.note)}</p>`:''))+dpBlock(t)+(sg&&L.length>1?`<details class="pdc"><summary data-lbl="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기" data-lbl-open="${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 접기">${/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물'} ${L.length}건 펼쳐 보기</summary>${sg}</details>`:sg)+prBlock(t.PL)+(t.legal?legalBox(t.legal):'')+'</div></section>'}).join('')+$('#crit').innerHTML;
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고 문구를 복사했습니다.')};
+ v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
+ if(window.ResizeObserver&&!spStickyRO){const hd=document.querySelector('header');if(hd){spStickyRO=new ResizeObserver(()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});spStickyRO.observe(hd)}}
+ spSticky();
  observeNew();
 }
 /* 업무 참고 잠금: data.js의 et_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). */
@@ -1291,7 +1308,7 @@ addEventListener('scroll',()=>{if(posT)return;posT=setTimeout(()=>{posT=0;savePo
 /* 휴대폰(≤760px): 아래로 스크롤하면 상단 로고·기준 시각·이용 안내/공유 줄을 접고 메뉴 탭 줄만 남깁니다. 위로 스크롤하거나 최상단 근처(y≤16)로 오면 펼치고, 토글 직후 180ms 동안은 다시 토글하지 않아 떨림·무한 토글을 막습니다(2026-12-18). */
 const hdMq=matchMedia('(max-width:760px)');
 let hdLastY=window.scrollY||0,hdRaf=0,hdCool=0;
-const hdCompact=on=>{const hd=document.querySelector('header');if(!hd||hd.classList.contains('compact')===on)return;hd.classList.toggle('compact',on);hdCool=Date.now();if(on)menu(false)};
+const hdCompact=on=>{const hd=document.querySelector('header');if(!hd||hd.classList.contains('compact')===on)return;hd.classList.toggle('compact',on);hdCool=Date.now();if(on)menu(false);if(!stRaf)stRaf=requestAnimationFrame(spSticky)};
 const hdStep=()=>{hdRaf=0;const y=window.scrollY||0;if(!hdMq.matches){hdCompact(false);hdLastY=y;return}if(y<=16){hdCompact(false);hdLastY=y;return}const dy=y-hdLastY;hdLastY=y;if(Date.now()-hdCool<180)return;const hd=document.querySelector('header');if(!hd)return;const c=hd.classList.contains('compact');if(!c&&y>56&&dy>8)hdCompact(true);else if(c&&dy<-8)hdCompact(false)};
 addEventListener('scroll',()=>{if(hdRaf)return;hdRaf=requestAnimationFrame(hdStep)},{passive:true});
 if(hdMq.addEventListener)hdMq.addEventListener('change',()=>{if(!hdMq.matches)hdCompact(false);hdLastY=window.scrollY||0});
@@ -1311,6 +1328,7 @@ function go(h){
  document.querySelectorAll('nav button').forEach(a=>a.dataset.tab==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v=='everytime'&&ENC&&!M.everytime&&!etAutoDone)everytime();
  scrollTo(0,0);
+ if(v=='special'&&!stRaf)stRaf=requestAnimationFrame(spSticky);
  keepTab(v);
  observeNew();
  const first=!swInit;swInit=true;

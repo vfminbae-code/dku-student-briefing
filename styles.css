@@ -60,11 +60,11 @@ header nav button{gap:4px}
 header nav svg{width:15px;height:15px}}
 @media(max-width:340px){header h1{white-space:normal}
 header h1 button{overflow:visible}}
-main{padding-block:24px 72px;min-height:70vh;overflow-x:hidden}
+main{padding-block:24px 72px;min-height:70vh;overflow-x:clip}
 /* 2026-12-18 밤 23:50: 5개 탭 공통 7단계 타이포그래피(--fs-tab/sec/card/body/sub/meta/badge) 기본값 */
 #v-feed,#v-schedule,#v-special,#v-press,#v-everytime{font-size:var(--fs-body);line-height:1.55}
 #v-schedule .ch .h{font-size:var(--fs-sec)}
-#v-special .sg>article>p,#v-special .tp>.t{font-size:var(--fs-body);line-height:1.55}
+#v-special .sg>article>p,#v-special .tp .t{font-size:var(--fs-body);line-height:1.55}
 #v-feed{grid-template-columns:minmax(0,1fr) 340px;gap:0 40px;align-items:start}
 aside{grid-column:2;grid-row:1;top:92px;gap:16px}
 .col{grid-column:1;grid-row:1}
@@ -797,6 +797,24 @@ header.compact nav{order:0;flex:1 0 100%}}
 #about .abn{padding:0 0 14px;color:var(--mute);font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.01em}
 #about .abn strong{color:var(--ink);font-weight:600}
 @media(max-width:699px){.abt th,.abt td{padding:6px 5px}.abt thead th,.abt tbody th{white-space:normal}.abt td:first-child{white-space:normal}}
+/* ==== 2026-12-19 15:49 특별 보고: 사안 구분선(사안 1 / 2)·왼쪽 3px 남색 막대·제목 동그라미 번호·따라오는 제목줄(S2) ==== */
+#v-special .tp{padding:0!important;margin-top:0;overflow:clip}
+#v-special .tp+.tp{margin-top:0}
+#v-special .tp .tpd{display:flex;align-items:center;gap:12px;margin:30px 0 14px;color:#1e3a8a;font-size:var(--fs-meta);font-weight:700;line-height:1.55;letter-spacing:-.01em;white-space:nowrap}
+#v-special .tp .tpd::before,#v-special .tp .tpd::after{content:"";flex:1;height:1px;background:#c9d1e3}
+#v-special .tp .tpb{border-left:3px solid #1e3a8a;padding-left:16px;background:transparent}
+#v-special .tp .tps{position:sticky;top:var(--sticky-top,0px);height:0;z-index:4;pointer-events:none}
+#v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px 8px 12px;border:0;border-left:3px solid #1e3a8a;border-radius:0;background:#f3f5fa;color:#2b3140;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
+#v-special .tp .tps.on .tps-b{visibility:visible;opacity:1;pointer-events:auto}
+#v-special .tp .tps-b:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#v-special .tp .tps-n{flex:0 0 auto;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1;letter-spacing:0}
+#v-special .tp .tps-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-special .tp h2{display:flex;align-items:flex-start;gap:10px}
+#v-special .tp h2 .tpn{flex:0 0 auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1e3a8a;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1;letter-spacing:0}
+#v-special .tp h2 .tpht{flex:1;min-width:0}
+.sp .spl3 .spn{margin-inline-end:5px;font-size:var(--fs-body);font-weight:700;color:#b9c6e2}
+@media(max-width:699px){#v-special .tp .tpb{padding-left:14px}
+#v-special .tp .tps-b{padding:8px 12px 8px 10px}}
 /* ── 업무 참고(에브리타임 동향) 통합 규칙 — 2026-12-19 중복 제거·병합 ── */
 #v-everytime .et-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
 #v-everytime .et-h .thx .h{font-size:var(--fs-tab)}
