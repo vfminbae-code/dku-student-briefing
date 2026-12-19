@@ -58,7 +58,7 @@ try:
 except ValueError:
     REPORTD, REPORT = REFD, REF
 RY, RM = REFD.year, REFD.month
-WD = '월화수목금토'
+WD = '월화수목금토일'
 
 # ── 공통 도구 ────────────────────────────────────────────
 QUOTE = re.compile(r'「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"|\'[^\']*\'')
