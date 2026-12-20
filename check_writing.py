@@ -2943,7 +2943,7 @@ if os.path.exists(H):
         ('et-dir', '방향 표시 색상 클래스(et-dir)'),
         ('etChips', '사안 카드 지표 회색 칩(etChips) 렌더링 함수'),
         ('etMetric', '복사 문안용 지표 한 줄(etMetric) 함수'),
-        ("class=\"et-line\"", '제목 아래 한 줄(전체·오늘·최근 7일 필터 + 모두 읽음·잠그기)'),
+        ("class=\"et-line\"", '제목 아래 한 줄(전체·오늘·최근 7일 필터 + 모두 읽음)'),
         ('et-right', '오른쪽 버튼 묶음(et-right)'),
         ('et-range', '최근 7일 집계 범위 표시(et-range)'),
         ('모니터링 단계', '모니터링 단계 라벨(하단 기준 안내)'),
@@ -3214,6 +3214,13 @@ if os.path.exists(H):
     for _dc, _col in (('up', '#b42a20'), ('flat', 'var(--mute)'), ('down', '#1d458f')):
         if not re.search(r'#v-everytime \.et-dir\.' + _dc + r'\{[^}]*color:' + re.escape(_col), _css):
             out.append(f'styles.css: 방향 표시(.et-dir.{_dc}) 색 {_col} 없음')
+    if not re.search(r"ET_SPARK_C=\{[^}]*up:'#b42a20'[^}]*down:'#1d458f'[^}]*flat:'#8a909b'", _app):
+        out.append('app.js: 미니 꺾은선 방향별 색 매핑(확산·재점화 #b42a20 · 진정 #1d458f · 유지·잠잠 #8a909b) 없음')
+    _sparkfn = _app[_app.find('const etSpark='):_app.find('const etSpark=') + 1200] if 'const etSpark=' in _app else ''
+    if 'etDirCls(' not in _sparkfn or 'stroke="${col}"' not in _sparkfn or 'fill="${col}"' not in _sparkfn:
+        out.append('app.js: 미니 꺾은선(etSpark) 선·끝점 색이 방향(direction)에 따라 바뀌지 않음')
+    if '#1d458f' in _sparkfn:
+        out.append('app.js: 미니 꺾은선(etSpark)에 고정 남색(#1d458f)이 남아 있음 — 방향별 색을 쓸 것')
     if not re.search(r'#v-everytime \.et-cum \.et-cum-end\{[^}]*fill:#1d458f', _css):
         out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) 남색 #1d458f 없음')
     if not re.search(r'#v-everytime \.et-cum \.et-cum-trig\{[^}]*fill:#b42a20', _css):
@@ -3382,8 +3389,10 @@ if os.path.exists(H):
     if '모니터링 단계 <span' in _app or 'modeLabel(wm)' in _app:
         out.append('app.js: 따로 있던 모니터링 단계 딱지 줄이 남아 있음 — .tref 단계 딱지로 합칠 것')
     _etline = next((_l for _l in _app.splitlines() if 'const fline=' in _l), '')
-    if not _etline or 'id="et-lk"' not in _etline or 'et-btns' not in _etline:
-        out.append('app.js: 잠그기 버튼(#et-lk)이 기간 필터 줄(.et-line) 오른쪽 버튼 묶음(et-btns) 안에 없음')
+    if not _etline or 'id="et-lk"' in _etline or 'et-btns' not in _etline:
+        out.append('app.js: 기간 필터 줄(.et-line)에서 잠그기 버튼(#et-lk)을 빼고 오른쪽 버튼 묶음(et-btns)에 모두 읽음만 남겨야 함 — 잠그기는 머리말 자물쇠(#lock)만 쓴다')
+    if 'et-lk' in _app:
+        out.append('app.js: 삭제한 잠그기 버튼(#et-lk) 연결 코드가 남아 있음 — 잠그기는 머리말 자물쇠(#lock)만 쓴다')
     for _need, _why in [
         ('const trefHtml=', '탭 제목 옆 기준 시각·단계 딱지·다음 시각 렌더러(trefHtml)'),
         ('const tsubHtml=', '탭 제목 아래 단계 이유·점검 간격 렌더러(tsubHtml)'),
