@@ -3348,8 +3348,28 @@ if os.path.exists(H):
         out.append('app.js: 미니 꺾은선(etSpark)에 고정 남색(#1d458f)이 남아 있음 — 방향별 색을 쓸 것')
     if not re.search(r'#v-everytime \.et-cum \.et-cum-end\{[^}]*fill:#1d458f', _css):
         out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) 남색 #1d458f 없음')
-    if not re.search(r'#v-everytime \.et-cum \.et-cum-trig\{[^}]*fill:#b42a20', _css):
-        out.append('styles.css: 계기 설명(.et-cum-trig) 빨강 #b42a20 없음')
+    if '#v-everytime .et-cum .et-cum-trig' in _css:
+        out.append('styles.css: 옛 그래프 계기 글자(.et-cum-trig)가 남아 있음 — 알약 이름표(.et-trig)를 쓸 것')
+    if not re.search(r'#v-everytime \.et-trig\{[^}]*position:absolute[^}]*top:2px[^}]*height:22px[^}]*padding:0 8px[^}]*border:1px solid #e9b4ad[^}]*border-radius:999px[^}]*background:#fdf1ef[^}]*color:#b42a20[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:600', _css):
+        out.append('styles.css: 계기 알약 이름표(.et-trig: absolute·top 2px·22px·좌우 8px·1px solid #e9b4ad·999px·#fdf1ef·#b42a20·--fs-badge 12px·600) 스타일 없음')
+    if not re.search(r'#v-everytime \.et-trig-note\{[^}]*font-size:var\(--fs-badge\)[^}]*color:var\(--mute\)', _css):
+        out.append('styles.css: 계기 전체 문장 아래 줄(.et-trig-note: 12px·회색) 스타일 없음')
+    _tpf = _app[_app.find('const etTrigParts='):_app.find('const etTrigParts=') + 1600] if 'const etTrigParts=' in _app else ''
+    if not _tpf:
+        out.append('app.js: 계기 알약 이름표(etTrigParts) 없음')
+    else:
+        if '▼' in _tpf:
+            out.append('app.js: 계기 알약 이름표(etTrigParts)에 ▼ 기호가 있음 — 쓰지 말 것')
+        if 'stroke-dasharray="3 3"' not in _tpf or 'ET_TRIG_TOP' not in _tpf:
+            out.append('app.js: 계기 점선(알약 아래 끝 ET_TRIG_TOP에서 그래프 바닥까지) 렌더링 없음')
+        if 'et-trig-note' not in _tpf or 'etTrigShort(' not in _tpf:
+            out.append('app.js: 좁은 화면 겹침 시 계기 축약·아래 줄(etTrigShort·et-trig-note) 처리 없음')
+        if 'right:${(W-tx).toFixed(1)}px' not in _tpf or 'left:${tx.toFixed(1)}px' not in _tpf:
+            out.append('app.js: 계기 알약 62% 우측 기준 정렬(왼쪽 끝/오른쪽 끝 맞춤) 없음')
+    if _app.count('etTrigParts(t,') < 2:
+        out.append('app.js: 누적·공감 그래프 둘 다에 계기 알약(etTrigParts)이 적용되지 않음')
+    if 'etGraphOverlap' not in _app or 'etDrawGraph' not in _app:
+        out.append('app.js: 계기 알약·끝 값 겹침 검사(etGraphOverlap·etDrawGraph) 없음')
     if not re.search(r'#v-everytime \.et-cum text\{[^}]*font-size:var\(--fs-meta\)', _css):
         out.append('styles.css: 그래프 글자 크기(--fs-meta) 없음')
     if 'Array.isArray(t.situation)' not in _app:
