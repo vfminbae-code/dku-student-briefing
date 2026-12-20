@@ -708,7 +708,11 @@ const stLeftTxt=s=>{if(stExpired(s))return '원문 만료';const ms=stLeftMs(s);
 const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
 const stRefTxt=s=>`스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
 const sprStoryRef=s=>{const e=stExpired(s);return (e||!s.url||!/^https?:\/\//.test(String(s.url)))?`<span class="spsref${e?' exp':''}">${E(stRefTxt(s))}</span>`:`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`};
-const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];return L.map(sprStoryRef).join(' ')};
+const sprStoryLive=s=>{const e=stExpired(s);return !e&&!!s.url&&/^https?:\/\//.test(String(s.url))};
+const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];if(!L.length)return '';
+ const live=L.filter(sprStoryLive).length;
+ if(!live)return '<span class="spsref exp">· 원문 만료</span>';
+ return `<button type="button" class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button><span class="sprefs" hidden>${L.map(sprStoryRef).join('')}</span>`};
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
 const lastCheck=()=>{const c=M.collection_status||{},L=[kst(c.checked_at),kst(M.updated_ig)].filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));const f=kst(M.updated);return f&&!isNaN(f)?f:null};
 /* 기준 시각: 인스타그램을 마지막으로 확인한 시각(collection_status.checked_at || updated_ig). 자료 수정 시각(meta.updated)은 상단에 표시하지 않습니다(2026-12-18 운영 개편). */
@@ -906,14 +910,14 @@ const sprTrend=t=>{const R=(t&&t.report)||{},w=SPR_TR[R.trend];if(!w)return '';r
 const sprDeadlines=t=>((t&&t.report&&t.report.deadlines)||[]).filter(x=>x&&!/정기\s*갱신/.test(String(x.event||'')));
 const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule','스토리':'story'};
 const sprRich=x=>E(x).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
-const sprTag=x=>`<span class="spsrc spsrc-${SPR_SRC[x]||'rule'}">${E(x)}</span>`;
+const sprTag=x=>`<span class="spsrc">${E(x)}</span>`;
 const sprDay=k=>{const d=dt(String(k).slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
 const sprDday=k=>{const a=today().split('-').map(Number),b=String(k).slice(0,10).split('-').map(Number),n=Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)};
 const sprJudge=t=>{const m=/^\[(이상 없음|확인 필요|기한 초과 의심)\]/.exec(String((t.verdict||{}).judgment||''));return m?m[1]:''};
 /* 핵심 3줄: 상황·여론·규정. 규정 줄에는 판정 딱지(노란 확인 필요 등)를, 각 줄 끝에는 출처 딱지를 붙입니다. */
 const sprLines=t=>{const R=t.report||{},j=sprJudge(t);
- const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=(v.src||[]).length?' '+(v.src||[]).map(sprTag).join(' '):'',srf=sprStoryRefs(v);
-  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${src}${srf}</dd></div>`};
+ const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=sprTags(v),srf=sprStoryRefs(v);
+  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${src?' '+src:''}${srf?' '+srf:''}</dd></div>`};
  return `<dl class="sp3">${row('상황',R.situation)}${row('여론',R.opinion)}${row('규정',R.rule)}</dl>`};
 /* 다음 고비: 날짜 카드 1~3개(D-day 빨간 글씨·날짜·시각 굵게·무슨 일 회색). */
 const sprDue=t=>{const D=sprDeadlines(t);if(!D.length)return '';
@@ -928,7 +932,7 @@ const sprTodo=t=>{const A=(t.report&&t.report.todos)||[];if(!A.length)return '';
 const SPR_LEG=['자치 소식','언론','업무 참고','규정','스토리'];
 const sprUnlocked=()=>!LOCKED&&!!STAFF;
 const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
-const sprTags=v=>(v.src||[]).filter(sprSrcVis).map(sprTag).join(' ');
+const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.join('·')):''};
 const sprTLD=x=>{const s=String(x.date||'');const d=/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(5,7)+'.'+s.slice(8,10)+'.':E(s);return d+(x.time?' '+E(x.time):'')};
 const spRuleLead=x=>/^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]/.test(String(x??'').trim());
 /* 규정 상세(2026-12-20 #10581): 위 '규정 쟁점' 표(ruleTable)와 1:1 — 같은 수·순서·제목·판정.
@@ -971,19 +975,19 @@ const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
- const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)} ${sprTags(x)}${sprStoryRefs(x)}</span></li>`).join('')+`</ol></section>`:'';
+ const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)}${sprTags(x)?' '+sprTags(x):''}${sprStoryRefs(x)?' '+sprStoryRefs(x):''}</span></li>`).join('')+`</ol></section>`:'';
  const RT=(D.ruleTable||[]);
  const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div></section>`:'';
  const rb=spRuleBoxes(t);
  const rdet=rb?`<details class="dp spd2"><summary data-lbl="규정 상세" data-lbl-open="규정 상세 접기">규정 상세</summary><div class="dpb">${rb}</div></details>`:'';
  const BR=(D.branches||[]);
- const br=BR.length?`<section class="spv2 spv2-br"><h4 class="spv2-h">경우별 대응</h4><div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(b.then)} ${sprTags(b)}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(b.act)}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></section>`:'';
+ const br=BR.length?`<section class="spv2 spv2-br"><h4 class="spv2-h">경우별 대응</h4><div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(b.then)}${sprTags(b)?' '+sprTags(b):''}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(b.act)}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></section>`:'';
  const din=dpInnerRaw(t);
  const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><h3>${E(p.title)}</h3><p class="sgm">${E(org(p))} · ${fd(p.at)} · 좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</p><p>${jd(p.sum)}</p><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
  const sgl=/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물';
  const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4 class="spv2-h">${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
  const rawd=raw?`<details class="dp spd3"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
- const legend=`<p class="spleg"><span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span><span class="spleg-l">${SPR_LEG.map(x=>sprTag(x)).join('')}</span></p>`;
+ const legend=`<p class="spleg">출처는 문장 끝 회색 글자</p>`;
  if(!raw&&!tl&&!rt&&!br)return '';
  const body=(tl||rt||br?`<div class="spv2w">${tl}${rt}${rdet}${br}</div>`:'')+rawd+legend;
  return `<details class="dp spd"><summary data-lbl="경과·근거·규정 자세히 보기" data-lbl-open="경과·근거·규정 접기">경과·근거·규정 자세히 보기</summary><div class="dpb">${body}</div></details>`};
@@ -1005,10 +1009,12 @@ function special(){
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
  v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${E(tsubHtml('special'))}</p></div>`+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
-  const head=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p><h2><span class="tpn" aria-hidden="true">${i+1}</span><span class="tpht">${E(t.title)}</span></h2>${R.background?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
-  return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div><div class="tpd" role="separator" aria-label="사안 ${i+1} / ${T_.length}"><span>사안 ${i+1} / ${T_.length}</span></div><div class="tpb">${head}${R.conclusion?`<p class="spone">${sprRich(R.conclusion)}</p>`:''}${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}${sprLines(t)}${sprDue(t)}${sprTodo(t)}${spDetail(t)}</div></section>`}).join('')+$('#crit').innerHTML;
+  const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${R.background?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
+  const badges=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p></div>`;
+  return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${R.conclusion?`<p class="spone">${sprRich(R.conclusion)}</p>`:''}${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}${sprLines(t)}${sprDue(t)}${sprTodo(t)}${spDetail(t)}</div></section>`}).join('')+$('#crit').innerHTML;
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고 문구를 복사했습니다.')};
  v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
+ v.querySelectorAll('.tp .sprmore').forEach(b=>{b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}});
  if(window.ResizeObserver&&!spStickyRO){const hd=document.querySelector('header');if(hd){spStickyRO=new ResizeObserver(()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});spStickyRO.observe(hd)}}
  spSticky();
  observeNew();

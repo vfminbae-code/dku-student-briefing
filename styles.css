@@ -812,24 +812,23 @@ header.compact nav{order:0;flex:1 0 100%}}
 .ab-ul li+li{margin-top:4px}
 @media(max-width:480px){.ab-dl>div{grid-template-columns:1fr;gap:1px}}
 @media(max-width:699px){.abt th,.abt td{padding:6px 5px}.abt thead th,.abt tbody th{white-space:normal}.abt td:first-child{white-space:normal}}
-/* ==== 2026-12-19 15:49 특별 보고: 사안 구분선(사안 1 / 2)·왼쪽 3px 남색 막대·제목 동그라미 번호·따라오는 제목줄(S2) ==== */
-#v-special .tp{padding:0!important;margin-top:0;overflow:clip}
-#v-special .tp+.tp{margin-top:0}
-#v-special .tp .tpd{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:#1e3a8a;font-size:var(--fs-meta);font-weight:700;line-height:1.55;letter-spacing:-.01em;white-space:nowrap}
-#v-special .tp .tpd::before,#v-special .tp .tpd::after{content:"";flex:1;height:1px;background:#c9d1e3}
-#v-special .tp .tpb{border-left:3px solid #1e3a8a;padding-left:16px;background:transparent}
+/* ==== 2026-12-20 특별 보고 사안 카드 F안(남색 머리띠): 흰 카드·남색 머리띠·띠 아래 딱지 줄·따라오는 제목줄 ==== */
+#v-special .tabh.tabh-sp{margin-bottom:18px}
+#v-special .tp{padding:0!important;margin-top:0;overflow:clip;background:#fff;border:1px solid #e2e4e8;border-radius:12px}
+#v-special .tp+.tp{margin-top:24px}
+#v-special .tp .tpband{background:#14284f;padding:12px 14px;border-radius:12px 12px 0 0}
+#v-special .tp .tpband .tplab{display:block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#aebbe0;letter-spacing:-.01em}
+#v-special .tp .tpband h2{margin:3px 0 0;color:#fff}
+#v-special .tp .tpband .spbg{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:#c9d3ea;letter-spacing:-.01em}
+#v-special .tp .tpbody{padding:0 14px 14px}
 #v-special .tp .tps{position:sticky;top:var(--sticky-top,0px);height:0;z-index:4;pointer-events:none}
-#v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px 8px 12px;border:0;border-left:3px solid #1e3a8a;border-radius:0;background:#f3f5fa;color:#2b3140;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
+#v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px;border:0;border-radius:0;background:#14284f;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
 #v-special .tp .tps.on .tps-b{visibility:visible;opacity:1;pointer-events:auto}
 #v-special .tp .tps-b:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-#v-special .tp .tps-n{flex:0 0 auto;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1;letter-spacing:0}
+#v-special .tp .tps-n{flex:0 0 auto;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#aebbe0;letter-spacing:-.01em;white-space:nowrap}
 #v-special .tp .tps-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v-special .tp h2{display:flex;align-items:flex-start;gap:10px}
-#v-special .tp h2 .tpn{flex:0 0 auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1e3a8a;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1;letter-spacing:0}
-#v-special .tp h2 .tpht{flex:1;min-width:0}
 .sp .spl3 .spn{margin-inline-end:5px;font-size:var(--fs-body);font-weight:700;color:#b9c6e2}
-@media(max-width:699px){#v-special .tp .tpb{padding-left:14px}
-#v-special .tp .tps-b{padding:8px 12px 8px 10px}}
+@media(max-width:699px){#v-special .tp .tps-b{padding:8px 14px}}
 /* ── 2026-12-20 업무용 잠금: 머리말 자물쇠 버튼·비밀번호 대화상자 ── */
 /* 2026-12-20 15:4x: 머리말 오른쪽 위 자물쇠(#lock)·공유(#sh)를 같은 모양의 34px 동그라미 아이콘 버튼(사이 6px, 아이콘 16px, 글자 없음)으로 두고, ::after로 44×44px 터치 영역을 확보한다. 잠긴 자물쇠=흰 바탕·#cfd4dc 테두리·진회색 아이콘 / 잠금 해제=남색(--panel) 바탕·흰 열린 자물쇠 아이콘. */
 .ha #lock,.ha #sh{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;gap:0;border:1px solid #cfd4dc;border-radius:50%;background:#fff;color:#4b5563;font-size:0;line-height:0;font-weight:400;box-shadow:none;flex:0 0 auto}
@@ -850,24 +849,18 @@ header h1 .ko{font-size:11px}
 #lockdlg .etl-dlg .ac{display:flex;justify-content:flex-end;position:static;padding:14px 0 0;margin-top:16px;border-top:1px dashed var(--line)}
 #lockdlg .etl-dlg .ac .b{min-height:44px;padding:0 16px;font-size:var(--fs-sub);border-radius:4px;flex:0 0 auto}
 /* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식: 사안 머리·한 줄 결론 상자·핵심 3줄·다음 고비·학교가 할 일 ── */
-#v-special .tp .sphd>.k{margin:0 0 1px;gap:5px 6px}
+#v-special .tp .sphd>.k{margin:12px 0 0;gap:5px 6px}
 #v-special .tp .sptrend{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;white-space:nowrap;letter-spacing:-.01em}
 #v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
 #v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
-#v-special .tp .spbg{margin:3px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
-#v-special .tp .spchg{margin:5px 2px 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v-special .tp .spone{margin:9px 0 0;padding:10px 13px;border-radius:6px;background:var(--panel);color:#fff;font-size:var(--fs-body);font-weight:500;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
-#v-special .tp .spone strong{font-weight:700;color:#fff}
+#v-special .tp .spchg{margin:5px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:normal;word-break:keep-all}
+#v-special .tp .spone{margin:10px 0 0;padding:0;border-radius:0;background:transparent;color:#14284f;font-size:15.5px;font-weight:700;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
+#v-special .tp .spone strong{font-weight:700;color:#1d458f}
 #v-special .tp .sp3{margin:8px 0 0;padding:0;border:0}
-#v-special .tp .sp3 .spr{display:grid;grid-template-columns:31px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px dashed var(--line);align-items:start}
-#v-special .tp .sp3 .spr:first-child{border-top:0;padding-top:2px}
-#v-special .tp .sp3 dt{font-size:var(--fs-meta);font-weight:700;line-height:1.55;color:var(--blue);padding-top:2px;letter-spacing:-.02em}
-#v-special .tp .sp3 dd{margin:0;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
-#v-special .tp .spsrc{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:0 7px;border-radius:999px;border:1px solid currentColor;background:transparent;white-space:nowrap;vertical-align:baseline;margin-inline-start:2px;letter-spacing:-.01em}
-#v-special .tp .spsrc-feed{color:#1d458f}
-#v-special .tp .spsrc-press{color:#0d7a7a}
-#v-special .tp .spsrc-et{color:#6b46c1}
-#v-special .tp .spsrc-rule{color:#946a12}
+#v-special .tp .sp3 .spr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;padding:6px 0;border:0;align-items:start}
+#v-special .tp .sp3 dt{width:34px;font-size:var(--fs-meta);font-weight:700;line-height:1.6;color:var(--blue);padding-top:1px;letter-spacing:-.02em}
+#v-special .tp .sp3 dd{margin:0;font-size:var(--fs-sub);line-height:1.6;word-break:keep-all}
+#v-special .tp .spsrc{display:inline;font-size:11.5px;font-weight:400;line-height:1.55;padding:0;border:0;border-radius:0;background:none;color:#8a909b;white-space:normal;vertical-align:baseline;letter-spacing:-.01em}
 #v-special .tp .spdue,#v-special .tp .sptodo{margin-top:10px}
 #v-special .tp .spdue h3,#v-special .tp .sptodo h3{margin:0 0 5px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
 #v-special .tp .spdl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
@@ -878,6 +871,7 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sptl{margin:0;padding:0;list-style:none;counter-reset:spt}
 #v-special .tp .sptl li{counter-increment:spt;position:relative;padding:1px 0 1px 21px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
 #v-special .tp .sptl li::before{content:counter(spt);position:absolute;left:0;top:4px;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1}
+#v-special .tp .sptodo .sptl li{font-size:var(--fs-sub)}
 #v-special .tp .spfn{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute)}
 #v-special .tp .spd{margin-top:10px}
 #v-special .tp .spd>summary::after{content:none}
@@ -933,11 +927,7 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spbc-a{color:var(--blue);font-weight:700;margin-right:4px}
 #v-special .tp .spbc-x{margin:5px 0 0;padding-top:5px;border-top:1px dashed var(--line);font-size:var(--fs-sub);line-height:1.55;color:#3a4150;word-break:keep-all}
 #v-special .tp .spbc-x b{font-size:var(--fs-badge);font-weight:700;color:var(--mute);margin-right:4px}
-#v-special .tp .spleg{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin:16px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-badge);line-height:1.55;color:var(--mute);letter-spacing:-.02em}
-#v-special .tp .spleg-t{font-weight:600;letter-spacing:-.055em}
-#v-special .tp .spleg-l{display:inline-flex;align-items:center;gap:2px}
-#v-special .tp .spleg .spsrc{margin:0;padding:0 3px;font-size:var(--fs-badge);letter-spacing:-.03em}
-@media(min-width:390px){#v-special .tp .spleg{flex-wrap:nowrap;white-space:nowrap}}
+#v-special .tp .spleg{display:block;margin:16px 0 2px;padding:0;border:0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
 @media(max-width:699px){#v-special .tp .sprt2 thead th{padding:6px 3px}
 #v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 3px}
 #v-special .tp .spru-r{padding:8px 9px 3px}}
@@ -1134,7 +1124,10 @@ a.stc:hover,a.stc:active{background:#eeeff1}
 .stlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible;scroll-snap-type:none;padding:0}
 .stc{flex:none}
 }
-#v-special .tp .spsrc-story{color:#8a4a64}
+#v-special .tp .sprmore{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:400;line-height:1.55;color:#8a909b;white-space:nowrap;letter-spacing:-.01em;cursor:pointer}
+#v-special .tp .sprmore:hover{text-decoration:underline}
+#v-special .tp .sprefs{display:block;margin-top:2px}
+#v-special .tp .sprefs[hidden]{display:none}
 #v-special .tp .spsref{display:block;margin-top:3px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);word-break:keep-all}
 #v-special .tp a.spsref{color:#1d458f;text-decoration:underline}
 

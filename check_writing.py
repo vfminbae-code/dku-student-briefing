@@ -4476,41 +4476,56 @@ def check_special_section_ui():
     app = globals().get('_app', '')
     if not css or not app:
         return errs
+    # ── 2026-12-20 특별 보고 사안 카드 F안(남색 머리띠 + 3-5 띠는 제목만, 딱지는 아래로) ──
     for pat, why in [
-        (r'#v-special \.tp\{[^}]*padding:0!important', '특별 보고 사안(section.tp) 여백 초기화'),
-        (r'#v-special \.tp \.tpd\{[^}]*display:flex[^}]*margin:16px 0 14px[^}]*color:#1e3a8a[^}]*font-size:var\(--fs-meta\)[^}]*font-weight:700', '사안 구분선(.tpd: 위 16px·아래 14px·#1e3a8a·12.5px·굵게)'),
-        (r'#v-special \.tp \.tpd::before,#v-special \.tp \.tpd::after\{[^}]*height:1px;background:#c9d1e3', '사안 구분선 선(#c9d1e3)'),
-        (r'#v-special \.tp \.tpb\{[^}]*border-left:3px solid #1e3a8a', '사안 본문 왼쪽 3px 남색 막대(.tpb)'),
+        (r'#v-special \.tabh\.tabh-sp\{[^}]*margin-bottom:18px', '카카오톡 보고 복사 버튼 아래 첫 카드 18px 간격(.tabh-sp margin-bottom:18px)'),
+        (r'#v-special \.tp\{[^}]*padding:0!important[^}]*background:#fff;border:1px solid #e2e4e8;border-radius:12px', '사안 흰 카드(.tp: 흰 바탕·#e2e4e8 1px 테두리·12px 모서리)'),
+        (r'#v-special \.tp\+\.tp\{[^}]*margin-top:24px', '카드끼리 24px 간격(.tp+.tp margin-top:24px)'),
+        (r'#v-special \.tp \.tpband\{[^}]*background:#14284f;padding:12px 14px;border-radius:12px 12px 0 0', '남색 머리띠(.tpband: #14284f·안쪽 12px 14px·위 모서리 둥글게)'),
+        (r'#v-special \.tp \.tpband \.tplab\{[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:700[^}]*color:#aebbe0', "'사안 1' 작은 이름표(.tplab: 12px·굵게·#aebbe0)"),
+        (r'#v-special \.tp \.tpband h2\{[^}]*margin:3px 0 0;color:#fff', '머리띠 제목(흰색 #fff·이름표 아래 3px)'),
+        (r'#v-special \.tp \.tpband \.spbg\{[^}]*color:#c9d3ea', '머리띠 배경 한 줄(#c9d3ea)'),
+        (r'#v-special \.tp \.tpbody\{[^}]*padding:0 14px 14px', '카드 본문 좌우 14px(.tpbody padding:0 14px 14px)'),
         (r'#v-special \.tp \.tps\{[^}]*position:sticky[^}]*top:var\(--sticky-top', '따라오는 제목줄(.tps: position sticky·top var(--sticky-top))'),
-        (r'#v-special \.tp \.tps-b\{[^}]*border:0;border-left:3px solid #1e3a8a[^}]*background:#f3f5fa[^}]*color:#2b3140[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 3px 남색 막대·#f3f5fa·13px·600·#2b3140)'),
+        (r'#v-special \.tp \.tps-b\{[^}]*background:#14284f;color:#fff[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 남색 #14284f·흰 글씨·13px·600)'),
         (r'#v-special \.tp \.tps-b\{[^}]*visibility:hidden', '따라오는 제목줄 기본 숨김(visibility:hidden)'),
         (r'#v-special \.tp \.tps\.on \.tps-b\{[^}]*visibility:visible', '따라오는 제목줄 표시(.tps.on .tps-b)'),
-        (r'#v-special \.tp \.tps-n\{[^}]*width:18px;height:18px;border-radius:50%;background:#1e3a8a', '따라오는 제목줄 작은 동그라미 번호(18px·#1e3a8a)'),
+        (r'#v-special \.tp \.tps-n\{[^}]*font-size:var\(--fs-badge\)[^}]*color:#aebbe0', "따라오는 제목줄 '사안 1' 이름표(.tps-n: 12px·#aebbe0)"),
         (r'#v-special \.tp \.tps-t\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '따라오는 제목줄 말줄임(…)'),
-        (r'#v-special \.tp h2\{[^}]*display:flex;align-items:flex-start', '사안 제목(h2) 두 줄 정렬(flex-start)'),
-        (r'#v-special \.tp h2 \.tpn\{[^}]*flex:0 0 auto[^}]*width:26px;height:26px;border-radius:50%;background:#1e3a8a', '제목 앞 동그라미 번호(26px·#1e3a8a·flex-shrink 0)'),
-        (r'#v-special \.tp h2 \.tpn\{[^}]*color:#fff', '동그라미 번호 흰 숫자'),
         (r'main\{[^}]*overflow-x:clip', 'main overflow-x:clip(sticky 동작)'),
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: {why} 없음')
+    # F안에서 없앤 옛 요소: 사안 구분선(.tpd)·왼쪽 세로 막대(.tpb)·동그라미 번호(.tpn)
+    if re.search(r'\.tpd(?![a-z])', css):
+        errs.append('styles.css: 옛 사안 구분선(.tpd) 규칙이 남아 있음 — F안에서 없앰')
+    if re.search(r'\.tpb(?![a-z])', css):
+        errs.append('styles.css: 옛 왼쪽 세로 막대(.tpb) 규칙이 남아 있음 — F안에서 없앰')
+    if re.search(r'\.tpn(?![a-z])', css):
+        errs.append('styles.css: 옛 동그라미 번호(.tpn) 규칙이 남아 있음 — F안에서 없앰')
+    if 'border-left:3px solid #1e3a8a' in css:
+        errs.append('styles.css: 왼쪽 3px 남색 세로선(border-left:3px solid #1e3a8a)이 남아 있음')
     if re.search(r'[^-]main\{[^}]*overflow-x:hidden', css):
         errs.append('styles.css: main overflow-x:hidden이 남아 있어 sticky가 동작하지 않음 — overflow-x:clip으로 바꿀 것')
     for need, why in [
         ('<div class="tps"><button type="button" class="tps-b"', '따라오는 제목줄 버튼(.tps > button.tps-b) 렌더링'),
-        ('<div class="tpd" role="separator"', '사안 구분선(.tpd) 렌더링'),
-        ('사안 ${i+1} / ${T_.length}', '사안 구분선 문구 "사안 1 / 2"'),
-        ('<span class="tpn" aria-hidden="true">${i+1}</span>', '제목(h2) 앞 동그라미 번호'),
-        ('<span class="tps-n">${i+1}</span><span class="tps-t">${E(t.title)}</span>', '따라오는 제목줄 번호 + 제목'),
+        ('<span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span>', "따라오는 제목줄 '사안 1' 이름표 + 제목"),
+        ('<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>', '남색 머리띠 세 줄: 사안 이름표·제목·배경'),
+        ('${band}<div class="tpbody">${badges}', '머리띠(.tpband) 아래 흰 바탕 본문(.tpbody) 첫 줄 딱지(.sphd)'),
         ('const spSticky=()=>', '따라오는 제목줄 표시 판정(spSticky)'),
         ("--sticky-top", '헤더/메뉴 높이 CSS 변수(--sticky-top)'),
         ("bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)", '제목(h2)이 헤더 아래로 나갈 때만 따라오는 제목줄 표시'),
         ('const spGoTop=sec=>', '따라오는 제목줄 클릭 이동(spGoTop)'),
-        ('b.onclick=()=>{const sec=b.closest(\'.tp\');if(sec)spGoTop(sec)}', '따라오는 제목줄 클릭·키보드(button) 이동 연결'),
+        ("b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}", '따라오는 제목줄 클릭·키보드(button) 이동 연결'),
         ('if(!stRaf)stRaf=requestAnimationFrame(spSticky)', '헤더 접힘·펼침 시 --sticky-top 갱신'),
     ]:
         if need not in app:
             errs.append(f'app.js: {why} 없음 — {need}')
+    for gone, why in [('<div class="tpd" role="separator"', '사안 구분선(.tpd) 렌더링'),
+                      ('<div class="tpb">', '왼쪽 세로 막대(.tpb) 래퍼'),
+                      ('<span class="tpn" aria-hidden="true">', '제목 앞 동그라미 번호(.tpn)')]:
+        if gone in app:
+            errs.append(f'app.js: F안에서 없앤 옛 요소가 남아 있음 — {why}')
     # 번호 순서 통일: 카카오톡(i+1.) · 첫 화면 목록(.spn, i+1.) · 전일 대비 변동(spNamed = spNo+1.)이 모두 T_ 순서를 쓴다.
     if not re.search(r'const spNo=t=>T_\.indexOf\(t\)\+1;', app) or 'const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;' not in app:
         errs.append('app.js: 사안 번호 도우미(spNo·spNamed, T_ 순서 1부터) 없음')
@@ -4568,10 +4583,12 @@ def check_special_section_ui():
     _spchg_i = app.find('<p class="spchg"')
     if _spone_i < 0 or _spchg_i < 0 or _spchg_i < _spone_i:
         errs.append('app.js: 전일 대비 한 줄(.spchg)이 한 줄 결론 상자(.spone) 아래가 아님')
-    _hi = app.find('const head=`')
+    _hi = app.find('const badges=`')
     _hln = app[_hi:app.find('\n', _hi)] if _hi >= 0 else ''
+    if _hi < 0:
+        errs.append('app.js: 사안 머리 딱지 줄(const badges=`…`) 없음')
     if 'spchg' in _hln:
-        errs.append('app.js: 전일 대비 줄(.spchg)이 사안 머리(.sphd) 안에 남아 있음 — 결론 상자 아래로 옮길 것')
+        errs.append('app.js: 전일 대비 줄(.spchg)이 사안 머리(.sphd) 안에 남아 있음 — 결론 아래로 옮길 것')
     _spa = app.find('function special(){'); _spb = app.find('\n}\n', _spa) if _spa >= 0 else -1
     _spfn = app[_spa:_spb] if _spa >= 0 and _spb > _spa else ''
     for gone, why in [('vdBlock(t)', '판단·조치·다음 확인일 표'), ('spEtBlock(t)', '학생 여론(업무 참고) 칸'),
@@ -4580,23 +4597,50 @@ def check_special_section_ui():
         if gone in _spfn:
             errs.append(f'app.js: 특별 보고 첫 화면에 옛 중복 칸({why})이 남아 있음 — 보고자료 1~5로 합칠 것')
     for pat, why in [
-        (r'#v-special \.tp \.spone\{[^}]*background:var\(--panel\)[^}]*color:#fff', '한 줄 결론 상자(.spone: 남색 바탕 흰 글씨)'),
-        (r'#v-special \.tp \.spsrc\{[^}]*border-radius:999px[^}]*border:1px solid currentColor', '출처 딱지(.spsrc: 테두리만 있는 작은 알약)'),
-        (r'#v-special \.tp \.spsrc-feed\{[^}]*color:#1d458f', '자치 소식 출처 딱지 색(남색)'),
-        (r'#v-special \.tp \.spsrc-press\{[^}]*color:#0d7a7a', '언론 출처 딱지 색(청록)'),
-        (r'#v-special \.tp \.spsrc-et\{[^}]*color:#6b46c1', '업무 참고 출처 딱지 색(보라)'),
-        (r'#v-special \.tp \.spsrc-rule\{[^}]*color:#946a12', '규정 출처 딱지 색(황토)'),
+        (r'#v-special \.tp \.spone\{[^}]*background:transparent;color:#14284f;font-size:15\.5px;font-weight:700', '상자 없는 결론 문장(.spone: 배경 없음·15.5px·700·#14284f)'),
+        (r'#v-special \.tp \.spone strong\{[^}]*color:#1d458f', '결론 날짜·시각 강조(#1d458f)'),
+        (r'#v-special \.tp \.spsrc\{[^}]*font-size:11\.5px;[^}]*color:#8a909b', '문장 끝 출처 회색 글자(.spsrc: 11.5px·#8a909b)'),
+        (r'#v-special \.tp \.spsrc\{[^}]*border:0;', '출처 글자에 테두리 없음(.spsrc border:0)'),
         (r'#v-special \.tp \.spdd\{[^}]*color:var\(--hot\)', 'D-day 빨간 글씨(.spdd)'),
         (r'#v-special \.tp \.spdt\{[^}]*font-weight:700', '다음 고비 날짜·시각 굵게(.spdt)'),
         (r'#v-special \.tp \.spev\{[^}]*color:var\(--mute\)', '다음 고비 무슨 일 회색(.spev)'),
         (r'#v-special \.tp \.spfn\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '학교가 할 일 회색 작은 각주(.spfn)'),
-        (r'#v-special \.tp \.spchg\{[^}]*margin:5px 2px 0[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '전일 대비 줄(결론 상자 아래 회색 작은 글씨 .spchg)'),
+        (r'#v-special \.tp \.spchg\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)[^}]*white-space:normal', '전일 대비 줄(끝까지 보이는 줄바꿈 허용·12.5px 회색 .spchg)'),
+        (r'#v-special \.tp \.sp3 \.spr\{[^}]*grid-template-columns:34px minmax\(0,1fr\)[^}]*padding:6px 0;border:0', '상황·여론·규정 줄(.sp3 .spr: 이름 칸 34px·위아래 6px·점선 없음)'),
+        (r'#v-special \.tp \.sp3 dt\{[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.6', '이름 칸(상황·여론·규정: 12.5px)'),
+        (r'#v-special \.tp \.sp3 dd\{[^}]*font-size:var\(--fs-sub\);line-height:1\.6', '상황·여론·규정 본문(14px·줄 간격 1.6)'),
+        (r'#v-special \.tp \.sptodo \.sptl li\{[^}]*font-size:var\(--fs-sub\)', '학교가 할 일 목록 14px'),
+        (r'#v-special \.tp \.sprmore\{[^}]*font-size:11\.5px;[^}]*color:#8a909b[^}]*white-space:nowrap', '원문 ○건 접힘 버튼(.sprmore: 11.5px·#8a909b·줄바꿈 방지)'),
+        (r'#v-special \.tp \.sprefs\[hidden\]\{display:none\}', '스토리 원문 목록 접힘(.sprefs[hidden])'),
+        (r'#v-special \.tp \.spleg\{[^}]*display:block', '출처 안내 한 줄(.spleg)'),
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: {why} 없음')
+    # F안에서 없앤 옛 모양이 남지 않았는지
+    if re.search(r'#v-special \.tp \.spone\{[^}]*background:var\(--panel\)', css) or re.search(r'#v-special \.tp \.spone\{[^}]*color:#fff', css) or re.search(r'#v-special \.tp \.spone strong\{[^}]*color:#fff', css):
+        errs.append('styles.css: 옛 결론 남색 상자·흰 글씨 규칙(.spone background/color:#fff)이 남아 있음 — 흰 바탕에서 글자가 사라질 수 있음')
+    if re.search(r'\.spsrc-(?:feed|press|et|rule|story)\{', css):
+        errs.append('styles.css: 옛 색깔 출처 딱지(.spsrc-*) 규칙이 남아 있음 — 회색 글자(.spsrc #8a909b)로 통일')
+    if re.search(r'#v-special \.tp \.spsrc\{[^}]*border-radius:999px', css) or 'border:1px solid currentColor' in css.split('#v-special .tp .spsrc{',1)[-1].split('}',1)[0]:
+        errs.append('styles.css: 출처 글자(.spsrc)에 옛 알약 테두리(border-radius:999px·border:1px solid currentColor)가 남아 있음')
+    if re.search(r'#v-special \.tp \.spchg\{[^}]*white-space:nowrap', css) or re.search(r'#v-special \.tp \.spchg\{[^}]*text-overflow:ellipsis', css):
+        errs.append('styles.css: 전일 대비 줄(.spchg)에 말줄임(nowrap/ellipsis)이 남아 있음 — 줄바꿈 허용')
+    if re.search(r'#v-special \.tp \.sp3 \.spr[^{]*\{[^}]*border-top:1px dashed', css):
+        errs.append('styles.css: 상황·여론·규정 줄(.sp3 .spr)에 점선 구분선이 남아 있음 — 여백으로만 구분')
+    for need, why in [
+        ('<span class="tplab">사안 ${i+1}</span>', "머리띠 '사안 1' 이름표(.tplab)"),
+        ('const sprTag=x=>`<span class="spsrc">${E(x)}</span>`;', '출처 한 글자 회색 렌더러(sprTag: .spsrc 색 구분 클래스 없음)'),
+        ("sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.join('·')):''}", "출처 이어 쓰기('자치 소식·스토리'처럼 ·로 이음:sprTags)"),
+        ('const sprStoryRefs=v=>', '스토리 원문 접힘 렌더러(sprStoryRefs)'),
+        ('class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button>', "'· 원문 ○건 ›' 한 줄 접힘 버튼"),
+        ('<span class="spsref exp">· 원문 만료</span>', "만료 스토리는 링크 없이 '· 원문 만료'"),
+        ("b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}", '원문 ○건 버튼 클릭 시 원문 목록 펼침/접기'),
+        ('<p class="spleg">출처는 문장 끝 회색 글자</p>', '출처 안내 한 줄(.spleg)'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: F안 요소 없음 — {why} ({need})')
     # ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편 검사 ──
     for need, why in [
-        ('const SPR_LEG=', '출처 딱지 범례 목록(SPR_LEG)'),
         ("const sprUnlocked=()=>!LOCKED&&!!STAFF", '잠금 해제 판정(sprUnlocked: !LOCKED && STAFF)'),
         ("const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked()", '업무 참고 줄 잠금 해제 상태에서만 표시(sprSrcVis)'),
         ('class="spv2-h">통합 경과', '2단계 통합 경과 제목'),
@@ -4607,7 +4651,6 @@ def check_special_section_ui():
         ('class="spv2-h">경우별 대응', '2단계 경우별 대응 제목'),
         ('class="spbc"', '경우별 대응 카드(.spbc)'),
         ("data-lbl=\"참고 자료(원문·출처)\" data-lbl-open=\"참고 자료(원문·출처) 접기\"", '접힌 참고 자료(원문·출처)(details) 제목'),
-        ('<span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span>', '출처 딱지 범례 문구'),
         ('const dpInnerRaw=t=>', '참고 자료(원문·출처) 렌더러(dpInnerRaw: 규정 판정·주요 경과 제외)'),
         ('const spRuleBoxes=t=>', '규정 상세 렌더러(spRuleBoxes)'),
         ('details class="dp spd2"', '접힌 규정 상세 상자'),
@@ -4671,7 +4714,6 @@ def check_special_section_ui():
         (r'#v-special \.tp \.sprt2\{[^}]*table-layout:fixed', '규정 쟁점 표(.sprt2: table-layout fixed)'),
         (r'#v-special \.tp \.sprt2 th,#v-special \.tp \.sprt2 td\{[^}]*overflow-wrap:anywhere', '규정 쟁점 표 칸 글자 줄바꿈'),
         (r'#v-special \.tp \.spbr\{[^}]*grid-template-columns', '경우별 대응 카드 배치(.spbr)'),
-        (r'#v-special \.tp \.spleg\{[^}]*display:flex', '출처 딱지 범례 한 줄(.spleg)'),
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: 2단계 자세히 보기 스타일 없음 — {why}')
@@ -4859,7 +4901,7 @@ def check_staff_lock_ui():
         ("ET_CAN_KEEP=location.host.endsWith('github.io')", '이 기기에서 기억하기는 github.io에서만(ET_CAN_KEEP)'),
         ('function etAuto(){', '이 기기에서 기억하기 자동 복호화(etAuto)'),
         ('if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();', '초기 로드 때 기억한 비밀번호로 자동 잠금 해제(etAuto)'),
-        ('출처 색 구분 · 같은 사실은 한 번만', '출처 딱지 범례 문구'),
+        ('출처는 문장 끝 회색 글자', '출처 안내 한 줄(.spleg) 문구'),
         ('report.todos', '보고자료 학교가 할 일(todos) 렌더링'),
         ('report.deadlines', '보고자료 다음 고비(deadlines) 렌더링'),
         ('업무 참고', '여론 줄 업무 참고 출처 딱지(잠금 해제 뒤 report.opinion.src로만 표시)'),
@@ -5136,9 +5178,10 @@ def check_story_trial():
         ('const sprStoryRef=s=>', '특별 보고 스토리 출처 줄 렌더러(sprStoryRef)'),
         ("스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}", "스토리 출처 표시 '스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 만료' 형식"),
         ('const sprStoryRefs=v=>', '특별 보고 story_refs 렌더러(sprStoryRefs)'),
-        ("'스토리':'story'", "출처 딱지 매핑 '스토리':'story'(SPR_SRC)"),
-        ("const SPR_LEG=['자치 소식','언론','업무 참고','규정','스토리'];", '출처 딱지 범례에 스토리 포함(SPR_LEG)'),
-        ('${sprStoryRefs(x)}', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x))'),
+        ('const sprStoryLive=s=>', '스토리 원문 생존 판정(sprStoryLive: 만료·주소 없음 제외)'),
+        ('class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button>', "특별 보고 스토리 원문 '· 원문 ○건 ›' 한 줄 접힘 버튼"),
+        ('<span class="spsref exp">· 원문 만료</span>', "만료 스토리는 링크 없이 '· 원문 만료'"),
+        ('${sprStoryRefs(x)?', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x))'),
         ('srf=sprStoryRefs(v)', '핵심 3줄의 스토리 출처 줄(sprStoryRefs(v))'),
         ("R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t)", '카카오톡 보고 (공식 변동: 무엇) 표시(report.change_note)'),
         # 2026-12-20 스토리 회색 바탕 카드 가로 넘기기 개편(#10965 · 18:xx #11085)
@@ -5208,8 +5251,10 @@ def check_story_trial():
     _stf_m = re.search(r'(?m)^\.stf\{([^}]*)\}', css)
     if not _stk_m or 'font-size:var(--fs-meta)' not in _stk_m.group(1) or not _stf_m or 'font-size:var(--fs-meta)' not in _stf_m.group(1):
         errs.append('styles.css: 스토리 딱지(.stk)·남은 시간(.stf) 글자 12.5px(--fs-meta) 아님')
-    if '#v-special .tp .spsrc-story{color:#8a4a64}' not in css:
-        errs.append('styles.css: 스토리 출처 딱지 색(#v-special .tp .spsrc-story → #8a4a64) 없음')
+    if not re.search(r'#v-special \.tp \.sprmore\{[^}]*white-space:nowrap', css):
+        errs.append('styles.css: 스토리 원문 접힘 버튼(.sprmore) 줄바꿈 방지(white-space:nowrap) 없음')
+    if 'spsrc-story' in css or 'spsrc-feed' in css or 'spsrc-press' in css or 'spsrc-et' in css or 'spsrc-rule' in css:
+        errs.append('styles.css: 옛 색깔 출처 딱지(.spsrc-*) 규칙이 남아 있음 — F안은 문장 끝 회색 글자(.spsrc #8a909b)')
     if '#b4316b' in app or '#b4316b' in css:
         errs.append('스토리 색 통일 위반: 옛 스토리 색(#b4316b)이 app.js 또는 styles.css에 남아 있음 — #8a4a64로 통일')
     _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
@@ -5416,7 +5461,23 @@ def _story_dom_check():
                     pg.wait_for_timeout(200)
                     res['sp'] = pg.evaluate("""() => {
                       const q = s => [...document.querySelectorAll(s)].map(e => ({tag: e.tagName, href: e.getAttribute('href') || '', text: (e.textContent || '').trim(), cls: e.className || ''}));
-                      return {spr: q('#v-special .spr .spsref'), tl: q('#v-special .sptl-x .spsref'), badge: document.querySelectorAll('#v-special .spsrc-story').length, leg: [...document.querySelectorAll('#v-special .spleg .spsrc')].map(e => (e.textContent || '').trim())};
+                      const sit = document.querySelector('#v-special .spr');
+                      const more = sit ? sit.querySelector('.sprmore') : null;
+                      const box = sit ? sit.querySelector('.sprefs') : null;
+                      const src = sit ? sit.querySelector('.spsrc') : null;
+                      const leg = document.querySelector('#v-special .spleg');
+                      return {spr: q('#v-special .spr .spsref'), tl: q('#v-special .sptl-x .spsref'),
+                        src: src ? (src.textContent || '').trim() : '', srcCls: src ? src.className : '',
+                        more: more ? {tag: more.tagName, label: (more.textContent || '').trim(), expanded: more.getAttribute('aria-expanded'), ws: getComputedStyle(more).whiteSpace} : null,
+                        refsHidden: box ? box.hidden : null,
+                        moreCount: document.querySelectorAll('#v-special .sprmore').length,
+                        leg: leg ? (leg.textContent || '').trim() : ''};
+                    }""")
+                    res['spMore'] = pg.evaluate("""() => {
+                      const b = document.querySelector('#v-special .spr .sprmore'), row = b ? b.closest('.spr') : null, box = row ? row.querySelector('.sprefs') : null;
+                      if (!b || !box) return null;
+                      const before = box.hidden; b.click();
+                      return {before, after: box.hidden, expanded: b.getAttribute('aria-expanded'), label: (b.textContent || '').trim()};
                     }""")
                 except Exception as exc:  # noqa: BLE001
                     errs.append(f'스토리 화면 검증: 특별 보고 잠금 해제·스토리 출처 줄 확인 실패 — {str(exc)[:120]}')
@@ -5535,7 +5596,7 @@ def _story_dom_check():
             live_ref = [x for x in spr if '원문 보기' in x.get('text', '')]
             exp_ref = [x for x in spr if '원문 만료' in x.get('text', '')]
             if len(spr) < 2 or not live_ref or not exp_ref:
-                errs.append(f'스토리 화면 검증: 핵심 3줄 스토리 출처 줄이 생존·만료 2개로 렌더링되지 않음 — {spr[:3]}')
+                errs.append(f'스토리 화면 검증: 핵심 3줄 스토리 원문 목록이 생존·만료 2개로 렌더링되지 않음 — {spr[:3]}')
             else:
                 if live_ref[0].get('tag') != 'A' or 'instagram.com' not in str(live_ref[0].get('href')):
                     errs.append(f"스토리 화면 검증: 24시간 이내 스토리 출처 줄에 원문 링크(<a>) 없음 — {live_ref[0]}")
@@ -5547,10 +5608,29 @@ def _story_dom_check():
                         break
             if not tl or any(x.get('tag') == 'A' for x in tl) or not any('원문 만료' in x.get('text', '') for x in tl):
                 errs.append(f'스토리 화면 검증: 통합 경과의 만료 스토리 출처 줄이 링크 없이 "원문 만료"로 렌더링되지 않음 — {tl[:2]}')
-            if not sp.get('badge'):
-                errs.append('스토리 화면 검증: 특별 보고에 스토리 출처 딱지(.spsrc-story)가 없음')
-            if '스토리' not in (sp.get('leg') or []):
-                errs.append('스토리 화면 검증: 출처 딱지 범례(.spleg)에 스토리가 없음')
+            # F안: 출처는 문장 끝 회색 글자로 이어 쓰고, 스토리 원문은 '· 원문 ○건 ›' 한 줄로 접는다
+            if '스토리' not in sp.get('src', '') or '·' not in sp.get('src', '') or 'spsrc' not in sp.get('srcCls', ''):
+                errs.append(f"스토리 화면 검증: 상황 줄 출처가 문장 끝 회색 글자('자치 소식·스토리')로 이어 쓰이지 않음 — {sp.get('src')!r} ({sp.get('srcCls')!r})")
+            more = sp.get('more') or {}
+            if not more:
+                errs.append('스토리 화면 검증: 스토리 원문 접힘 버튼(.sprmore) 없음')
+            else:
+                import re as _re_lbl
+                if not _re_lbl.match(r'^· 원문 \d+건 ›$', more.get('label', '')):
+                    errs.append(f"스토리 화면 검증: 스토리 원문 접힘 버튼 문구가 '· 원문 ○건 ›'가 아님 — {more.get('label')!r}")
+                if more.get('tag') != 'BUTTON' or more.get('expanded') != 'false':
+                    errs.append(f"스토리 화면 검증: 스토리 원문 접힘 버튼이 접힌 button(aria-expanded=false)이 아님 — {more}")
+                if more.get('ws') != 'nowrap':
+                    errs.append(f"스토리 화면 검증: 스토리 원문 접힘 버튼 white-space가 nowrap이 아님 — {more.get('ws')!r}")
+            if sp.get('refsHidden') is not True:
+                errs.append(f"스토리 화면 검증: 스토리 원문 목록(.sprefs)이 처음에 접혀 있지 않음 — hidden={sp.get('refsHidden')}")
+            sm = res.get('spMore') or {}
+            if not sm or sm.get('before') is not True or sm.get('after') is not False or sm.get('expanded') != 'true':
+                errs.append(f"스토리 화면 검증: '· 원문 ○건 ›' 클릭 시 원문 목록이 펼쳐지지 않음 — {sm}")
+            if sm and '원문 접기' not in sm.get('label', ''):
+                errs.append(f"스토리 화면 검증: 펼친 뒤 버튼 문구가 '· 원문 접기 ‹'로 바뀌지 않음 — {sm.get('label')!r}")
+            if sp.get('leg') != '출처는 문장 끝 회색 글자':
+                errs.append(f"스토리 화면 검증: 출처 안내 한 줄(.spleg)이 '출처는 문장 끝 회색 글자'가 아님 — {sp.get('leg')!r}")
     finally:
         try: _srv.shutdown()
         except Exception: pass
