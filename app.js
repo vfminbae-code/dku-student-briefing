@@ -297,6 +297,7 @@ try{
 {
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),safe=u=>/^https:\/\//.test(u)?E(u):'#';
 let P=[],M={accounts:[]},A={},cat='전체',hit=null,hitUrl='',day='',sel='',mon=null,shown=[];
+let ST_=[];/* 2026-12-20 스토리·하이라이트 시험 운영: 공개 data.js stories[](요약 글·게시 시각·계정만) */
 let T_=[];let etP='all';let prCat='전체';let selSp='',selPost=null,deOpen=false;const LV=['긴급','주요','참고'],news=p=>(p.news||[]).length?`<div class="nl"><b>관련 언론 보도</b>${p.news.map(n=>`<a href="${safe(n.u)}" target="_blank" rel="noopener">${E(n.t)}<span>${E([n.s,n.d].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>`:'';
 
 /* ── GoatCounter 방문 통계(2026-12-19) ────────────────────────────────────────
@@ -608,6 +609,7 @@ function feed(){
  const rc=B.filter(ruleNeed).length;
  const rnb=$('#rnb');if(rnb){if(!STAFF){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
  const F=ruleOnly?B.filter(ruleNeed):B;
+ const SS=hit?[]:ST_.filter(s=>!ruleOnly&&cat=='전체'&&(!o||(s.acc||[]).includes(o)||(o[0]=='@'&&(s.acc||[]).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
  if(hit){const L=hit.map(h=>h.p);s.innerHTML=`<img alt="찾는 이미지" src="${hitUrl}"><span>${hit[0]?.s>.9?'가장 비슷한 게시물입니다.':'똑같은 이미지는 없습니다. 비슷한 순서로 보여 드립니다.'}</span><button class="b" id="hx">지우기</button>`;$('#list').innerHTML='<div class="c" style="margin-top:14px">'+L.map(p=>card(p)).join('')+'</div>';observeNew();return}
  const on=T.length||cat!='전체'||o||n||ruleOnly;
@@ -621,10 +623,11 @@ function feed(){
  const sn=on?[]:L.filter(isSnack),snacks=sn.length>1?sn:[],rest=on?L:L.filter(p=>!snacks.includes(p));
  /* 규정 확인 필터만 단독으로 켰을 때는 '규정 확인 ○건 [초기화]' 상태줄을 두지 않습니다(버튼의 ✓·✕로 켜고 끔). 다른 필터·검색어가 함께 걸리면 일반 건수만 보여 줍니다(2026-12-18 밤 9차). */
  if(ruleOnly&&!(T.length||cat!='전체'||o||n)){s.innerHTML=''}
- else s.innerHTML=`<span>${on?'찾은 글':recentOnly?'최근 7일':'전체'} ${L.length}건${!on&&recentOnly&&old.length?` · 이전 소식 ${old.length}건`:''}${SPM.length?` · 특별 보고 ${SPM.length}건`:''}${PM.length?` · 언론 보도 ${PM.length}건`:''}</span>`+(on?'<button class="b" id="rs">초기화</button>':'');
- if(!F.length&&!PM.length&&!SPM.length){$('#list').innerHTML='<p style="padding:40px 0">조건에 맞는 게시물이 없습니다. 검색어를 줄이거나 기간을 넓혀 보세요.</p>';return}
+ else s.innerHTML=`<span>${on?'찾은 글':recentOnly?'최근 7일':'전체'} ${L.length}건${!on&&recentOnly&&old.length?` · 이전 소식 ${old.length}건`:''}${SPM.length?` · 특별 보고 ${SPM.length}건`:''}${PM.length?` · 언론 보도 ${PM.length}건`:''}${SS.length?` · 스토리 ${SS.length}건`:''}</span>`+(on?'<button class="b" id="rs">초기화</button>':'');
+ if(!F.length&&!PM.length&&!SPM.length&&!SS.length){$('#list').innerHTML='<p style="padding:40px 0">조건에 맞는 게시물이 없습니다. 검색어를 줄이거나 기간을 넓혀 보세요.</p>';return}
  let html='';
  if(SPM.length)html+=`<section class="sps"><h2>특별 보고<span>${SPM.length}건</span></h2><div class="spl">${SPM.map(spCard).join('')}</div></section>`;
+ if(SS.length)html+=`<section class="stsec"><h2>스토리<span>${SS.length}건</span></h2><div class="c ${SS.length<=1?'c1':SS.length==2?'c2':SS.length>=5?'c5':'c34'}">${SS.map(s=>stCard(s,T)).join('')}</div></section>`;
  if(snacks.length)html+=`<section class="snk"><button type="button" class="snkt" id="snk" aria-expanded="${snkOpen}" aria-controls="snkl"><span class="snkh">간식·야식 행사 묶음<span class="n">${snacks.length}건</span></span><span class="m">기말고사 기간 기구별 간식·야식 배부 소식 ${snkOpen?'· 접기':'· 펼쳐 보기'}</span>${ar(snkOpen?CH_U:CH_D)}</button><div class="snkl" id="snkl"${snkOpen?'':' hidden'}>${snacks.map(p=>`<button type="button" class="e" data-id="${E(p.id)}"${NEW.feed.has(p.id)?` data-nid="${E(NBK.feed(p.id))}"`:''}>${NEW.feed.has(p.id)?NEWB:''}<b>${E(p.title)}</b><span>${fd(p.at)} · ${E(org(p))}</span></button>`).join('')}</div></section>`;
  const G={};rest.forEach(p=>(G[p.at.slice(0,10)]??=[]).push(p));
  html+=Object.entries(G).map(([k,v])=>`<section><h2>${fd(k)}<span class="${k==today()?'n':''}">${k==today()?'오늘 ':''}${v.length}건</span></h2><div class="c ${v.length<=1?'c1':v.length==2?'c2':v.length>=5?'c5':'c34'}">${v.map(p=>`<div class="pw">${card(p,T)}${spJ(p)}</div>`).join('')}</div></section>`).join('');
@@ -632,6 +635,9 @@ function feed(){
  if(PM.length)html+=`<section><h2>언론 보도<span>${PM.length}건</span></h2>${PM.map(prCard).join('')}</section>`;
  $('#list').innerHTML=html;observeNew();
 }
+const stHay=s=>[s.title,s.sum,s.kind,org(s),...(s.acc||[])].join(' ').toLowerCase();
+/* 스토리 카드: '스토리' 딱지 + '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과)면 <a> 없이 글만 보여줍니다. */
+const stCard=(s,T=[])=>{const exp=stExpired(s),lk=!exp&&s.url&&/^https?:\/\//.test(String(s.url)),inner=`<span class="x"><span class="k"><span class="tag sttag" style="--t:#b4316b">스토리</span>${E(org(s))}${s.kind&&s.kind!=='스토리'?` <span class="m">${E(s.kind)}</span>`:''}</span><b>${hl(s.title||oneL(s.sum||'',70),T)}</b><span class="s">${hl(s.sum||'',T)}</span><span class="stn">원문은 게시 후 24시간 뒤 사라짐${exp?' · 원문 만료':''}</span></span>`;return lk?`<a class="p stc" href="${prSafe(s.url)}" target="_blank" rel="noopener">${inner}</a>`:`<article class="p stc">${inner}</article>`};
 const spJ=p=>{const L=spOf(p);return L.length?`<a class="spj" href="#${spAnchor(L[0])}">특별 보고 보기</a>`:''};
 const evTitle=e=>e.end?e.t+' 종료':e.t;
 const row=(e,a='')=>{const k=evKey(e),isN=NEW.schedule.has(k),isC=!isN&&NEW.schedChg.has(k),tag=isN?NEWB:isC?CHGB:'';return `<button class="e" data-id="${E(e.p.id)}"${isN||isC?` data-nid="${E(NBK.schedule(k))}"`:''}>${tag}<b>${E(evTitle(e))}</b><span>${E([a,e.e>e.s&&!a&&!e.end?fd(e.e)+'까지':'',e.time,org(e.p)].filter(Boolean).join(' · '))}</span></button>`};
@@ -670,6 +676,16 @@ const rdateKo=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return 
 const srcTimes=()=>[['인스타그램',M.updated_ig||M.updated],['언론·유튜브',M.updated_press],['특별보고',M.updated_special],['내부 참고',M.updated_et]].filter(x=>x[1]);
 const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'.'+(x.slice(11,16)?' '+x.slice(11,16):''):x};
 /* 마지막 확인 시각: 계정별 확인 기록(collection_status.checked_at)과 인스타 확인 시각(updated_ig) 중 늦은 값. 자료를 고친 시각(updated)은 확인 시각이 아니므로 쓰지 않습니다. */
+/* ── 2026-12-20 인스타그램 스토리·하이라이트 시험 운영(WRITING-GUIDE.md 29장) ──
+   공개 stories[]는 요약 글·게시 시각·계정만(스토리 원문 문구 없음). 원문은 게시 후 24시간 뒤 사라져
+   만료된 스토리(expired:true 또는 24시간 경과)에는 링크(<a>)를 걸지 않습니다. */
+const ST_EXP_MS=24*3600*1000;
+const stMs=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v||''));return m?new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`).getTime():NaN};
+const stExpired=s=>!!s&&(s.expired===true||(isFinite(stMs(s.at))&&Date.now()-stMs(s.at)>ST_EXP_MS));
+const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
+const stRefTxt=s=>`스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
+const sprStoryRef=s=>{const e=stExpired(s);return (e||!s.url||!/^https?:\/\//.test(String(s.url)))?`<span class="spsref${e?' exp':''}">${E(stRefTxt(s))}</span>`:`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`};
+const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];return L.map(sprStoryRef).join(' ')};
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
 const lastCheck=()=>{const c=M.collection_status||{},L=[kst(c.checked_at),kst(M.updated_ig)].filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));const f=kst(M.updated);return f&&!isNaN(f)?f:null};
 /* 기준 시각: 인스타그램을 마지막으로 확인한 시각(collection_status.checked_at || updated_ig). 자료 수정 시각(meta.updated)은 상단에 표시하지 않습니다(2026-12-18 운영 개편). */
@@ -737,7 +753,7 @@ const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  const ST=(STAFF&&STAFF.special&&Array.isArray(STAFF.special.topics))?STAFF.special.topics:[];
  const TT=T_.length?T_:buildTopics();
  TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=(t.report&&typeof t.report==='object'&&Object.keys(t.report).length)?t.report:(st0.report||{}),tt={...t,report:R},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(x)}]`).join(' ');
-  const tr=sprTrend(tt),st=spStatLabel(t);
+  const tr=sprTrend(tt),st=R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t);
   out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`);
   if(R.conclusion||R.situation||R.rule){
    if(R.conclusion)out.push('- 결론: '+rpt(R.conclusion.replace(/<\/?strong>/g,'')));
@@ -865,7 +881,7 @@ const SPR_TR={up:'확산',flat:'유지',down:'진정'},SPR_TR_AR={up:'↑',flat:
 const sprTrend=t=>{const R=(t&&t.report)||{},w=SPR_TR[R.trend];if(!w)return '';return `${SPR_TR_AR[R.trend]} ${rpt(R.trend_subject||'여론')} ${w}`};
 /* 다음 고비에는 실제 일정만 둡니다 — '정기 갱신' 같은 안내 일정은 넣지 않습니다(2026-12-20). */
 const sprDeadlines=t=>((t&&t.report&&t.report.deadlines)||[]).filter(x=>x&&!/정기\s*갱신/.test(String(x.event||'')));
-const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule'};
+const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule','스토리':'story'};
 const sprRich=x=>E(x).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
 const sprTag=x=>`<span class="spsrc spsrc-${SPR_SRC[x]||'rule'}">${E(x)}</span>`;
 const sprDay=k=>{const d=dt(String(k).slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
@@ -873,8 +889,8 @@ const sprDday=k=>{const a=today().split('-').map(Number),b=String(k).slice(0,10)
 const sprJudge=t=>{const m=/^\[(이상 없음|확인 필요|기한 초과 의심)\]/.exec(String((t.verdict||{}).judgment||''));return m?m[1]:''};
 /* 핵심 3줄: 상황·여론·규정. 규정 줄에는 판정 딱지(노란 확인 필요 등)를, 각 줄 끝에는 출처 딱지를 붙입니다. */
 const sprLines=t=>{const R=t.report||{},j=sprJudge(t);
- const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=(v.src||[]).length?' '+(v.src||[]).map(sprTag).join(' '):'';
-  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${src}</dd></div>`};
+ const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=(v.src||[]).length?' '+(v.src||[]).map(sprTag).join(' '):'',srf=sprStoryRefs(v);
+  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${src}${srf}</dd></div>`};
  return `<dl class="sp3">${row('상황',R.situation)}${row('여론',R.opinion)}${row('규정',R.rule)}</dl>`};
 /* 다음 고비: 날짜 카드 1~3개(D-day 빨간 글씨·날짜·시각 굵게·무슨 일 회색). */
 const sprDue=t=>{const D=sprDeadlines(t);if(!D.length)return '';
@@ -886,7 +902,7 @@ const sprTodo=t=>{const A=(t.report&&t.report.todos)||[];if(!A.length)return '';
    ② 규정 쟁점 표(쟁점·근거(조문)·현재 상태·판정) + 접힌 '규정 상세'(근거·소관·검토 의견)
    ③ 경우별 대응 카드 ④ 접힌 '참고 자료(원문·출처)' ⑤ 출처 딱지 범례 순서입니다.
    업무 참고 줄은 잠금 해제 상태(!LOCKED && STAFF)에서만 그립니다(자료는 staff_enc 안에만 있음). */
-const SPR_LEG=['자치 소식','언론','업무 참고','규정'];
+const SPR_LEG=['자치 소식','언론','업무 참고','규정','스토리'];
 const sprUnlocked=()=>!LOCKED&&!!STAFF;
 const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
 const sprTags=v=>(v.src||[]).filter(sprSrcVis).map(sprTag).join(' ');
@@ -932,7 +948,7 @@ const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
- const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)} ${sprTags(x)}</span></li>`).join('')+`</ol></section>`:'';
+ const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)} ${sprTags(x)}${sprStoryRefs(x)}</span></li>`).join('')+`</ol></section>`:'';
  const RT=(D.ruleTable||[]);
  const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div></section>`:'';
  const rb=spRuleBoxes(t);
@@ -1661,7 +1677,7 @@ const goHome=()=>{const c=swCur();if(!c||c.id!='v-feed')go('feed');try{if(locati
 const homeEl=$('#homebtn');
 if(homeEl){homeEl.addEventListener('click',goHome)}
 const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt','#dtref']){const e=$(id);if(e)e.innerHTML=''}document.querySelectorAll('.tsub[data-tsub]').forEach(e=>{e.textContent=''});const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
-try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.posts)||!B.meta||typeof B.meta!=='object'||!Array.isArray(B.meta.accounts)){dataFail()}else{((p,m)=>{P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
+try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.posts)||!B.meta||typeof B.meta!=='object'||!Array.isArray(B.meta.accounts)){dataFail()}else{((p,m)=>{P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
  const legacy=!ENC&&((M.special&&M.special.topics)||B.everytime);
  if(legacy){const lm={};if(B.meta.updated_special)lm.updated_special=B.meta.updated_special;if(B.meta.updated_et)lm.updated_et=B.meta.updated_et;if(B.meta.source_status&&B.meta.source_status.everytime)lm.source_status={everytime:B.meta.source_status.everytime};applyStaff({v:1,meta:lm,special:B.meta.special,everytime:B.everytime||null,posts:{}});}
  initSeen();

@@ -576,7 +576,7 @@ def sp_status_label(t):
     st = '종결' if t.get('closed') else sp_new(t)
     return {'변동 없음': '공식 변동 없음', '추가 동향': '공식 추가 동향'}.get(st, st)
 
-SPR_SRC_OK = {'자치 소식', '언론', '업무 참고', '규정'}
+SPR_SRC_OK = {'자치 소식', '언론', '업무 참고', '규정', '스토리'}
 SPR_TREND_OK = {'up': '↑ 여론 확산', 'flat': '→ 여론 유지', 'down': '↓ 여론 진정'}
 SPR_TREND_AR = {'up': '↑', 'flat': '→', 'down': '↓'}
 SPR_TREND_WORD = {'up': '확산', 'flat': '유지', 'down': '진정'}
@@ -628,7 +628,7 @@ def sp_deadline_txt(x):
     return (ds + ((' ' + str(x.get('time'))) if x.get('time') else '') + ' ' + str(x.get('event') or '')).strip()
 
 SPR_JUDGE_OK = ('이상 없음', '확인 필요', '기한 초과 의심')
-SPR_DETAIL_PUBLIC = ('자치 소식', '언론')
+SPR_DETAIL_PUBLIC = ('자치 소식', '언론', '스토리')
 SPR_DETAIL_ART = re.compile(r'제\s*(\d+)\s*조(?:\s*(?:제\s*)?(\d+)\s*호|\s*([①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]))?')
 
 
@@ -758,7 +758,7 @@ def check_report_detail(t, w):
         else:
             src = v.get('src')
             if not isinstance(src, list) or not src or any(x not in SPR_SRC_OK for x in src):
-                out.append(f'{w}: report.{key}.src 출처 딱지 없음 — 핵심 3줄 각 줄에 출처 딱지(자치 소식·언론·업무 참고·규정)가 필요하다')
+                out.append(f'{w}: report.{key}.src 출처 딱지 없음 — 핵심 3줄 각 줄에 출처 딱지(자치 소식·언론·업무 참고·규정·스토리)가 필요하다')
     if not sp_deadlines(t):
         out.append(f'{w}: 다음 고비(report.deadlines) 없음')
     # 2단계(report.detail)
@@ -805,7 +805,7 @@ def check_report_detail(t, w):
                     out.append(f'{w}: 통합 경과 {i + 1} {len(tx)}자(한 줄 80자 이내)')
             src = x.get('src')
             if not isinstance(src, list) or not src or any(s_ not in SPR_SRC_OK for s_ in src):
-                out.append(f'{w}: 통합 경과 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정 가운데 하나 이상')
+                out.append(f'{w}: 통합 경과 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정·스토리 가운데 하나 이상')
             elif any(s_ in SPR_DETAIL_PUBLIC for s_ in src):
                 pub_last = i
             if x.get('hot'):
@@ -857,7 +857,7 @@ def check_report_detail(t, w):
                     out.append(f'{w}: 경우별 대응 {i + 1} {lab} {len(tx)}자({cap}자 이내)')
             src = b.get('src')
             if not isinstance(src, list) or not src or any(s_ not in SPR_SRC_OK for s_ in src):
-                out.append(f'{w}: 경우별 대응 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정 가운데 하나 이상')
+                out.append(f'{w}: 경우별 대응 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정·스토리 가운데 하나 이상')
     _detail_dup_check(w, R, DET)
 
 
@@ -1552,7 +1552,7 @@ for t in topics:
                     out.append(f'{w}: report.{key} {len(tx)}자(60자 이내 — 390px 첫 화면 두 줄)')
                 src = v.get('src')
                 if not isinstance(src, list) or not src or any(x not in SPR_SRC_OK for x in src):
-                    out.append(f'{w}: report.{key}.src 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정')
+                    out.append(f'{w}: report.{key}.src 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정·스토리')
             D = R.get('deadlines')
             if not isinstance(D, list) or not (1 <= len(D) <= 3):
                 out.append(f'{w}: report.deadlines(다음 고비)는 1~3개')
@@ -4501,7 +4501,7 @@ def check_special_section_ui():
         ("const sprDeadlines=t=>", '다음 고비에서 정기 갱신 제외(sprDeadlines)'),
         ("const SPSTAT_LABEL={'변동 없음':'공식 변동 없음','추가 동향':'공식 추가 동향'};", '공식 변동 딱지 문구(공식 변동 없음·공식 추가 동향)'),
         ("const spStatLabel=t=>", '공식 변동 딱지 라벨 함수(spStatLabel)'),
-        ("const tr=sprTrend(tt),st=spStatLabel(t);", '카카오톡 사안 머리 추이·공식 변동 라벨 조합'),
+        ("const tr=sprTrend(tt),st=R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t);", '카카오톡 사안 머리 추이·공식 변동(change_note가 있으면 공식 변동: 무엇) 라벨 조합'),
         ("sprDeadlines(tt).slice(0,3)", '카카오톡 다음 고비가 병합한 report(tt)를 읽음'),
     ]:
         if need not in app:
@@ -4727,7 +4727,7 @@ def check_staff_lock_plaintext():
     def _add(x, minlen=14):
         if isinstance(x, str):
             t = x.strip()
-            if len(t) >= minlen and 'http' not in t and not re.fullmatch(r'[\d.\-:() ]+', t):
+            if len(t) >= minlen and 'http' not in t and not re.fullmatch(r'[\d.\-:() T]+', t):
                 sens.add(t)
         elif isinstance(x, list):
             for y in x:
@@ -4935,6 +4935,357 @@ def check_about_split():
     return errs
 
 
+
+# ── 2026-12-20 인스타그램 스토리·하이라이트 시험 운영 검사(WRITING-GUIDE.md 29장) ──
+STORY_NOTICE = '원문은 게시 후 24시간 뒤 사라짐'
+STORY_PUBLIC_FORBIDDEN_KEYS = {'story_quote', 'story_quotes', 'quote', 'quotes', 'story_text', 'original_text', 'raw_text', 'caption'}
+STORY_CHANGE_RE = re.compile(r'^\s*\d{1,2}\.\d{1,2}\.\s*(?:스토리|자치 소식|언론|보도|게시물)\s*[—–-]\s*\S')
+STORY_GUIDE_RULES = (
+    '인스타그램 스토리·하이라이트 시험 운영 규칙(1~15번)',
+    '원문은 게시 후 24시간 뒤 사라짐',
+    '만료된 스토리에는 링크를 걸지 않는다',
+    '○○.○○. 스토리(또는 자치 소식) — 무엇이 어떻게 바뀜',
+    '공개 data.js에는 스토리 원문 문구(story_quote)를 넣지 않는다',
+)
+
+
+def _story_refs_check(errs, where, v):
+    refs = v.get('story_refs') if isinstance(v, dict) else None
+    if not isinstance(refs, list) or not refs:
+        errs.append(f'{where}: 출처 "스토리"가 있는데 story_refs(스토리 근거)가 없음')
+        return
+    for j, s in enumerate(refs):
+        if not isinstance(s, dict):
+            errs.append(f'{where} story_refs[{j}]: 객체여야 함')
+            continue
+        for k in ('at', 'checked_at', 'story_quote'):
+            if not str(s.get(k) or '').strip():
+                if k == 'checked_at':
+                    errs.append(f'{where} story_refs[{j}]: 스토리 출처에 확인 시각(checked_at) 필수')
+                elif k == 'story_quote':
+                    errs.append(f'{where} story_refs[{j}]: 스토리 원문 문구(story_quote) 없음 — 확인 시각과 스토리에 적힌 글자를 staff_enc 안에만 기록')
+                else:
+                    errs.append(f'{where} story_refs[{j}]: 게시 시각(at) 없음')
+        for k in ('at', 'checked_at'):
+            val = str(s.get(k) or '').strip()
+            if val and not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', val):
+                errs.append(f'{where} story_refs[{j}]: {k} 형식 오류 "{val}" — YYYY-MM-DDTHH:MM')
+        q = str(s.get('story_quote') or '').strip()
+        if q and len(q) < 4:
+            errs.append(f'{where} story_refs[{j}]: story_quote가 너무 짧음("{q}")')
+
+
+def _story_walk(x, path=''):
+    if isinstance(x, dict):
+        yield path, x
+        for k, v in x.items():
+            yield from _story_walk(v, f'{path}.{k}' if path else k)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _story_walk(v, f'{path}[{i}]')
+
+
+def check_story_trial():
+    errs = []
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'app.js')) else ''
+    css = globals().get('_css', '') or open(os.path.join(HERE, 'styles.css'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'styles.css')) else ''
+
+    # ① 공개 data.js 평문에 스토리 원문 문구(story_quote 등) 금지
+    pub = {k: v for k, v in o_pub.items() if k not in ('staff_enc', 'et_enc')}
+    for path, d in _story_walk(pub):
+        for k in d:
+            if k in STORY_PUBLIC_FORBIDDEN_KEYS:
+                errs.append(f'data.js 평문 {path + "." if path else ""}{k}: 스토리 원문 문구 필드 금지 — story_quote 등 원문 문구는 staff_enc 안에만 기록')
+    stories = o_pub.get('stories')
+    if not isinstance(stories, list):
+        errs.append('data.js: 최상위 stories 배열 없음 — 스토리·하이라이트 시험 운영 저장 구조(stories[])가 필요')
+    else:
+        sids = set()
+        for i, s in enumerate(stories):
+            if not isinstance(s, dict):
+                errs.append(f'data.js stories[{i}]: 객체여야 함')
+                continue
+            for k in ('id', 'at', 'acc', 'sum'):
+                if not s.get(k):
+                    errs.append(f'data.js stories[{i}]: 필수 필드 {k} 없음')
+            sid = str(s.get('id') or '')
+            if sid:
+                if sid in sids:
+                    errs.append(f'data.js stories[{i}]: id 중복 "{sid}"')
+                sids.add(sid)
+            at = str(s.get('at') or '')
+            if at and not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', at):
+                errs.append(f'data.js stories[{i}]: at 형식 오류 "{at}" — YYYY-MM-DDTHH:MM')
+            acc = s.get('acc')
+            if acc is not None and (not isinstance(acc, list) or not acc or any(not isinstance(a, str) or not a for a in acc)):
+                errs.append(f'data.js stories[{i}]: acc는 계정 핸들 배열이어야 함')
+
+    # ② 특별 보고 스토리 출처: 확인 시각(checked_at)·게시 시각(at)·원문 문구(story_quote) 필수(staff_enc 안)
+    sp = STAFF_PAYLOAD.get('special') if isinstance(STAFF_PAYLOAD, dict) else None
+    if isinstance(sp, dict):
+        for t in sp.get('topics') or []:
+            if not isinstance(t, dict):
+                continue
+            R = t.get('report') if isinstance(t.get('report'), dict) else {}
+            if not R:
+                continue
+            name = t.get('short') or t.get('title') or t.get('key') or '?'
+            for fld, lab in (('situation', '상황'), ('opinion', '여론'), ('rule', '규정')):
+                v = R.get(fld)
+                if isinstance(v, dict) and '스토리' in (v.get('src') or []):
+                    _story_refs_check(errs, f'특별 보고 "{name}" {lab} 줄', v)
+                elif isinstance(v, dict) and v.get('story_refs'):
+                    errs.append(f'특별 보고 "{name}" {lab} 줄: story_refs가 있으나 src에 "스토리" 출처 딱지가 없음')
+            D = R.get('detail') if isinstance(R.get('detail'), dict) else {}
+            for i, x in enumerate(D.get('timeline') or []):
+                if not isinstance(x, dict):
+                    continue
+                if '스토리' in (x.get('src') or []):
+                    _story_refs_check(errs, f'특별 보고 "{name}" 통합 경과 {i + 1}번째', x)
+                elif x.get('story_refs'):
+                    errs.append(f'특별 보고 "{name}" 통합 경과 {i + 1}번째: story_refs가 있으나 src에 "스토리" 출처 딱지가 없음')
+            # ③ 내용 변동(change_note)이 있으면 통합 경과에 '○○.○○. 스토리(또는 자치 소식) — 무엇이 어떻게 바뀜' 한 줄 필수
+            cn = R.get('change_note')
+            if isinstance(cn, str) and cn.strip():
+                TL = D.get('timeline') if isinstance(D.get('timeline'), list) else []
+                if not any(isinstance(x, dict) and STORY_CHANGE_RE.search(str(x.get('text') or '')) for x in TL):
+                    errs.append(f'특별 보고 "{name}": 변동(change_note="{cn.strip()[:24]}")이 있는데 통합 경과에 "○○.○○. 스토리(또는 자치 소식) — 무엇이 어떻게 바뀜" 한 줄이 없음')
+
+    # ④ 화면·지침 규칙(정적)
+    for need, why in [
+        ('const ST_EXP_MS=24*3600*1000;', '스토리 만료 기준 24시간(ST_EXP_MS)'),
+        ('s.expired===true', '스토리 만료 플래그(expired===true) 처리(stExpired)'),
+        ("'원문은 게시 후 24시간 뒤 사라짐'", '자치 소식 스토리 카드 안내 문구'),
+        ('const stCard=', '자치 소식 스토리 카드(stCard)'),
+        ('class="tag sttag"', "스토리 카드 '스토리' 딱지(.sttag)"),
+        ('const stExpired=s=>', '스토리 만료 판정(stExpired)'),
+        ('const sprStoryRef=s=>', '특별 보고 스토리 출처 줄 렌더러(sprStoryRef)'),
+        ("스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}", "스토리 출처 표시 '스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 만료' 형식"),
+        ('const sprStoryRefs=v=>', '특별 보고 story_refs 렌더러(sprStoryRefs)'),
+        ("'스토리':'story'", "출처 딱지 매핑 '스토리':'story'(SPR_SRC)"),
+        ("const SPR_LEG=['자치 소식','언론','업무 참고','규정','스토리'];", '출처 딱지 범례에 스토리 포함(SPR_LEG)'),
+        ('${sprStoryRefs(x)}', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x))'),
+        ('srf=sprStoryRefs(v)', '핵심 3줄의 스토리 출처 줄(sprStoryRefs(v))'),
+        ("R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t)", '카카오톡 보고 (공식 변동: 무엇) 표시(report.change_note)'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 스토리 시험 운영 요소 없음 — {why} ({need})')
+    # 만료 스토리 링크 금지(정적): 만료 판정이 링크 분기보다 먼저이고 만료 시 <span>만 돌려줌
+    mref = re.search(r'const sprStoryRef=s=>\{([^\n]*)\};', app)
+    if not mref or '<a class="spsref"' not in mref.group(1) or 'e||!s.url' not in mref.group(1):
+        errs.append('app.js: sprStoryRef가 만료(또는 url 없음)일 때 <span>만, 24시간 이내일 때만 <a> 링크를 쓰는 분기로 되어 있지 않음')
+    mcard = re.search(r'const stCard=\(s,T=\[\]\)=>\{([^\n]*)\};', app)
+    if not mcard or 'const exp=stExpired(s)' not in mcard.group(1) or 'lk=!exp&&s.url' not in mcard.group(1):
+        errs.append('app.js: stCard가 만료된 스토리에는 링크(<a>)를 걸지 않는 분기(!exp && url)로 되어 있지 않음')
+    if '#v-special .tp .spsrc-story{' not in css:
+        errs.append('styles.css: 스토리 출처 딱지 색(#v-special .tp .spsrc-story) 없음')
+    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
+    _gd = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    for _gs in STORY_GUIDE_RULES:
+        if _gs not in _gd:
+            errs.append(f'WRITING-GUIDE.md: 인스타그램 스토리·하이라이트 시험 운영 규칙 없음 — {_gs}')
+
+    # ⑤ 실제 화면 구동 검증(Playwright): 만료 스토리 카드·출처 줄에 <a>가 없고, 살아 있는 스토리에는 링크가 걸린다
+    if not errs:
+        try:
+            errs.extend(_story_dom_check())
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f'스토리 화면 검증 실행 중 오류: {exc}')
+    return errs
+
+
+def _story_dom_enc(payload):
+    """스토리 화면 검증용 staff_enc 암호문(앱과 같은 비밀번호·Argon2id) — 실제 잠금 해제 흐름을 그대로 구동한다."""
+    import base64 as _b64y
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt = os.urandom(16); iv = os.urandom(12)
+    try:
+        from argon2.low_level import Type, hash_secret_raw
+        key = hash_secret_raw(secret=_pw.encode('utf-8'), salt=salt, time_cost=3, memory_cost=65536,
+                              parallelism=1, hash_len=32, type=Type.ID)
+    except ImportError:
+        from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+        key = Argon2id(salt=salt, length=32, iterations=3, lanes=1, memory_cost=65536).derive(_pw.encode('utf-8'))
+    ct = AESGCM(key).encrypt(iv, json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8'), None)
+    return {'kdf': 'argon2id', 's': _b64y.b64encode(salt).decode('ascii'), 'iv': _b64y.b64encode(iv).decode('ascii'), 'ct': _b64y.b64encode(ct).decode('ascii')}
+
+
+def _story_dom_check():
+    errs = []
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'스토리 화면 검증: Playwright를 불러오지 못해 실행할 수 없음 — {exc}']
+    import copy as _copy, functools as _ft, http.server as _hs, socketserver as _ss, threading as _th
+    _here = os.path.abspath(HERE)
+    _anc = []; _c = _here
+    while True:
+        _anc.append(_c); _p = os.path.dirname(_c)
+        if _p == _c: break
+        _c = _p
+    _chrome = None; _libdir = None
+    for _r in _anc:
+        _pb = os.path.join(_r, '.pw-browsers')
+        if _chrome is None and os.path.isdir(_pb):
+            for _d in sorted(os.listdir(_pb)):
+                for _rel in ('chrome-linux64/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell'):
+                    _pth = os.path.join(_pb, _d, _rel)
+                    if os.path.exists(_pth): _chrome = _pth; break
+                if _chrome: break
+        _ld = os.path.join(_r, 'deps', 'root', 'usr', 'lib', 'x86_64-linux-gnu')
+        if _libdir is None and os.path.isdir(_ld): _libdir = _ld
+    _env = dict(os.environ)
+    if _libdir: _env['LD_LIBRARY_PATH'] = _libdir + (':' + _env['LD_LIBRARY_PATH'] if _env.get('LD_LIBRARY_PATH') else '')
+    class _Handler(_hs.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    class _Server(_ss.TCPServer):
+        allow_reuse_address = True
+    _srv = _Server(('127.0.0.1', 0), _ft.partial(_Handler, directory=HERE))
+    _port = _srv.server_address[1]
+    _th.Thread(target=_srv.serve_forever, daemon=True).start()
+    _url = f'http://127.0.0.1:{_port}/index.html'
+    try:
+        base = _copy.deepcopy({k: v for k, v in o.items() if k not in ('et_enc', 'staff_enc')})
+        kst = datetime.timezone(datetime.timedelta(hours=9))
+        now = datetime.datetime.now(kst)
+        now_s = now.strftime('%Y-%m-%dT%H:%M')
+        live_at = (now - datetime.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M')
+        old_at = (now - datetime.timedelta(days=3)).strftime('%Y-%m-%dT%H:%M')
+        old30_at = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M')
+        acc0 = (o_pub.get('meta') or {}).get('accounts') or [{'h': 'dku_loud'}]
+        h0 = acc0[0].get('h') if isinstance(acc0[0], dict) else 'dku_loud'
+        h0 = str(h0)
+        base['stories'] = [
+            {'id': '_st_live', 'acc': [h0], 'at': live_at, 'checked_at': now_s, 'kind': '스토리', 'title': '스토리 테스트(공지)', 'sum': '테스트용 공지성 스토리 요약', 'url': 'https://www.instagram.com/stories/' + h0 + '/1/'},
+            {'id': '_st_exp', 'acc': [h0], 'at': old_at, 'checked_at': now_s, 'kind': '스토리', 'title': '만료 스토리 테스트', 'sum': '만료된 스토리는 링크를 걸지 않음', 'url': 'https://www.instagram.com/stories/' + h0 + '/2/', 'expired': True},
+            {'id': '_st_old', 'acc': [h0], 'at': old30_at, 'checked_at': now_s, 'kind': '하이라이트', 'title': '24시간 경과 스토리 테스트', 'sum': '플래그 없이 24시간이 지난 스토리', 'url': 'https://www.instagram.com/stories/' + h0 + '/3/'},
+        ]
+        # 특별 보고 스토리 출처 줄(생존·만료) 검증: staff 페이로드 사본에 story_refs를 넣어 같은 비밀번호로 다시 잠근다.
+        sp_test = False
+        if isinstance(STAFF_PAYLOAD, dict) and _pw:
+            pay = _copy.deepcopy(STAFF_PAYLOAD)
+            sp = pay.get('special') if isinstance(pay.get('special'), dict) else {}
+            topics = sp.get('topics') if isinstance(sp.get('topics'), list) else []
+            if topics and isinstance(topics[0], dict):
+                R0 = topics[0].setdefault('report', {}) if isinstance(topics[0].setdefault('report', {}), dict) else {}
+                sit = R0.get('situation') if isinstance(R0.get('situation'), dict) else {'text': '테스트 상황 줄', 'src': ['스토리']}
+                sit['text'] = sit.get('text') or '테스트 상황 줄'
+                if not isinstance(sit.get('src'), list): sit['src'] = ['스토리']
+                if '스토리' not in sit['src']: sit['src'].append('스토리')
+                sit['story_refs'] = [
+                    {'acc': h0, 'at': live_at, 'checked_at': now_s, 'url': 'https://www.instagram.com/stories/' + h0 + '/11/', 'story_quote': '테스트 스토리 원문 문구'},
+                    {'acc': h0, 'at': old_at, 'checked_at': now_s, 'url': 'https://www.instagram.com/stories/' + h0 + '/12/', 'expired': True, 'story_quote': '만료된 스토리 원문 문구'},
+                ]
+                R0['situation'] = sit
+                D0 = R0.get('detail') if isinstance(R0.get('detail'), dict) else {}
+                TL0 = D0.get('timeline') if isinstance(D0.get('timeline'), list) else []
+                if TL0 and isinstance(TL0[0], dict):
+                    if not isinstance(TL0[0].get('src'), list): TL0[0]['src'] = []
+                    if '스토리' not in TL0[0]['src']: TL0[0]['src'].append('스토리')
+                    TL0[0]['story_refs'] = [
+                        {'acc': h0, 'at': old_at, 'checked_at': now_s, 'url': 'https://www.instagram.com/stories/' + h0 + '/13/', 'story_quote': '만료된 타임라인 스토리 문구'},
+                    ]
+                base['staff_enc'] = _story_dom_enc(pay)
+                sp_test = True
+        body = 'window.BRIEFING_DATA = ' + json.dumps(base, ensure_ascii=False, separators=(',', ':')) + ';'
+        res = {}
+        with sync_playwright() as p:
+            kw = {}
+            if _chrome: kw['executable_path'] = _chrome
+            if _env.get('LD_LIBRARY_PATH'): kw['env'] = _env
+            br = ctx = pg = None
+            try:
+                br = p.chromium.launch(**kw)
+                ctx = br.new_context(viewport={'width': 1280, 'height': 900})
+                pg = ctx.new_page()
+            except Exception:
+                try:
+                    if ctx: ctx.close()
+                    if br: br.close()
+                except Exception:
+                    pass
+                br = p.chromium.launch(**kw, args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process'])
+                ctx = br.new_context(viewport={'width': 1280, 'height': 900})
+                pg = ctx.new_page()
+            pg.route('**/data.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=body, headers={'Cache-Control': 'no-store'}))
+            pg.route('**/assets/**', lambda r: r.abort())
+            pg.goto(_url + '?st=1', wait_until='domcontentloaded', timeout=20000)
+            pg.wait_for_timeout(400)
+            res = pg.evaluate("""() => {
+              const out = {n: 0, live: null, exp: null, old: null, notice: 0};
+              const cs = document.querySelectorAll('#v-feed .stc');
+              out.n = cs.length;
+              for (const c of cs) {
+                const t = c.querySelector('b') ? c.querySelector('b').textContent : '';
+                const o = {tag: c.tagName, href: (c.getAttribute && c.getAttribute('href')) || '', a: !!c.querySelector('a') || c.tagName === 'A', text: c.textContent || ''};
+                if (t.includes('만료 스토리')) out.exp = o;
+                else if (t.includes('24시간 경과')) out.old = o;
+                else if (t.includes('스토리 테스트')) out.live = o;
+              }
+              out.notice = [...document.querySelectorAll('#v-feed .stc .stn')].filter(e => (e.textContent || '').includes('원문은 게시 후 24시간 뒤 사라짐')).length;
+              return out;
+            }""")
+            if sp_test:
+                try:
+                    pg.click('#lock')
+                    pg.wait_for_selector('#lock-pw', timeout=5000)
+                    pg.fill('#lock-pw', _pw)
+                    pg.click('#lock-f button[type=submit]')
+                    pg.wait_for_selector('#v-special .spsref', state='attached', timeout=15000)
+                    pg.wait_for_timeout(200)
+                    res['sp'] = pg.evaluate("""() => {
+                      const q = s => [...document.querySelectorAll(s)].map(e => ({tag: e.tagName, href: e.getAttribute('href') || '', text: (e.textContent || '').trim(), cls: e.className || ''}));
+                      return {spr: q('#v-special .spr .spsref'), tl: q('#v-special .sptl-x .spsref'), badge: document.querySelectorAll('#v-special .spsrc-story').length, leg: [...document.querySelectorAll('#v-special .spleg .spsrc')].map(e => (e.textContent || '').trim())};
+                    }""")
+                except Exception as exc:  # noqa: BLE001
+                    errs.append(f'스토리 화면 검증: 특별 보고 잠금 해제·스토리 출처 줄 확인 실패 — {str(exc)[:120]}')
+            ctx.close(); br.close()
+        if res.get('n') != 3:
+            errs.append(f"스토리 화면 검증: 자치 소식 스토리 카드 {res.get('n')}개(기대 3개)")
+        for key, lab, must_link, must_txt in (('live', '24시간 이내 스토리', True, ''), ('exp', '만료(expired:true) 스토리', False, '원문 만료'), ('old', '24시간 경과 스토리', False, '원문 만료')):
+            card = res.get(key)
+            if not card:
+                errs.append(f'스토리 화면 검증: {lab} 카드 없음'); continue
+            if STORY_NOTICE not in card.get('text', ''):
+                errs.append(f"스토리 화면 검증: {lab} 카드에 안내 문구 '{STORY_NOTICE}' 없음")
+            if '스토리' not in card.get('text', ''):
+                errs.append(f'스토리 화면 검증: {lab} 카드에 "스토리" 딱지 없음')
+            if must_link and not card.get('a'):
+                errs.append(f'스토리 화면 검증: {lab} 카드에 링크(<a>) 없음')
+            if not must_link and card.get('a'):
+                errs.append(f'스토리 화면 검증: {lab} 카드에 링크(<a>)가 걸림 — 만료된 스토리에는 링크 금지')
+            if must_txt and must_txt not in card.get('text', ''):
+                errs.append(f'스토리 화면 검증: {lab} 카드에 "{must_txt}" 없음')
+        if res.get('notice') != 3:
+            errs.append(f"스토리 화면 검증: 안내 문구 카드 {res.get('notice')}개(기대 3개)")
+        if sp_test and 'sp' in res:
+            sp = res.get('sp') or {}
+            spr = sp.get('spr') or []
+            tl = sp.get('tl') or []
+            live_ref = [x for x in spr if '원문 보기' in x.get('text', '')]
+            exp_ref = [x for x in spr if '원문 만료' in x.get('text', '')]
+            if len(spr) < 2 or not live_ref or not exp_ref:
+                errs.append(f'스토리 화면 검증: 핵심 3줄 스토리 출처 줄이 생존·만료 2개로 렌더링되지 않음 — {spr[:3]}')
+            else:
+                if live_ref[0].get('tag') != 'A' or 'instagram.com' not in str(live_ref[0].get('href')):
+                    errs.append(f"스토리 화면 검증: 24시간 이내 스토리 출처 줄에 원문 링크(<a>) 없음 — {live_ref[0]}")
+                if exp_ref[0].get('tag') == 'A':
+                    errs.append(f"스토리 화면 검증: 만료 스토리 출처 줄에 링크(<a>)가 걸림 — {exp_ref[0]}")
+                for x in spr:
+                    if '스토리 · 게시 ' not in x.get('text', '') or ' 확인 · ' not in x.get('text', ''):
+                        errs.append(f"스토리 화면 검증: 스토리 출처 줄 형식 오류 — {x.get('text', '')[:60]}")
+                        break
+            if not tl or any(x.get('tag') == 'A' for x in tl) or not any('원문 만료' in x.get('text', '') for x in tl):
+                errs.append(f'스토리 화면 검증: 통합 경과의 만료 스토리 출처 줄이 링크 없이 "원문 만료"로 렌더링되지 않음 — {tl[:2]}')
+            if not sp.get('badge'):
+                errs.append('스토리 화면 검증: 특별 보고에 스토리 출처 딱지(.spsrc-story)가 없음')
+            if '스토리' not in (sp.get('leg') or []):
+                errs.append('스토리 화면 검증: 출처 딱지 범례(.spleg)에 스토리가 없음')
+    finally:
+        try: _srv.shutdown()
+        except Exception: pass
+    return errs
+
 out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
@@ -4942,6 +5293,7 @@ out.extend(check_about_split())
 out.extend(check_special_section_ui())
 
 out.extend(check_badge_redesign())
+out.extend(check_story_trial())
 
 for _wn in _WARNS:
     print(f'WARNING: {_wn}')
