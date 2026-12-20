@@ -3929,20 +3929,20 @@ def check_staff_lock_ui():
     app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'app.js')) else ''
     css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'styles.css')) else ''
     for need, why in [
-        ('id="lock"', '머리말 관계자 잠금 버튼'),
+        ('id="lock"', '머리말 업무용 잠금 버튼'),
     ]:
         if why and need not in idx:
             errs.append(f'index.html: {why} 없음 — {need}')
     for need, why in [
-        ('aria-label="관계자 잠금 해제"', '관계자 잠금 버튼 초기 접근성 이름'),
+        ('aria-label="업무용 잠금 해제"', '업무용 잠금 버튼 초기 접근성 이름'),
         ('data-tab="special" hidden', '특별 보고 탭 잠금 상태 기본 숨김'),
         ('data-tab="everytime" hidden', '업무 참고 탭 잠금 상태 기본 숨김'),
-        ('id="lockdlg"', '관계자 비밀번호 대화상자'),
+        ('id="lockdlg"', '업무용 비밀번호 대화상자'),
     ]:
         if need not in idx:
             errs.append(f'index.html: {why} 없음 — {need}')
     for need, why in [
-        ('<span>관계자</span>', '잠금 상태 버튼 문구(관계자)'),
+        ('<span>업무용</span>', '잠금 상태 버튼 문구(업무용)'),
         ('<span>잠그기</span>', '잠금 해제 상태 버튼 문구(잠그기)'),
         ('function lockDialog(', '비밀번호 입력 창 열기(lockDialog)'),
         ('function lockNow(', '즉시 잠그기(lockNow)'),
@@ -3959,7 +3959,7 @@ def check_staff_lock_ui():
         errs.append("app.js: GoatCounter 옛 이벤트 이름 '업무 참고 잠금 해제'가 남아 있음 — '관계자 잠금 해제'로 바꿀 것")
     for need, why in [
         ('.ha #lock{', '머리말 자물쇠 버튼 스타일'),
-        ('#lockdlg{', '관계자 비밀번호 대화상자 스타일'),
+        ('#lockdlg{', '업무용 비밀번호 대화상자 스타일'),
         ('#v-special .spet{', '특별 보고 학생 여론(업무 참고) 상자 스타일'),
     ]:
         if need not in css:

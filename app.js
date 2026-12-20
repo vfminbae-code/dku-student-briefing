@@ -865,7 +865,7 @@ function special(){
  spSticky();
  observeNew();
 }
-/* 관계자 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
+/* 업무용 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
 const ETK='dku.et.unlocked.v1',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
 const ET_SRC='단국대학교 죽전캠퍼스 에브리타임 자유게시판·HOT 게시글';
 let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='';
@@ -921,8 +921,8 @@ function clearStaff(){
 }
 function paintLockBtn(){
  const b=$('#lock');if(!b)return;
- b.innerHTML=LOCKED?'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>관계자</span>':'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg><span>잠그기</span>';
- b.setAttribute('aria-label',LOCKED?'관계자 잠금 해제':'잠그기');
+ b.innerHTML=LOCKED?'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>업무용</span>':'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg><span>잠그기</span>';
+ b.setAttribute('aria-label',LOCKED?'업무용 잠금 해제':'잠그기');
 }
 function paintTabs(){
  const spb=navb('special'),etTab=navb('everytime');
@@ -948,8 +948,8 @@ function lockNow(){
 function lockDialog(target){
  STAFF_PENDING=target||'';
  const d=$('#lockdlg');if(!d)return;
- const ttl=target==='special'?'특별 보고':target==='everytime'?'업무 참고':'관계자 확인';
- d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 관계자용입니다. ':'관계자 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="관계자 비밀번호" aria-label="관계자 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 화면을 닫을 때까지 다시 묻지 않습니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
+ const ttl=target==='special'?'특별 보고':target==='everytime'?'업무 참고':'업무용 확인';
+ d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 화면을 닫을 때까지 다시 묻지 않습니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
  if(!d.open)d.showModal();
  const f=$('#lock-f'),x=$('#lock-x');if(x)x.onclick=()=>d.close();
  if(!f)return;
