@@ -816,16 +816,16 @@ header.compact nav{order:0;flex:1 0 100%}}
 #v-special .tabh.tabh-sp{margin-bottom:18px}
 #v-special .tp{padding:0!important;margin-top:0;overflow:clip;background:#fff;border:1px solid #e2e4e8;border-radius:12px}
 #v-special .tp+.tp{margin-top:24px}
-#v-special .tp .tpband{background:#14284f;padding:12px 14px;border-radius:12px 12px 0 0}
-#v-special .tp .tpband .tplab{display:block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#aebbe0;letter-spacing:-.01em}
-#v-special .tp .tpband h2{margin:3px 0 0;color:#fff}
-#v-special .tp .tpband .spbg{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:#c9d3ea;letter-spacing:-.01em}
+#v-special .tp .tpband{background:#eef2f9;padding:12px 14px;border-radius:12px 12px 0 0}
+#v-special .tp .tpband .tplab{display:block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#5d73a3;letter-spacing:-.01em}
+#v-special .tp .tpband h2{margin:3px 0 0;color:#14284f}
+#v-special .tp .tpband .spbg{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
 #v-special .tp .tpbody{padding:0 14px 14px}
 #v-special .tp .tps{position:sticky;top:var(--sticky-top,0px);height:0;z-index:4;pointer-events:none}
-#v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px;border:0;border-radius:0;background:#14284f;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
+#v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px;border:0;border-bottom:1px solid #d8dde6;border-radius:0;background:#eef2f9;color:#14284f;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
 #v-special .tp .tps.on .tps-b{visibility:visible;opacity:1;pointer-events:auto}
 #v-special .tp .tps-b:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-#v-special .tp .tps-n{flex:0 0 auto;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#aebbe0;letter-spacing:-.01em;white-space:nowrap}
+#v-special .tp .tps-n{flex:0 0 auto;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#5d73a3;letter-spacing:-.01em;white-space:nowrap}
 #v-special .tp .tps-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp .spl3 .spn{margin-inline-end:5px;font-size:var(--fs-body);font-weight:700;color:#b9c6e2}
 @media(max-width:699px){#v-special .tp .tps-b{padding:8px 14px}}
@@ -1126,6 +1126,10 @@ a.stc:hover,a.stc:active{background:#eeeff1}
 }
 #v-special .tp .sprmore{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:400;line-height:1.55;color:#8a909b;white-space:nowrap;letter-spacing:-.01em;cursor:pointer}
 #v-special .tp .sprmore:hover{text-decoration:underline}
+/* 2026-12-20: 출처 글자와 '· 원문 ○건 ›'를 한 덩어리(inline-block·nowrap)로 묶어 같은 줄에 붙이고, 줄이 넘치면 출처째 함께 다음 줄로 내린다. 펼친 원문 목록(.sprefs)은 이 덩어리 안에서 줄바꿈을 허용한다. */
+#v-special .tp .sprmeta{display:inline-block;max-width:100%;white-space:nowrap;vertical-align:baseline}
+#v-special .tp .sprmeta .spsrc{white-space:nowrap}
+#v-special .tp .sprmeta .sprefs{white-space:normal}
 #v-special .tp .sprefs{display:block;margin-top:2px}
 #v-special .tp .sprefs[hidden]{display:none}
 #v-special .tp .spsref{display:block;margin-top:3px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);word-break:keep-all}

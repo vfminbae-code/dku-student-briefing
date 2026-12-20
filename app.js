@@ -915,9 +915,11 @@ const sprDay=k=>{const d=dt(String(k).slice(0,10));return `${pad(d.getMonth()+1)
 const sprDday=k=>{const a=today().split('-').map(Number),b=String(k).slice(0,10).split('-').map(Number),n=Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)};
 const sprJudge=t=>{const m=/^\[(이상 없음|확인 필요|기한 초과 의심)\]/.exec(String((t.verdict||{}).judgment||''));return m?m[1]:''};
 /* 핵심 3줄: 상황·여론·규정. 규정 줄에는 판정 딱지(노란 확인 필요 등)를, 각 줄 끝에는 출처 딱지를 붙입니다. */
+/* 2026-12-20: 출처 글자와 '· 원문 ○건 ›'를 한 덩어리(.sprmeta·inline-block·nowrap)로 묶어 같은 줄에 붙이고, 줄이 넘칠 때는 출처째 함께 다음 줄로 내립니다. */
+const sprMeta=(src,srf)=>(src||srf)?` <span class="sprmeta">${[src,srf].filter(Boolean).join(' ')}</span>`:'';
 const sprLines=t=>{const R=t.report||{},j=sprJudge(t);
  const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=sprTags(v),srf=sprStoryRefs(v);
-  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${src?' '+src:''}${srf?' '+srf:''}</dd></div>`};
+  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(v.text)}${sprMeta(src,srf)}</dd></div>`};
  return `<dl class="sp3">${row('상황',R.situation)}${row('여론',R.opinion)}${row('규정',R.rule)}</dl>`};
 /* 다음 고비: 날짜 카드 1~3개(D-day 빨간 글씨·날짜·시각 굵게·무슨 일 회색). */
 const sprDue=t=>{const D=sprDeadlines(t);if(!D.length)return '';
@@ -975,7 +977,7 @@ const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
- const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)}${sprTags(x)?' '+sprTags(x):''}${sprStoryRefs(x)?' '+sprStoryRefs(x):''}</span></li>`).join('')+`</ol></section>`:'';
+ const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)}${sprMeta(sprTags(x),sprStoryRefs(x))}</span></li>`).join('')+`</ol></section>`:'';
  const RT=(D.ruleTable||[]);
  const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div></section>`:'';
  const rb=spRuleBoxes(t);
