@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201530") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201543") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -41,7 +41,7 @@ nav button{background:none;border:0;white-space:nowrap;display:flex;align-items:
 #menu button{display:block;width:100%;text-align:start;padding:11px 14px;border:0;background:none;font-weight:600}
 #menu button:hover{background:var(--soft)}
 #menu small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
-.ha{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ha{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .abh{min-height:42px;padding:0 13px;font-size:14px;border-radius:12px;white-space:nowrap}
 .ha .abh{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media(max-width:760px){header .w{flex-wrap:wrap;justify-content:space-between;align-items:center}
@@ -52,8 +52,8 @@ header #upd{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;t
 header nav{order:3;flex:1 0 100%;padding-inline-end:16px;scroll-padding-inline-end:16px}
 header nav button{flex:1 0 auto;justify-content:center;gap:5px}
 header nav svg{width:17px;height:17px}
-.ha{gap:5px;flex:0 0 auto;margin-inline-start:auto}
-#menu{top:64px;right:16px}}
+.ha{gap:6px;flex:0 0 auto;margin-inline-start:auto}
+#menu{top:54px;right:16px}}
 @media(max-width:375px){header h1{font-size:18.5px;letter-spacing:-.04em}
 .ha .abh,.ha #sh{font-size:12px}
 header nav button{gap:4px}
@@ -594,8 +594,6 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .b.go:hover{background:var(--soft);border-color:var(--ink);box-shadow:none}
 .ha .abh{min-height:32px;padding:0 8px;border-color:transparent;background:none;color:var(--mute);font-weight:500;box-shadow:none}
 .ha .abh:hover{background:var(--soft);border-color:transparent;color:var(--ink)}
-.ha #sh{min-height:32px;padding:0 11px;border-radius:4px;font-size:13px}
-.ha #sh svg{width:13px;height:13px}
 .q .b{min-height:32px;padding:0 11px;border:1px solid var(--line);background:none;color:var(--ink);font-size:var(--fs-sub);border-radius:4px;box-shadow:none}
 .q .b:hover{background:var(--soft);border-color:#9aa3b2}
 .q .b svg{width:15px;height:15px}
@@ -610,7 +608,7 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ac .b{border-radius:4px;font-size:14px}
 .dx .b{min-height:34px;width:34px;border-radius:4px;border:0;background:var(--soft);box-shadow:none}
 .dx .b:hover{background:#e7eaf0}
-@media(max-width:760px){.ha .abh,.ha #sh{min-height:32px;padding:0 9px;font-size:12.5px}}
+@media(max-width:760px){.ha .abh{min-height:32px;padding:0 9px;font-size:12.5px}}
 @media(max-width:699px){.q .b{width:38px;min-height:38px;padding:0}}
 /* 2026-12-18 저녁: 규정 확인 색 딱지(이상 없음 회색·확인 필요 노랑·기한 초과 의심 빨강) · 자치 소식 규정 확인 필터 */
 .jd{display:inline-block;font-weight:700;font-size:var(--fs-badge);line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;letter-spacing:-.01em;white-space:nowrap;vertical-align:baseline;margin-inline-end:4px}
@@ -816,17 +814,19 @@ header.compact nav{order:0;flex:1 0 100%}}
 @media(max-width:699px){#v-special .tp .tpb{padding-left:14px}
 #v-special .tp .tps-b{padding:8px 12px 8px 10px}}
 /* ── 2026-12-20 업무용 잠금: 머리말 자물쇠 버튼·비밀번호 대화상자 ── */
-.ha #lock{min-height:32px;padding:0 11px;border-radius:999px;font-size:13px;background:var(--panel);border-color:var(--panel);color:#fff;font-weight:600}
-.ha #lock:hover{background:#0f1f3d;border-color:#0f1f3d;color:#fff}
-.ha #lock svg{width:13px;height:13px}
-@media(max-width:760px){.ha #lock{min-height:32px;padding:0 9px;font-size:12.5px}}
-@media(max-width:375px){.ha #lock{font-size:12px;padding:0 7px}}
-/* 2026-12-20: 375~419px 머리말 — 영문 D:briefing(21px) 오른쪽에 구분선과 한글 제목(11px)을 한 줄로 두고, 머리말 가로 간격 10px·이용 안내 좌우 여백 6px로 맞춥니다. */
+/* 2026-12-20 15:4x: 머리말 오른쪽 위 자물쇠(#lock)·공유(#sh)를 같은 모양의 34px 동그라미 아이콘 버튼(사이 6px, 아이콘 16px, 글자 없음)으로 두고, ::after로 44×44px 터치 영역을 확보한다. 잠긴 자물쇠=흰 바탕·#cfd4dc 테두리·진회색 아이콘 / 잠금 해제=남색(--panel) 바탕·흰 열린 자물쇠 아이콘. */
+.ha #lock,.ha #sh{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;gap:0;border:1px solid #cfd4dc;border-radius:50%;background:#fff;color:#4b5563;font-size:0;line-height:0;font-weight:400;box-shadow:none;flex:0 0 auto}
+.ha #lock::after,.ha #sh::after{content:"";position:absolute;inset:-6px;border-radius:6px}
+.ha #lock svg,.ha #sh svg{display:block;width:16px;height:16px}
+.ha #lock:hover,.ha #sh:hover{background:var(--soft);border-color:#9aa3b2;color:var(--ink)}
+.ha #lock.on{background:var(--panel);border-color:var(--panel);color:#fff}
+.ha #lock.on:hover{background:#0f1f3d;border-color:#0f1f3d;color:#fff}
+/* 2026-12-20: 375~419px 머리말 — 영문 D:briefing(21px) 오른쪽에 구분선과 한글 제목(11px)을 한 줄로 두고, 머리말 가로 간격 10px·이용 안내 좌우 여백 0으로 맞춥니다(동그라미 버튼 2개가 들어가도 제목이 잘리지 않게). */
 @media(min-width:375px) and (max-width:419px){
 header .w{column-gap:10px}
 header h1 .en{font-size:21px}
 header h1 .ko{font-size:11px}
-.ha .abh{padding:0 6px}
+.ha .abh{padding:0}
 }
 #lockdlg{width:min(520px,calc(100vw - 32px));padding:24px 22px 20px;border-radius:8px}
 #lockdlg .etl{padding:0;max-width:none}

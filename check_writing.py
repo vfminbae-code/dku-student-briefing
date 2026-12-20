@@ -4768,20 +4768,28 @@ def check_staff_lock_ui():
     css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'styles.css')) else ''
     for need, why in [
         ('id="lock"', '머리말 업무용 잠금 버튼'),
+        ('id="sh"', '머리말 공유 동그라미 버튼(#sh 복원)'),
     ]:
         if why and need not in idx:
             errs.append(f'index.html: {why} 없음 — {need}')
     for need, why in [
         ('aria-label="업무용 잠금 해제"', '업무용 잠금 버튼 초기 접근성 이름'),
+        ('title="업무용"', '업무용 잠금 버튼 초기 툴팁(title="업무용")'),
+        ('aria-label="공유"', '공유 버튼 접근성 이름'),
+        ('title="공유"', '공유 버튼 툴팁'),
         ('data-tab="special" hidden', '특별 보고 탭 잠금 상태 기본 숨김'),
         ('data-tab="everytime" hidden', '업무 참고 탭 잠금 상태 기본 숨김'),
         ('id="lockdlg"', '업무용 비밀번호 대화상자'),
     ]:
         if need not in idx:
             errs.append(f'index.html: {why} 없음 — {need}')
+    if 'id="sh" hidden' in idx or 'id="sh" aria-label="공유" hidden' in idx:
+        errs.append('index.html: 공유 버튼 #sh가 hidden으로 숨겨져 있음 — hidden을 빼고 머리말에 표시할 것')
     for need, why in [
-        ('<span>업무용</span>', '잠금 상태 버튼 문구(업무용)'),
-        ('<span>잠그기</span>', '잠금 해제 상태 버튼 문구(잠그기)'),
+        ("b.setAttribute('aria-label',LOCKED?'업무용 잠금 해제':'잠그기')", '잠금 버튼 접근성 이름 전환(잠긴 자물쇠↔열린 자물쇠)'),
+        ("b.setAttribute('title',LOCKED?'업무용':'잠그기')", '잠금 버튼 툴팁 전환(업무용↔잠그기)'),
+        ("b.classList.toggle('on',!LOCKED)", '잠금 해제 상태 클래스(on) 전환'),
+        ('M8 11V8a4 4 0 0 1 7.6-1.8', '잠금 해제 상태 열린 자물쇠 SVG 아이콘'),
         ('function lockDialog(', '비밀번호 입력 창 열기(lockDialog)'),
         ('function lockNow(', '즉시 잠그기(lockNow)'),
         ('const sprLines=', '보고자료 핵심 3줄(상황·여론·규정) 렌더러(sprLines)'),
@@ -4810,7 +4818,11 @@ def check_staff_lock_ui():
     if "'업무 참고 잠금 해제'" in app:
         errs.append("app.js: GoatCounter 옛 이벤트 이름 '업무 참고 잠금 해제'가 남아 있음 — '관계자 잠금 해제'로 바꿀 것")
     for need, why in [
-        ('.ha #lock{', '머리말 자물쇠 버튼 스타일'),
+        ('.ha #lock,.ha #sh{', '머리말 동그라미 아이콘 버튼 2개(자물쇠·공유) 공통 스타일'),
+        ('width:34px;height:34px', '머리말 동그라미 버튼 시각 지름 34px'),
+        ('#cfd4dc', '머리말 동그라미 버튼 연회색 테두리(#cfd4dc)'),
+        ('.ha #lock::after,.ha #sh::after{', '동그라미 버튼 44px 터치 영역(::after 히트 영역)'),
+        ('.ha #lock.on{', '잠금 해제 상태 남색(--panel) 바탕 스타일'),
         ('#lockdlg{', '업무용 비밀번호 대화상자 스타일'),
         ('#v-special .tp .spone{', '한 줄 결론 상자 스타일(.spone)'),
         ('#v-special .tp .spsrc{', '출처 딱지 스타일(.spsrc)'),

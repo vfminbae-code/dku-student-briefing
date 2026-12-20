@@ -1031,8 +1031,10 @@ function clearStaff(){
 }
 function paintLockBtn(){
  const b=$('#lock');if(!b)return;
- b.innerHTML=LOCKED?'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>업무용</span>':'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg><span>잠그기</span>';
+ b.innerHTML=LOCKED?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>';
  b.setAttribute('aria-label',LOCKED?'업무용 잠금 해제':'잠그기');
+ b.setAttribute('title',LOCKED?'업무용':'잠그기');
+ b.classList.toggle('on',!LOCKED);
 }
 function paintTabs(){
  const spb=navb('special'),etTab=navb('everytime');
