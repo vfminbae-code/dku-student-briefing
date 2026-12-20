@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201614") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201618") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -800,6 +800,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 #about .ab-staff .abt-t{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);margin:14px 0 4px;padding:0;letter-spacing:-.01em}
 #about .ab-staff details .abt-t:first-child{margin-top:0}
 #about .ab-staff details p{padding:0 0 14px;color:var(--mute);font-size:var(--fs-body);line-height:1.55;letter-spacing:-.01em}
+#about .ab-staff .abt thead th:first-child,#about .ab-staff .abt tbody th{white-space:nowrap;width:1%}
 .ab-dl{margin:0 0 14px;font-size:var(--fs-body);line-height:1.55;letter-spacing:-.01em}
 .ab-dl>div{display:grid;grid-template-columns:112px 1fr;gap:4px 10px;padding:6px 0;border-top:1px dashed var(--line)}
 .ab-dl>div:first-child{border-top:0;padding-top:0}
