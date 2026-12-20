@@ -1054,7 +1054,7 @@ function special(){
 /* 업무용 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
 const ETK='dku.et.unlocked.v1',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
 const ET_SRC='단국대학교 죽전캠퍼스 에브리타임 자유게시판·HOT 게시글';
-let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='';
+let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='',ET_RAWKEY=null,FP_SUP=null;
 const PBASE=new Map(),RULE_K=['rule_short','rule_point','rule_detail','rule_dup_of'];
 const etB=s=>{const b=atob(String(s)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const etFp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'-'+s.length};
@@ -1069,12 +1069,14 @@ const etCan=()=>!!(globalThis.crypto&&crypto.subtle&&crypto.subtle.importKey&&cr
 const etKdfOK=()=>!!ENC&&ENC.kdf===ET_KDF;
 const staffNorm=p=>{if(!p||typeof p!=='object')return p;if(p.everytime)admEt(p.everytime);if(p.special)admSp(p);return p};
 async function etOpen(pw){
+ ET_RAWKEY=null;
  if(!ENC)throw new Error('암호문 없음');
  if(!etKdfOK()){const e=new Error('지원하지 않는 암호화 형식');e.code='ET_KDF';throw e}
  if(typeof hashwasm==='undefined'||typeof hashwasm.argon2id!=='function'){const e=new Error('암호화 도구를 불러오지 못했습니다');e.code='ET_LIB';throw e}
  const key=await hashwasm.argon2id({password:new TextEncoder().encode(pw),salt:etB(ENC.s),parallelism:ET_PAR,iterations:ET_TIME,memorySize:ET_MEM,hashLength:ET_HLEN,outputType:'binary'});
  const k=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(ENC.iv),tagLength:128},k,etB(ENC.ct));
+ ET_RAWKEY=key instanceof Uint8Array?key:new Uint8Array(key);
  return staffNorm(JSON.parse(new TextDecoder().decode(pt)));
 }
 /* 잠금을 풀면 페이로드의 특별 보고·업무 참고·게시물 회칙 확인 표시를 화면 자료에 합칩니다. 잠그면 이 함수들이 넣은 것을 모두 지웁니다. */
@@ -1125,7 +1127,7 @@ function staffAfterUnlock(){
  paintLockBtn();paintTabs();staffSeenSync();paintUpd();head();cats();feed();schedule();special();everytime();accounts();paintBadges();paintTrefs();syncDetails();stale();observeNew();renderAboutStaff();
 }
 function lockNow(){
- etClear();etPwSet('');etAutoDone=true;clearStaff();
+ etClear();etPwSet('');etAutoDone=true;clearStaff();ET_RAWKEY=null;fpHideOffer();
  const rnb=$('#rnb');if(rnb){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}
  ruleOnly=false;hit=null;
  paintLockBtn();paintTabs();
@@ -1134,11 +1136,11 @@ function lockNow(){
  cats();feed();schedule();head();paintBadges();paintTrefs();renderAboutStaff();
  toast('잠갔습니다.');
 }
-function lockDialog(target){
+function lockDialog(target,notice){
  STAFF_PENDING=target||'';
  const d=$('#lockdlg');if(!d)return;
  const ttl=target==='special'?'특별 보고':target==='everytime'?'업무 참고':'업무용 확인';
- d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
+ d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>${notice?`<p class="m et-err" id="lock-note" role="status">${E(notice)}</p>`:''}`+(etCan()?`<form class="q" id="lock-f" autocomplete="on"><input type="text" class="lu" id="lock-user" name="username" autocomplete="username" value="dku-briefing" readonly tabindex="-1" aria-hidden="true"><input type="password" id="lock-pw" name="password" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="current-password"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
  if(!d.open)d.showModal();
  const f=$('#lock-f'),x=$('#lock-x');if(x)x.onclick=()=>d.close();
  if(!f)return;
@@ -1147,12 +1149,12 @@ function lockDialog(target){
   const i=$('#lock-pw'),b=f.querySelector('button'),er=$('#lock-err');
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
-  try{const data=await etOpen(i.value);etSave(data);if($('#lock-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(data);const pt=STAFF_PENDING;STAFF_PENDING='';d.close();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock)}
+  try{const data=await etOpen(i.value);etSave(data);if($('#lock-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(data);const pt=STAFF_PENDING;STAFF_PENDING='';d.close();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);fpOffer()}
   catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
  };
 }
 const lockDlgEl=$('#lockdlg');if(lockDlgEl)lockDlgEl.addEventListener('close',()=>{if(LOCKED){const h=location.hash;STAFF_PENDING='';if(h==='#special'||h==='#everytime'||h==='#et'||h.startsWith('#sp-')){try{history.replaceState(null,'','#feed')}catch{};go('feed')}}});
-/* 이 기기에서 기억하기: 저장된 비밀번호로 자동 복호화. salt·iv가 갱신 때마다 새로 발급되므로 항상 ENC.s로 Argon2id 키를 다시 유도합니다. */
+/* 이 기기에서 기억하기(선택): 저장된 비밀번호로 자동 복호화. 항상 ENC.s로 Argon2id 키를 유도합니다(같은 비밀번호면 encrypt_et.py가 salt를 유지해 지문으로 감싼 키도 그대로 유효). */
 let etAutoBusy=false,etAutoDone=false;
 async function etAuto(){
  if(!ENC||etAutoBusy||etAutoDone)return;
@@ -1162,7 +1164,7 @@ async function etAuto(){
  try{const d=await etOpen(pw);applyStaff(d);etSave(d);ok=true}
  catch{etPwSet('');clearStaff()}
  etAutoBusy=false;etAutoDone=true;
- if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)})}
+ if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});fpOffer()}
  else if(STAFF_PENDING)lockDialog(STAFF_PENDING);
 }
 /* 같은 창(세션) 안에서 새로고침해도 잠금 해제 상태를 유지합니다: 잠금을 풀 때 복호화한 페이로드를 sessionStorage(dku.et.unlocked.v1)에
@@ -1175,17 +1177,146 @@ function etRestoreSession(repaint){
  if(repaint)staffAfterUnlock();else staffSeenSync();
  return true;
 }
+/* 지문으로 열기(WebAuthn 패스키 + PRF): 비밀번호로 파생한 Argon2id 복호화 키(raw 32바이트)를
+   PRF 출력 32바이트에서 HKDF-SHA-256으로 파생한 AES-GCM 256비트 래핑 키로 감싸 이 기기 localStorage에만
+   저장합니다(credential id · PRF salt · iv · 감싼 키). 비밀번호 자체는 저장하지 않습니다.
+   PRF를 지원하지 않는 브라우저·기기·미니앱 iframe/sandbox 환경에서는 안내·배너·버튼을 아예 만들지 않습니다. */
+const FP_STORE='dku.et.prf.v1',FP_DECLINE='dku.et.prf.decline.v1',FP_NOSUP='dku.et.prf.nosup.v1',FP_LABEL='지문으로 열기';
+const fpB64u=b=>{const u=b instanceof Uint8Array?b:new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const fpUnb64u=s=>{const t=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);return u};
+const fpRand=n=>crypto.getRandomValues(new Uint8Array(n));
+const fpRec=()=>{try{const r=JSON.parse(localStorage.getItem(FP_STORE)||'null');return r&&r.v===1&&r.id&&r.salt&&r.iv&&r.w?r:null}catch{return null}};
+const fpSave=r=>{try{localStorage.setItem(FP_STORE,JSON.stringify(r));return true}catch{return false}};
+const fpClear=()=>{try{localStorage.removeItem(FP_STORE)}catch{}};
+const fpDeclined=()=>{try{return localStorage.getItem(FP_DECLINE)==='1'}catch{return false}};
+const fpDecline=()=>{try{localStorage.setItem(FP_DECLINE,'1')}catch{}};
+const fpNoSup=()=>{try{return sessionStorage.getItem(FP_NOSUP)==='1'}catch{return false}};
+const fpSetNoSup=()=>{try{sessionStorage.setItem(FP_NOSUP,'1')}catch{}};
+const fpNamed=n=>Object.assign(new Error(n),{name:n});
+let FP_BUSY=false;
+async function fpSupport(){
+ if(FP_SUP!==null)return FP_SUP;
+ let ok=false;
+ try{
+  if(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&window.isSecureContext&&window.top===window.self&&!fpNoSup()){
+   ok=true;
+   if(PublicKeyCredential.getClientCapabilities){
+    try{
+     const c=await PublicKeyCredential.getClientCapabilities();
+     if(c&&typeof c==='object'){
+      if(c.userVerifyingPlatformAuthenticator===false||c.passkeyPlatformAuthenticator===false)ok=false;
+      if(typeof c['extension:prf']==='boolean'){if(!c['extension:prf'])ok=false}
+      else if(Object.keys(c).some(k=>k.startsWith('extension:')||k.startsWith('extensions:')))ok=false;
+     }
+    }catch{ok=false}
+   }
+   if(ok&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+    try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))ok=false}catch{ok=false}
+   }
+  }
+ }catch{ok=false}
+ FP_SUP=ok;
+ return ok;
+}
+async function fpWrapKey(prfOut,salt){
+ const hk=await crypto.subtle.importKey('raw',prfOut,'HKDF',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:new TextEncoder().encode('dku-briefing-webauthn-prf-wrap-v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function fpPrfGet(id,salt){
+ const res=await navigator.credentials.get({publicKey:{challenge:fpRand(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+ const prf=res&&res.getClientExtensionResults?res.getClientExtensionResults().prf:null;
+ const first=prf&&prf.results&&prf.results.first;
+ if(!first)throw fpNamed('NotSupportedError');
+ return first instanceof Uint8Array?first:new Uint8Array(first);
+}
+function fpHideOffer(){const b=$('#fpb');if(b)b.remove()}
+async function fpOffer(){
+ if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||fpNoSup())return;
+ if(!(await fpSupport()))return;
+ if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||$('#fpb'))return;
+ const d=document.createElement('div');d.id='fpb';d.setAttribute('role','dialog');d.setAttribute('aria-labelledby','fpb-t');
+ d.innerHTML=`<p id="fpb-t">이 휴대폰에서 다음부터 지문으로 열까요?</p><div class="fpb-a"><button type="button" class="b go" id="fpb-on">켜기</button><button type="button" class="b" id="fpb-no">나중에</button></div>`;
+ document.body.appendChild(d);
+}
+async function fpEnable(){
+ if(FP_BUSY)return;
+ if(!ET_RAWKEY||!ENC){toast('비밀번호로 다시 연 뒤 지문으로 열기를 켜 주세요.');return}
+ if(!(await fpSupport())){fpHideOffer();return}
+ FP_BUSY=true;
+ try{
+  const cred=await navigator.credentials.create({publicKey:{
+   challenge:fpRand(32),
+   rp:{name:'죽전 학생자치 브리핑',id:location.hostname},
+   user:{id:fpRand(16),name:'dku-briefing',displayName:'D:briefing 업무용'},
+   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+   timeout:60000,attestation:'none',extensions:{prf:{}}
+  }});
+  if(!cred)throw fpNamed('NotAllowedError');
+  const ext=(cred.getClientExtensionResults&&cred.getClientExtensionResults().prf)||{};
+  if(ext.enabled===false)throw fpNamed('NotSupportedError');
+  const salt=fpRand(32);
+  const prfOut=ext.results&&ext.results.first?(ext.results.first instanceof Uint8Array?ext.results.first:new Uint8Array(ext.results.first)):await fpPrfGet(cred.rawId,salt);
+  const wk=await fpWrapKey(prfOut,salt);
+  const iv=fpRand(12);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},wk,ET_RAWKEY);
+  const rec={v:1,id:fpB64u(cred.rawId),salt:fpB64u(salt),iv:fpB64u(iv),w:fpB64u(ct),fp:etFp(ENC.ct),at:new Date().toISOString()};
+  if(!fpSave(rec))throw fpNamed('QuotaExceededError');
+  try{localStorage.removeItem(FP_DECLINE)}catch{}
+  etPwSet('');
+  fpHideOffer();renderAboutStaff();
+  toast('다음부터 이 휴대폰에서는 지문으로 열 수 있습니다.');
+ }catch(err){
+  if(err&&err.name==='NotSupportedError'){fpSetNoSup();fpHideOffer();renderAboutStaff();toast('이 기기에서는 지문으로 열기를 지원하지 않습니다.')}
+  else if(err&&(err.name==='NotAllowedError'||err.name==='AbortError')){}
+  else{toast('지문으로 열기를 켜지 못했습니다.')}
+ }finally{FP_BUSY=false}
+}
+function fpDisable(){fpClear();fpDecline();fpHideOffer();renderAboutStaff();toast('지문으로 열기를 껐습니다.')}
+async function fpTryUnlock(target){
+ if(FP_BUSY)return;
+ const rec=fpRec();
+ if(!rec){lockDialog(target||'');return}
+ FP_BUSY=true;let stage='auth';
+ try{
+  if(!(await fpSupport())){lockDialog(target||'');return}
+  const salt=fpUnb64u(rec.salt);
+  const prfOut=await fpPrfGet(fpUnb64u(rec.id),salt);
+  stage='unwrap';
+  const wk=await fpWrapKey(prfOut,salt);
+  let raw;
+  try{raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:fpUnb64u(rec.iv),tagLength:128},wk,fpUnb64u(rec.w)))}
+  catch{throw fpNamed('UnwrapError')}
+  stage='open';
+  const k=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(ENC.iv),tagLength:128},k,etB(ENC.ct));
+  const data=staffNorm(JSON.parse(new TextDecoder().decode(pt)));
+  ET_RAWKEY=raw;etSave(data);etAutoDone=true;applyStaff(data);
+  const ptg=target||STAFF_PENDING;STAFF_PENDING='';
+  const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();
+  paintLockBtn();paintTabs();staffAfterUnlock();
+  if(ptg&&(ptg==='everytime'||(ptg==='special'&&T_.length)))go(ptg);else if(ptg==='special')go('feed');
+  if(ptg&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});
+  toast('지문으로 열었습니다.');gcEvent(GC_EVENTS.unlock);
+ }catch(err){
+  const n=err&&err.name;
+  if(stage==='open'){fpClear();lockDialog(target||'','새 비밀번호로 다시 열어 주세요')}
+  else if(stage==='unwrap'){fpClear();lockDialog(target||'','지문 정보를 확인하지 못했습니다. 비밀번호로 열어 주세요.')}
+  else if(n==='NotSupportedError'){fpSetNoSup();lockDialog(target||'')}
+  else{lockDialog(target||'')}
+ }finally{FP_BUSY=false}
+}
 function etLockView(){
  const v=$('#v-everytime');
  if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
- v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
+ v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="on"><input type="text" class="lu" id="et-user" name="username" autocomplete="username" value="dku-briefing" readonly tabindex="-1" aria-hidden="true"><input type="password" id="et-pw" name="password" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="current-password"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
  const f=$('#et-lock');if(!f)return;
  f.onsubmit=async evt=>{
   evt.preventDefault();
   const i=$('#et-pw'),b=f.querySelector('button'),er=$('#et-err');
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
-  try{const d=await etOpen(i.value);etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(d);staffAfterUnlock();go('everytime');toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew()}
+  try{const d=await etOpen(i.value);etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(d);staffAfterUnlock();go('everytime');toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew();fpOffer()}
   catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
  };
 }
@@ -1431,6 +1562,8 @@ function renderAboutStaff(){
  if(!box){box=document.createElement('div');box.id='ab-staff';box.className='abs ab-staff';const ac=wrap.querySelector('.ac');if(ac)wrap.insertBefore(box,ac);else wrap.appendChild(box)}
  const A=STAFF.about;
  box.innerHTML=`<h3 id="ab-staff-h">${E(A.title||'')}</h3>`+(A.lead?`<p class="m">${E(A.lead)}</p>`:'')+(A.items||[]).map(it=>`<details class="ab-st"${it.open?' open':''}><summary>${E(it.title||'')}</summary>${(it.blocks||[]).map(abBlockHtml).join('')}</details>`).join('');
+ const fpOn=!!fpRec(),fpShow=fpOn||(FP_SUP===true&&!fpNoSup());
+ if(fpShow)box.innerHTML+=`<div class="ab-fp" id="ab-fp"><h4 class="abt-t">${FP_LABEL}</h4><p class="ab-fp-st">이 휴대폰: <strong>${fpOn?'켜짐':'꺼짐'}</strong></p>${fpOn?`<p class="m">자물쇠를 누르면 지문을 확인한 뒤 바로 엽니다. 패스키와 감싼 키는 이 기기에만 저장됩니다.</p><button type="button" class="b" id="fp-off">지문으로 열기 끄기</button>`:''}</div>`;
 }
 
 /* 언론 보도: meta.press 공개 목록 (학생·학생자치기구 관련 주요 언론·학내 매체 보도). */
@@ -1563,7 +1696,10 @@ const leadGo=(k,d)=>{
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?.id=='sh'&&$('#menu').hidden);if(!b)return;
  if(b.dataset.lk){leadGo(b.dataset.lk,b.dataset.d);return}
- if(b.id=='lock'){if(LOCKED)lockDialog('');else lockNow();return}
+ if(b.id=='lock'){if(LOCKED){if(fpRec())fpTryUnlock('');else lockDialog('')}else lockNow();return}
+ if(b.id=='fp-off'){fpDisable();return}
+ if(b.id=='fpb-on'){fpEnable();return}
+ if(b.id=='fpb-no'){fpDecline();fpHideOffer();return}
  if(b.dataset.tab){go(b.dataset.tab);return}
  if('about' in b.dataset||'src' in b.dataset){openAbout('src' in b.dataset);return}
  if(b.dataset.allread){markAllSeen(b.dataset.allread);return}
@@ -1718,7 +1854,7 @@ function route(){
   postHash=false;STAFF_PENDING=h=='everytime'?'everytime':'special';if(spHash)selSp=spHash;
   if(etRestoreSession(true)){STAFF_PENDING=''}else{
    go('feed');
-   if(ENC&&etPwGet()&&etCan()&&!etAutoDone){if(!etAutoBusy)etAuto()}else lockDialog(STAFF_PENDING);
+   if(ENC&&fpRec()&&etCan()&&!etAutoDone&&!FP_BUSY)fpTryUnlock(STAFF_PENDING);else if(ENC&&etPwGet()&&etCan()&&!etAutoDone){if(!etAutoBusy)etAuto()}else lockDialog(STAFF_PENDING);
    return;
   }
  }
@@ -1761,5 +1897,6 @@ try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.po
  etRestoreSession(false);
  paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
  if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();
+ fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()});
  })(B.posts.slice(),B.meta);}}catch(e){dataFail()}
 }

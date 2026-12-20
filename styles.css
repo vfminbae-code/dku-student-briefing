@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612210009") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612210048") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -1176,3 +1176,17 @@ body.unlocked header nav button .ntx{position:relative;display:inline-flex;align
 body.unlocked header nav button[aria-current]::after{display:none}
 body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}
 @media(max-width:699px){#v-feed aside{padding-top:12px}body.unlocked #v-feed aside{margin-top:-14px;padding-top:26px}}
+/* 2026-12-21 지문으로 열기(WebAuthn PRF) 안내 배너·업무용 안내 상태·로그인 양식 숨은 아이디 칸 */
+#fpb{position:fixed;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:8;width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:8px;background:var(--panel);color:#fff;box-shadow:0 12px 36px #0003;display:flex;flex-direction:column;gap:10px}
+#fpb p{margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.45;letter-spacing:-.01em}
+#fpb .fpb-a{display:flex;gap:8px;justify-content:flex-end}
+#fpb .b{min-height:44px;padding:0 18px;border-radius:4px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:var(--fs-sub);font-weight:500}
+#fpb .b:hover{background:rgba(255,255,255,.12);border-color:#fff}
+#fpb .b.go{background:#fff;border-color:#fff;color:var(--panel);font-weight:700}
+#fpb .b.go:hover{background:#eef1f7;border-color:#eef1f7}
+#fpb .b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lu{position:absolute!important;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#about .ab-fp{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+#about .ab-fp .ab-fp-st{font-size:var(--fs-sub);line-height:1.55;color:var(--ink)}
+#about .ab-fp .m{font-size:var(--fs-meta);line-height:1.55;color:var(--mute);margin-top:4px}
+#about .ab-fp .b{margin-top:10px;min-height:44px;padding:0 16px;font-size:var(--fs-sub)}

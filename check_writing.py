@@ -6224,6 +6224,144 @@ def check_special_source_labels():
     return errs, warns
 
 
+FP_GUIDE_RULES = (
+    '비밀번호 자동 입력 양식(2026-12-21 추가)',
+    '지문으로 열기(WebAuthn 패스키 + PRF, 2026-12-21 추가)',
+    '이 휴대폰에서 다음부터 지문으로 열까요?',
+    '새 비밀번호로 다시 열어 주세요',
+    '지문으로 열기 끄기',
+    'autocomplete="current-password"',
+    'dku.et.prf.v1',
+    '비밀번호 자체는 저장하지 않는다',
+)
+
+
+def check_webauthn_prf():
+    """2026-12-21 비밀번호 자동 입력 양식·지문으로 열기(WebAuthn 패스키 + PRF) 검사."""
+    errs = []
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    css = globals().get('_css', '') or open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
+    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    # 1) 비밀번호 자동 입력 로그인 양식
+    for need, why in (
+        ('id="lock-f" autocomplete="on"', '잠금 해제 창 로그인 양식(#lock-f autocomplete="on")'),
+        ('id="lock-user" name="username" autocomplete="username" value="dku-briefing" readonly tabindex="-1" aria-hidden="true"', '숨은 아이디 칸(lock-user·dku-briefing·readonly)'),
+        ('id="lock-pw" name="password"', '비밀번호 칸 이름(name="password")'),
+        ('autocomplete="current-password"', '비밀번호 칸 자동 완성(current-password)'),
+        ('<button type="submit" class="b go">확인</button>', '제출 버튼(type="submit")'),
+        ('id="et-user" name="username" autocomplete="username" value="dku-briefing" readonly tabindex="-1" aria-hidden="true"', '업무 참고 잠금 화면 숨은 아이디 칸(et-user)'),
+        ('id="et-pw" name="password"', '업무 참고 비밀번호 칸 이름(name="password")'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    if re.search(r'<form[^>]*id="(?:lock-f|et-lock)"[^>]*autocomplete="off"', app) or re.search(r'id="(?:lock-pw|et-pw)"[^>]*autocomplete="off"', app):
+        errs.append('app.js: 잠금 해제 양식에 autocomplete="off"가 남아 있음 — 비밀번호 관리자 자동 입력을 막지 말 것')
+    if '.lu{position:absolute!important;left:-9999px' not in css:
+        errs.append('styles.css: 숨은 아이디 칸 스타일(.lu) 없음')
+    # 2) PRF 지원 판별 — 미지원 환경에서는 안내를 아예 만들지 않는다
+    for need, why in (
+        ('window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&window.isSecureContext&&window.top===window.self', 'WebAuthn·보안 컨텍스트·최상위 창 지원 판별'),
+        ('PublicKeyCredential.getClientCapabilities', 'getClientCapabilities 지원 판별'),
+        ("'extension:prf'", 'getClientCapabilities의 extension:prf 판별'),
+        ('isUserVerifyingPlatformAuthenticatorAvailable', '플랫폼 인증기(지문) 확인'),
+        ('async function fpSupport(){', '지문 지원 판별 함수(fpSupport)'),
+        ('async function fpOffer(){', '비밀번호로 연 직후 1회 안내(fpOffer)'),
+        ('if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||fpNoSup())return;', '안내 조건: 잠금 해제·키 있음·미설정·미거절·미지원 아님'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    # 3) 안내 배너 문구·[켜기]/[나중에]
+    for need, why in (
+        ('이 휴대폰에서 다음부터 지문으로 열까요?', '지문 안내 배너 문구'),
+        ('<button type="button" class="b go" id="fpb-on">켜기</button><button type="button" class="b" id="fpb-no">나중에</button>', '배너 [켜기]·[나중에] 버튼'),
+        ("const FP_STORE='dku.et.prf.v1',FP_DECLINE='dku.et.prf.decline.v1',FP_NOSUP='dku.et.prf.nosup.v1'", '지문 설정·거절·미지원 저장 키 이름'),
+        ("localStorage.getItem(FP_DECLINE)==='1'", '거절(나중에) 기기에 저장·재질문 방지'),
+        ("if(b.id=='fpb-on'){fpEnable();return}", '배너 [켜기] 클릭 연결'),
+        ("if(b.id=='fpb-no'){fpDecline();fpHideOffer();return}", '배너 [나중에] 클릭 연결'),
+        ('fpHideOffer();', '배너 숨김'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    # 4) 패스키 생성·PRF get 옵션·HKDF 래핑·localStorage 저장
+    for need, why in (
+        ("extensions:{prf:{}}", '패스키 생성 PRF 확장(extensions:{prf:{}})'),
+        ("authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'}", '패스키 생성 옵션(platform·required·preferred)'),
+        ("extensions:{prf:{eval:{first:salt}}}", '지문 확인 get의 PRF 평가 옵션(eval.first)'),
+        ("allowCredentials:[{type:'public-key',id}],userVerification:'required'", '지문 확인 get의 credential id·userVerification required'),
+        ("crypto.subtle.importKey('raw',prfOut,'HKDF'", 'PRF 출력 HKDF 키 파생'),
+        ("hash:'SHA-256',salt,info:new TextEncoder().encode('dku-briefing-webauthn-prf-wrap-v1')", 'HKDF-SHA-256 파라미터'),
+        ("{name:'AES-GCM',length:256}", 'AES-GCM 256비트 래핑 키'),
+        ('ET_RAWKEY=key instanceof Uint8Array?key:new Uint8Array(key)', 'Argon2id raw 키 보관(ET_RAWKEY)'),
+        ('const rec={v:1,id:fpB64u(cred.rawId),salt:fpB64u(salt),iv:fpB64u(iv),w:fpB64u(ct),fp:etFp(ENC.ct),at:new Date().toISOString()};', 'localStorage 저장 레코드(credential id·salt·iv·wrappedKey)'),
+        ("if(!fpSave(rec))throw fpNamed('QuotaExceededError');", '감싼 키 localStorage 저장'),
+        ("const ext=(cred.getClientExtensionResults&&cred.getClientExtensionResults().prf)||{};", '생성 응답의 prf 지원 확인'),
+        ("if(ext.enabled===false)throw fpNamed('NotSupportedError');", 'prf.enabled=false면 미지원 처리'),
+        ("const prfOut=ext.results&&ext.results.first?(ext.results.first instanceof Uint8Array?ext.results.first:new Uint8Array(ext.results.first)):await fpPrfGet(cred.rawId,salt);", '생성에 PRF 값이 없으면 get 1회로 획득'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    # 5) 비밀번호 비저장·잠그기 뒤 지문 설정 유지·키 불일치 자동 삭제·끄기
+    _fe0 = app.find('async function fpEnable(){')
+    _fe1 = app.find('function fpDisable(){')
+    _fe = app[_fe0:_fe1] if 0 <= _fe0 < _fe1 else ''
+    if not _fe:
+        errs.append('app.js: 지문 켜기 함수(fpEnable) 구간을 찾지 못함')
+    else:
+        if "etPwSet('');" not in _fe:
+            errs.append('app.js: fpEnable이 기억해 둔 비밀번호(localStorage dku.et.pw.v1)를 지우지 않음 — 비밀번호 자체를 저장하지 말 것')
+        if re.search(r'\bpw\s*:', _fe):
+            errs.append('app.js: fpEnable 저장 레코드에 비밀번호(pw) 필드가 있음 — 비밀번호는 저장하지 말 것')
+    for need, why in (
+        ("if(stage==='open'){fpClear();lockDialog(target||'','새 비밀번호로 다시 열어 주세요')}", '키 불일치 시 감싼 키 자동 삭제 + 새 비밀번호 재요구'),
+        ("else if(n==='NotSupportedError'){fpSetNoSup();lockDialog(target||'')}", '미지원 감지 시 비밀번호 창으로 복귀'),
+        ('function fpDisable(){fpClear();fpDecline();fpHideOffer();renderAboutStaff();toast(\'지문으로 열기를 껐습니다.\')}', '지문으로 열기 끄기(fpDisable: 저장값 삭제·거절 저장)'),
+        ('<div class="ab-fp" id="ab-fp"><h4 class="abt-t">${FP_LABEL}</h4><p class="ab-fp-st">이 휴대폰: <strong>${fpOn?\'켜짐\':\'꺼짐\'}</strong></p>', '이용 안내 지문 상태 줄(${#ab-fp})'),
+        ('<button type="button" class="b" id="fp-off">지문으로 열기 끄기</button>', '이용 안내 지문으로 열기 끄기 버튼(#fp-off)'),
+        ("if(b.id=='fp-off'){fpDisable();return}", '끄기 버튼 클릭 연결'),
+        ("if(b.id=='lock'){if(LOCKED){if(fpRec())fpTryUnlock('');else lockDialog('')}else lockNow();return}", '자물쇠 클릭 시 지문 우선(설정 있으면 fpTryUnlock)'),
+        ('if(ENC&&fpRec()&&etCan()&&!etAutoDone&&!FP_BUSY)fpTryUnlock(STAFF_PENDING);', '#special·#everytime 직접 진입 시 지문 우선'),
+        ('const fpOn=!!fpRec(),fpShow=fpOn||(FP_SUP===true&&!fpNoSup());', '미지원 환경에서는 이용 안내 지문 상태 줄을 만들지 않음'),
+        ('toast(\'지문으로 열었습니다.\');gcEvent(GC_EVENTS.unlock);', '지문 해제 성공 처리·잠금 해제 이벤트'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    _lk0 = app.find('function lockNow(){')
+    _lk1 = app.find('function lockDialog(', _lk0) if _lk0 >= 0 else -1
+    _lk = app[_lk0:_lk1] if 0 <= _lk0 < _lk1 else ''
+    if not _lk:
+        errs.append('app.js: lockNow 함수를 찾지 못함')
+    else:
+        if 'fpClear()' in _lk:
+            errs.append('app.js: lockNow가 지문 설정(localStorage dku.et.prf.v1)을 지움 — 잠그기는 세션만 닫고 지문 설정은 유지할 것')
+        if 'ET_RAWKEY=null' not in _lk or 'fpHideOffer()' not in _lk:
+            errs.append('app.js: lockNow가 메모리 키(ET_RAWKEY)·배너를 정리하지 않음')
+    # GoatCounter·URL로 감싼 키/credential id를 보내지 않는다
+    _fp0 = app.find("const FP_STORE='dku.et.prf.v1'")
+    _fp1 = app.find('function etLockView(){', _fp0) if _fp0 >= 0 else -1
+    _fps = app[_fp0:_fp1] if 0 <= _fp0 < _fp1 else ''
+    if not _fps:
+        errs.append('app.js: 지문으로 열기 모듈 구간을 찾지 못함')
+    else:
+        for bad, why in (('gcRaw(', 'GoatCounter 전송'), ('gcEvent(', 'GoatCounter 이벤트(성공 뒤 lock 해제 이벤트만 예외)'), ('fetch(', '네트워크 전송'),
+                          ('location.hash', '주소창'), ('history.replaceState', '주소창'), ('XMLHttpRequest', '네트워크 전송'), ('sendBeacon', '네트워크 전송')):
+            _seg = _fps.replace("toast('지문으로 열었습니다.');gcEvent(GC_EVENTS.unlock);", '')
+            if bad in _seg:
+                errs.append(f'app.js: 지문 모듈에 {bad}가 있음 — 감싼 키·credential id를 {why}로 보내지 말 것')
+    for need, why in (
+        ('#fpb{', '지문 안내 배너 스타일'),
+        ('#fpb .b.go{', '배너 [켜기] 버튼 스타일'),
+        ('#about .ab-fp{', '이용 안내 지문 상태 스타일'),
+    ):
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need}')
+    for _gs in FP_GUIDE_RULES:
+        if _gs not in gd:
+            errs.append(f'WRITING-GUIDE.md: 비밀번호 자동 입력·지문으로 열기 규칙 없음 — "{_gs}"')
+    if 'check_webauthn_prf()' not in gd:
+        errs.append('WRITING-GUIDE.md: check_webauthn_prf 자동 검사 안내 없음')
+    return errs
+
+
 _sr_e, _sr_w = check_stage_rules()
 out.extend(_sr_e)
 _WARNS.extend(_sr_w)
@@ -6231,6 +6369,7 @@ out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
 out.extend(check_staff_theme())
+out.extend(check_webauthn_prf())
 
 out.extend(check_special_section_ui())
 
