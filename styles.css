@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201323") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201330") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -815,7 +815,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 .sp .spl3 .spn{margin-inline-end:5px;font-size:var(--fs-body);font-weight:700;color:#b9c6e2}
 @media(max-width:699px){#v-special .tp .tpb{padding-left:14px}
 #v-special .tp .tps-b{padding:8px 12px 8px 10px}}
-/* ── 2026-12-20 업무용 잠금: 머리말 자물쇠 버튼·비밀번호 대화상자·특별 보고 학생 여론(업무 참고) ── */
+/* ── 2026-12-20 업무용 잠금: 머리말 자물쇠 버튼·비밀번호 대화상자 ── */
 .ha #lock{min-height:32px;padding:0 11px;border-radius:999px;font-size:13px;background:var(--panel);border-color:var(--panel);color:#fff;font-weight:600}
 .ha #lock:hover{background:#0f1f3d;border-color:#0f1f3d;color:#fff}
 .ha #lock svg{width:13px;height:13px}
@@ -832,12 +832,41 @@ header h1 .ko{font-size:11px}
 #lockdlg .etl{padding:0;max-width:none}
 #lockdlg .etl-dlg .ac{display:flex;justify-content:flex-end;position:static;padding:14px 0 0;margin-top:16px;border-top:1px dashed var(--line)}
 #lockdlg .etl-dlg .ac .b{min-height:44px;padding:0 16px;font-size:var(--fs-sub);border-radius:4px;flex:0 0 auto}
-#v-special .spet{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
-#v-special .spet h3{font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--blue);margin:0 0 6px}
-#v-special .spet article+article{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-#v-special .spet article>p{font-size:var(--fs-body);line-height:1.55;margin-top:2px}
-#v-special .spet h4{font-size:var(--fs-body);font-weight:600;line-height:1.55;margin:2px 0 0}
-#v-special .spet .spet-n{font-weight:600;color:var(--ink)}
+/* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식: 사안 머리·한 줄 결론 상자·핵심 3줄·다음 고비·학교가 할 일 ── */
+#v-special .tp .sphd>.k{margin:0 0 1px;gap:5px 6px}
+#v-special .tp .sptrend{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;white-space:nowrap;letter-spacing:-.01em}
+#v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
+#v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
+#v-special .tp .spbg{margin:3px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
+#v-special .tp .spchg{margin:0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-special .tp .spone{margin:9px 0 0;padding:10px 13px;border-radius:6px;background:var(--panel);color:#fff;font-size:var(--fs-body);font-weight:500;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
+#v-special .tp .spone strong{font-weight:700;color:#fff}
+#v-special .tp .sp3{margin:8px 0 0;padding:0;border:0}
+#v-special .tp .sp3 .spr{display:grid;grid-template-columns:31px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px dashed var(--line);align-items:start}
+#v-special .tp .sp3 .spr:first-child{border-top:0;padding-top:2px}
+#v-special .tp .sp3 dt{font-size:var(--fs-meta);font-weight:700;line-height:1.55;color:var(--blue);padding-top:2px;letter-spacing:-.02em}
+#v-special .tp .sp3 dd{margin:0;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
+#v-special .tp .spsrc{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:0 7px;border-radius:999px;border:1px solid currentColor;background:transparent;white-space:nowrap;vertical-align:baseline;margin-inline-start:2px;letter-spacing:-.01em}
+#v-special .tp .spsrc-feed{color:#1d458f}
+#v-special .tp .spsrc-press{color:#0d7a7a}
+#v-special .tp .spsrc-et{color:#6b46c1}
+#v-special .tp .spsrc-rule{color:#946a12}
+#v-special .tp .spdue,#v-special .tp .sptodo{margin-top:10px}
+#v-special .tp .spdue h3,#v-special .tp .sptodo h3{margin:0 0 5px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
+#v-special .tp .spdl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+#v-special .tp .spdl li{display:flex;flex-direction:column;gap:1px;padding:7px 9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+#v-special .tp .spdd{font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:var(--hot);letter-spacing:-.01em}
+#v-special .tp .spdt{font-size:var(--fs-sub);font-weight:700;line-height:1.4;color:var(--ink);letter-spacing:-.01em}
+#v-special .tp .spev{font-size:var(--fs-meta);font-weight:400;line-height:1.55;color:var(--mute)}
+#v-special .tp .sptl{margin:0;padding:0;list-style:none;counter-reset:spt}
+#v-special .tp .sptl li{counter-increment:spt;position:relative;padding:1px 0 1px 21px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
+#v-special .tp .sptl li::before{content:counter(spt);position:absolute;left:0;top:4px;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1}
+#v-special .tp .spfn{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute)}
+#v-special .tp .spd{margin-top:10px}
+#v-special .tp .spd>summary::after{content:none}
+#v-special .tp .spdlg{margin-top:16px;padding-top:4px;border-top:1px dashed var(--line)}
+#v-special .tp .spdlg>h4{margin:0 0 2px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink)}
+#v-special .tp .spdlg .sg{margin-top:6px}
 /* ── 업무 참고(에브리타임 동향) 통합 규칙 — 2026-12-19 중복 제거·병합 ── */
 #v-everytime .et-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
 #v-everytime .et-h .thx .h{font-size:var(--fs-tab)}

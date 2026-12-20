@@ -28,6 +28,7 @@
   개최일·투표일 등)와 게시일은 사실표(facts)·일정(ev)·게시 시각(at)과 대조한다(2026-12-18 저녁 추가).
 - 업무 참고(everytime) 평문·et_enc를 검사한다(2026-12-19 9대 개편): 기간별 핵심 요약(summary_by_period: all·today·week)은 각 최대 3줄·170자 이내·숫자 금지·굵은 글씨(<strong>·<b>) 금지·게시글 제목 금지, 보고 문체(~함·~임·~됨, ~다. 종결 금지), 사안마다 핵심 제목(title)·현재 상황(situation: 확인된 사실·미확인 사항·커뮤니티 주장 항목 목록, 각 2줄 이내)·priority·from/to 필수, 주요 게시글(picks) 3개 초과 시 실패, 공감·댓글 0인 글 목록 제외, 업무상 확인사항(confirm) 최대 2개, 최근 7일 미니 꺾은선(spark7: 7일 합계 = 최근 7일 관련 글 수)·방향(direction: 확산·재점화·유지·진정 4기준 재계산 일치)·계단형 누적 꺾은선(cum: 끝 값 = 관련 글 수, 계기 시각 ≤ 첫 글 시각, 계기 시각 ≤ 종료일)·지표 줄 반응 변화(reaction)·옛 막대(bars) 금지 규칙, 최상위 spread 금지·사안 카드 topic.spread로 통합, 실명·비속어 제목 금지, 시각 뒤 마침표·축약 표기 금지, 옛 명칭(학내 여론 및 주요 이슈·주요 동향 요약·교내 커뮤니티 주요 동향·커뮤니티 동향·교내 커뮤니티·확인할 것·대표 글·기타 여론) 금지, 탭 제목 "에브리타임 동향"·제목 아래 설명 문구(p.et-sub)·하단 유의사항(p.et-caution, --fs-meta·var(--mute)·1.55)·자료 출처(ET_SRC)와 업데이트 시점 분리 확인. --et <파일>로 검사 대상을 지정할 수 있다.
 - 2026-12-19 17개 항목 점검: et_enc는 Argon2id(64MiB·3회·병렬1·salt16B, kdf:"argon2id")만 허용하고, 공개 파일·data.js et_enc 바깥 영역에 업무 참고 사안 이름이 새면 실패한다. 특별 보고 until은 last+단계별 기간(긴급30·주요14·참고10일)과 같아야 하며, 기간이 지난 게시물 요약에 현재형(접수 중·배부 중·모집 중 등)이 남아도 실패한다.
+- 2026-12-20 특별 보고 1단계 '보고자료' 형식: 표시 사안마다 report{background, trend, change, conclusion, situation·opinion·rule, deadlines, todos}를 검사한다(한 줄 결론 →·<strong>·110자, 3줄 각 60자·출처 딱지, 다음 고비 1~3개·기준일 이후, 학교가 할 일 2~3개). 첫 화면에서 옛 칸(vdBlock·spEtBlock·g3·spTop)을 없애고 새 CSS·렌더러를 확인하며, 카카오톡 보고는 사안당 6줄·본문 1,100자·한 줄 160자로 검사한다.
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
@@ -355,7 +356,8 @@ SEC_OK = {'발생 배경', '주요 경과', '주요 내용 및 쟁점 분석', '
           '의결 결과 및 후속 계획', '향후 확인사항', '개요'}
 DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
 SUMMARY_MAX = 300
-KAKAO_MAX = 500
+KAKAO_MAX = 1100
+KAKAO_LINE_MAX = 160
 BRIEF_LINE_MAX = 90
 FOOT_LINE_MAX = 100
 
@@ -487,17 +489,73 @@ def sp_new(t):
     up = max([t.get('last') or ''] + [x.get('date') or '' for x in pr_hit(t)] + [first])
     return '신규' if first >= b else ('추가 동향' if up >= b else '변동 없음')
 
+SPR_SRC_OK = {'자치 소식', '언론', '업무 참고', '규정'}
+SPR_TREND_OK = {'up': '↑ 확산', 'flat': '→ 유지', 'down': '↓ 진정'}
+SPR_LABELS = (('situation', '상황'), ('opinion', '여론'), ('rule', '규정'))
+
+def sp_judge_label(t):
+    """특별 보고 규정 판정 라벨: verdict.judgment 맨 앞 [이상 없음|확인 필요|기한 초과 의심]."""
+    m = re.match(r'^\[(이상 없음|확인 필요|기한 초과 의심)\]', str(((t or {}).get('verdict') or {}).get('judgment') or ''))
+    return m.group(1) if m else ''
+
+def report_strings(t):
+    """특별 보고 '보고자료' 형식(report)에 담긴 글 전부."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    res = [str(R.get('background') or ''), re.sub(r'</?strong>', '', str(R.get('conclusion') or '')), str(R.get('change') or '')]
+    for k in ('situation', 'opinion', 'rule'):
+        v = R.get(k) or {}
+        res.append(str(v.get('text') or '') if isinstance(v, dict) else '')
+    for x in (R.get('deadlines') or []):
+        if isinstance(x, dict):
+            res.append(str(x.get('event') or ''))
+    res += [str(x) for x in (R.get('todos') or [])]
+    return [x for x in res if x]
+
+def sp_src_txt(src):
+    return ' '.join(f'[{x}]' for x in (src or []) if x)
+
+def sp_deadline_txt(x):
+    d = str(x.get('date') or '')
+    try:
+        dd = datetime.date.fromisoformat(d[:10])
+        ds = f'{dd.month}.{dd.day}.({WD[dd.weekday()]})'
+    except ValueError:
+        ds = d
+    return (ds + ((' ' + str(x.get('time'))) if x.get('time') else '') + ' ' + str(x.get('event') or '')).strip()
+
+def kakao_body_lines(t):
+    """카카오톡 보고 사안별 줄(app.js spKakao와 같은 규칙): 결론·상황·여론·규정·다음 고비·학교가 할 일."""
+    R = t.get('report') or {}
+    j = sp_judge_label(t)
+    out = []
+    if R.get('conclusion'):
+        out.append('- 결론: ' + re.sub(r'</?strong>', '', str(R['conclusion'])))
+    for key, lab in (('situation', '상황'), ('opinion', '여론')):
+        v = R.get(key) or {}
+        if isinstance(v, dict) and v.get('text'):
+            out.append(f'- {lab}: ' + str(v['text']) + ((' ' + sp_src_txt(v.get('src'))) if v.get('src') else ''))
+    v = R.get('rule') or {}
+    if isinstance(v, dict) and v.get('text'):
+        out.append('- 규정: ' + (f'[{j}] ' if j else '') + str(v['text']) + ((' ' + sp_src_txt(v.get('src'))) if v.get('src') else ''))
+    D = (R.get('deadlines') or [])[:3]
+    if D:
+        out.append('- 다음 고비: ' + ' · '.join(sp_deadline_txt(x) for x in D))
+    A = (R.get('todos') or [])[:3]
+    if A:
+        out.append('- 학교가 할 일: ' + ' '.join(f'{k + 1}) {x}' for k, x in enumerate(A)))
+    return out
+
 def kakao(topics):
     y, m, dd = REPORT.split('-')
     res = ['[학생자치기구 주요 동향 보고]',
-           f'{int(y)}. {int(m)}. {int(dd)}.({WD[REPORTD.weekday()]}) 작성']
+           f'{int(m)}. {int(dd)}.({WD[REPORTD.weekday()]}) 작성']
     counts = []
     for i, t in enumerate(topics):
-        b = (t.get('brief') or [])[:3]
-        counts.append(len(b))
+        lines = kakao_body_lines(t)
+        counts.append(len(lines))
         res.append('')
-        res.append(f"{i + 1}. {t.get('short') or t.get('title')} ({'종결' if t.get('closed') else sp_new(t)})")
-        res += ['- ' + x for x in b]
+        res.append(f"{i + 1}. [{t.get('short') or t.get('title')}] ({'종결' if t.get('closed') else sp_new(t)})")
+        res += lines
     res += ['', '※ 세부 내용', HOME + '#special']
     return '\n'.join(res) + '\n', counts
 
@@ -686,10 +744,11 @@ def dup_links(t, w):
 
 # ── 사실표(facts_key) 교차 검증 ──────────────────────────
 def loc_groups(t):
-    """요약·심층·카카오톡·언론보도(meta.press) 네 곳의 글을 모은다."""
+    """요약·심층·카카오톡·언론보도(meta.press)와 보고자료(report) 글을 모은다."""
     L = {'요약': [t.get(k, '') for k in ('gist', 'spread', 'impact')],
          '심층': [x for _, x in deep_texts(t)[1]],
          '카카오톡': [str(x) for x in (t.get('brief') or [])],
+         '보고자료': report_strings(t),
          '언론보도': []}
     for x in pr_hit(t):
         L['언론보도'] += [str(x.get('title') or ''), str(x.get('summary') or '')]
@@ -1088,6 +1147,77 @@ for t in topics:
         person(w, b)
         if len(b) > BRIEF_LINE_MAX:
             out.append(f'{w}: 카카오톡 문구가 {len(b)}자(한 줄 {BRIEF_LINE_MAX}자 이내)')
+    # ── 2026-12-20 특별 보고 1단계 '보고자료' 형식(report) 검사 ──
+    if not t.get('closed'):
+        R = t.get('report')
+        if not isinstance(R, dict) or not R:
+            out.append(f'{w}: 보고자료 형식(report) 없음 — 배경·추이·한 줄 결론·상황·여론·규정·다음 고비·학교가 할 일')
+        else:
+            bg = str(R.get('background') or '').strip()
+            if not bg:
+                out.append(f'{w}: report.background(배경 한 줄) 없음')
+            else:
+                look(w + ' 배경', bg); private(w + ' 배경', bg); weekday_check(w + ' 배경', bg); person(w + ' 배경', bg)
+                if len(bg) > 60:
+                    out.append(f'{w}: report.background {len(bg)}자(60자 이내 — 한 줄)')
+            if R.get('trend') not in SPR_TREND_OK:
+                out.append(f'{w}: report.trend는 up·flat·down 가운데 하나 — {R.get("trend")!r}')
+            cc = str(R.get('conclusion') or '').strip()
+            if not cc:
+                out.append(f'{w}: report.conclusion(한 줄 결론) 없음')
+            else:
+                if '→' not in cc:
+                    out.append(f'{w}: report.conclusion에 "무슨 일 → 학교는 무엇을" 화살표(→) 없음')
+                if '<strong>' not in cc:
+                    out.append(f'{w}: report.conclusion에 핵심 날짜 굵게(<strong>) 없음')
+                if re.search(r'<(?!\/?strong>)[a-zA-Z][^>]*>', cc):
+                    out.append(f'{w}: report.conclusion에 <strong> 밖의 HTML 태그 — 굵게만 허용')
+                plain = re.sub(r'</?strong>', '', cc)
+                look(w + ' 결론', plain); private(w + ' 결론', plain); weekday_check(w + ' 결론', plain); person(w + ' 결론', plain)
+                if len(plain) > 110:
+                    out.append(f'{w}: report.conclusion {len(plain)}자(110자 이내 — 390px 첫 화면)')
+            for key, lab in SPR_LABELS:
+                v = R.get(key)
+                if not isinstance(v, dict) or not str(v.get('text') or '').strip():
+                    out.append(f'{w}: report.{key}({lab} 줄) 없음')
+                    continue
+                tx = str(v.get('text')).strip()
+                look(f'{w} {lab}', tx); private(f'{w} {lab}', tx); weekday_check(f'{w} {lab}', tx); person(f'{w} {lab}', tx)
+                if len(tx) > 60:
+                    out.append(f'{w}: report.{key} {len(tx)}자(60자 이내 — 390px 첫 화면 두 줄)')
+                src = v.get('src')
+                if not isinstance(src, list) or not src or any(x not in SPR_SRC_OK for x in src):
+                    out.append(f'{w}: report.{key}.src 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정')
+            D = R.get('deadlines')
+            if not isinstance(D, list) or not (1 <= len(D) <= 3):
+                out.append(f'{w}: report.deadlines(다음 고비)는 1~3개')
+            else:
+                for x in D:
+                    if not isinstance(x, dict):
+                        out.append(f'{w}: report.deadlines 항목은 객체'); continue
+                    ds = str(x.get('date') or '')
+                    try:
+                        dd_ = datetime.date.fromisoformat(ds[:10])
+                    except ValueError:
+                        out.append(f'{w}: 다음 고비 날짜 형식 오류 "{ds}"'); continue
+                    if dd_ < REFD:
+                        out.append(f'{w}: 다음 고비 {ds}가 기준일 {REF}보다 지남 — 지난 일정을 "다음 고비"로 두지 말 것')
+                    tm = str(x.get('time') or '')
+                    if tm and not re.match(r'^([01]?\d|2[0-3]):[0-5]\d$', tm):
+                        out.append(f'{w}: 다음 고비 시각 형식 오류 "{tm}"')
+                    ev = str(x.get('event') or '').strip()
+                    if not ev:
+                        out.append(f'{w}: 다음 고비 {ds} 무슨 일(event) 없음')
+                    else:
+                        look(w + ' 다음 고비', ev); private(w + ' 다음 고비', ev); person(w + ' 다음 고비', ev)
+            A = R.get('todos')
+            if not isinstance(A, list) or not (2 <= len(A) <= 3):
+                out.append(f'{w}: report.todos(학교가 할 일)는 2~3개')
+            else:
+                for x in A:
+                    look(w + ' 학교가 할 일', str(x)); private(w + ' 학교가 할 일', str(x)); person(w + ' 학교가 할 일', str(x))
+                    if len(str(x)) > 70:
+                        out.append(f'{w}: report.todos 항목 {len(str(x))}자(70자 이내)')
     deep_check(t, w)
     dup_sentences(t, w)
     dup_links(t, w)
@@ -1127,8 +1257,11 @@ text, counts = kakao(active_topics())
 if len(text) > KAKAO_MAX:
     out.append(f'카카오톡 보고 본문 {len(text)}자(상한 {KAKAO_MAX}자 · 규정 확인 블록 제외)')
 for i, n in enumerate(counts):
-    if not (2 <= n <= 3):
-        out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(사안당 2~3줄)')
+    if not (5 <= n <= 6):
+        out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(결론·상황·여론·규정·다음 고비·학교가 할 일 6줄)')
+for _ln in text.split('\n'):
+    if _ln.startswith('- ') and len(_ln) > KAKAO_LINE_MAX:
+        out.append(f'카카오톡 보고 줄 {len(_ln)}자(한 줄 {KAKAO_LINE_MAX}자 이내) — {_ln[:30]}…')
 # 보고 문안 끝 '규정 확인 ○건' 블록: `- [판정] 사안명: 문제 요지 → 확인할 곳` 형식, 100자 이내, [기한 초과 의심] 먼저
 RULE_ITEMS = rule_issues()
 for g in RULE_ITEMS:
@@ -2166,9 +2299,9 @@ if os.path.exists(H):
     if not os.path.exists(_robots) or 'Disallow: /' not in open(_robots, encoding='utf8').read():
         out.append('robots.txt 없음 — 검색 엔진 크롤링 차단(User-agent: * / Disallow: /) 파일이 필요하다')
     need = [
-        ('심층 분석 및 검토사항 펼쳐 보기', '심층 분석 접이식 제목'),
-        ('심층 분석 및 검토사항 접기', '펼침 상태의 접기 문구'),
-        ('dpBlock(', '심층 분석 표시 함수(dpBlock)'),
+        ('경과·근거·규정 자세히 보기', '보고자료 접힘 상세 제목'),
+        ('경과·근거·규정 접기', '펼침 상태의 접기 문구'),
+        ('spDetail(', '보고자료 접힘 상세 표시 함수(spDetail)'),
         ('if(put(l[1]))', '복사문 중복 링크 제거'),
         ('collection_status', '자료 출처 계정별 수집 상태 표시'),
         ('status_change', '전일 대비 변동(status_change) 표시'),
@@ -2218,8 +2351,9 @@ if os.path.exists(H):
         ('lf:\'규정 확인 필요\',ls:\'규정 확인 필요\'', '첫 화면 요약 문구(규정 확인 필요 ○건)'),
         ('leadItemFull', '첫 화면 요약 전체 문구(규정 확인 필요 ○건)'),
         ('STALE_MS=14*3600*1000', '갱신 중단 경고 14시간 기준'),
-        ('vdBlock', '특별 보고 3줄 결론 표시 함수'),
-        ('다음 확인일', '특별 보고 3줄 결론(다음 확인일)'),
+        ('sprJudge', '보고자료 규정 판정 표시 함수(sprJudge)'),
+        ('다음 고비', '보고자료 다음 고비 제목'),
+        ('학교가 할 일', '보고자료 학교가 할 일 제목'),
         ('verdict', '특별 보고 verdict 필드'),
         ('const nextSlot=', '기준 시각 이후 다음 정기 예정 시각 계산'),
         ('LATE_MS=30*60*1000', '업데이트 지연 판정 30분 기준'),
@@ -3803,12 +3937,52 @@ def check_special_section_ui():
         errs.append('app.js: 첫 화면 특별 보고 목록(.spl3) 사안 이름 앞 번호(.spn) 없음')
     if 'T_.slice(0,3).map((t,i)=>' not in app:
         errs.append('app.js: 첫 화면 목록 번호가 T_ 순서(i)와 다름')
-    if 'const f=L=>L.map(spNamed).join(\', \'),' not in app:
-        errs.append('app.js: 전일 대비 변동 상자 사안 이름 앞 번호(spNamed) 없음')
-    if '<li><b>${E(spNamed(t))}</b>' not in app:
-        errs.append('app.js: 전일 대비 변동 상세 목록 사안 이름 앞 번호 없음')
-    if "T_.forEach((t,i)=>{out.push('',`${i+1}. ${rpt(t.short||t.title)} (${spStat(t)})`" not in app:
-        errs.append('app.js: 카카오톡 보고 사안 번호(i+1.)가 T_ 순서와 다름')
+    if "T_.forEach((t,i)=>{const R=t.report||{}" not in app or "out.push('',`${i+1}. [${rpt(t.short||t.title)}] (${spStat(t)})`" not in app:
+        errs.append('app.js: 카카오톡 보고 사안 번호(i+1.)·[사안명] 머리가 T_ 순서와 다름')
+    # ── 2026-12-20 특별 보고 1단계 '보고자료' 형식 첫 화면 검사 ──
+    for need, why in [
+        ('class="sphd"', '사안 머리(.sphd)'),
+        ('배경: ${E(R.background)}', '회색 배경 한 줄("배경: …")'),
+        ('전일 대비: ${E(R.change)}', '전일 대비 한 줄(R.change)'),
+        ('class="sptrend ${E(R.trend||\'\')}"', '추이 딱지(↑ 확산·→ 유지·↓ 진정)'),
+        ('class="spone"', '한 줄 결론 상자(.spone)'),
+        ('${sprRich(R.conclusion)}', '한 줄 결론 굵게(sprRich)'),
+        ('${sprLines(t)}', '핵심 3줄(상황·여론·규정) 렌더링'),
+        ('${sprDue(t)}', '다음 고비 날짜 카드 렌더링'),
+        ('${sprTodo(t)}', '학교가 할 일 번호 목록 렌더링'),
+        ('${spDetail(t)}', '접힘 상세(경과·근거·규정) 렌더링'),
+        ('경과·근거·규정 자세히 보기', '접힘 상세 제목'),
+        ('학교가 할 일은 검토 의견이며, 확인 결과에 따라 달라질 수 있음', '학교가 할 일 검토 의견 각주'),
+        ("row('상황',R.situation)", '핵심 3줄 상황 줄'),
+        ("row('여론',R.opinion)", '핵심 3줄 여론 줄'),
+        ("row('규정',R.rule)", '핵심 3줄 규정 줄'),
+        ('spdd">${sprDday(x.date)}', '다음 고비 D-day(동적 계산)'),
+        ('class="spdt"', '다음 고비 날짜·시각 굵게'),
+        ('class="spev"', '다음 고비 무슨 일 회색'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 보고자료 형식 요소 없음 — {why} ({need})')
+    _spa = app.find('function special(){'); _spb = app.find('\n}\n', _spa) if _spa >= 0 else -1
+    _spfn = app[_spa:_spb] if _spa >= 0 and _spb > _spa else ''
+    for gone, why in [('vdBlock(t)', '판단·조치·다음 확인일 표'), ('spEtBlock(t)', '학생 여론(업무 참고) 칸'),
+                      ('g3(spRows(t))', '주요 내용·확산 현황·대학 영향 표'), ('spTop()', '전일 대비 변동 상자'),
+                      ('class="spet"', '학생 여론 칸(.spet)')]:
+        if gone in _spfn:
+            errs.append(f'app.js: 특별 보고 첫 화면에 옛 중복 칸({why})이 남아 있음 — 보고자료 1~5로 합칠 것')
+    for pat, why in [
+        (r'#v-special \.tp \.spone\{[^}]*background:var\(--panel\)[^}]*color:#fff', '한 줄 결론 상자(.spone: 남색 바탕 흰 글씨)'),
+        (r'#v-special \.tp \.spsrc\{[^}]*border-radius:999px[^}]*border:1px solid currentColor', '출처 딱지(.spsrc: 테두리만 있는 작은 알약)'),
+        (r'#v-special \.tp \.spsrc-feed\{[^}]*color:#1d458f', '자치 소식 출처 딱지 색(남색)'),
+        (r'#v-special \.tp \.spsrc-press\{[^}]*color:#0d7a7a', '언론 출처 딱지 색(청록)'),
+        (r'#v-special \.tp \.spsrc-et\{[^}]*color:#6b46c1', '업무 참고 출처 딱지 색(보라)'),
+        (r'#v-special \.tp \.spsrc-rule\{[^}]*color:#946a12', '규정 출처 딱지 색(황토)'),
+        (r'#v-special \.tp \.spdd\{[^}]*color:var\(--hot\)', 'D-day 빨간 글씨(.spdd)'),
+        (r'#v-special \.tp \.spdt\{[^}]*font-weight:700', '다음 고비 날짜·시각 굵게(.spdt)'),
+        (r'#v-special \.tp \.spev\{[^}]*color:var\(--mute\)', '다음 고비 무슨 일 회색(.spev)'),
+        (r'#v-special \.tp \.spfn\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '학교가 할 일 회색 작은 각주(.spfn)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: {why} 없음')
     return errs
 
 
@@ -3886,7 +4060,7 @@ def check_staff_lock_plaintext():
                 for k in ('title', 'short', 'rule_point', 'gist', 'spread', 'impact', 'change_detail', 'note'):
                     _add(t.get(k))
                 _add(t.get('key'), 6)
-                for k in ('brief', 'verdict', 'deep', 'legal'):
+                for k in ('brief', 'verdict', 'deep', 'legal', 'report'):
                     _add(t.get(k))
         pr = STAFF_PAYLOAD.get('posts')
         if isinstance(pr, dict):
@@ -3946,9 +4120,11 @@ def check_staff_lock_ui():
         ('<span>잠그기</span>', '잠금 해제 상태 버튼 문구(잠그기)'),
         ('function lockDialog(', '비밀번호 입력 창 열기(lockDialog)'),
         ('function lockNow(', '즉시 잠그기(lockNow)'),
-        ('const spEtBlock=', '특별 보고 학생 여론(업무 참고) 칸(spEtBlock)'),
-        ('학생 여론(업무 참고)', '특별 보고 학생 여론(업무 참고) 제목'),
-        ('t.et_keys', '특별 보고 사안과 업무 참고 사안 연결(et_keys)'),
+        ('const sprLines=', '보고자료 핵심 3줄(상황·여론·규정) 렌더러(sprLines)'),
+        ('const spDetail=', '보고자료 접힘 상세(경과·근거·규정) 렌더러(spDetail)'),
+        ('report.todos', '보고자료 학교가 할 일(todos) 렌더링'),
+        ('report.deadlines', '보고자료 다음 고비(deadlines) 렌더링'),
+        ('업무 참고', '여론 줄 업무 참고 출처 딱지(잠금 해제 뒤 report.opinion.src로만 표시)'),
         ("unlock:'관계자 잠금 해제'", 'GoatCounter 관계자 잠금 해제 이벤트'),
         ('B.staff_enc', 'data.js staff_enc 통합 암호문 사용'),
         ('LOCKED=true', '잠금 상태 초기값'),
@@ -3960,7 +4136,10 @@ def check_staff_lock_ui():
     for need, why in [
         ('.ha #lock{', '머리말 자물쇠 버튼 스타일'),
         ('#lockdlg{', '업무용 비밀번호 대화상자 스타일'),
-        ('#v-special .spet{', '특별 보고 학생 여론(업무 참고) 상자 스타일'),
+        ('#v-special .tp .spone{', '한 줄 결론 상자 스타일(.spone)'),
+        ('#v-special .tp .spsrc{', '출처 딱지 스타일(.spsrc)'),
+        ('#v-special .tp .spdl{', '다음 고비 날짜 카드 스타일(.spdl)'),
+        ('#v-special .tp .sptl{', '학교가 할 일 번호 목록 스타일(.sptl)'),
     ]:
         if need not in css:
             errs.append(f'styles.css: {why} 없음 — {need}')
