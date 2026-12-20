@@ -958,6 +958,31 @@ def sp_rule_texts(t):
         xs += [str(r[1]) for r in (sec.get('tl') or []) if isinstance(r, (list, tuple)) and len(r) == 2]
     return [x for x in xs if RULE_JUDGE.match(x)]
 
+def sp_rule_items(t):
+    """특별 보고 규정 확인 항목(app.js spRuleItems와 같은 규칙, 2026-12-20 #10581): 보고자료 형식은 규정 쟁점 표
+    (ruleTable)에서 판정이 '확인 필요'·'기한 초과 의심'인 행만. 문제 요지는 rule_point(확인 필요 칸 순서),
+    확인할 곳은 규정 상세(rule_detail)의 권장 대응(response). 옛 형식은 deep.sec 판정 항목(rule_point·확인: 줄)."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    DET = R.get('detail') if isinstance(R.get('detail'), dict) else {}
+    RT = DET.get('ruleTable')
+    RD = t.get('rule_detail') if isinstance(t.get('rule_detail'), list) else []
+    ov = t.get('rule_point')
+    if isinstance(RT, list) and RT:
+        needs = [(i, r) for i, r in enumerate(RT)
+                 if isinstance(r, dict) and str(r.get('judge') or '').strip() in ('확인 필요', '기한 초과 의심')]
+        items = []
+        for k, (i, r) in enumerate(needs):
+            d = RD[i] if i < len(RD) and isinstance(RD[i], dict) else {}
+            pt = ov[k] if isinstance(ov, list) and k < len(ov) else (ov if isinstance(ov, str) else '')
+            point = rule_clamp(re.sub(r'[.\s]+$', '', str(pt or d.get('reason') or '').strip()))
+            where = re.sub(r'[.\s]+$', '', str(d.get('response') or '').strip())
+            items.append({'label': str(r.get('judge')).strip(), 'point': point, 'where': where})
+        return items
+    xs = sp_rule_texts(t)
+    return [{'label': RULE_JUDGE.match(x).group(1),
+             'point': rule_point(x, ov[i] if isinstance(ov, list) else ov),
+             'where': rule_where(x)} for i, x in enumerate(xs)]
+
 def active_topics():
     """현재 특별 보고 탭에 게시 중인 사안: 종결(closed) 아님, from ≤ 기준일 ≤ until, 연결 게시물·보도 있음."""
     pids = {str(p.get('id')) for p in o.get('posts', [])}
@@ -985,13 +1010,9 @@ def post_rule_need(p):
 def rule_issues():
     out, cov = [], set()
     for t in active_topics():
-        xs = sp_rule_texts(t)
-        if not xs:
+        items = sp_rule_items(t)
+        if not items:
             continue
-        ov = t.get('rule_point')
-        items = [{'label': RULE_JUDGE.match(x).group(1),
-                  'point': rule_point(x, ov[i] if isinstance(ov, list) else ov),
-                  'where': rule_where(x)} for i, x in enumerate(xs)]
         items.sort(key=lambda it: RULE_RANK.get(it['label'], 9))
         out.append({'key': t.get('key') or t.get('short') or t.get('title'),
                     'name': str(t.get('rule_short') or t.get('short') or t.get('title') or ''),
@@ -1014,7 +1035,7 @@ def rule_issues():
 
 def rule_source_counts():
     """규정 확인 건수의 출처별 내역(app.js ruleSourceCounts와 같은 규칙): 자치 소식·특별 보고 사안·중복."""
-    sp = [t for t in active_topics() if sp_rule_texts(t)]
+    sp = [t for t in active_topics() if sp_rule_items(t)]
     fd = [p for p in o.get('posts', []) if post_rule_need(p)]
     sp_ids = {str(i) for t in sp for i in (t.get('posts') or [])}
     ov = [p for p in fd if str(p.get('id')) in sp_ids]
@@ -1665,7 +1686,7 @@ if RULE_ITEMS:
                        and (not t.get('until') or REF <= str(t['until'])[:10])
                        and (any(str(i) in _pids for i in (t.get('posts') or []))
                             or any(k in PRESS for k in (t.get('press') or [])))]
-            _b_sp = [t for t in _posted if sp_rule_texts(t)]
+            _b_sp = [t for t in _posted if sp_rule_items(t)]
             if _b != len(_b_sp):
                 out.append(f'카카오톡 보고 문구: 특별 보고 {_b}건 ≠ 현재 게시 중인 특별 보고 사안의 규정 확인 {len(_b_sp)}건(게시 사안 {len(_posted)}건)')
             if _b > len(_posted):
@@ -1868,7 +1889,8 @@ for t in topics:
     note = (t.get('deep') or {}).get('note') or ''
     if '확인 범위 밖' in note and ('회칙' in note or '회의록' in note):
         out.append(f'특별보고 {short}: deep.note에 "회칙은 확인 범위 밖" 문구 — 회칙 조문으로 절차 요건을 확인해 기재할 것')
-    if t.get('kind') in ('시국선언', '학생총회') and '학생회칙' not in blob:
+    _has_cnu = any('학생회칙' in str(a) for d in (t.get('rule_detail') or []) if isinstance(d, dict) for a in (d.get('articles') or []))
+    if t.get('kind') in ('시국선언', '학생총회') and '학생회칙' not in blob and not _has_cnu:
         out.append(f'특별보고 {short}: 시국선언·학생총회 사안에 학생회칙상 절차 요건(연합 발의·결의, 회의록 공시 등) 기재 없음')
 
 # ── 규정 판정 라벨·확인처·2문장 이내 점검 (2026-12-18 저녁 추가) ──
@@ -2133,9 +2155,24 @@ def deadline_check(where, text, label, post=None):
                     out.append(msg)
 
 # 특별보고 3건: 규정 적용 항목은 판정 라벨로 시작하고, 라벨 항목은 모두 형식·2문장 이내를 지킨다.
+# 보고자료 형식 사안은 판정 라벨을 규정 쟁점 표(judge)와 규정 상세(rule_detail.judge)에만 두고, deep.sec에는 옛 규정 판정 절을 두지 않는다(#10581).
 for t in topics:
     short = (t.get('title') or '')[:18]
     secs, _ = deep_texts(t)
+    _R0 = t.get('report') if isinstance(t.get('report'), dict) else {}
+    _D0 = _R0.get('detail') if isinstance(_R0.get('detail'), dict) else {}
+    if isinstance(_D0.get('ruleTable'), list) and _D0.get('ruleTable'):
+        _left = 0
+        for s in secs:
+            for x in (s.get('p') or []) + (s.get('li') or []):
+                if JUDGE_RE.match(str(x or '').strip()):
+                    _left += 1
+            for r in (s.get('tl') or []):
+                if isinstance(r, (list, tuple)) and len(r) == 2 and JUDGE_RE.match(str(r[1] or '').strip()):
+                    _left += 1
+        if _left or any((s.get('t') or '') == '규정 판정' for s in secs):
+            out.append(f'특별보고 {short}: deep.sec에 옛 규정 판정 절/판정 라벨 항목이 남아 있음 — 규정 상세(rule_detail)로 옮기고 지울 것')
+        continue
     items = []
     for s in secs:
         for x in (s.get('p') or []) + (s.get('li') or []):
@@ -2273,6 +2310,133 @@ def rd_check(where, d, judge_text):
             if b in resp:
                 out.append(f'{where}: 학생회칙 사안 권장 대응에 금지 표현 "{b}" — 문의·안내·권고까지만')
 
+# ── 2026-12-20 특별 보고 '규정 상세'(rule_detail) 1:1·판정 모순 검사(#10581) ──
+# 보고자료 형식 사안의 '규정 상세'는 규정 쟁점 표(report.detail.ruleTable)와 1:1(같은 수·순서·제목·판정)이다.
+# 칸마다: 판단 이유(reason, 390px 두 줄 이내·조문 번호 금지) → 조문 요지(articles[], 조문별 한 줄·rule_facts 대조) → 소관(owner, 한 줄)
+# → '확인 필요'·'기한 초과 의심' 칸만 검토 의견(response·urgency·urgency_reason). '이상 없음' 칸에는 검토 의견·시급도·타 쟁점 확인 문구를 두지 않는다.
+RD_SYNC_RULE = "특별 보고 '규정 상세'(rule_detail)는 규정 쟁점 표(ruleTable)와 1:1로 같은 수·순서·제목·판정을 쓰고, '이상 없음' 칸에는 판단 이유만 두고 검토 의견을 생략한다."
+RD_REASON_LINE_MAX = 46  # 390px 두 줄 이내(라이브 실측 후 확정)
+RD_OTHER_CHECK_RE = re.compile(r'(?:확인\s*필요|확인\s*전|확인하기\s*전|확인하지\s*못|미확인|여부\s*확인|확인\s*사안|확인해야)')
+
+def rd_table_check(t, w):
+    """특별 보고 '규정 상세'(rule_detail)가 규정 쟁점 표(ruleTable)와 1:1로 일치하고,
+    판정(이상 없음 ↔ 확인 필요·기한 초과 의심)과 시급도·검토 의견이 모순되지 않는지 검사한다."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    DET = R.get('detail') if isinstance(R.get('detail'), dict) else {}
+    RT = DET.get('ruleTable')
+    if not isinstance(RT, list) or not RT:
+        return
+    rows = [r for r in RT if isinstance(r, dict)]
+    RD = t.get('rule_detail')
+    if not isinstance(RD, list):
+        out.append(f'{w}: 규정 상세(rule_detail) 없음 — 규정 쟁점 표 {len(rows)}줄과 1:1로 같은 수·순서·제목·판정')
+        return
+    if len(RD) != len(rows):
+        out.append(f'{w}: 규정 상세 {len(RD)}칸 ≠ 규정 쟁점 표 {len(rows)}줄 — 1:1(같은 수·순서·제목·판정)로 맞출 것')
+    for i, r in enumerate(rows):
+        issue = str(r.get('issue') or '').strip()
+        judge = str(r.get('judge') or '').strip()
+        wi = f'{w}/규정 상세 {i + 1}'
+        d = RD[i] if i < len(RD) and isinstance(RD[i], dict) else None
+        if d is None:
+            out.append(f'{wi}: 칸 없음 — 규정 쟁점 표 {i + 1}줄 "{issue}"에 맞는 상세가 필요하다')
+            continue
+        di = str(d.get('issue') or '').strip()
+        if not di:
+            out.append(f'{wi}: 쟁점 이름(issue) 없음 — 규정 쟁점 표 {i + 1}줄 "{issue}"와 같은 제목으로')
+        elif di != issue:
+            out.append(f'{wi}: 쟁점 이름 불일치 — 규정 쟁점 표 {i + 1}줄 "{issue}" ≠ 규정 상세 "{di}"')
+        dj = str(d.get('judge') or '').strip()
+        if not dj:
+            out.append(f'{wi}: 판정(judge) 없음 — 규정 쟁점 표 {i + 1}줄 판정 "{judge}"와 같게')
+        elif dj != judge:
+            out.append(f'{wi}: 판정 불일치 — 규정 쟁점 표 {i + 1}줄 "{judge}" ≠ 규정 상세 "{dj}"')
+        reason = str(d.get('reason') or '').strip()
+        if not reason:
+            out.append(f'{wi}: 판단 이유(reason) 없음')
+        else:
+            if '\n' in reason:
+                out.append(f'{wi}: 판단 이유가 여러 줄 — 한 문단으로')
+            if len(reason) > RD_REASON_LINE_MAX:
+                out.append(f'{wi}: 판단 이유 {len(reason)}자(390px 두 줄 이내 {RD_REASON_LINE_MAX}자 이내) — "{reason[:30]}…"')
+            if re.search(r'제\s*\d+\s*조', reason):
+                out.append(f'{wi}: 판단 이유에 조문 번호 — 조문은 조문 요지 목록에 한 번만 쓸 것')
+            look(f'{wi} 판단 이유', reason); private(f'{wi} 판단 이유', reason); person(f'{wi} 판단 이유', reason)
+        arts = d.get('articles')
+        seen_refs = []
+        if not isinstance(arts, list) or not arts:
+            out.append(f'{wi}: 조문 요지(articles) 목록 없음 — 조문별 한 줄 목록으로')
+        else:
+            for k, a in enumerate(arts):
+                a = str(a or '').strip()
+                if not a:
+                    out.append(f'{wi}: 조문 요지 {k + 1}번째 빈 줄')
+                    continue
+                if '\n' in a:
+                    out.append(f'{wi}: 조문 요지 {k + 1}번째가 여러 줄 — 조문별 한 줄로')
+                refs, rerrs = _detail_rule_refs(a)
+                for e in rerrs:
+                    out.append(f'{wi}: 조문 요지 {k + 1} — {e}')
+                if not refs:
+                    out.append(f'{wi}: 조문 요지 {k + 1}번째에 조문(제N조) 없음 — "{a[:40]}"')
+                for rf in refs:
+                    if rf in seen_refs:
+                        out.append(f'{wi}: 조문 요지에 같은 조문이 두 번 — {rf[0]} {rf[1]}')
+                    seen_refs.append(rf)
+                look(f'{wi} 조문 요지', a); private(f'{wi} 조문 요지', a); person(f'{wi} 조문 요지', a)
+            brefs, _ = _detail_rule_refs(str(r.get('basis') or ''))
+            if brefs and set(seen_refs) != set(brefs):
+                out.append(f'{wi}: 조문 요지 조문 집합이 규정 쟁점 표 {i + 1}줄 근거(조문)와 다름 — '
+                           f'표 {", ".join(a + " " + b for a, b in brefs)} / 상세 {", ".join(a + " " + b for a, b in seen_refs) if seen_refs else "없음"}')
+        owner = str(d.get('owner') or '').strip()
+        if not owner:
+            out.append(f'{wi}: 소관(owner) 없음')
+        elif '\n' in owner:
+            out.append(f'{wi}: 소관이 여러 줄 — 한 줄로')
+        elif owner != RD_SCHOOL and not RD_COUNCIL_RE.match(owner):
+            out.append(f'{wi}: 소관 형식 오류("{owner[:40]}") — "학교 규정 → 학생팀" 또는 "학생회칙 → ○○ 소관, 학교는 안내만" 형식이어야 함')
+        resp = str(d.get('response') or '').strip()
+        urg = str(d.get('urgency') or '').strip()
+        urs = str(d.get('urgency_reason') or '').strip()
+        if judge == '이상 없음':
+            for k, lab in (('response', '권장 대응'), ('urgency', '시급도'), ('urgency_reason', '시급도 이유')):
+                if str(d.get(k) or '').strip():
+                    out.append(f'{wi}: 판정 "이상 없음" 칸에 검토 의견({lab})이 있음 — 검토 의견은 "확인 필요"·"기한 초과 의심" 칸에만')
+            if RD_OTHER_CHECK_RE.search(reason):
+                out.append(f'{wi}: 판정 "이상 없음" 칸 판단 이유에 다른 쟁점 확인 문구 — "{reason[:40]}"')
+            for j, ot in enumerate(rows):
+                if j == i or not ot:
+                    continue
+                otx = str(ot.get('issue') or '').strip()
+                if otx and otx != issue and otx in reason:
+                    out.append(f'{wi}: 판정 "이상 없음" 칸 판단 이유에 다른 쟁점("{otx}") 언급 — 해당 쟁점 칸으로 옮길 것')
+        else:
+            if not resp:
+                out.append(f'{wi}: "{judge}" 칸에 권장 대응(response) 없음 — 검토 의견을 넣을 것')
+            elif '\n' in resp:
+                out.append(f'{wi}: 권장 대응이 여러 줄 — 한 줄로')
+            elif len(resp) > RD_RESPONSE_MAX:
+                out.append(f'{wi}: 권장 대응 {len(resp)}자(공백 포함 {RD_RESPONSE_MAX}자 이내) — "{resp[:30]}…"')
+            if not urg:
+                out.append(f'{wi}: "{judge}" 칸에 시급도(urgency) 없음')
+            elif urg not in RD_URGENCIES:
+                out.append(f'{wi}: 시급도 "{urg}" 값 오류 — 즉시·이번 주 확인·지켜보기 가운데 하나')
+            if not urs:
+                out.append(f'{wi}: "{judge}" 칸에 시급도 이유(urgency_reason) 없음')
+            else:
+                if '\n' in urs:
+                    out.append(f'{wi}: 시급도 이유가 여러 줄 — 한 줄로')
+                if len(urs) > RD_REASON_MAX:
+                    out.append(f'{wi}: 시급도 이유 {len(urs)}자(공백 포함 {RD_REASON_MAX}자 이내) — "{urs[:30]}…"')
+            if re.search(r'이상\s*없음|위반\s*없음', reason):
+                out.append(f'{wi}: 판정 "{judge}" 칸 판단 이유에 "이상 없음"·"위반 없음" — 판정과 모순')
+            if owner.startswith('학생회칙 →') and resp and not any(k in resp for k in ('문의', '안내', '권고')):
+                out.append(f'{wi}: 학생회칙 사안 권장 대응은 문의·안내·권고 표현으로 — "{resp[:30]}…"')
+        for k, lab in (('response', '권장 대응'), ('urgency_reason', '시급도 이유')):
+            tx = str(d.get(k) or '').strip()
+            if tx:
+                look(f'{wi} {lab}', tx); private(f'{wi} {lab}', tx); person(f'{wi} {lab}', tx)
+
 for p in o.get('posts', []):
     row = rule_row(p)
     if row is None or not JUDGE_RE.match(str(row[1] or '').strip()):
@@ -2280,6 +2444,12 @@ for p in o.get('posts', []):
     rd_check(f"게시물 {p.get('id')} {str(p.get('title') or '')[:18]}/규정 판정", p.get('rule_detail'), row[1])
 
 for t in topics:
+    _w_t = f"특별보고 {str(t.get('title') or '')[:18]}"
+    _R_t = t.get('report') if isinstance(t.get('report'), dict) else {}
+    _DET_t = _R_t.get('detail') if isinstance(_R_t.get('detail'), dict) else {}
+    if isinstance(_DET_t.get('ruleTable'), list) and _DET_t.get('ruleTable'):
+        rd_table_check(t, _w_t)
+        continue
     labeled = []
     for sec in ((t.get('deep') or {}).get('sec') or []):
         for x in (sec.get('p') or []) + (sec.get('li') or []):
@@ -2608,6 +2778,8 @@ def cn_strip(path, s):
     if CN_RD_LABEL_RE.match(path) and CN_RD_LABEL_ONLY_RE.match(s):
         return ''
     if re.match(r'^\.meta\.special\.topics\[\d+\]\.report\.detail\.ruleTable\[\d+\]\.judge$', path) and CN_RD_LABEL_ONLY_RE.match(s):
+        return ''
+    if re.match(r'^\.meta\.special\.topics\[\d+\]\.rule_detail\[\d+\]\.judge$', path) and CN_RD_LABEL_ONLY_RE.match(s):
         return ''
     m = re.match(r'^\.posts\[(\d+)\]\.sum$', path)
     if m:
@@ -4449,6 +4621,32 @@ def check_special_section_ui():
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: 2단계 자세히 보기 스타일 없음 — {why}')
+    # ── 2026-12-20 규정 상세 1:1 개편 검사(#10581) ──
+    for need, why in [
+        ('const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];', '규정 상세가 규정 쟁점 표(ruleTable)와 1:1로 rule_detail을 읽음'),
+        ("<p class=\"spru-t\"><b class=\"spru-i\">${E(iss)}</b><span class=\"jd ${JDK[j]||'jd-warn'}\">${E(j)}</span></p>", '규정 상세 칸 맨 위 쟁점 이름 + 판정 딱지'),
+        ('<p class="spru-r">${E(d.reason)}</p>', '규정 상세 판단 이유 줄(spru-r)'),
+        ('<dt>조문 요지</dt>', '규정 상세 조문 요지 라벨'),
+        ("<ul class=\"spru-a\">${arts.map(x=>`<li>${E(x)}</li>`).join('')}</ul>", '규정 상세 조문 요지 조문별 한 줄 목록(spru-a)'),
+        ("need=j!=='이상 없음'", "검토 의견은 '확인 필요'·'기한 초과 의심' 칸에만 두고 '이상 없음' 칸은 생략"),
+        ('const spRuleItems=t=>', '규정 확인 집계용 특별 보고 규정 확인 항목(spRuleItems: ruleTable 행·rule_detail 이유·권장 대응)'),
+        ('const spRuleNeedN=()=>T_.filter(t=>spRuleItems(t).length>0).length;', '규정 확인 필요 사안 수를 규정 쟁점 표 기준으로 셈(spRuleNeedN)'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 규정 상세 1:1(#10581) 요소 없음 — {why} ({need})')
+    if 'if(!RT.length)' not in app:
+        errs.append('app.js: 규정 상세가 규정 쟁점 표(ruleTable) 기준 1:1 칸을 그리지 않음 — 옛 deep.sec 판정 항목 경로만 남음')
+    for pat, why in [
+        (r'#v-special \.tp \.spru-t\{[^}]*display:flex[^}]*font-size:var\(--fs-body\)[^}]*line-height:1\.45', '규정 상세 칸 머리(.spru-t: 쟁점 이름 + 판정 딱지·15px)'),
+        (r'#v-special \.tp \.spru-r\{[^}]*font-size:var\(--fs-body\)[^}]*line-height:1\.55', '규정 상세 판단 이유(.spru-r: 15px·1.55)'),
+        (r'#v-special \.tp \.spru-a li\{[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55', '규정 상세 조문 요지 목록(.spru-a li: 12.5px --fs-meta·1.55)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: 규정 상세 1:1(#10581) 스타일 없음 — {why}')
+    _g1p = os.path.join(HERE, 'WRITING-GUIDE.md')
+    _g1t = open(_g1p, encoding='utf8').read() if os.path.exists(_g1p) else ''
+    if RD_SYNC_RULE not in _g1t:
+        errs.append(f'WRITING-GUIDE.md: 규정 상세 1:1 규칙 문장 없음 — "{RD_SYNC_RULE}"')
     return errs
 
 

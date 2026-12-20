@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201456") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201530") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -900,7 +900,14 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spd .spd2>summary::after,#v-special .tp .spd .spd3>summary::after{content:none}
 #v-special .tp .spru{padding:2px 0 14px;border-top:1px dashed var(--line)}
 #v-special .tp .spru:first-child{border-top:0}
-#v-special .tp .spru-t{margin:0 0 6px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
+#v-special .tp .spru-t{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 6px;font-size:var(--fs-body);line-height:1.45;color:var(--ink);word-break:keep-all}
+#v-special .tp .spru-i{font-weight:700;letter-spacing:-.01em}
+#v-special .tp .spru .rjw{margin:0}
+#v-special .tp .spru-r{margin:0;padding:8px 11px 3px;font-size:var(--fs-body);line-height:1.55;color:var(--ink);word-break:keep-all;background:#fafbfc}
+#v-special .tp .spru .rj-t{padding-top:3px}
+#v-special .tp .spru-a{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+#v-special .tp .spru-a li{position:relative;padding-left:9px;font-size:var(--fs-meta);line-height:1.55;color:#333a48;word-break:keep-all}
+#v-special .tp .spru-a li::before{content:"";position:absolute;left:1px;top:.72em;width:3px;height:3px;border-radius:50%;background:#9aa4b8}
 #v-special .tp .spbr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}
 #v-special .tp .spbc{border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:9px 11px 10px}
 #v-special .tp .spbc-c{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);font-weight:700;line-height:1.45;color:var(--ink);letter-spacing:-.01em}
@@ -915,7 +922,8 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spleg .spsrc{margin:0;padding:0 3px;font-size:var(--fs-badge);letter-spacing:-.03em}
 @media(min-width:390px){#v-special .tp .spleg{flex-wrap:nowrap;white-space:nowrap}}
 @media(max-width:699px){#v-special .tp .sprt2 thead th{padding:6px 3px}
-#v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 3px}}
+#v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 3px}
+#v-special .tp .spru-r{padding:8px 9px 3px}}
 @media(max-width:380px){#v-special .tp .sprt2 td .jd{padding:1px 4px}}
 /* ── 업무 참고(에브리타임 동향) 통합 규칙 — 2026-12-19 중복 제거·병합 ── */
 #v-everytime .et-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}

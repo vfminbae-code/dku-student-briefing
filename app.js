@@ -775,17 +775,23 @@ const rulePoint=(s,ov)=>{const o=String(ov??'').trim();if(o)return ruleClamp(o);
 const ruleItem=(x,ov)=>({label:ruleJudge(x),point:rulePoint(x,ov),where:ruleWhere(x)});
 const ruleSort=L=>{L.forEach(g=>g.items.sort((a,b)=>(RULE_RANK[a.label]??9)-(RULE_RANK[b.label]??9)));L.sort((a,b)=>Math.min(...a.items.map(i=>RULE_RANK[i.label]??9))-Math.min(...b.items.map(i=>RULE_RANK[i.label]??9)));return L};
 const spRuleTexts=t=>((t.deep&&t.deep.sec)||[]).flatMap(s=>[...(s.p||[]),...(s.li||[]),...((s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):''))]).filter(x=>ruleJudge(x));
+/* 특별 보고 규정 확인 항목(2026-12-20 #10581): 보고자료 형식은 규정 쟁점 표(ruleTable)에서 판정이 '확인 필요'·'기한 초과 의심'인 행만 씁니다.
+   문제 요지는 rule_point(확인 필요 칸 순서), 확인할 곳은 규정 상세(rule_detail)의 권장 대응(response). 옛 형식은 deep.sec 판정 항목입니다. */
+const spRuleItems=t=>{const R=(t&&t.report)||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[],ov=t.rule_point;
+ if(RT.length){const needs=RT.map((r,i)=>({r,i})).filter(x=>x.r&&/^(확인 필요|기한 초과 의심)$/.test(String(x.r.judge||'').trim()));
+  return needs.map((x,k)=>{const d=(RD[x.i]&&typeof RD[x.i]==='object')?RD[x.i]:{},pt=Array.isArray(ov)?ov[k]:(typeof ov==='string'?ov:'');return{label:String(x.r.judge).trim(),point:ruleClamp(String(pt||d.reason||'').replace(/[.\s]+$/,'')),where:String(d.response||'').replace(/[.\s]+$/,'')}})}
+ const xs=spRuleTexts(t);return xs.map((x,i)=>ruleItem(x,Array.isArray(ov)?ov[i]:ov))};
 const postRuleText=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');return f&&ruleJudge(f[1])?String(f[1]):''};
 /* 현재 특별 보고 탭에 게시 중인 사안만 규정 확인 집계에 포함(종결·마감 지난 사안 제외, 2026-12-19). */
 const spActive=()=>T_.filter(t=>!t.closed&&(!t.until||t.until>=today()));
 const ruleIssues=()=>{const out=[],cov=new Set();
- spActive().forEach(t=>{const xs=spRuleTexts(t);if(!xs.length)return;const ov=t.rule_point;out.push({key:t.key||t.short||t.title,name:rpt(t.rule_short||t.short||t.title),items:xs.map((x,i)=>ruleItem(x,Array.isArray(ov)?ov[i]:ov))});(t.posts||[]).forEach(id=>cov.add(id))});
+ spActive().forEach(t=>{const xs=spRuleItems(t);if(!xs.length)return;out.push({key:t.key||t.short||t.title,name:rpt(t.rule_short||t.short||t.title),items:xs});(t.posts||[]).forEach(id=>cov.add(id))});
  P.forEach(p=>{if(cov.has(p.id)||!ruleNeed(p))return;const x=postRuleText(p)||String(p.sum||'');out.push({key:'',name:rpt(p.rule_short||p.title),items:[ruleItem(x,p.rule_point)]})});
  return ruleSort(out)};
 /* 자치 소식 게시물에 붙은 규정 확인([확인 필요]·[기한 초과 의심]) 건수 — 자치 소식 필터 버튼과 첫 화면 요약의 같은 숫자. */
 const ruleCount=()=>P.filter(ruleNeed).length;
 /* 규정 확인 건수의 출처별 내역: 자치 소식 게시물 수·특별 보고 사안 수·중복(특별 보고 사안에 연결된 게시물) 수. 총계 = 자치 소식 + 특별 보고 − 중복. */
-const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleTexts(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
+const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleItems(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
 /* 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록. key를 주면 그 사안만. 건수 옆에 출처별 건수와 중복 건수를 적는다. */
 const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 필요 ${L.length}건`+(c?` (자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
 /* 상세 보고 한 사안분: 같은 주소는 문서 전체에서 한 번만 넣습니다. */
@@ -887,11 +893,17 @@ const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
 const sprTags=v=>(v.src||[]).filter(sprSrcVis).map(sprTag).join(' ');
 const sprTLD=x=>{const s=String(x.date||'');const d=/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(5,7)+'.'+s.slice(8,10)+'.':E(s);return d+(x.time?' '+E(x.time):'')};
 const spRuleLead=x=>/^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]/.test(String(x??'').trim());
-/* 규정 상세: 심층 분석의 규정 판단 항목에 붙던 규정 상자(근거·소관·검토 의견)만 모읍니다. */
-const spRuleBoxes=t=>{const RD=Array.isArray(t.rule_detail)?t.rule_detail:[];let ri=0;const out=[];
- dpSec(t).forEach(s=>{const xs=[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')];
-  xs.forEach(x=>{if(!spRuleLead(x))return;const d=RD[ri++];out.push(`<div class="spru"><p class="spru-t">${jd(x)}</p>${rjHtml(d)}</div>`)})});
- return out.join('')};
+/* 규정 상세(2026-12-20 #10581): 위 '규정 쟁점' 표(ruleTable)와 1:1 — 같은 수·순서·제목·판정.
+   칸 맨 위 '쟁점 이름 + 판정 딱지'(spru-t) → 판단 이유 한두 줄(spru-r) → 조문 요지 조문별 한 줄 목록(spru-a: 12.5px --fs-meta) → 소관 한 줄.
+   검토 의견(점선 '검토 의견' + 권장 대응·시급도, rjw)은 '확인 필요'·'기한 초과 의심' 칸에만 두고 '이상 없음' 칸은 생략합니다.
+   옛 형식(보고자료 없음) 사안은 심층 분석 판정 항목(rjHtml)을 그대로 씁니다. */
+const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];
+ if(!RT.length){let ri=0;const out=[];dpSec(t).forEach(s=>{const xs=[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')];xs.forEach(x=>{if(!spRuleLead(x))return;const d=RD[ri++];out.push(`<div class="spru"><p class="spru-t">${jd(x)}</p>${rjHtml(d)}</div>`)})});return out.join('')}
+ return RT.map((r,i)=>{const d=RD[i];if(!d||typeof d!=='object')return '';const iss=d.issue||r.issue,j=d.judge||r.judge,need=j!=='이상 없음',arts=Array.isArray(d.articles)?d.articles:[];
+  const rev=need?`<div class="rj-div"><span class="rj-h">검토 의견</span></div><p class="rj-s">확인 결과에 따라 달라질 수 있음</p><dl class="rj rj-o">${d.response?`<div><dt>권장 대응</dt><dd>${E(d.response)}</dd></div>`:''}${d.urgency?`<div><dt>시급도</dt><dd><span class="urg ${RJ_UC[d.urgency]||''}">${E(d.urgency)}</span>${d.urgency_reason?` — ${E(d.urgency_reason)}`:''}</dd></div>`:''}</dl>`:'';
+  return `<div class="spru"><p class="spru-t"><b class="spru-i">${E(iss)}</b><span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span></p>`+
+   (d.reason?`<p class="spru-r">${E(d.reason)}</p>`:'')+
+   `<div class="rjw"><dl class="rj rj-t"><div><dt>조문 요지</dt><dd><ul class="spru-a">${arts.map(x=>`<li>${E(x)}</li>`).join('')}</ul></dd></div><div><dt>소관</dt><dd>${E(d.owner||'')}</dd></div></dl>${rev}</div></div>`}).join('')};
 /* 참고 자료(원문·출처): 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만. 심층 분석에서 규정 판단 항목(→ 규정 상세)과
    옛 '주요 경과'(→ 통합 경과)를 뺀 나머지이고, 판정 라벨 항목만 든 절은 걸러져 참고 자료에 그리지 않는다. */
 /* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목은 위 칸 소제목(.spv2-h: 고딕 14px·굵게·왼쪽 막대·번호 없음),
@@ -938,7 +950,7 @@ const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')
  const body=(tl||rt||br?`<div class="spv2w">${tl}${rt}${rdet}${br}</div>`:'')+rawd+legend;
  return `<details class="dp spd"><summary data-lbl="경과·근거·규정 자세히 보기" data-lbl-open="경과·근거·규정 접기">경과·근거·규정 자세히 보기</summary><div class="dpb">${body}</div></details>`};
 /* 특별 보고 중 [확인 필요]·[기한 초과 의심] 판정 항목이 있는 사안 수(첫 화면 상단 표시) */
-const spRuleNeedN=()=>T_.filter(t=>((t.deep&&t.deep.sec)||[]).some(s=>[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')].some(x=>/^\s*\[(확인 필요|기한 초과 의심)\]/.test(String(x))))).length;
+const spRuleNeedN=()=>T_.filter(t=>spRuleItems(t).length>0).length;
 /* 2026-12-19 15:49 특별 보고 따라오는 제목줄(S2): 헤더/메뉴 높이를 --sticky-top으로 두고, 사안 제목(h2)이 헤더 아래로 지나가면 각 사안 안에서 sticky 제목줄을 보여 줍니다. */
 let stRaf=0,stGoT=0,spStickyRO=null;
 const spHeadH=()=>{const hd=document.querySelector('header');return hd?Math.round(hd.getBoundingClientRect().height):0};
