@@ -3004,39 +3004,61 @@ if os.path.exists(H):
             out.append(f'app.js: 옛 명칭 "{_old}"이 남아 있음 — 새 명칭으로 통일할 것')
         if _old in h:
             out.append(f'index.html: 옛 명칭 "{_old}"이 남아 있음 — 새 명칭으로 통일할 것')
-    # 2026-12-19 11:1x: 이용 안내(#about)는 공개 출처만 적는다 — 잠금 해제 뒤에만 보이는 업무 참고 탭(에브리타임·내부 참고) 문구가 들어가면 exit 1.
+    # 2026-12-20 이용 안내(#about) 공개판·업무용 안내 분리 검사:
+    # 잠긴 상태의 #about과 공개 렌더(app.js about-public 구간)에는 금지 단어가 없어야 하고,
+    # 업무용 안내의 제목·본문·표·시각은 staff_enc 페이로드(STAFF_PAYLOAD['about'])에만 둔다.
+    _AB_BAN = ('특별 보고', '특별보고', '업무 참고', '업무참고', '에브리타임', '평시', '관심', '주의', '긴급',
+               '검토 의견', '검토의견', '규정 판정', '규정판정', '비밀번호', '업무용', '단계')
     _ab_a = _idx.find('<dialog id="about"')
     _ab_b = _idx.find('</dialog>', _ab_a) if _ab_a >= 0 else -1
     _abm = _idx[_ab_a:_ab_b] if _ab_a >= 0 and _ab_b > _ab_a else ''
     if not _abm:
         out.append('index.html: 이용 안내(#about) 대화상자 없음')
     else:
-        for _priv in ('에브리타임', '업무 참고', '내부 참고'):
-            if _priv in _abm:
-                out.append(f'index.html: 이용 안내(#about)에 비공개 출처 문구 "{_priv}"가 들어 있음 — 잠금 해제 뒤 업무 참고 탭 안에만 둘 것')
-        if '얼마나 자주 업데이트하나요' in _abm:
-            out.append('index.html: 이용 안내에 옛 "얼마나 자주 업데이트하나요?" 항목이 남아 있음 — "업데이트 주기와 단계 기준" 하나로 합칠 것')
-        if _abm.count('<summary>업데이트 주기와 단계 기준</summary>') != 1:
-            out.append('index.html: 이용 안내 "업데이트 주기와 단계 기준" 항목이 정확히 하나가 아님')
-        if '연결된 공개 출처(인스타그램·언론 보도) 가운데 가장 높은 단계' not in _abm:
-            out.append('index.html: 이용 안내 특별 보고 단계 기준이 "연결된 공개 출처(인스타그램·언론 보도) 가운데 가장 높은 단계"가 아님')
+        for _bw in _AB_BAN:
+            if _bw in _abm:
+                out.append(f'index.html: 이용 안내(#about) 공개판에 금지 단어 "{_bw}"가 들어 있음 — 업무용 안내는 staff_enc 안 STAFF.about으로 옮길 것')
+        for _need, _why in (
+            ('어떤 내용을 모으나요?', '이용 안내 "어떤 내용을 모으나요?" 항목'),
+            ('<summary>업데이트 시간표</summary>', '이용 안내 "업데이트 시간표" 항목'),
+            ('출처별 기본 주기', '이용 안내 출처별 기본 주기 표 제목'),
+            ('언론 보도는 어떤 기준으로 싣나요?', '이용 안내 언론 보도 기준 항목'),
+            ('내용은 정확한가요?', '이용 안내 내용 정확성 안내 항목'),
+            ('자료 출처', '이용 안내 자료 출처 항목'),
+            ('단국대학교 죽전캠퍼스 학생자치 공식 소식·일정과 외부 언론 보도를 한곳에 모아 정리한 학생팀 브리핑', '이용 안내 소개 문장'),
+        ):
+            if _need not in _abm:
+                out.append(f'index.html: {_why} 없음 — {_need}')
         if _abm.count('<table') != 2:
-            out.append(f'index.html: 이용 안내 표가 2개가 아님({_abm.count("<table")}개) — 출처별 기본 주기·단계 기준, 방학 시간표')
-        if '단계별 점검 간격' in _abm or '1시간 간격' in _abm:
-            out.append('index.html: 이용 안내에 공개 출처에 적용되지 않는 단계별 점검 간격 문구(단계별 점검 간격·1시간 간격)가 남아 있음 — 표 2개(출처별 기본 주기·단계 기준, 방학 시간표)만 둘 것')
-        _abt1 = re.search(r'<table class="abt"><thead>.*?</thead><tbody>(.*?)</tbody></table>', _abm)
-        _abt1rows = [x.strip() for x in re.findall(r'<tr><th>([^<]+)', _abt1.group(1))] if _abt1 else []
-        if _abt1rows != ['자치 소식 · 일정', '언론 보도', '특별 보고']:
-            out.append('index.html: 이용 안내 출처별 표 행이 자치 소식·일정(인스타그램)·언론 보도·특별 보고 3개가 아님 — ' + ', '.join(_abt1rows or ['없음']))
+            out.append(f'index.html: 이용 안내 공개판 표가 2개가 아님({_abm.count("<table")}개) — 출처별 기본 주기, 방학 시간표')
         if _abm.count('<table class="abt abt-nw">') != 1:
             out.append('index.html: 이용 안내 방학 시간표 표(table.abt-nw)가 1개가 아님')
+        _abt1 = re.search(r'<table class="abt"><thead>.*?</thead><tbody>(.*?)</tbody></table>', _abm)
+        _abt1rows = [x.strip() for x in re.findall(r'<tr><th>([^<]+)', _abt1.group(1))] if _abt1 else []
+        if _abt1rows != ['자치 소식 · 일정', '언론 보도']:
+            out.append('index.html: 이용 안내 공개 출처 표 행이 자치 소식·일정(인스타그램)·언론 보도 2개가 아님 — ' + ', '.join(_abt1rows or ['없음']))
         for _pubneed, _pubwhy in (('주요 13개 계정', '저녁 주요 13개 계정 중심 확인'), ('23:30', '심야 23:30 주요 현안 추가 확인'),
                                   ('다음 업데이트', '첫 화면 상단 다음 업데이트 표시'), ('업데이트 지연', '30분 초과 시 업데이트 지연 표시'),
-                                  ('한국 시간(KST)', '한국 시간(KST) 자동 갱신 시작 시각 안내')):
+                                  ('한국 시간(KST)', '한국 시간(KST) 자동 갱신 시작 시각 안내'),
+                                  ('09:10 · 16:40 · 22:40', '방학 평일 시간표(09:10·16:40·22:40)')):
             if _pubneed not in _abm:
-                out.append(f'index.html: 이용 안내 주기 요약에 {_pubwhy} 없음 — {_pubneed}')
-        if '업무 참고는 어떻게' in _abm:
-            out.append('index.html: 이용 안내에 "업무 참고는 어떻게 싣나요?" 항목이 남아 있음 — 잠금 탭 안내로만 둘 것')
+                out.append(f'index.html: 이용 안내 공개판에 {_pubwhy} 없음 — {_pubneed}')
+        for _gone in ('규정 자료', '어떤 기준으로 작성하나요'):
+            if _gone in _abm:
+                out.append(f'index.html: 이용 안내 공개판에 "{_gone}"가 남아 있음 — 업무용 안내(staff_enc)로 옮길 것')
+    _abps = _app.find('/* about-public:start */')
+    _abpe = _app.find('/* about-public:end */')
+    _abapp = _app[_abps:_abpe] if _abps >= 0 and _abpe > _abps else ''
+    if not _abapp:
+        out.append('app.js: 공개 이용 안내 렌더 구간(about-public) 표시 없음')
+    else:
+        for _bw in _AB_BAN:
+            if _bw in _abapp:
+                out.append(f'app.js: 공개 이용 안내 렌더 구간에 금지 단어 "{_bw}"가 있음 — staff_enc 안 데이터로만 표시할 것')
+    if '업무용 안내' in _idx or '업무용 안내' in _app:
+        out.append('index.html·app.js: "업무용 안내" 제목이 평문에 있음 — STAFF.about.title로 staff_enc 안에만 둘 것')
+    if 'about' in o_pub or 'about' in (o_pub.get('meta') or {}) or 'about' in o:
+        out.append('data.js 평문: about 데이터가 공개 영역에 있음 — 업무용 안내는 staff_enc 안 STAFF_PAYLOAD[about]으로만 둘 것')
     if '모니터링 단계' not in _app:
         out.append('app.js: "모니터링 단계" 라벨 없음')
     # 8~12번 그래프·표시 규칙(styles.css)
@@ -3422,10 +3444,10 @@ if os.path.exists(H):
         out.append('app.js: 특별 보고 렌더링 함수(special) 없음')
     elif '에브리타임' in _spbody or 'everytime' in _spbody or '업무 참고' in _spbody:
         out.append('app.js: 특별 보고 화면(special)에 에브리타임·업무 참고 문구가 들어 있음 — 공개 출처만 표시할 것')
-    # ③ 이용 안내: 출처별 기본 주기·단계 기준 표 + 방학 시간표(공개 출처에 실제 적용되지 않는 단계별 점검 간격 표는 뺐다)
+    # ③ 이용 안내 공개판: 출처별 기본 주기 표 + 방학 시간표
     for _need, _why in [
-        ('업데이트 주기와 단계 기준', '이용 안내 단계 기준 안내 제목'),
-        ('출처별 기본 주기 · 단계 기준', '이용 안내 출처별 주기·단계 기준 표 제목'),
+        ('업데이트 시간표', '이용 안내 업데이트 시간표 항목'),
+        ('출처별 기본 주기', '이용 안내 출처별 기본 주기 표 제목'),
         ('<table class="abt">', '이용 안내 표(table.abt)'),
         ('방학 시간표', '이용 안내 방학 시간표'),
         ('09:10 · 16:40 · 22:40', '방학 평일 시간표(09:10·16:40·22:40)'),
@@ -4833,8 +4855,89 @@ def check_staff_lock_ui():
             errs.append(f'styles.css: {why} 없음 — {need}')
     return errs
 
+def check_about_split():
+    """2026-12-20 이용 안내(#about) 공개판·업무용 안내 분리 검사."""
+    errs = []
+    A = STAFF_PAYLOAD.get('about') if isinstance(STAFF_PAYLOAD, dict) else None
+    if not isinstance(A, dict):
+        errs.append('staff_enc: 업무용 안내 데이터(about) 없음 — 제목·본문·표·시각을 페이로드 안 STAFF_PAYLOAD[about]에 둘 것')
+        return errs
+    if A.get('title') != '업무용 안내':
+        errs.append('staff_enc about.title이 "업무용 안내"가 아님')
+    its = A.get('items') if isinstance(A.get('items'), list) else []
+    items = [x for x in its if isinstance(x, dict)]
+    titles = [str(x.get('title') or '') for x in items]
+    for _t in ('특별 보고', '업무 참고', '단계 기준', '판정 딱지', '업무용 사용법', '자료별 최종 확인 시각'):
+        if not any(_t in x for x in titles):
+            errs.append(f'staff_enc about: "{_t}" 항목 없음')
+    blocks = [b for x in items for b in (x.get('blocks') or []) if isinstance(b, dict)]
+    txt = json.dumps(A, ensure_ascii=False)
+    for _kw, _why in (
+        ('한 줄 결론', '보고자료 한 줄 결론 읽는 법'), ('상황', '보고자료 상황'), ('여론', '보고자료 여론'), ('규정', '보고자료 규정'),
+        ('다음 고비', '보고자료 다음 고비'), ('학교가 할 일', '보고자료 학교가 할 일'),
+        ('게시 기간', '특별 보고 게시 기간'), ('에브리타임', '업무 참고 에브리타임 정리 방식'), ('점검', '업무 참고 점검 간격'),
+        ('평시', '단계 기준 평시'), ('관심', '단계 기준 관심'), ('주의', '단계 기준 주의'), ('긴급', '단계 기준 긴급'),
+        ('이상 없음', '판정 딱지 이상 없음'), ('확인 필요', '판정 딱지 확인 필요'), ('기한 초과 의심', '판정 딱지 기한 초과 의심'),
+        ('검토 의견', '검토 의견 의미'), ('rule.dankook.ac.kr', '규정 자료 출처'),
+        ('잠그기', '업무용 사용법 잠그기'), ('이 기기에서 기억하기', '이 기기에서 기억하기'),
+        ('카카오톡 보고 복사', '카카오톡 보고 복사'), ('외부', '외부 공유 주의'),
+    ):
+        if _kw not in txt:
+            errs.append(f'staff_enc about: {_why} 없음 — {_kw}')
+    if not [b for b in blocks if b.get('type') == 'table' and '평시' in json.dumps(b, ensure_ascii=False)]:
+        errs.append('staff_enc about: 단계 기준표(table: 평시·관심·주의·긴급) 없음')
+    tb = [b for b in blocks if b.get('type') == 'times']
+    if not tb:
+        errs.append('staff_enc about: 자료별 최종 확인 시각(times) 블록 없음')
+    else:
+        keys = [it[1] for it in (tb[0].get('items') or []) if isinstance(it, list) and len(it) == 2]
+        if keys != ['ig', 'press', 'special', 'et']:
+            errs.append('staff_enc about.times: 인스타그램·언론·특별 보고·업무 참고 4개 시각이 아님 — ' + ', '.join(keys or ['없음']))
+        labels = ' '.join(str(it[0]) for it in (tb[0].get('items') or []) if isinstance(it, list) and len(it) == 2)
+        for _lb in ('특별 보고', '업무 참고'):
+            if _lb not in labels:
+                errs.append(f'staff_enc about.times: "{_lb}" 시각 라벨 없음')
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    css = globals().get('_css', '') or open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
+    for _need, _why in (
+        ('STAFF.about', '업무용 안내를 STAFF.about에서 읽기'),
+        ('function renderAboutStaff(', '업무용 안내 렌더러(renderAboutStaff)'),
+        ("id='ab-staff'", '업무용 안내 삽입 영역(#ab-staff)'),
+        ('abTimeOf', '자료별 최종 확인 시각(특별 보고·업무 참고 포함) 렌더 계산'),
+    ):
+        if _need not in app:
+            errs.append(f'app.js: {_why} 없음 — {_need}')
+    for _fn in ('function staffAfterUnlock(){', 'function lockNow(){'):
+        _i = app.find(_fn)
+        if _i < 0:
+            errs.append(f'app.js: {_fn} 없음')
+        elif 'renderAboutStaff()' not in app[_i:_i + 900]:
+            errs.append(f'app.js: {_fn[9:].split(chr(40))[0]} 안에 renderAboutStaff() 호출 없음 — 잠금 해제·잠그기 즉시 이용 안내를 바꿔야 함')
+    _ai = app.find('function accounts(){')
+    _ae = app.find('/* about-public:end */', _ai) if _ai >= 0 else -1
+    if _ai < 0 or _ae < 0 or 'renderAboutStaff()' not in app[_ai:_ae]:
+        errs.append('app.js: accounts() 안에 renderAboutStaff() 호출 없음 — 초기 로드·세션 복원 때도 업무용 안내를 그려야 함')
+    for _need in ('.ab-staff{', '#about .ab-staff', '.ab-dl{'):
+        if _need not in css:
+            errs.append(f'styles.css: 업무용 안내 스타일 없음 — {_need}')
+    _sc = css.find('#about .ab-staff{')
+    _se = css.find('@media(max-width:480px){.ab-dl>div', _sc) if _sc >= 0 else -1
+    if _sc >= 0 and _se > _sc:
+        _stc = css[_sc:_se]
+        for _fs in re.findall(r'font-size:\s*([^;}]*)', _stc):
+            if _fs.strip() and not _fs.strip().startswith('var(--fs-') and _fs.strip() != 'inherit':
+                errs.append(f'styles.css: 업무용 안내 영역에 7단계 변수 밖의 font-size({_fs.strip()})')
+    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
+    _gd = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    for _gs in ('이용 안내 공개판', 'STAFF.about', 'renderAboutStaff'):
+        if _gs not in _gd:
+            errs.append(f'WRITING-GUIDE.md: 이용 안내 공개판·업무용 안내 분리 규칙 없음 — {_gs}')
+    return errs
+
+
 out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
+out.extend(check_about_split())
 
 out.extend(check_special_section_ui())
 

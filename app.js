@@ -669,7 +669,6 @@ const buildTopics=()=>((M.special&&Array.isArray(M.special.topics))?M.special.to
 const rdateKo=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return '-';const d=dt(s.slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
 const srcTimes=()=>[['인스타그램',M.updated_ig||M.updated],['언론·유튜브',M.updated_press],['특별보고',M.updated_special],['내부 참고',M.updated_et]].filter(x=>x[1]);
 const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'.'+(x.slice(11,16)?' '+x.slice(11,16):''):x};
-const srcLine=()=>srcTimes().filter(([k])=>k!=='내부 참고').map(([k,v])=>`${k} ${stampS(v)}`).join(' · ');
 /* 마지막 확인 시각: 계정별 확인 기록(collection_status.checked_at)과 인스타 확인 시각(updated_ig) 중 늦은 값. 자료를 고친 시각(updated)은 확인 시각이 아니므로 쓰지 않습니다. */
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
 const lastCheck=()=>{const c=M.collection_status||{},L=[kst(c.checked_at),kst(M.updated_ig)].filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));const f=kst(M.updated);return f&&!isNaN(f)?f:null};
@@ -1045,7 +1044,7 @@ function paintTabs(){
 }
 function staffSeenSync(){if(SEEN_OK&&SEEN){etNormalize();spNormalize();const R=collect(false);NEW.special=R.special;NEW.etNew=R.everytime}}
 function staffAfterUnlock(){
- paintLockBtn();paintTabs();staffSeenSync();paintUpd();head();cats();feed();schedule();special();everytime();accounts();paintBadges();paintTrefs();syncDetails();stale();observeNew();
+ paintLockBtn();paintTabs();staffSeenSync();paintUpd();head();cats();feed();schedule();special();everytime();accounts();paintBadges();paintTrefs();syncDetails();stale();observeNew();renderAboutStaff();
 }
 function lockNow(){
  etClear();etPwSet('');etAutoDone=true;clearStaff();
@@ -1054,7 +1053,7 @@ function lockNow(){
  paintLockBtn();paintTabs();
  if(['special','everytime'].includes(tabNow()))go('feed');
  if(SEEN_OK&&SEEN){const R=collect(false);NEW.special=R.special;NEW.etNew=R.everytime}
- cats();feed();schedule();head();paintBadges();paintTrefs();
+ cats();feed();schedule();head();paintBadges();paintTrefs();renderAboutStaff();
  toast('잠갔습니다.');
 }
 function lockDialog(target){
@@ -1305,6 +1304,8 @@ const prSources=()=>{
   return {name:o.name,kind:o.yt?'유튜브':(HOMEPR.has(o.name)?'학내 매체':'언론사'),n:items.length,date:ds.pop()||items[0].date,url:link};
  }).sort((a,b)=>(ORD.indexOf(a.kind)-ORD.indexOf(b.kind))||(b.n-a.n)||a.name.localeCompare(b.name));
 };
+/* about-public:start */
+const srcLine=()=>srcTimes().filter(([k])=>k==='인스타그램'||k==='언론·유튜브').map(([k,v])=>`${k} ${stampS(v)}`).join(' · ');
 const csBlock=()=>{const c=M.collection_status||{},total=c.total??M.accounts.length;
  const sum=c.has_log?`전체 ${total}개 | 확인 완료 ${c.verified||0}개 | 부분 확인 ${c.partial||0}개 | 확인 불가 ${c.failed||0}개`:`전체 ${total}개 | 확인 기록 없음`;
  const scope=c.scope=='core'?`이번 확인 범위: 주요 ${c.core_total||13}개 계정 확인(전체 ${total}개 전체 확인 아님)`:(c.scope?`이번 확인 범위: 전체 ${total}개 계정 확인`:'');
@@ -1317,7 +1318,32 @@ function accounts(){
  const row=a=>{const L=P.filter(p=>p.acc.includes(a.h)),d0=L[0]?L[0].at.slice(5,10).replace('-','.')+'':'';const st=[L[0]?'최근 '+d0+' · '+L.length+'건':'12월 이후 글 없음',a.unread?'미열람 '+a.unread+'건':'',a.err?E(a.err):''].filter(Boolean).join(' ');return `<li><b><button type="button" data-org="${E(a.h)}" title="${E(a.n)} 글 ${L.length}건 보기">${E(a.n)}</button></b><a href="https://www.instagram.com/${encodeURIComponent(a.h)}/" target="_blank" rel="noopener">@${E(a.h)}</a><span>${st}</span></li>`};
  $('#ab-lead').innerHTML=`죽전캠퍼스 학생자치기구의 공식 인스타그램 계정 ${M.accounts.length}곳과 언론사·학내 매체·유튜브 채널 ${SR.length}곳이 누구나 볼 수 있게 공개한 게시물·보도를 모읍니다. 비공개 계정, 24시간 뒤 사라지는 스토리, 개인 계정은 포함하지 않습니다.${un?` 아직 내용을 읽지 않은 글이 ${un}건 있습니다.`:''} 기구명을 누르면 그 기구의 글만 모아 봅니다. 계정을 확인한 범위(전체/주요 계정)와 시각은 아래 수집 상태에 표시합니다.`;
  $('#ab-list').innerHTML=csBlock()+['중앙','단과대학','학과','기타'].map(l=>{const G=M.accounts.filter(a=>a.lv==l);return G.length?`<p class="abg">${l} ${G.length}</p><ul class="abl">${G.map(row).join('')}</ul>`:''}).join('')+(SR.length?`<p class="abg">언론 보도 · 유튜브 ${SR.length}</p><p class="m">‘언론 보도’ 탭에 실린 기사·영상을 매체별로 묶었습니다. 보도가 늘면 여기에도 자동으로 함께 늘어납니다.</p><ul class="abl">${SR.map(o=>`<li><b>${E(o.name)}</b>${o.url?`<a href="${prSafe(o.url)}" target="_blank" rel="noopener">원문</a>`:''}<span>${E(o.kind)} · ${o.n}건 · 최근 ${fd(o.date)}</span></li>`).join('')}</ul>`:'');
+ renderAboutStaff();
 }
+/* about-public:end */
+/* 잠금 해제 안내: 잠금을 풀면 staff_enc 안 STAFF.about의 제목·본문·표를 #about 맨 아래에 그립니다.
+   문구 데이터는 암호화 페이로드에만 있고 여기에는 렌더러만 둡니다. 잠그면 즉시 지웁니다. */
+const abTimeOf=k=>({ig:M.updated_ig||M.updated,press:M.updated_press,special:M.updated_special,et:M.updated_et}[k]||'');
+const abBlockHtml=b=>{if(!b||typeof b!=='object')return '';const t=String(b.type||'');
+ if(t==='h')return `<h4 class="abt-t">${E(b.text||'')}</h4>`;
+ if(t==='p')return `<p>${E(b.text||'')}</p>`;
+ if(t==='ul')return `<ul class="ab-ul">${(b.items||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
+ if(t==='dl')return `<dl class="ab-dl">${(b.rows||[]).map(r=>`<div><dt>${E(r[0])}</dt><dd>${E(r[1])}</dd></div>`).join('')}</dl>`;
+ if(t==='table')return `<div class="abtw"><table class="abt"><thead><tr>${(b.head||[]).map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${(b.rows||[]).map(r=>`<tr>${(r||[]).map((c,i)=>i===0?`<th>${E(c)}</th>`:`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(t==='times')return `<dl class="ab-dl ab-times">${(b.items||[]).filter(x=>Array.isArray(x)&&x[1]&&abTimeOf(x[1])).map(x=>`<div><dt>${E(x[0])}</dt><dd>${E(stampS(abTimeOf(x[1])))}</dd></div>`).join('')}</dl>`;
+ return '';
+};
+function renderAboutStaff(){
+ const old=$('#ab-staff');
+ if(LOCKED||!STAFF||!STAFF.about){if(old)old.remove();return}
+ const d=$('#about');if(!d)return;
+ const wrap=d.firstElementChild;if(!wrap)return;
+ let box=old;
+ if(!box){box=document.createElement('div');box.id='ab-staff';box.className='abs ab-staff';const ac=wrap.querySelector('.ac');if(ac)wrap.insertBefore(box,ac);else wrap.appendChild(box)}
+ const A=STAFF.about;
+ box.innerHTML=`<h3 id="ab-staff-h">${E(A.title||'')}</h3>`+(A.lead?`<p class="m">${E(A.lead)}</p>`:'')+(A.items||[]).map(it=>`<details class="ab-st"${it.open?' open':''}><summary>${E(it.title||'')}</summary>${(it.blocks||[]).map(abBlockHtml).join('')}</details>`).join('');
+}
+
 /* 언론 보도: meta.press 공개 목록 (학생·학생자치기구 관련 주요 언론·학내 매체 보도). */
 const PRC={'학생자치':'#1d458f','학생·캠퍼스':'#1f6b60'},prc=c=>PRC[c]||'var(--mute)',PCATS=['전체','학생자치','학생·캠퍼스'];
 const prItems=()=>((M.press&&Array.isArray(M.press.items))?M.press.items:[]).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
