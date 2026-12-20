@@ -213,6 +213,7 @@ header h1 .bsep{display:none}
 header h1 .ko{flex:1 0 100%;line-height:1.25}}
 /* 상단 부제(기준 시각·다음 업데이트)는 휴대폰 360px에서도 한 줄에 들어가야 하므로 줄바꿈 없이 표시하고 좁은 화면에서는 글자를 줄입니다. 예정 시각을 30분 넘기면 빨간 '업데이트 지연'(2026-12-18). */
 #upd .late{color:var(--hot);font-weight:700}
+#upd strong{color:#1d458f;font-weight:700}
 @media(max-width:699px){header h1 small{font-size:10px;letter-spacing:-.03em}}
 @media(max-width:375px){header h1 small{font-size:9px;letter-spacing:-.045em}}
 .h{font-weight:700;font-size:var(--fs-tab)}
@@ -727,6 +728,7 @@ header nav{order:4}}
 .tref{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-meta);font-weight:500;color:var(--mute);letter-spacing:-.01em;white-space:nowrap;line-height:1.55;flex:none}
 .tref:empty{display:none}
 .tref-w{color:#b9c6e2}
+.tref strong{color:#1d458f;font-weight:700}
 .dth{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
 .thx{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0;flex:1}
 .ch .h{flex:none}
@@ -758,11 +760,11 @@ header.compact nav{order:0;flex:1 0 100%}}
 .stg.s1{background:#1d458f;color:#fff;border-color:#1d458f}
 .stg.s3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
 .stg.s2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
-.tref .lv{font-size:var(--fs-badge);padding:1px 7px;line-height:1.55;font-weight:700;letter-spacing:-.01em;vertical-align:baseline}
-.tref .lv.l0{background:#b42318;color:#fff;border-color:#b42318}
-.tref .lv.l1{background:#1d458f;color:#fff;border-color:#1d458f}
-.tref .lv.l3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
-.tref .lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
+.tsub .lv{font-size:var(--fs-badge);padding:1px 7px;line-height:1.55;font-weight:700;letter-spacing:-.01em;vertical-align:baseline}
+.tsub .lv.l0{background:#b42318;color:#fff;border-color:#b42318}
+.tsub .lv.l1{background:#1d458f;color:#fff;border-color:#1d458f}
+.tsub .lv.l3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
+.tsub .lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
 .tref .late{color:var(--hot);font-weight:700}
 .tref-w .late{color:#ffb4a8}
 .tsub{margin:6px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em;word-break:keep-all}
@@ -773,7 +775,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 @media(max-width:699px){
   .tabh{gap:4px 10px}
   .tabh .thx{gap:3px 8px;align-items:center}
-  .tabh .thx .tref{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;white-space:normal;line-height:1.55}
+  .tabh .thx .tref{display:inline;max-width:100%;white-space:normal;line-height:1.55}
   #v-special .tabh .thx h2{flex:1 0 100%}
 }
 /* 특별 보고: 머리말을 격자로 두어 제목·기준 줄 아래에 이유 줄(.tsub)이 바로 오고 버튼은 오른쪽(모바일은 아래)에 둔다 */
@@ -1161,6 +1163,7 @@ a.stc:hover,a.stc:active{background:#eeeff1}
 body.unlocked header{background:#14284b;border-bottom-color:rgba(255,255,255,.14)}
 body.unlocked header h1 .en,body.unlocked header h1 .ko,body.unlocked header h1 .bsep{color:#fff}
 body.unlocked header #upd{color:#c9d3ea}
+body.unlocked header #upd strong{color:#fff}
 body.unlocked header #upd .late{color:#ffb4a8}
 body.unlocked header .ha .abh{color:#c9d3ea}
 body.unlocked header .ha .abh:hover{background:#ffffff1f;border-color:transparent;color:#fff}

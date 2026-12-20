@@ -3009,8 +3009,12 @@ if os.path.exists(H):
         ('verdict', '특별 보고 verdict 필드'),
         ('const nextSlot=', '기준 시각 이후 다음 정기 예정 시각 계산'),
         ('LATE_MS=30*60*1000', '업데이트 지연 판정 30분 기준'),
-        ('다음 업데이트 ${lab}', '상단 다음 업데이트 표시(PC·태블릿)'),
-        ('다음 ${lab}', '상단 다음 업데이트 표시(휴대폰)'),
+        ('const krHm=', '12시간제 시각 도우미(krHm: 오전/오후 H:MM)'),
+        ('const dayLab=', '날짜 말 도우미(dayLab: 오늘·어제·M.D.(요일))'),
+        ('const refLab=', '확인 시각 라벨(refLab: 오늘 <strong>오후 ○:○○</strong>)'),
+        ("const TREF_WORD={schedule:'확인한 일정',press:'확인한 보도',special:'정리한 보고',everytime:'확인한 내용'}", '탭별 말(확인한 일정·확인한 보도·정리한 보고·확인한 내용)'),
+        ('다음 ${nextLab(ns)}', '상단 머리말 다음 예정 시각(다음 오후 ○:○○)'),
+        ("확인${nx?' · '+nx:''}", '상단 머리말 확인 시각 표기(오늘 오후 ○:○○ 확인)'),
         ('class="late">업데이트 지연', '예정 시각 30분 초과 시 업데이트 지연 표시'),
         ('text-underline-offset:3px', '헤더 이용 안내 밑줄 스타일'),
         ('class="ft"', '화면 하단 푸터'),
@@ -3175,7 +3179,7 @@ if os.path.exists(H):
         if _abt1rows != ['자치 소식 · 일정', '언론 보도']:
             out.append('index.html: 이용 안내 공개 출처 표 행이 자치 소식·일정(인스타그램)·언론 보도 2개가 아님 — ' + ', '.join(_abt1rows or ['없음']))
         for _pubneed, _pubwhy in (('주요 13개 계정', '저녁 주요 13개 계정 중심 확인'), ('23:30', '심야 23:30 주요 현안 추가 확인'),
-                                  ('다음 업데이트', '첫 화면 상단 다음 업데이트 표시'), ('업데이트 지연', '30분 초과 시 업데이트 지연 표시'),
+                                  ('오늘 오후', '머리말·탭 제목 옆 확인 시각 표기(오늘 오후 ○:○○ 확인)'), ('다음 오후', '다음 예정 시각 표기(다음 오후 ○:○○)'), ('업데이트 지연', '30분 초과 시 업데이트 지연 표시'),
                                   ('한국 시간(KST)', '한국 시간(KST) 자동 갱신 시작 시각 안내'),
                                   ('09:10 · 16:40 · 22:40', '방학 평일 시간표(09:10·16:40·22:40)')):
             if _pubneed not in _abm:
@@ -3242,7 +3246,9 @@ if os.path.exists(H):
         ("tipOn.focus()", 'Escape로 닫을 때 딱지로 초점 복귀'),
         ('Math.min(innerWidth-m-w,Math.round(cx-w/2))', '360px 화면에서 말풍선이 화면 밖으로 잘리지 않게 가로 위치 보정'),
         ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
-        ("if(k==='feed')return b;", '자치 소식 첫 화면 남색 상자 .tref는 단계 딱지만 표시(기준 시각·다음 시각 제거)'),
+        ("if(k==='feed'||!t||!t.ref)return '';", '자치 소식 .tref는 비우고 단계 딱지·이유는 아래 설명 줄(.tsub) 맨 앞에 표시'),
+        ("return `${rf}에 ${TREF_WORD[k]||''}${nx?' · '+nx:''}`};", '탭 제목 옆 줄 형식(오늘 오후 ○:○○에 확인한 일정·보도·정리한 보고·확인한 내용 · 다음 ○:○○)'),
+        ("if(!t.reason)return b;return `${b} ${E(t.reason)}`};", "설명 줄 맨 앞 단계 딱지 + 이유(뒤 정기 갱신 때마다 확인 없음)"),
         ("const lk=k==='everytime'&&ENC&&!M.everytime;", '업무 참고 잠김 판정(잠긴 동안 단계 딱지 설명 금지)'),
         ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 사안 카드 단계 딱지 말풍선'),
         ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
@@ -3251,9 +3257,11 @@ if os.path.exists(H):
             out.append(f'app.js: {_why} 없음 — {_need}')
     if 'tipBtn(c,spStatLabel(t),TIP_STAT[s])' not in _app:
         out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)과 공식 변동 문구(spStatLabel)를 쓰지 않음')
-    _tref_line = next((_l for _l in _app.splitlines() if 'const trefHtml=' in _l), '')
-    if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tref_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tref_line:
-        out.append('app.js: 업무 참고 잠김 화면의 .tref 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
+    _tsub_line = next((_l for _l in _app.splitlines() if 'const tsubHtml=' in _l), '')
+    if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tsub_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tsub_line:
+        out.append('app.js: 업무 참고 잠김 화면의 설명 줄 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
+    if "if(t.level==='평시')return '';const tail=t.usage_saver?' (사용량 절약)':'';return `${t.reason?t.reason+' · ':''}${t.iv}${tail}`};" in _app:
+        out.append('app.js: 공개 탭 설명 줄에 옛 점검 간격 꼬리(· 정기 갱신 때마다 확인)가 남아 있음 — 시간 줄과 겹치므로 삭제')
     if not re.search(r'\.lv-tip\{[^}]*max-width:min\(300px,calc\(100vw - 16px\)\)[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55', _css):
         out.append('styles.css: 딱지 설명 말풍선(.lv-tip: max-width calc(100vw - 16px)·--fs-meta 12.5px·line-height 1.55) 스타일 없음')
     if not re.search(r'\.lv-tip\.below::after\{[^}]*top:-5px', _css):
@@ -3550,8 +3558,8 @@ if os.path.exists(H):
         out.append('원본 폰트 NotoSerifKR.ttf 참조가 남아 있음 — 서브셋 assets/NotoSerifKR.woff2만 쓴다')
     if 'rel="preload"' in _idx and ('font' in _idx or '폰트' in _idx):
         out.append('index.html: 폰트 preload 태그가 남아 있음')
-    if '.tref' not in h or 'refStamp' not in h:
-        out.append('탭 제목 옆 자료 기준 시각(.tref·refStamp) 표시가 없음')
+    if '.tref' not in h or 'refLab' not in h:
+        out.append('탭 제목 옆 자료 확인 시각(.tref·refLab) 표시가 없음')
     if 'press.updated' in h or '(M.press||{}).updated' in h:
         out.append('index.html: press.updated 참조가 남아 있음 — 언론 보도 갱신 시각은 meta.updated_press만 쓴다')
 
@@ -3567,12 +3575,13 @@ if os.path.exists(H):
     if 'et-lk' in _app:
         out.append('app.js: 삭제한 잠그기 버튼(#et-lk) 연결 코드가 남아 있음 — 잠그기는 머리말 자물쇠(#lock)만 쓴다')
     for _need, _why in [
-        ('const trefHtml=', '탭 제목 옆 기준 시각·단계 딱지·다음 시각 렌더러(trefHtml)'),
-        ('const tsubHtml=', '탭 제목 아래 단계 이유·점검 간격 렌더러(tsubHtml)'),
+        ('const trefHtml=', '탭 제목 옆 확인 시각·탭별 말·다음 시각 렌더러(trefHtml)'),
+        ('const tsubHtml=', '탭 제목 아래 단계 딱지·이유 렌더러(tsubHtml)'),
         ('const paintTrefs=', '탭 머리말 1분 주기 갱신(paintTrefs)'),
-        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '탭 제목 옆 단계 딱지(.tref .lv) 렌더링(잠긴 업무 참고)'),
-        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인')", '탭 제목 옆 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
+        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '설명 줄 맨 앞 단계 딱지(.tsub .lv) 렌더링(잠긴 업무 참고)'),
+        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인')", '설명 줄 맨 앞 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
         ("'<span class=\"late\">업데이트 지연</span>'", '탭별 업데이트 지연 표시(.tref .late)'),
+        ('if(el._h!==s){el.innerHTML=s;el._h=s}', '설명 줄(.tsub) 딱지 버튼 innerHTML 갱신'),
         ('const nextEtAfter=', '에브리타임 다음 점검 시각 계산(정기 갱신 + 빠른 점검)'),
         ('QUICK_H=[1,3,7,9,11,13,15,17,19,21,23]', '빠른 점검 시각 목록(01·03·07·09·11·13·15·17·19·21·23시)'),
         ('Math.abs(m-x)<=30', '정기 갱신 ±30분 겹침 빠른 점검 스킵'),
@@ -3625,9 +3634,13 @@ if os.path.exists(H):
         out.append('styles.css: 제목 아래 회색 한 줄(.tsub: 12.5px --fs-meta·--mute·line-height 1.55) 스타일 없음')
     if not re.search(r'\.tref \.late\{[^}]*color:var\(--hot\)', _css):
         out.append('styles.css: 탭별 업데이트 지연(.tref .late) 빨간 스타일 없음')
+    if not re.search(r'\.tref strong\{[^}]*color:#1d458f[^}]*font-weight:700', _css):
+        out.append('styles.css: 탭 제목 옆 시각 강조(.tref strong: 남색 #1d458f 굵게) 스타일 없음')
+    if not re.search(r'#upd strong\{[^}]*color:#1d458f', _css) or not re.search(r'body\.unlocked header #upd strong\{[^}]*color:#fff', _css):
+        out.append('styles.css: 머리말 시각 강조(#upd strong 남색, 업무용 모드 흰색) 스타일 없음')
     for _cl, _col in (('l0', '#b42318'), ('l1', '#1d458f'), ('l3', '#e7eefc'), ('l2', '#f3f4f6')):
-        if not re.search(r'\.tref \.lv\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
-            out.append(f'styles.css: 탭 제목 옆 단계 딱지(.tref .lv.{_cl}) 색 {_col} 없음 — 업무 참고 딱지 색과 같게')
+        if not re.search(r'\.tsub \.lv\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
+            out.append(f'styles.css: 설명 줄 맨 앞 단계 딱지(.tsub .lv.{_cl}) 색 {_col} 없음 — 업무 참고 딱지 색과 같게')
     for _cl, _col in (('s0', '#b42318'), ('s1', '#1d458f'), ('s3', '#e7eefc'), ('s2', '#f3f4f6')):
         if not re.search(r'\.stg\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
             out.append(f'styles.css: 단계 딱지(.stg.{_cl}) 색 {_col} 없음')
