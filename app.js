@@ -691,7 +691,7 @@ const spOf=p=>T_.filter(t=>(t.posts||[]).includes(p.id));
 const spAnchor=t=>'sp-'+encodeURIComponent(t.key||t.short||t.title);
 const buildTopics=()=>((M.special&&Array.isArray(M.special.topics))?M.special.topics:[]).filter(t=>(!t.from||today()>=t.from)&&(!t.until||today()<=t.until)).map(t=>({...t,L:(t.posts||[]).map(id=>P.find(p=>p.id==id)).filter(Boolean),PL:prHit(t.press)})).filter(t=>t.L.length||t.PL.length).sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level));
 const rdateKo=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return '-';const d=dt(s.slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
-const srcTimes=()=>[['인스타그램',M.updated_ig||M.updated],['언론·유튜브',M.updated_press],['특별보고',M.updated_special],['내부 참고',M.updated_et]].filter(x=>x[1]);
+const srcTimes=()=>[['인스타그램',M.updated_ig||M.updated],['언론·유튜브',M.updated_press],['특별보고',M.updated_special],['에브리타임',M.updated_et]].filter(x=>x[1]);
 const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'.'+(x.slice(11,16)?' '+x.slice(11,16):''):x};
 /* 마지막 확인 시각: 계정별 확인 기록(collection_status.checked_at)과 인스타 확인 시각(updated_ig) 중 늦은 값. 자료를 고친 시각(updated)은 확인 시각이 아니므로 쓰지 않습니다. */
 /* ── 2026-12-20 인스타그램 스토리·하이라이트 시험 운영(WRITING-GUIDE.md 29장) ──
@@ -707,7 +707,7 @@ const stLeftMs=s=>{const t=stMs(s&&s.at);return isFinite(t)?t+ST_EXP_MS-Date.now
 /* 남은 시간: 게시 후 24시간 기준. 1시간 미만은 '곧 사라짐', 만료는 '원문 만료'. */
 const stLeftTxt=s=>{if(stExpired(s))return '원문 만료';const ms=stLeftMs(s);if(!isFinite(ms))return '';if(ms<3600*1000)return '곧 사라짐';return `${Math.min(24,Math.floor(ms/3600000))}시간 남음`};
 const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
-const stRefTxt=s=>`스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
+const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
 const sprStoryRef=s=>{const e=stExpired(s);return (e||!s.url||!/^https?:\/\//.test(String(s.url)))?`<span class="spsref${e?' exp':''}">${E(stRefTxt(s))}</span>`:`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`};
 const sprStoryLive=s=>{const e=stExpired(s);return !e&&!!s.url&&/^https?:\/\//.test(String(s.url))};
 const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];if(!L.length)return '';
@@ -723,7 +723,7 @@ const krHm=hm=>{const m=/^(\d{2}):(\d{2})$/.exec(String(hm||''));if(!m)return St
 const dayLab=k=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return k===cur?'오늘':k===add(cur,-1)?'어제':fd(k)};
 const refLab=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return '';return `${dayLab(s.slice(0,10))} <strong>${krHm(s.slice(11,16))}</strong>`};
 const TREF_WORD={schedule:'확인',press:'확인',special:'정리',everytime:'확인'};
-const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 자치 소식·언론·업무 참고·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'};
+const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 인스타그램·언론·에브리타임·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'};
 /* 대한민국 법정공휴일·대체공휴일 2026~2027 (인사척신처 공휴일 규정·우주항공청 월력요항 기준). */
 const HOL=new Set(('2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25 '+'2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27').split(/\s+/));
 const kstNow=()=>{const d=new Date(Date.now()+9*36e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}};
@@ -785,7 +785,7 @@ const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  const out=['[학생자치기구 주요 동향 보고]',`${fd(d)} 작성`],unlocked=!LOCKED&&!!STAFF;
  const ST=(STAFF&&STAFF.special&&Array.isArray(STAFF.special.topics))?STAFF.special.topics:[];
  const TT=T_.length?T_:buildTopics();
- TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=(t.report&&typeof t.report==='object'&&Object.keys(t.report).length)?t.report:(st0.report||{}),tt={...t,overview:(t.overview!=null?t.overview:st0.overview),prev_overview:(t.prev_overview!=null?t.prev_overview:st0.prev_overview),report:R},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(x)}]`).join(' ');
+ TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=(t.report&&typeof t.report==='object'&&Object.keys(t.report).length)?t.report:(st0.report||{}),tt={...t,overview:(t.overview!=null?t.overview:st0.overview),prev_overview:(t.prev_overview!=null?t.prev_overview:st0.prev_overview),report:R},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(srcLabel(x))}]`).join(' ');
   const tr=sprTrend(tt),st=R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t);
   out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`);
   const ovk=sprOv(tt),ovss=ovk?sprOvSents(ovk):[];
@@ -845,7 +845,7 @@ const ruleCount=()=>P.filter(ruleNeed).length;
 /* 규정 확인 건수의 출처별 내역: 자치 소식 게시물 수·특별 보고 사안 수·중복(특별 보고 사안에 연결된 게시물) 수. 총계 = 자치 소식 + 특별 보고 − 중복. */
 const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleItems(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
 /* 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록. key를 주면 그 사안만. 건수 옆에 출처별 건수와 중복 건수를 적는다. */
-const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 필요 ${L.length}건`+(c?` (자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
+const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 필요 ${L.length}건`+(c?` (${srcLabel('자치 소식')} ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
 /* 상세 보고 한 사안분: 같은 주소는 문서 전체에서 한 번만 넣습니다. */
 const spBody=(t,used)=>{
  const out=[],put=u=>{if(!u||used.has(u))return false;used.add(u);return true};
@@ -919,6 +919,9 @@ const sprTrend=t=>{const R=(t&&t.report)||{},w=SPR_TR[R.trend];if(!w)return '';r
 /* 다음 고비에는 실제 일정만 둡니다 — '정기 갱신' 같은 안내 일정은 넣지 않습니다(2026-12-20). */
 const sprDeadlines=t=>((t&&t.report&&t.report.deadlines)||[]).filter(x=>x&&!/정기\s*갱신/.test(String(x.event||'')));
 const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule','스토리':'story'};
+/* 2026-12-20 #11865 특별 보고·카카오톡 보고 출처 표시 실명화: 저장 자료 값(src: '자치 소식'·'업무 참고'·'스토리')은 그대로 두고 화면·문안 출력 때만 실제 출처 이름으로 바꿉니다. 메뉴·다른 탭 이름(자치 소식·업무 참고)은 그대로입니다. */
+const SRC_LABEL={'자치 소식':'인스타그램','업무 참고':'에브리타임','스토리':'인스타그램 스토리'};
+const srcLabel=s=>{const t=String(s??'');return SRC_LABEL[t]||t};
 const sprRich=x=>E(x).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
 /* 2026-12-20 사안별 이야기형 개요(#11332): t.overview(또는 report.overview)를 읽습니다.
    이전 개요 prev_overview는 문자열 또는 {text, updated_at} 객체를 지원합니다.
@@ -954,10 +957,10 @@ const sprLines=t=>{const R=t.report||{},j=sprJudge(t),C=sprConcl(t),A=(R.todos||
    ② 규정 쟁점 표(쟁점·근거(조문)·현재 상태·판정) + 접힌 '규정 상세'(근거·소관·검토 의견)
    ③ 경우별 대응 카드 ④ 접힌 '참고 자료(원문·출처)' ⑤ 출처 딱지 범례 순서입니다.
    업무 참고 줄은 잠금 해제 상태(!LOCKED && STAFF)에서만 그립니다(자료는 staff_enc 안에만 있음). */
-const SPR_LEG=['자치 소식','언론','업무 참고','규정','스토리'];
+const SPR_LEG=['인스타그램','언론','에브리타임','규정','인스타그램 스토리'];
 const sprUnlocked=()=>!LOCKED&&!!STAFF;
 const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
-const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.join('·')):''};
+const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.map(srcLabel).join('·')):''};
 const sprTLD=x=>{const s=String(x.date||'');const d=/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(5,7)+'.'+s.slice(8,10)+'.':E(s);return d+(x.time?' '+E(x.time):'')};
 const spRuleLead=x=>/^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]/.test(String(x??'').trim());
 /* 규정 상세(2026-12-20 #10581): 위 '규정 쟁점' 표(ruleTable)와 1:1 — 같은 수·순서·제목·판정.
@@ -984,7 +987,7 @@ const sprRefRow=l=>{const s=String(l[0]||'').trim(),u=String(l[1]||''),k=sprRefK
  if(dm){lead=dm[1]+' '+dm[2];title=dm[4]||'';}
  else if(k==='규정'){const rm=s.match(/^(.+?)\s*(\(제[^)]*\))$/);if(rm){lead=rm[1];title=rm[2];}}
  else{const om=s.match(/^(R\.I\.P\s*Korea|[^\s]+)\s+(.+)$/);if(om){lead=om[1];title=om[2];}}
- return `<li><a href="${prSafe(u)}" target="_blank" rel="noopener">${sprTag(k)}<span class="spref-x">${lead?`<span class="spref-m">${E(lead)}</span> `:''}${title?`<span class="spref-t">${E(title)}</span>`:''}</span></a></li>`;
+ return `<li><a href="${prSafe(u)}" target="_blank" rel="noopener">${sprTag(srcLabel(k))}<span class="spref-x">${lead?`<span class="spref-m">${E(lead)}</span> `:''}${title?`<span class="spref-t">${E(title)}</span>`:''}</span></a></li>`;
 };
 const sprRefList=L=>`<ul class="sprl">${L.map(sprRefRow).join('')}</ul>`;
 const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRuleLead(x)),li:(s.li||[]).filter(x=>!spRuleLead(x)),tl:(s.tl||[]).filter(r=>!(Array.isArray(r)&&spRuleLead(r[1]))),link:s.link})).filter(s=>s.t!=='주요 경과'&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));

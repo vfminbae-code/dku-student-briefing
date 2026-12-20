@@ -708,8 +708,11 @@ def report_strings(t):
     res += [str(x) for x in (R.get('todos') or [])]
     return [x for x in res if x]
 
+SPR_SRC_LABEL = {'자치 소식': '인스타그램', '업무 참고': '에브리타임', '스토리': '인스타그램 스토리'}
+
 def sp_src_txt(src):
-    return ' '.join(f'[{x}]' for x in (src or []) if x)
+    """카카오톡 보고 [출처] 표기 — app.js srcLabel과 같은 규칙(자치 소식→인스타그램, 업무 참고→에브리타임, 스토리→인스타그램 스토리)."""
+    return ' '.join(f'[{SPR_SRC_LABEL.get(x, x)}]' for x in (src or []) if x)
 
 def sp_deadline_txt(x):
     d = str(x.get('date') or '')
@@ -1160,7 +1163,7 @@ def rule_footer(key=None):
     if not L:
         return []
     c = rule_source_counts() if key is None else None
-    head = f'※ 규정 확인 필요 {len(L)}건' + (f" (자치 소식 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
+    head = f'※ 규정 확인 필요 {len(L)}건' + (f" (인스타그램 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
     res = ['', head]
     for g in L:
         for it in g['items']:
@@ -1787,11 +1790,11 @@ for ln in [x for x in rule_footer() if x.startswith('- ')]:
         _prev_rank = r
 
 # ── 카카오톡 보고 문구 검사 (2026-12-19 추가) ──
-# 1) `규정 확인 N건 (자치 소식 A·특별 보고 B, 중복 C)`에서 A + B − C == N이고, B가 현재 게시 중인
+# 1) `규정 확인 N건 (인스타그램 A·특별 보고 B, 중복 C)`에서 A + B − C == N이고, B가 현재 게시 중인
 #    특별 보고 사안의 규정 확인 건수와 같은지(raw 데이터에서 독립적으로 다시 센다).
 # 2) 각 항목 줄이 문장 중간(→·…·미완결 조사 등)에서 잘려 끝나지 않는지.
 KAKAO_FULL, _kcounts = kakao_report(active_topics())
-_khead = re.compile(r'^※ 규정 확인 필요 (\d+)건 \(자치 소식 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
+_khead = re.compile(r'^※ 규정 확인 필요 (\d+)건 \(인스타그램 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
 _khl = [x for x in KAKAO_FULL.split('\n') if x.startswith('※ 규정 확인 필요 ')]
 if RULE_ITEMS:
     if len(_khl) != 1:
@@ -1803,7 +1806,7 @@ if RULE_ITEMS:
         else:
             _n, _a, _b, _c = map(int, _hm.groups())
             if _a + _b - _c != _n:
-                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 자치 소식 {_a} + 특별 보고 {_b} − 중복 {_c}')
+                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 인스타그램 {_a} + 특별 보고 {_b} − 중복 {_c}')
             if _n != len(RULE_ITEMS):
                 out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 실제 규정 확인 항목 {len(RULE_ITEMS)}건')
             # 현재 게시 중인 특별 보고 사안(종결 아님·게시 기간 내·연결 게시물/보도 있음) 중 규정 확인 항목이 있는 사안 수
@@ -3016,7 +3019,7 @@ if os.path.exists(H):
         ('const dayLab=', '날짜 말 도우미(dayLab: 오늘·어제·M.D.(요일))'),
         ('const refLab=', '확인 시각 라벨(refLab: 오늘 <strong>오후 ○:○○</strong>)'),
         ("const TREF_WORD={schedule:'확인',press:'확인',special:'정리',everytime:'확인'}", '탭별 말(확인·정리)'),
-        ("const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 자치 소식·언론·업무 참고·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'}", '네 탭 설명 문구(TDESC)'),
+        ("const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 인스타그램·언론·에브리타임·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'}", '네 탭 설명 문구(TDESC)'),
         ('다음 ${nextLab(ns)}', '상단 머리말 다음 예정 시각(다음 오후 ○:○○)'),
         ("확인${nx?' · '+nx:''}", '상단 머리말 확인 시각 표기(오늘 오후 ○:○○ 확인)'),
         ('class="late">업데이트 지연', '예정 시각 30분 초과 시 업데이트 지연 표시'),
@@ -3602,8 +3605,8 @@ if os.path.exists(H):
     ]:
         if _need2 not in _app:
             out.append(f'app.js: 업무 참고 점검 자료 계산 유지 — {_why2} 없음 — {_need2}')
-    if '자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}' not in _app:
-        out.append('app.js: 규정 확인 건수 옆 출처별 건수·중복 건수 표기 없음 (예: (자치 소식 4·특별 보고 3, 중복 1))')
+    if "${srcLabel('자치 소식')} ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}" not in _app:
+        out.append('app.js: 규정 확인 건수 옆 출처별 건수·중복 건수 표기 없음 (예: (인스타그램 4·특별 보고 3, 중복 1))')
     if 'dataFail' not in _app or '자료를 불러오지 못했습니다. 새로고침해 주세요' not in _app:
         out.append('app.js: data.js 로드 실패 처리(자료를 불러오지 못했습니다. 새로고침해 주세요) 없음')
     if "addEventListener('popstate'" not in _app or 'history.pushState' not in _app:
@@ -4907,7 +4910,7 @@ def check_special_section_ui():
     for need, why in [
         ('<span class="tplab">사안 ${i+1}</span>', "머리띠 '사안 1' 이름표(.tplab)"),
         ('const sprTag=x=>`<span class="spsrc">${E(x)}</span>`;', '출처 한 글자 회색 렌더러(sprTag: .spsrc 색 구분 클래스 없음)'),
-        ("sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.join('·')):''}", "출처 이어 쓰기('자치 소식·스토리'처럼 ·로 이음:sprTags)"),
+        ("sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.map(srcLabel).join('·')):''}", "출처 이어 쓰기(실제 출처 이름 '인스타그램·인스타그램 스토리'처럼 ·로 이음:sprTags·srcLabel)"),
         ('const sprStoryRefs=v=>', '스토리 원문 접힘 렌더러(sprStoryRefs)'),
         ('const sprMeta=(src,srf)=>', '출처 글자 + 원문 접힘 버튼 한 덩어리 래퍼(sprMeta)'),
         ('const sprMeta=(src,srf)=>(src||srf)?` <span class="sprmeta">${[src,srf].filter(Boolean).join(\' \')}</span>`:\'\';', '출처·원문 한 덩어리(inline-block) 마크업(.sprmeta)'),
@@ -5493,7 +5496,7 @@ def check_about_split():
             errs.append(f'staff_enc about: {_why} 없음 — {_kw}')
     _spitem = next((x for x in items if '특별 보고' in str(x.get('title') or '')), None)
     _sptxt = json.dumps(_spitem, ensure_ascii=False) if isinstance(_spitem, dict) else ''
-    for _stkw in ('특별 보고에 쓰인 스토리 내용은 원문이 사라져도 보고에 그대로 남고', '내용이 바뀌면 함께 고칩니다'):
+    for _stkw in ('특별 보고에 쓰인 인스타그램 스토리 내용은 원문이 사라져도 보고에 그대로 남고', '내용이 바뀌면 함께 고칩니다'):
         if _stkw not in _sptxt:
             errs.append(f'staff_enc about(특별 보고): 스토리 내용 유지·변동 반영 안내 없음 — {_stkw}')
     if not [b for b in blocks if b.get('type') == 'table' and '평시' in json.dumps(b, ensure_ascii=False)]:
@@ -5672,7 +5675,7 @@ def check_story_trial():
         ('class="tag sttag"', "스토리 카드 '스토리' 딱지(.sttag)"),
         ('const stExpired=s=>', '스토리 만료 판정(stExpired)'),
         ('const sprStoryRef=s=>', '특별 보고 스토리 출처 줄 렌더러(sprStoryRef)'),
-        ("스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}", "스토리 출처 표시 '스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 만료' 형식"),
+        ("${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}", "스토리 출처 표시 '인스타그램 스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 만료' 형식(srcLabel('스토리'))"),
         ('const sprStoryRefs=v=>', '특별 보고 story_refs 렌더러(sprStoryRefs)'),
         ('const sprStoryLive=s=>', '스토리 원문 생존 판정(sprStoryLive: 만료·주소 없음 제외)'),
         ('class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button>', "특별 보고 스토리 원문 '· 원문 ○건 ›' 한 줄 접힘 버튼"),
@@ -6108,14 +6111,14 @@ def _story_dom_check():
                 if exp_ref[0].get('tag') == 'A':
                     errs.append(f"스토리 화면 검증: 만료 스토리 출처 줄에 링크(<a>)가 걸림 — {exp_ref[0]}")
                 for x in spr:
-                    if '스토리 · 게시 ' not in x.get('text', '') or ' 확인 · ' not in x.get('text', ''):
+                    if '인스타그램 스토리 · 게시 ' not in x.get('text', '') or ' 확인 · ' not in x.get('text', ''):
                         errs.append(f"스토리 화면 검증: 스토리 출처 줄 형식 오류 — {x.get('text', '')[:60]}")
                         break
             if not tl or any(x.get('tag') == 'A' for x in tl) or not any('원문 만료' in x.get('text', '') for x in tl):
                 errs.append(f'스토리 화면 검증: 통합 경과의 만료 스토리 출처 줄이 링크 없이 "원문 만료"로 렌더링되지 않음 — {tl[:2]}')
             # F안: 출처는 문장 끝 회색 글자로 이어 쓰고, 스토리 원문은 '· 원문 ○건 ›' 한 줄로 접는다
-            if '스토리' not in sp.get('src', '') or '·' not in sp.get('src', '') or 'spsrc' not in sp.get('srcCls', ''):
-                errs.append(f"스토리 화면 검증: 상황 줄 출처가 문장 끝 회색 글자('자치 소식·스토리')로 이어 쓰이지 않음 — {sp.get('src')!r} ({sp.get('srcCls')!r})")
+            if '인스타그램 스토리' not in sp.get('src', '') or '·' not in sp.get('src', '') or 'spsrc' not in sp.get('srcCls', '') or '자치 소식' in sp.get('src', '') or '업무 참고' in sp.get('src', '') or '에브리타임' in sp.get('src', ''):
+                errs.append(f"스토리 화면 검증: 상황 줄 출처가 실제 출처 이름('인스타그램·인스타그램 스토리')으로 이어 쓰이지 않음 — {sp.get('src')!r} ({sp.get('srcCls')!r})")
             more = sp.get('more') or {}
             if not more:
                 errs.append('스토리 화면 검증: 스토리 원문 접힘 버튼(.sprmore) 없음')
@@ -6151,6 +6154,76 @@ def _story_dom_check():
         except Exception: pass
     return errs
 
+
+# ── 2026-12-20 #11865 특별 보고·카카오톡 출처 표시 실명화 검사 ────────────────
+SRC_LABEL_GUIDE_RULES = (
+    '특별 보고 화면과 카카오톡 보고 문안(`spKakao`·`spText`·`spTextOne`)의 출처 표시는 탭 이름이 아니라 **실제 출처 이름**을 쓴다.',
+    '| `자치 소식` | `인스타그램` |',
+    '| `업무 참고` | `에브리타임` |',
+    '| `스토리` | `인스타그램 스토리` |',
+    '| `언론` | `언론` |',
+    '| `규정` | `규정` |',
+    '메뉴와 다른 탭 이름(`자치 소식`, `업무 참고`)은 바꾸지 않는다.',
+)
+
+
+def check_special_source_labels():
+    """특별 보고·카카오톡 출처 표시 실명화(#11865) — 오류(errs)·옛 이름 잔존 경고(warns)."""
+    errs, warns = [], []
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'index.html')) else ''
+    for need, why in (
+        ("const SRC_LABEL={'자치 소식':'인스타그램','업무 참고':'에브리타임','스토리':'인스타그램 스토리'};", '실제 출처 이름 표시 매핑(SRC_LABEL)'),
+        ("const srcLabel=s=>{const t=String(s??'');return SRC_LABEL[t]||t};", '출처 표시 변환 함수(srcLabel)'),
+        ("const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule','스토리':'story'};", '자료 호환용 내부 매핑(SPR_SRC) 유지'),
+        ("special:'학생자치 주요 사안을 인스타그램·언론·에브리타임·규정과 함께 정리한 보고'", '특별 보고 탭 설명 줄(TDESC.special 실명화)'),
+        ("const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.map(srcLabel).join('·')):''};", '상황·여론·규정·통합 경과·경우별 대응 출처 글자에 srcLabel 적용(sprTags)'),
+        ("${sprTag(srcLabel(k))}<span class=\"spref-x\">", '참고 자료 근거·출처 목록 출처 표시에 srcLabel 적용(sprRefRow)'),
+        ("const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;", '스토리 출처 줄 실명화(stRefTxt: 인스타그램 스토리 · 게시 …)'),
+        ("sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(srcLabel(x))}]`).join(' ');", '카카오톡 보고 출처 [ ] 표기에 srcLabel 적용(spKakao sg)'),
+        ("${srcLabel('자치 소식')} ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}", '보고 문안 규정 확인 블록 출처별 건수 실명화(ruleFooter)'),
+        ("['에브리타임',M.updated_et]", '상세 보고 자료 기준 줄 실명화(srcTimes: 에브리타임)'),
+        ("const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();", '업무 참고 줄 잠금 판정은 원래 자료 값(업무 참고)으로 유지(sprSrcVis)'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:76]}')
+    # spText·spTextOne 모두 같은 규칙(srcTimes·ruleFooter·spBody)을 쓰는지
+    for _fn, _rx in (('spText', r'const spText=\(\)=>\{(.*?)\n\};'), ('spTextOne', r'const spTextOne=t=>\{(.*?)\n\};')):
+        _m = re.search(_rx, app, re.S)
+        _seg = _m.group(1) if _m else ''
+        if 'srcTimes()' not in _seg or 'ruleFooter(' not in _seg or 'spBody(' not in _seg:
+            errs.append(f'app.js: {_fn} 문안이 srcTimes·ruleFooter·spBody를 모두 쓰지 않음 — 출처 표시 규칙 누락')
+    # 다른 탭 이름(메뉴)은 그대로
+    if '<span class="ntx">자치 소식</span>' not in idx:
+        errs.append('index.html: 메뉴 탭 이름 "자치 소식"이 바뀜 — 메뉴·다른 탭 이름은 그대로 둘 것')
+    if '<span class="ntx">업무 참고</span>' not in idx:
+        errs.append('index.html: 메뉴 탭 이름 "업무 참고"가 바뀜 — 메뉴·다른 탭 이름은 그대로 둘 것')
+    # 공개 이용 안내(잠긴 상태)에 에브리타임이 나오지 않아야 함
+    _ab_a = idx.find('<dialog id="about"'); _ab_b = idx.find('</dialog>', _ab_a) if _ab_a >= 0 else -1
+    if _ab_a >= 0 and _ab_b > _ab_a and '에브리타임' in idx[_ab_a:_ab_b]:
+        errs.append('index.html: 이용 안내 공개판에 "에브리타임"이 들어 있음 — 잠긴 상태에서는 실제 출처 이름을 드러내지 말 것')
+    # 옛 이름이 특별 보고 출처 표시 위치에 남으면 경고(WARNING)
+    for _pat, _why in (
+        ("sprTag(L.join('·'))", "특별 보고 출처 글자(sprTags)에 옛 이름을 그대로 출력"),
+        ("`스토리 · 게시 ", "스토리 출처 줄(stRefTxt)에 옛 '스토리 · 게시 …' 표시"),
+        ("${sprTag(k)}<span class=\"spref-x\">", "참고 자료 근거·출처 목록(sprRefRow)에 옛 이름을 그대로 출력"),
+        ("map(x=>`[${rpt(x)}]`)", "카카오톡 보고 출처 [ ] 표기에 옛 이름을 그대로 출력"),
+        ("(자치 소식 ${c.feed}·특별 보고 ${c.sp}", "보고 문안 규정 확인 블록(ruleFooter)에 옛 '자치 소식' 표기"),
+        ("['내부 참고',M.updated_et]", "상세 보고 자료 기준 줄(srcTimes)에 옛 '내부 참고' 표기"),
+        ("'학생자치 주요 사안을 자치 소식·언론·업무 참고·규정과 함께 정리한 보고'", "특별 보고 탭 설명 줄(TDESC.special)에 옛 이름"),
+        ("const SPR_LEG=['자치 소식'", "출처 범례 상수(SPR_LEG)에 옛 이름"),
+    ):
+        if _pat in app:
+            warns.append(f'특별 보고·카카오톡 출처 표시에 옛 이름이 남음 — {_why} ({_pat[:56]})')
+    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    for _gs in SRC_LABEL_GUIDE_RULES:
+        if _gs not in gd:
+            errs.append(f'WRITING-GUIDE.md: 특별 보고·카카오톡 출처 실명화 규칙 없음 — "{_gs}"')
+    if '28-4. 출처 표시 실명화' not in gd:
+        errs.append('WRITING-GUIDE.md: 28-4 출처 표시 실명화 절 없음')
+    return errs, warns
+
+
 _sr_e, _sr_w = check_stage_rules()
 out.extend(_sr_e)
 _WARNS.extend(_sr_w)
@@ -6163,6 +6236,9 @@ out.extend(check_special_section_ui())
 
 out.extend(check_badge_redesign())
 out.extend(check_story_trial())
+_csl_e, _csl_w = check_special_source_labels()
+out.extend(_csl_e)
+_WARNS.extend(_csl_w)
 
 for _wn in _WARNS:
     print(f'WARNING: {_wn}')
