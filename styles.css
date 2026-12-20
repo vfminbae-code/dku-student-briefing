@@ -1055,3 +1055,10 @@ header h1 .ko{font-size:11px}
 #v-schedule .ch .b[data-m="0"]{width:auto;height:32px;min-height:32px;margin-inline-start:auto;padding:0 12px;border:1px solid #d6d9df;color:var(--ink);font-size:var(--fs-meta);line-height:1.55}
 #v-schedule .ch .b[data-m="-1"]{margin-inline-start:-13px}
 #v-schedule .ch+.cal{margin-top:2px}
+
+/* 2026-12-20: 머리말 메뉴 줄 양끝 맞춤 — 첫 메뉴 글자 왼쪽 끝을 .w 기준선(16px)에, 마지막 메뉴 글자 오른쪽 끝을 업무용/잠그기 버튼 오른쪽 끝에 맞추고(space-between), 선택된 메뉴 밑줄은 글자 폭에 맞추며, 메뉴 버튼 터치 영역은 가로·세로 44px 이상 유지 */
+@media(max-width:760px){header nav{justify-content:space-between;gap:0;padding-inline:0;scroll-padding-inline:0}
+header nav button{flex:0 0 auto;padding:0;justify-content:center;min-width:44px;min-height:44px}
+header nav button .ntx{position:relative;display:inline-flex;align-items:center;min-height:44px}
+header nav button[aria-current]::after{display:none}
+header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel)}}
