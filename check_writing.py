@@ -4446,7 +4446,7 @@ def check_special_section_ui():
         return errs
     for pat, why in [
         (r'#v-special \.tp\{[^}]*padding:0!important', '특별 보고 사안(section.tp) 여백 초기화'),
-        (r'#v-special \.tp \.tpd\{[^}]*display:flex[^}]*margin:30px 0 14px[^}]*color:#1e3a8a[^}]*font-size:var\(--fs-meta\)[^}]*font-weight:700', '사안 구분선(.tpd: 위 30px·아래 14px·#1e3a8a·12.5px·굵게)'),
+        (r'#v-special \.tp \.tpd\{[^}]*display:flex[^}]*margin:16px 0 14px[^}]*color:#1e3a8a[^}]*font-size:var\(--fs-meta\)[^}]*font-weight:700', '사안 구분선(.tpd: 위 16px·아래 14px·#1e3a8a·12.5px·굵게)'),
         (r'#v-special \.tp \.tpd::before,#v-special \.tp \.tpd::after\{[^}]*height:1px;background:#c9d1e3', '사안 구분선 선(#c9d1e3)'),
         (r'#v-special \.tp \.tpb\{[^}]*border-left:3px solid #1e3a8a', '사안 본문 왼쪽 3px 남색 막대(.tpb)'),
         (r'#v-special \.tp \.tps\{[^}]*position:sticky[^}]*top:var\(--sticky-top', '따라오는 제목줄(.tps: position sticky·top var(--sticky-top))'),
@@ -4880,7 +4880,8 @@ def check_staff_theme():
         ('body.unlocked .ha #sh{background:transparent;border-color:#5b6f9c;color:#fff}', '업무용 모드 공유 동그라미 투명 바탕·흰 아이콘·#5b6f9c 테두리'),
         ('body.unlocked header nav button[aria-current]::after{display:none}', '업무용 모드 데스크톱 버튼 밑줄 숨김(.ntx::after로 일원화)'),
         ('body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}', '업무용 모드 선택 밑줄 흰색 1.5px·2px 둥글게·메뉴 줄 맨 아래 6px 위'),
-        ('body.unlocked #v-feed aside{margin-top:-14px;padding-top:42px}', '업무용 모드 자치 소식 남색 상자 위 흰 틈 제거(안쪽 여백 유지)'),
+        ('body.unlocked #v-feed aside{margin-top:-14px;padding-top:26px}', '업무용 모드 자치 소식 남색 상자 위 흰 틈 제거(안쪽 여백 26px)'),
+        ('#v-feed aside{padding-top:12px}body.unlocked #v-feed aside{margin-top:-14px;padding-top:26px}', '자치 소식 상자 안쪽 위 여백(잠긴 상태 12px·업무용 26px)'),
         ('body.unlocked header nav button .ntx{position:relative;display:inline-flex;align-items:center;align-self:stretch;min-height:44px}', '업무용 모드 .ntx 기준 위치(모바일·데스크톱 공통)'),
         ('header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel)}', '잠긴 상태 모바일 선택 밑줄(남색 2px·그대로)'),
         ('nav button[aria-current]::after{content:"";position:absolute;inset:auto 14px -1px;height:2px;background:var(--panel)}', '잠긴 상태 데스크톱 선택 밑줄(남색 2px·그대로)'),
