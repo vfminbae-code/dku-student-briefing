@@ -557,6 +557,14 @@ function markSeenNid(nid){
  else if(kind=='t'){if(!M.everytime||!SEEN.et)return;const t=etTopics().find(x=>etKey(x)===id);if(!t||!etTopicNew(t))return;etMarkSeen(t,now)}
  else return;
  delete SEEN.nw[nid];lsSeenSet(SEEN);paintBadges();
+ if(kind=='e'){NEW.schedule.delete(id);NEW.schedChg.delete(id);schedule()}
+}
+/* 날짜 칸을 눌러 그날 일정을 열면 그날의 새 일정·일정 변경을 봤음으로 기록하고 달력 배지도 지웁니다(2026-12-20). */
+function markDaySeen(d){
+ if(!SEEN_OK||!SEEN)return;
+ let ch=false;const now=Date.now();
+ on(d).forEach(e=>{const k=evKey(e);if(!NEW.schedule.has(k)&&!NEW.schedChg.has(k))return;SEEN.ev[k]={t:now,d:evSig(e)};delete SEEN.nw[NBK.schedule(k)];NEW.schedule.delete(k);NEW.schedChg.delete(k);ch=true});
+ if(ch){lsSeenSet(SEEN);paintBadges()}
 }
 function markAllSeen(tab){
  if(!SEEN_OK||!SEEN)return;
@@ -564,7 +572,8 @@ function markAllSeen(tab){
  if(tab=='feed')R.feed.forEach(id=>{if(!has(SEEN.feed,id)){SEEN.feed[id]=now;n++}delete SEEN.nw[NBK.feed(id)]});
  else if(tab=='schedule'){
   R.schedule.forEach(k=>{const e=ev().find(x=>evKey(x)===k);if(!has(SEEN.ev,k)){SEEN.ev[k]={t:now,d:e?evSig(e):''};n++}delete SEEN.nw[NBK.schedule(k)]});
-  R.schedChg.forEach(k=>{const e=ev().find(x=>evKey(x)===k);if(e){const s0=SEEN.ev[k];SEEN.ev[k]={t:(s0&&typeof s0==='object'&&s0.t)||now,d:evSig(e)}}delete SEEN.nw[NBK.schedule(k)]});
+  R.schedChg.forEach(k=>{const e=ev().find(x=>evKey(x)===k);if(e){const s0=SEEN.ev[k];SEEN.ev[k]={t:(s0&&typeof s0==='object'&&s0.t)||now,d:evSig(e)};n++}delete SEEN.nw[NBK.schedule(k)]});
+  NEW.schedule.clear();NEW.schedChg.clear();
  }
  else if(tab=='special')R.special.forEach(k=>{const t=T_.find(t=>spKey(t)===k);if(!has(SEEN.sp,k)){SEEN.sp[k]=now;n++}if(t&&!t.closed){SEEN.spv[k]=spVer(t);SEEN.spl[k]=spLvRank(t)}delete SEEN.nw[NBK.special(k)]});
  else if(tab=='press')R.press.forEach(k=>{if(!has(SEEN.pr,k)){SEEN.pr[k]=now;n++}delete SEEN.nw[NBK.press(k)]});
@@ -572,6 +581,7 @@ function markAllSeen(tab){
  else return;
  if(!n)return;
  lsSeenSet(SEEN);paintBadges();
+ if(tab=='schedule')schedule();
  if(typeof toast==='function')toast('모두 읽음 처리했습니다.');
 }
 /* 카드가 화면에 절반 이상 1초 넘게 보이면 봤음으로 기록합니다. 빠르게 지나가면 타이머를 취소합니다. */
@@ -647,8 +657,15 @@ function week(){const t=today();day=day||t;$('#ds').innerHTML=[0,1,2,3,4,5,6].ma
  $('#de').innerHTML=(S.map(e=>row(e)).join('')||'<p class="no">이날 시작·마감하는 일정 없음</p>')+(L.length>cap?`<div class="evm-t"><button type="button" class="b" id="de-more" aria-expanded="${deOpen}">${deOpen?'일정 접기':`일정 ${L.length-cap}건 더 보기`}</button></div>`:'');observeNew()}
 function schedule(){
  const t=today();sel=sel||t;mon=mon||sel.slice(0,7);const[y,m]=mon.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),isT=sel==t,go=(isT?ev().filter(e=>e.s<t&&e.e>=t):ev().filter(e=>e.s<=sel&&e.e>=sel&&(e.s<sel||e.e>sel))).sort((a,b)=>a.e<b.e?-1:1);
- const cells=[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')+'<div></div>'.repeat(f.getDay())+Array.from({length:n},(_,i)=>{const k=`${mon}-${pad(i+1)}`,L=on(k);return `<button data-s="${k}" class="${L.length?'y':''} ${(f.getDay()+i)%7?'':'su'} ${k==t?'td':''}" aria-pressed="${k==sel}" aria-label="${fd(k)} 일정 ${L.length}건"><i>${i+1}</i>${L.slice(0,2).map(e=>`<u style="--t:${tc(e.p.cat)}">${E(evTitle(e))}</u>`).join('')}${L.length>2?`<em>+${L.length-2}건</em>`:''}</button>`}).join('');
- const L=on(sel);$('#v-schedule').innerHTML=`<div class="tabh"><div class="thx"><h2 class="h">일정</h2><span class="tref" data-tref="schedule">${trefHtml('schedule')}</span></div>${arBtn('schedule')}</div><p class="tsub" data-tsub="schedule">${E(tsubHtml('schedule'))}</p><div class="sc"><div><div class="ch"><button class="b" data-m="-1" aria-label="이전 달">${ar(L_)}</button><h3 class="h">${y}년 ${m}월</h3><button class="b" data-m="1" aria-label="다음 달">${ar(R_)}</button><button class="b" data-m="0">오늘</button></div><div class="cal">${cells}</div></div><div><div class="day"><h3>${fd(sel)} ${sel>=t?`<span class="m">${dd(sel)}</span>`:''}</h3>${L.map(e=>row(e)).join('')||'<p class="m">이날 시작·마감하는 일정 없음</p>'}</div>${go.length?`<div class="day"><h3 class="a1">${isT?'지금 진행 중':'이날 진행 중'}</h3>${go.map(e=>row(e,fd(e.e)+'까지')).join('')}</div>`:''}</div></div>`;
+ /* 2026-12-20 달력 배지: 날짜 칸 오른쪽 위 'N'(새 일정·#1d4ed8)/'변'(일정 변경·#d97706), 한 날에 둘 다 있으면 'N' 우선. 넓은 화면은 일정 이름 앞에 '신규'/'변경' 딱지. */
+ const evTag=e=>{const id=evKey(e);return NEW.schedule.has(id)?'N':NEW.schedChg.has(id)?'C':''};
+ const cells=[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')+'<div></div>'.repeat(f.getDay())+Array.from({length:n},(_,i)=>{const k=`${mon}-${pad(i+1)}`,d=dt(k),L=on(k);let nN=0,nC=0;L.forEach(e=>{const id=evKey(e);if(NEW.schedule.has(id))nN++;else if(NEW.schedChg.has(id))nC++});const bdg=nN?'<span class="cbdg n" aria-hidden="true">N</span>':nC?'<span class="cbdg c" aria-hidden="true">변</span>':'';const al=`${d.getMonth()+1}월 ${d.getDate()}일 일정 ${L.length}건${nN?`, 새 일정 ${nN}건`:''}${nC?`, 변경 ${nC}건`:''}`;return `<button data-s="${k}" class="${L.length?'y':''} ${(f.getDay()+i)%7?'':'su'} ${k==t?'td':''}" aria-pressed="${k==sel}" aria-label="${al}"><i>${i+1}</i>${bdg}${L.slice(0,2).map(e=>{const tg=evTag(e);return `<u style="--t:${tc(e.p.cat)}">${tg=='N'?'<span class="newb ctag">신규</span>':tg=='C'?'<span class="newb chgb ctag">변경</span>':''}${E(evTitle(e))}</u>`}).join('')}${L.length>2?`<em>+${L.length-2}건</em>`:''}</button>`}).join('');
+ /* 이전/다음 달 화살표 옆 파란 점: 지금 보는 달보다 이전 달·다음 달에 새 일정(NEW.schedule)이 있을 때 */
+ const nMon=[...new Set(ev().filter(e=>NEW.schedule.has(evKey(e))).map(e=>String(e.s||'').slice(0,7)).filter(Boolean))],hasP=nMon.some(x=>x<mon),hasN=nMon.some(x=>x>mon);
+ /* 달 제목 아래 요약 한 줄: 다른 달까지 모두 합산한 새 일정·변경 건수. 누르면 가장 가까운 새 일정(없으면 변경 일정) 날짜로 이동 */
+ const totN=NEW.schedule.size,totC=NEW.schedChg.size,near=set=>{const ds=ev().filter(e=>set.has(evKey(e))&&e.s).map(e=>e.s);if(!ds.length)return '';const fu=ds.filter(x=>x>=t).sort()[0],pa=ds.filter(x=>x<t).sort().pop();if(fu&&pa)return(dt(fu)-dt(t))<=(dt(t)-dt(pa))?fu:pa;return fu||pa},jump=totN?near(NEW.schedule):(totC?near(NEW.schedChg):'');
+ const sum=totN+totC?`<button type="button" class="csum"${jump?` data-jump="${jump}"`:''}><span class="cn">새 일정 ${totN}건</span><span class="csl">·</span><span class="cc">변경 ${totC}건</span>${jump?'<span class="cg" aria-hidden="true">›</span>':''}</button>`:'';
+ const L=on(sel);$('#v-schedule').innerHTML=`<div class="tabh"><div class="thx"><h2 class="h">일정</h2><span class="tref" data-tref="schedule">${trefHtml('schedule')}</span></div>${arBtn('schedule')}</div><p class="tsub" data-tsub="schedule">${E(tsubHtml('schedule'))}</p><div class="sc"><div><div class="ch"><button class="b" data-m="-1" aria-label="이전 달${hasP?', 새 일정 있음':''}">${ar(L_)}${hasP?'<span class="mdot" aria-hidden="true"></span>':''}</button><h3 class="h">${y}년 ${m}월</h3><button class="b" data-m="1" aria-label="다음 달${hasN?', 새 일정 있음':''}">${ar(R_)}${hasN?'<span class="mdot" aria-hidden="true"></span>':''}</button><button class="b" data-m="0">오늘</button></div>${sum}<div class="cal">${cells}</div></div><div><div class="day"><h3>${fd(sel)} ${sel>=t?`<span class="m">${dd(sel)}</span>`:''}</h3>${L.map(e=>row(e)).join('')||'<p class="m">이날 시작·마감하는 일정 없음</p>'}</div>${go.length?`<div class="day"><h3 class="a1">${isT?'지금 진행 중':'이날 진행 중'}</h3>${go.map(e=>row(e,fd(e.e)+'까지')).join('')}</div>`:''}</div></div>`;
  observeNew();
 }
 /* 보고용 문구 정돈: 이모지·과한 기호·날것의 표기를 걷어내고 한 줄 보고 문장으로 다듬습니다. */
@@ -1339,7 +1356,7 @@ const csBlock=()=>{const c=M.collection_status||{},total=c.total??M.accounts.len
 function accounts(){
  const un=M.accounts.reduce((s,a)=>s+(a.unread||0),0),SR=prSources();
  const row=a=>{const L=P.filter(p=>p.acc.includes(a.h)),d0=L[0]?L[0].at.slice(5,10).replace('-','.')+'':'';const st=[L[0]?'최근 '+d0+' · '+L.length+'건':'12월 이후 글 없음',a.unread?'미열람 '+a.unread+'건':'',a.err?E(a.err):''].filter(Boolean).join(' ');return `<li><b><button type="button" data-org="${E(a.h)}" title="${E(a.n)} 글 ${L.length}건 보기">${E(a.n)}</button></b><a href="https://www.instagram.com/${encodeURIComponent(a.h)}/" target="_blank" rel="noopener">@${E(a.h)}</a><span>${st}</span></li>`};
- $('#ab-lead').innerHTML=`죽전캠퍼스 학생자치기구의 공식 인스타그램 계정 ${M.accounts.length}곳과 언론사·학내 매체·유튜브 채널 ${SR.length}곳이 누구나 볼 수 있게 공개한 게시물·보도를 모읍니다. 비공개 계정, 24시간 뒤 사라지는 스토리, 개인 계정은 포함하지 않습니다.${un?` 아직 내용을 읽지 않은 글이 ${un}건 있습니다.`:''} 기구명을 누르면 그 기구의 글만 모아 봅니다. 계정을 확인한 범위(전체/주요 계정)와 시각은 아래 수집 상태에 표시합니다.`;
+ $('#ab-lead').innerHTML=`죽전캠퍼스 학생자치기구의 공식 인스타그램 계정 ${M.accounts.length}곳과 언론사·학내 매체·유튜브 채널 ${SR.length}곳이 누구나 볼 수 있게 공개한 게시물·보도를 모읍니다. 주요 13개 공식 계정의 인스타그램 스토리와 하이라이트도 공지성 내용에 한해 요약해서 보여 줍니다. 원문 문구와 사진은 옮기지 않고 요약·게시 시각·계정만 싣습니다. 스토리 원문은 게시 후 24시간 뒤 사라지므로 카드에 남은 시간을 표시하고, 만료되면 원문 링크 없이 요약만 남깁니다. 비공개 계정과 학생 개인 계정은 포함하지 않습니다.${un?` 아직 내용을 읽지 않은 글이 ${un}건 있습니다.`:''} 기구명을 누르면 그 기구의 글만 모아 봅니다. 계정을 확인한 범위(전체/주요 계정)와 시각은 아래 수집 상태에 표시합니다.`;
  $('#ab-list').innerHTML=csBlock()+['중앙','단과대학','학과','기타'].map(l=>{const G=M.accounts.filter(a=>a.lv==l);return G.length?`<p class="abg">${l} ${G.length}</p><ul class="abl">${G.map(row).join('')}</ul>`:''}).join('')+(SR.length?`<p class="abg">언론 보도 · 유튜브 ${SR.length}</p><p class="m">‘언론 보도’ 탭에 실린 기사·영상을 매체별로 묶었습니다. 보도가 늘면 여기에도 자동으로 함께 늘어납니다.</p><ul class="abl">${SR.map(o=>`<li><b>${E(o.name)}</b>${o.url?`<a href="${prSafe(o.url)}" target="_blank" rel="noopener">원문</a>`:''}<span>${E(o.kind)} · ${o.n}건 · 최근 ${fd(o.date)}</span></li>`).join('')}</ul>`:'');
  renderAboutStaff();
 }
@@ -1506,7 +1523,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?
  if(b.id=='de-more'){deOpen=!deOpen;week();return}
  if(b.id=='more'){recentOnly=!recentOnly;feed();return}
  if(b.dataset.d){day=b.dataset.d;week();return}
- if(b.dataset.s){sel=b.dataset.s;schedule();$(`[data-s="${sel}"]`)?.focus({preventScroll:true});return}
+ if(b.dataset.s){sel=b.dataset.s;markDaySeen(sel);schedule();$(`[data-s="${sel}"]`)?.focus({preventScroll:true});return}
+ if(b.dataset.jump){const j=b.dataset.jump;sel=j;mon=j.slice(0,7);schedule();$(`[data-s="${j}"]`)?.focus({preventScroll:true});return}
  if(b.dataset.m){if(b.dataset.m=='0'){sel=today();mon=sel.slice(0,7)}else{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-1+ +b.dataset.m,1)).slice(0,7)}schedule();return}
  if(b.dataset.id){const p=P.find(p=>p.id==b.dataset.id);p&&open(p)}
  else if(b.dataset.c){cat=b.dataset.c;hit=null;saveFilt();cats();feed()}

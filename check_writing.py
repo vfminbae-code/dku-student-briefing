@@ -3009,6 +3009,18 @@ if os.path.exists(H):
     # 업무용 안내의 제목·본문·표·시각은 staff_enc 페이로드(STAFF_PAYLOAD['about'])에만 둔다.
     _AB_BAN = ('특별 보고', '특별보고', '업무 참고', '업무참고', '에브리타임', '평시', '관심', '주의', '긴급',
                '검토 의견', '검토의견', '규정 판정', '규정판정', '비밀번호', '업무용', '단계')
+    _AB_OLD_STORY = ('스토리는 포함하지', '24시간 뒤 사라지는 스토리', '스토리, 학생 개인 계정은 포함하지', '스토리, 개인 계정은 포함하지')
+    _AB_STORY_NEED = (
+        ('스토리와 하이라이트', '스토리·하이라이트 안내(주요 13개 공식 계정)'),
+        ('주요 13개 공식 계정', '스토리 확인 대상(주요 13개 공식 계정)'),
+        ('공지성 내용에 한해', '공지성 내용에 한해 요약 안내'),
+        ('원문 문구와 사진은 옮기지 않고', '원문 문구·사진 미전송 안내'),
+        ('요약·게시 시각·계정만', '요약·게시 시각·계정만 표시 안내'),
+        ('24시간 뒤 사라지므로', '스토리 24시간 만료 안내'),
+        ('남은 시간', '카드 남은 시간 표시 안내'),
+        ('만료되면 원문 링크 없이 요약만', '만료 후 원문 링크 없이 요약만 남김 안내'),
+        ('비공개 계정과 학생 개인 계정은 포함하지 않습니다', '비공개·학생 개인 계정 제외 안내'),
+    )
     _ab_a = _idx.find('<dialog id="about"')
     _ab_b = _idx.find('</dialog>', _ab_a) if _ab_a >= 0 else -1
     _abm = _idx[_ab_a:_ab_b] if _ab_a >= 0 and _ab_b > _ab_a else ''
@@ -3046,6 +3058,13 @@ if os.path.exists(H):
         for _gone in ('규정 자료', '어떤 기준으로 작성하나요'):
             if _gone in _abm:
                 out.append(f'index.html: 이용 안내 공개판에 "{_gone}"가 남아 있음 — 업무용 안내(staff_enc)로 옮길 것')
+        # 2026-12-20 스토리·하이라이트 시험 운영: 옛 "스토리는 포함하지" 문구가 남지 않고 새 안내 3가지가 있어야 한다.
+        for _oldst in _AB_OLD_STORY:
+            if _oldst in _abm:
+                out.append(f'index.html: 이용 안내 공개판에 옛 스토리 제외 문구 "{_oldst}"가 남아 있음 — 스토리·하이라이트 시험 운영에 맞게 고칠 것')
+        for _stneed, _stwhy in _AB_STORY_NEED:
+            if _stneed not in _abm:
+                out.append(f'index.html: 이용 안내 공개판에 {_stwhy} 없음 — {_stneed}')
     _abps = _app.find('/* about-public:start */')
     _abpe = _app.find('/* about-public:end */')
     _abapp = _app[_abps:_abpe] if _abps >= 0 and _abpe > _abps else ''
@@ -3055,6 +3074,12 @@ if os.path.exists(H):
         for _bw in _AB_BAN:
             if _bw in _abapp:
                 out.append(f'app.js: 공개 이용 안내 렌더 구간에 금지 단어 "{_bw}"가 있음 — staff_enc 안 데이터로만 표시할 것')
+        for _oldst in _AB_OLD_STORY:
+            if _oldst in _abapp:
+                out.append(f'app.js: 공개 이용 안내 렌더 구간에 옛 스토리 제외 문구 "{_oldst}"가 남아 있음 — 스토리·하이라이트 시험 운영에 맞게 고칠 것')
+        for _stneed, _stwhy in _AB_STORY_NEED:
+            if _stneed not in _abapp:
+                out.append(f'app.js: 공개 이용 안내 렌더 구간에 {_stwhy} 없음 — {_stneed}')
     if '업무용 안내' in _idx or '업무용 안내' in _app:
         out.append('index.html·app.js: "업무용 안내" 제목이 평문에 있음 — STAFF.about.title로 staff_enc 안에만 둘 것')
     if 'about' in o_pub or 'about' in (o_pub.get('meta') or {}) or 'about' in o:
@@ -4921,6 +4946,11 @@ def check_about_split():
     ):
         if _kw not in txt:
             errs.append(f'staff_enc about: {_why} 없음 — {_kw}')
+    _spitem = next((x for x in items if '특별 보고' in str(x.get('title') or '')), None)
+    _sptxt = json.dumps(_spitem, ensure_ascii=False) if isinstance(_spitem, dict) else ''
+    for _stkw in ('특별 보고에 쓰인 스토리 내용은 원문이 사라져도 보고에 그대로 남고', '내용이 바뀌면 함께 고칩니다'):
+        if _stkw not in _sptxt:
+            errs.append(f'staff_enc about(특별 보고): 스토리 내용 유지·변동 반영 안내 없음 — {_stkw}')
     if not [b for b in blocks if b.get('type') == 'table' and '평시' in json.dumps(b, ensure_ascii=False)]:
         errs.append('staff_enc about: 단계 기준표(table: 평시·관심·주의·긴급) 없음')
     tb = [b for b in blocks if b.get('type') == 'times']
