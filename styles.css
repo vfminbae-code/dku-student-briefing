@@ -820,6 +820,10 @@ header.compact nav{order:0;flex:1 0 100%}}
 #v-special .tp .tpband .tplab{display:block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:#5d73a3;letter-spacing:-.01em}
 #v-special .tp .tpband h2{margin:3px 0 0;color:#14284f}
 #v-special .tp .tpband .spbg{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
+/* 2026-12-20 사안별 이야기형 개요(#11332) — 사용자 지정값(7단계 변수 밖: 12px·14.5px·줄 간격 1.7) */
+#v-special .tp .spov{margin:12px 0 0}
+#v-special .tp .spov .spov-k{display:block;font-size:12px;font-weight:700;line-height:1.55;color:#1d458f;letter-spacing:-.01em}
+#v-special .tp .spov .spov-p{margin:3px 0 0;font-size:14.5px;font-weight:400;line-height:1.7;color:#2b3140;letter-spacing:-.01em;word-break:keep-all}
 #v-special .tp .tpbody{padding:0 14px 14px}
 #v-special .tp .tps{position:sticky;top:var(--sticky-top,0px);height:0;z-index:4;pointer-events:none}
 #v-special .tp .tps-b{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 14px;border:0;border-bottom:1px solid #d8dde6;border-radius:0;background:#eef2f9;color:#14284f;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;font-weight:600;line-height:1.55;letter-spacing:-.01em;text-align:start;visibility:hidden;opacity:0;pointer-events:none}
@@ -906,6 +910,10 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sprt2 thead th:nth-child(4){width:22%}
 #v-special .tp .sprt2 tbody th{font-weight:700;color:var(--ink)}
 #v-special .tp .sprt2 td.sp-b{color:#333a48}
+#v-special .tp .spd .spovd{margin-top:10px;margin-bottom:2px;border-top:1px dashed var(--line)}
+#v-special .tp .spd .spovd>summary{min-height:44px;padding:10px 0;font-size:var(--fs-sub);font-weight:700;color:var(--ink)}
+#v-special .tp .spd .spovd>summary::after{content:none}
+#v-special .tp .spovd .spovp-t{margin:0 0 4px;font-size:var(--fs-sub);font-weight:400;line-height:1.7;color:#2b3140;word-break:keep-all}
 #v-special .tp .spd .spd2,#v-special .tp .spd .spd3{margin-top:10px;border-top:1px dashed var(--line)}
 #v-special .tp .spd .spd2>summary,#v-special .tp .spd .spd3>summary{min-height:44px;padding:10px 0;font-size:var(--fs-sub);font-weight:700;color:var(--ink)}
 #v-special .tp .spd .spd2>summary::after,#v-special .tp .spd .spd3>summary::after{content:none}

@@ -373,11 +373,72 @@ REF_BANNED_PHRASES = ('설문 결과를 투명하게 공개', '총의조사 게�
 REF_MAX_LINES = {'타 대학·전국 동향': 3}
 REF_GUIDE_RULE = '참고 자료 칸에는 위 칸에 없는 정보만 넣는다.'
 REF_UNIFY_RULE = '참고 자료(원문·출처) 소제목은 위 칸 소제목(.spv2-h)과 같이 번호 없이 고딕 14px 굵게·왼쪽 세로 막대로 쓰고, 본문은 15px·행간 1.55로 맞춘다.'
+# ── 2026-12-20 사안별 이야기형 '개요' 문단(#11332) ──
+OVERVIEW_GUIDE_RULES = (
+    '개요 쓰는 규칙',
+    '3문장 안팎의 짧은 문단(최대 4문장)',
+    '① 발단', '② 전개', '③ 지금 어느 단계',
+    "`'총의조사'` → `'학생 총회를 열지 묻는 설문(총의조사)'`",
+    "`'반대하는'` 금지",
+    '결론 문장에 나오는 날짜·인원·학교가 할 일 되풀이 금지',
+    '다시 쓰기 규칙',
+    '덧붙이지 말고 문단 전체 다시 쓰기',
+    '시각·조회수만 변경 시 수정 금지',
+    'prev_overview',
+    '이전 개요(갱신 시각)',
+    '개요: ',
+)
+def sp_overview_text(t):
+    """사안 개요(overview): t.overview(또는 report.overview). 문자열 또는 {text}."""
+    if not isinstance(t, dict):
+        return ''
+    v = t.get('overview')
+    if v is None and isinstance(t.get('report'), dict):
+        v = t['report'].get('overview')
+    if isinstance(v, dict):
+        v = v.get('text')
+    return str(v or '').strip()
+
+def sp_overview_sents(s):
+    """개요 문장 나누기(문장 끝 마침표를 남김). 날짜(12.10.)는 문장 경계로 보지 않는다."""
+    t = str(s or '').strip()
+    if not t:
+        return []
+    out, st = [], 0
+    for i, c in enumerate(t):
+        pv = t[i - 1] if i > 0 else ''
+        nx = t[i + 1] if i + 1 < len(t) else ''
+        bd = (c == '.' and bool(re.search(r'[다음함임됨)\]]', pv))) or (c in '?!' and i > 0)
+        if bd and (nx == '' or nx.isspace()):
+            out.append(t[st:i + 1].strip())
+            st = i + 1
+    tail = t[st:].strip()
+    if tail:
+        out.append(tail)
+    return [x for x in out if x]
+
+def sp_overview_warnings(topics):
+    """활성 특별 보고 사안의 개요(overview)가 없거나, 5문장 이상이거나, '추가:' 덧붙이기 형태면 경고(exit 0 유지)."""
+    warns = []
+    for i, t in enumerate(topics or []):
+        if not isinstance(t, dict) or t.get('closed'):
+            continue
+        name = t.get('short') or t.get('title') or t.get('key') or f'사안 {i + 1}'
+        ov = sp_overview_text(t)
+        if not ov:
+            warns.append(f'특별 보고 "{name}": 개요(overview) 없음 — 3문장 안팎(최대 4문장) 이야기형 개요를 넣을 것(WRITING-GUIDE 30장)')
+            continue
+        ns = len(sp_overview_sents(ov))
+        if ns >= 5:
+            warns.append(f'특별 보고 "{name}": 개요 {ns}문장(최대 4문장) — 덧붙이지 말고 문단 전체 다시 쓰기(WRITING-GUIDE 30장)')
+        if ov.startswith('추가:'):
+            warns.append(f'특별 보고 "{name}": 개요가 "추가:" 덧붙이기 형태 — 기존 문단을 덧붙이지 말고 문단 전체 다시 쓰기(WRITING-GUIDE 30장)')
+    return warns
 REF_OLD_NAME = '관련 근거 및 자료 출처'
 _JUDGE_LEAD_RE = re.compile(r'^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]')
 DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
 SUMMARY_MAX = 300
-KAKAO_MAX = 1100
+KAKAO_MAX = 1400
 KAKAO_LINE_MAX = 160
 BRIEF_LINE_MAX = 90
 FOOT_LINE_MAX = 100
@@ -890,6 +951,10 @@ def kakao(topics):
     counts = []
     for i, t in enumerate(topics):
         lines = kakao_body_lines(t)
+        ov = sp_overview_text(t)
+        if ov:
+            oss = sp_overview_sents(ov)
+            lines = ['개요: ' + (oss[0] if len(oss) <= 1 else oss[0] + ' ' + oss[-1])] + lines
         counts.append(len(lines))
         res.append('')
         _head = ' · '.join(x for x in (sp_trend_label(t), sp_status_label(t)) if x)
@@ -1625,12 +1690,14 @@ text, counts = kakao(active_topics())
 if len(text) > KAKAO_MAX:
     out.append(f'카카오톡 보고 본문 {len(text)}자(상한 {KAKAO_MAX}자 · 규정 확인 블록 제외)')
 for i, n in enumerate(counts):
-    if not (5 <= n <= 6):
-        out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(결론·상황·여론·규정·다음 고비·학교가 할 일 6줄)')
+    if not (5 <= n <= 7):
+        out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(개요·결론·상황·여론·규정·다음 고비·학교가 할 일 최대 7줄)')
 KAKAO_TITLE_RE = re.compile(r'^\[(\d+)\. .+\] \((?:(?:↑|→|↓) [^·()]+ · )?(?:공식 변동 없음|공식 추가 동향|신규|종결|확인 보류|최초 확인)\)$')
 for _ln in text.split('\n'):
     if _ln.startswith('- ') and len(_ln) > KAKAO_LINE_MAX:
         out.append(f'카카오톡 보고 줄 {len(_ln)}자(한 줄 {KAKAO_LINE_MAX}자 이내) — {_ln[:30]}…')
+    if _ln.startswith('개요: ') and len(_ln) > KAKAO_LINE_MAX:
+        out.append(f'카카오톡 보고 개요 줄 {len(_ln)}자(한 줄 {KAKAO_LINE_MAX}자 이내) — {_ln[:30]}…')
     if _ln.startswith('[') and not _ln.startswith('[학생자치기구'):
         if not KAKAO_TITLE_RE.match(_ln):
             out.append(f'카카오톡 보고 사안 머리 형식 오류("[번호. 사안명] (추이 · 공식 변동)") — {_ln[:60]}')
@@ -4160,6 +4227,9 @@ else:
             out.append(f'everytime: "{_bad}" 표현이 남아 있음 — 학과명은 "전자전기공학과"로 통일하고 근거 없는 표현은 정리할 것')
 
 
+_WARNS += sp_overview_warnings(active_topics())
+
+
 # ── 신규 배지 키 기준 자동 검증 (2026-12-19) ─────────────────────────────────
 # 실제 app.js를 Playwright로 구동해, 지금 data.js(+업무 참고 평문)를 '이미 본' 기준으로 두고
 # 새 id·새 URL·새 key·새 관련 글·단계 상승 없는 세 가지 변경(점검 시각·조회수/문구·제목 표현) 뒤에
@@ -4531,7 +4601,7 @@ def check_special_section_ui():
         ('<div class="tps"><button type="button" class="tps-b"', '따라오는 제목줄 버튼(.tps > button.tps-b) 렌더링'),
         ('<span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span>', "따라오는 제목줄 '사안 1' 이름표 + 제목"),
         ('<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>', '남색 머리띠 세 줄: 사안 이름표·제목·배경'),
-        ('${band}<div class="tpbody">${badges}', '머리띠(.tpband) 아래 흰 바탕 본문(.tpbody) 첫 줄 딱지(.sphd)'),
+        ('${band}<div class="tpbody">${ovb}${badges}', '머리띠(.tpband) 아래 흰 바탕 본문(.tpbody) 첫머리 개요(.spov) → 딱지(.sphd) → 결론(.spone)'),
         ('const spSticky=()=>', '따라오는 제목줄 표시 판정(spSticky)'),
         ("--sticky-top", '헤더/메뉴 높이 CSS 변수(--sticky-top)'),
         ("bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)", '제목(h2)이 헤더 아래로 나갈 때만 따라오는 제목줄 표시'),
@@ -4772,6 +4842,32 @@ def check_special_section_ui():
     _g1t = open(_g1p, encoding='utf8').read() if os.path.exists(_g1p) else ''
     if RD_SYNC_RULE not in _g1t:
         errs.append(f'WRITING-GUIDE.md: 규정 상세 1:1 규칙 문장 없음 — "{RD_SYNC_RULE}"')
+    # ── 2026-12-20 사안별 이야기형 '개요' 문단(#11332) 검사 ──
+    for pat, why in [
+        (r'#v-special \.tp \.spov\{[^}]*margin:12px 0 0', '개요 블록(.spov: 머리띠 아래 흰 바탕 첫머리)'),
+        (r'#v-special \.tp \.spov \.spov-k\{[^}]*font-size:12px;[^}]*font-weight:700;[^}]*color:#1d458f', '개요 이름표(.spov-k: 12px·굵게 700·#1d458f)'),
+        (r'#v-special \.tp \.spov \.spov-p\{[^}]*font-size:14\.5px;[^}]*font-weight:400;[^}]*line-height:1\.7;[^}]*color:#2b3140', '개요 문단(.spov-p: 14.5px·줄 간격 1.7·#2b3140)'),
+        (r'#v-special \.tp \.spd \.spovd\{[^}]*border-top:1px dashed', '이전 개요 접힌 칸(.spovd: details)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: 개요 문단(#11332) 스타일 없음 — {why}')
+    for need, why in [
+        ('const sprOv=t=>', '개요 읽기 도우미(sprOv: t.overview 또는 report.overview)'),
+        ('const sprPrevOv=t=>', '이전 개요 읽기 도우미(sprPrevOv: 문자열 또는 {text, updated_at})'),
+        ('const sprOvSents=s=>', '개요 문장 나누기(sprOvSents: 날짜 12.10.를 문장 경계로 보지 않음)'),
+        ('<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>', '개요 블록 렌더링(.spov: 개요 이름표 + 문단)'),
+        ('${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:\'\'}', '개요가 있으면 머리띠 배경 줄(.spbg) 숨김'),
+        ('${band}<div class="tpbody">${ovb}${badges}', '개요(.spov) → 딱지 줄(.sphd) → 결론(.spone) 순서'),
+        ('details class="dp spovd"', "경과·근거·규정 자세히 보기 안 '이전 개요' 접힌 칸(details.spovd)"),
+        ('`이전 개요${pv.when?`(${pv.when})`:\'\'}`', "이전 개요 제목('이전 개요(갱신 시각)')"),
+        ("out.push('개요: '+(ovss.length===1?ovss[0]:ovss[0]+' '+ovss[ovss.length-1]))", '카카오톡 보고 개요 줄(첫 문장 + 마지막 문장)'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 개요 문단(#11332) 요소 없음 — {why} ({need})')
+    _ovg = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    for _gs in OVERVIEW_GUIDE_RULES:
+        if _gs not in _ovg:
+            errs.append(f'WRITING-GUIDE.md: 개요 규칙 문장 없음 — "{_gs}"')
     return errs
 
 
