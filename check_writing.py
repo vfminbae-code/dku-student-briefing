@@ -3350,26 +3350,52 @@ if os.path.exists(H):
         out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) 남색 #1d458f 없음')
     if '#v-everytime .et-cum .et-cum-trig' in _css:
         out.append('styles.css: 옛 그래프 계기 글자(.et-cum-trig)가 남아 있음 — 알약 이름표(.et-trig)를 쓸 것')
-    if not re.search(r'#v-everytime \.et-trig\{[^}]*position:absolute[^}]*top:2px[^}]*height:22px[^}]*padding:0 8px[^}]*border:1px solid #e9b4ad[^}]*border-radius:999px[^}]*background:#fdf1ef[^}]*color:#b42a20[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:600', _css):
-        out.append('styles.css: 계기 알약 이름표(.et-trig: absolute·top 2px·22px·좌우 8px·1px solid #e9b4ad·999px·#fdf1ef·#b42a20·--fs-badge 12px·600) 스타일 없음')
+    if not re.search(r'#v-everytime \.et-trig\{[^}]*position:absolute[^}]*top:2px[^}]*height:22px[^}]*padding:0 8px[^}]*border:1px solid #e9b4ad[^}]*border-radius:999px[^}]*background:#fdf1ef[^}]*color:#b42a20[^}]*font-size:11px[^}]*font-weight:600', _css):
+        out.append('styles.css: 계기 알약 이름표(.et-trig: absolute·top 2px·22px·좌우 8px·1px solid #e9b4ad·999px·#fdf1ef·#b42a20·11px·600) 스타일 없음')
+    if not re.search(r'#v-everytime \.et-trig-notes\{[^}]*list-style:none', _css):
+        out.append('styles.css: 계기 전체 문장 목록(.et-trig-notes) 스타일 없음')
     if not re.search(r'#v-everytime \.et-trig-note\{[^}]*font-size:var\(--fs-badge\)[^}]*color:var\(--mute\)', _css):
         out.append('styles.css: 계기 전체 문장 아래 줄(.et-trig-note: 12px·회색) 스타일 없음')
+    if not re.search(r'#v-everytime \.et-cum-svg\{[^}]*height:\s*130px', _css):
+        out.append('styles.css: 계단형 누적 꺾은선(.et-cum-svg) 기본 높이 130px 없음')
     _tpf = _app[_app.find('const etTrigParts='):_app.find('const etTrigParts=') + 1600] if 'const etTrigParts=' in _app else ''
     if not _tpf:
         out.append('app.js: 계기 알약 이름표(etTrigParts) 없음')
     else:
         if '▼' in _tpf:
             out.append('app.js: 계기 알약 이름표(etTrigParts)에 ▼ 기호가 있음 — 쓰지 말 것')
-        if 'stroke-dasharray="3 3"' not in _tpf or 'ET_TRIG_TOP' not in _tpf:
-            out.append('app.js: 계기 점선(알약 아래 끝 ET_TRIG_TOP에서 그래프 바닥까지) 렌더링 없음')
-        if 'et-trig-note' not in _tpf or 'etTrigShort(' not in _tpf:
-            out.append('app.js: 좁은 화면 겹침 시 계기 축약·아래 줄(etTrigShort·et-trig-note) 처리 없음')
+        if 'stroke-dasharray="3 3"' not in _tpf or 'ET_TRIG_TOP' not in _tpf or 'ET_TRIG_GAP' not in _tpf:
+            out.append('app.js: 계기 점선(각 알약 아래 끝 ET_TRIG_TOP+행 간격에서 그래프 바닥까지) 렌더링 없음')
+        if 'et-trig-note' not in _tpf or 'et-trig-notes' not in _tpf:
+            out.append('app.js: 좁은 화면 축약 시 전체 문장 목록(et-trig-note·et-trig-notes) 처리 없음')
         if 'right:${(W-tx).toFixed(1)}px' not in _tpf or 'left:${tx.toFixed(1)}px' not in _tpf:
             out.append('app.js: 계기 알약 62% 우측 기준 정렬(왼쪽 끝/오른쪽 끝 맞춤) 없음')
-    if _app.count('etTrigParts(t,') < 2:
+        if 'data-row="${row}"' not in _tpf or 'top:${top}px' not in _tpf:
+            out.append('app.js: 계기 이름표 2줄 배치(첫째 윗줄·둘째 아랫줄, data-row·top) 없음')
+    if 'const etTrigKey=' not in _app or 'const etNormTrig=' not in _app or 'const etTrigs=' not in _app:
+        out.append('app.js: 계기 triggers 배열·폴백(trigger 1개)·핵심 낱말 축약(etTrigKey·etNormTrig·etTrigs) 없음')
+    else:
+        if 'Array.isArray(t.triggers)' not in _app or 't.trigger' not in _app:
+            out.append('app.js: 계기 triggers(최대 2개)와 기존 trigger 폴백이 함께 지원되지 않음')
+        if 'ET_TRIG_MAX=2' not in _app or '.slice(0,ET_TRIG_MAX)' not in _app:
+            out.append('app.js: 계기 최대 2개(ET_TRIG_MAX=2) 제한 없음')
+        if 'a.sort((x,y)=>x.ms-y.ms)' not in _app:
+            out.append('app.js: 계기 시간순 정렬(첫째 윗줄·둘째 아랫줄) 없음')
+    if _app.count('etTrigParts(trigs,') < 2:
         out.append('app.js: 누적·공감 그래프 둘 다에 계기 알약(etTrigParts)이 적용되지 않음')
-    if 'etGraphOverlap' not in _app or 'etDrawGraph' not in _app:
-        out.append('app.js: 계기 알약·끝 값 겹침 검사(etGraphOverlap·etDrawGraph) 없음')
+    if _app.count('etTrigs(t,') < 2:
+        out.append('app.js: 누적·공감 그래프 둘 다에 triggers 정렬(etTrigs)이 적용되지 않음')
+    if _app.count('trigs.length>=2?ET_TRIG_GAP:0') < 2:
+        out.append('app.js: 계기 2개일 때만 이름표 줄 2칸(높이 +24px)으로 늘리는 분기 없음')
+    if _app.count('H=130+sh') < 2 or _app.count('y0=40+sh,y1=104+sh') < 2:
+        out.append('app.js: 그래프 본체 크기는 그대로 두고 위쪽 이름표 줄 높이만 늘리는 계산(130+sh·y0/y1+sh) 없음')
+    if 'etGraphMetrics' not in _app or 'etDrawGraph' not in _app:
+        out.append('app.js: 계기 알약·끝 값 겹침 검사(etGraphMetrics·etDrawGraph) 없음')
+    _drw = _app[_app.find('const etDrawGraph='):_app.find('const etDrawGraph=') + 1600] if 'const etDrawGraph=' in _app else ''
+    if 'innerWidth<500' not in _drw:
+        out.append('app.js: 좁은 화면(폭 500px 미만) 계기 이름표 축약 분기(innerWidth<500) 없음')
+    if 'et-end-low' not in _app or 'el.dataset.endlow' not in _drw:
+        out.append('app.js: 끝 값 표시 겹침 시 점 아래로 내림(et-end-low·endlow) 없음')
     if not re.search(r'#v-everytime \.et-cum text\{[^}]*font-size:var\(--fs-meta\)', _css):
         out.append('styles.css: 그래프 글자 크기(--fs-meta) 없음')
     if 'Array.isArray(t.situation)' not in _app:
@@ -3499,6 +3525,8 @@ if os.path.exists(H):
         _stj = _etsec.find('#v-special .tp a.spsref', _sti)
         _stj = _etsec.find('\n', _stj) if _stj >= 0 else _sti
         _etsec = _etsec[:_sti] + (_etsec[_stj:] if _stj >= 0 else '')
+    # 2026-12-20 #11575: 계기 알약(.et-trig)은 사용자가 11px로 지정한 값이라 7단계 변수 검사에서 빼고 따로 확인한다.
+    _etsec = re.sub(r'#v-everytime \.et-trig\{[^}]*\}', '', _etsec)
     for _fs in re.findall(r'font-size:\s*([^;}]*)', _etsec):
         if _fs.strip() and not _fs.strip().startswith('var(--fs-') and _fs.strip() != 'inherit':
             out.append(f'styles.css: 업무 참고 영역에 7단계 변수 밖의 font-size({_fs.strip()})')
@@ -4047,6 +4075,31 @@ def check_everytime(et):
             _dv = str(t.get(_dk) or '')
             if not re.match(r'^\d{4}-\d{2}-\d{2}$', _dv):
                 errs.append(f'{w}: 기간 날짜({_dk})가 YYYY-MM-DD 형식이 아님 ("{_dv}")')
+        _trg = t.get('triggers')
+        if _trg is not None:
+            if not isinstance(_trg, list) or not _trg:
+                errs.append(f'{w}: 계기 목록(triggers)은 [{{at, label}}] 배열(최대 2개)이어야 함')
+            else:
+                if len(_trg) > 2:
+                    errs.append(f'{w}: 계기(triggers) {len(_trg)}개 — 그래프에는 최대 2개만(나머지는 시기별 설명 목록에만) 둘 것')
+                if t.get('trigger'):
+                    errs.append(f'{w}: trigger와 triggers를 둘 다 넣음 — triggers로 통일할 것')
+                _prev_at = None
+                for _ti, _tg in enumerate(_trg):
+                    if not isinstance(_tg, dict) or not str(_tg.get('at') or '').strip() or not str(_tg.get('label') or '').strip():
+                        errs.append(f'{w}: triggers {_ti + 1}번째 항목은 {{at, label}} 두 칸(빈 값 금지)이어야 함')
+                        continue
+                    if not isinstance(_tg.get('at'), str) or not isinstance(_tg.get('label'), str):
+                        errs.append(f'{w}: triggers {_ti + 1}번째 at·label은 문자열이어야 함')
+                    if _tg.get('short') is not None and not isinstance(_tg.get('short'), str):
+                        errs.append(f'{w}: triggers {_ti + 1}번째 short는 문자열이어야 함')
+                    _tt = et_when(_tg.get('at'), datetime.datetime.strptime(str(t.get('from') or '2026-12-18'), '%Y-%m-%d').date() if re.match(r'^\d{4}-\d{2}-\d{2}$', str(t.get('from') or '')) else None)
+                    if _tt is None:
+                        errs.append(f'{w}: triggers {_ti + 1}번째 계기 시각(at \"{_tg.get("at")}\")을 해석할 수 없음 — 예 "12.18. 01:04"')
+                    else:
+                        if _prev_at is not None and _tt < _prev_at:
+                            errs.append(f'{w}: triggers가 시간순이 아님 — 첫째가 처음 계기, 둘째가 가장 크게 늘어난 계기(시간 순) 순서로')
+                        _prev_at = _tt
         if re.match(r'^\d{4}-\d{2}-\d{2}$', str(t.get('from') or '')) and re.match(r'^\d{4}-\d{2}-\d{2}$', str(t.get('to') or '')) and str(t.get('from')) > str(t.get('to')):
             errs.append(f'{w}: 시작일(from)이 종료일(to)보다 뒤')
         picks = [p for p in (t.get('picks') or []) if isinstance(p, dict)]
@@ -4174,17 +4227,26 @@ def check_everytime(et):
                     errs.append(f'{w}: 누적 꺾은선 제목에 날짜 없음("{ct_title}") — 예: 12.18 학생총회 요구 글 누적')
                 if not str(cum.get('interp') or '').strip():
                     errs.append(f'{w}: 누적 꺾은선 해석 한 줄(cum.interp) 없음 — 누적선 모양에서 나오는 말(예: 저녁에도 증가·오후부터 정체)')
+                _tlist = []
                 if t.get('trigger'):
+                    _tlist.append(str(t.get('trigger')))
+                if isinstance(t.get('triggers'), list):
+                    for _tg in t.get('triggers'):
+                        if isinstance(_tg, dict) and str(_tg.get('at') or '').strip():
+                            _tlist.append(str(_tg.get('at')).strip())
+                for _ti, _tx in enumerate(_tlist):
                     pts = [datetime.datetime.fromisoformat(x) for x in tm if re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', str(x))]
-                    trig_t = et_when(t.get('trigger'), cf_d)
+                    trig_t = et_when(_tx, cf_d)
                     if trig_t is None or not pts:
-                        errs.append(f'{w}: 계기 시각/첫 글 시각을 해석할 수 없음 — trigger "{t.get("trigger")}", 첫 글 "{tm[0] if tm else ""}"')
+                        errs.append(f'{w}: 계기 시각/첫 글 시각을 해석할 수 없음 — 계기 "{_tx}", 첫 글 "{tm[0] if tm else ""}"')
                     else:
-                        first_t = min(pts)
-                        if trig_t > first_t:
-                            errs.append(f'{w}: 계기 시각("{t.get("trigger")}")이 첫 글 시각({first_t.strftime("%m.%d %H:%M")})보다 뒤 — 계기는 첫 글보다 앞서거나 같아야 함')
+                        first_t, last_t = min(pts), max(pts)
+                        if _ti == 0 and trig_t > first_t:
+                            errs.append(f'{w}: 계기 시각("{_tx}")이 첫 글 시각({first_t.strftime("%m.%d %H:%M")})보다 뒤 — 계기는 첫 글보다 앞서거나 같아야 함')
+                        if _ti > 0 and trig_t > last_t:
+                            errs.append(f'{w}: 계기 시각("{_tx}")이 마지막 글 시각({last_t.strftime("%m.%d %H:%M")})보다 뒤 — 계기는 관련 글이 이어진 시점이어야 함')
                         if cf_d and trig_t.date() > ct_d:
-                            errs.append(f'{w}: 계기 시각("{t.get("trigger")}")이 누적선 기간 종료일({cto})보다 뒤')
+                            errs.append(f'{w}: 계기 시각("{_tx}")이 누적선 기간 종료일({cto})보다 뒤')
         elif rel_n >= 1:
             if cum is not None:
                 errs.append(f'{w}: 관련 글 {rel_n}건 사안은 누적 꺾은선(cum) 대신 점검 시각별 공감 꺾은선(likesline)을 쓸 것')
