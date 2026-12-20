@@ -3340,6 +3340,13 @@ if os.path.exists(H):
         if not re.search(re.escape(_sel) + r'\{[^}]*font-size:var\(' + re.escape(_v) + r'\)', _css):
             out.append(f'styles.css: {_sel} 글자 크기가 var({_v})가 아님')
     _etsec = _css[_css.find('/* ── 업무 참고'):] if '/* ── 업무 참고' in _css else ''
+    # 2026-12-20 #11085: 자치 소식 스토리 카드 블록(.stc/.sts)은 업무 참고 영역이 아니고, 제목 15.5px는 사용자가 지정한 값이라
+    # check_story_trial()이 따로 검사한다. 7단계 변수 검사에서 이 블록만 뺀다.
+    _sti = _etsec.find('/* 2026-12-20 인스타그램 스토리·하이라이트 시험 운영')
+    if _sti >= 0:
+        _stj = _etsec.find('#v-special .tp a.spsref', _sti)
+        _stj = _etsec.find('\n', _stj) if _stj >= 0 else _sti
+        _etsec = _etsec[:_sti] + (_etsec[_stj:] if _stj >= 0 else '')
     for _fs in re.findall(r'font-size:\s*([^;}]*)', _etsec):
         if _fs.strip() and not _fs.strip().startswith('var(--fs-') and _fs.strip() != 'inherit':
             out.append(f'styles.css: 업무 참고 영역에 7단계 변수 밖의 font-size({_fs.strip()})')
@@ -5134,7 +5141,7 @@ def check_story_trial():
         ('${sprStoryRefs(x)}', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x))'),
         ('srf=sprStoryRefs(v)', '핵심 3줄의 스토리 출처 줄(sprStoryRefs(v))'),
         ("R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t)", '카카오톡 보고 (공식 변동: 무엇) 표시(report.change_note)'),
-        # 2026-12-20 점선 카드 가로 넘기기 개편
+        # 2026-12-20 스토리 회색 바탕 카드 가로 넘기기 개편(#10965 · 18:xx #11085)
         ('건 · 옆으로 넘겨 보기', '스토리 묶음 제목(스토리 ○건 · 옆으로 넘겨 보기)'),
         ('<div class="stlist', '스토리 가로 넘기기 목록(.stlist)'),
         ('const stOrg=s=>', '스토리 기구명 표시(stOrg)'),
@@ -5156,7 +5163,7 @@ def check_story_trial():
     mcard = re.search(r'const stCard=\(([^)]*)\)=>\{([^\n]*)\};', app)
     if not mcard or 'const exp=stExpired(s)' not in mcard.group(2) or 'lk=!exp&&s.url' not in mcard.group(2):
         errs.append('app.js: stCard가 만료된 스토리에는 링크(<a>)를 걸지 않는 분기(!exp && url)로 되어 있지 않음')
-    # CSS: 점선 카드(#cdb1bd)·가로 넘기기·색 통일(#8a4a64)·높이/하단 정렬
+    # CSS: 옅은 회색 바탕 카드(var(--soft)·border:0·10px·hover #eeeff1·15.5px/14px/12.5px)·가로 넘기기·색 통일(#8a4a64)·높이/하단 정렬
     for need, why in [
         ('.stlist{display:flex', '스토리 가로 넘기기 목록(.stlist display:flex)'),
         ('overflow-x:auto', '스토리 가로 스크롤(overflow-x:auto)'),
@@ -5168,9 +5175,13 @@ def check_story_trial():
         ('.stlist.n1 .stc{flex:0 0 100%}', '스토리 1건일 때 꽉 찬 폭(100%)'),
         ('@media(min-width:761px){', '넓은 화면 3열 전환(@media(min-width:761px))'),
         ('grid-template-columns:repeat(3,minmax(0,1fr))', '넓은 화면 한 줄 3개(grid 3열)'),
-        ('border:1.5px dashed #cdb1bd', '스토리 점선 카드 테두리(1.5px dashed #cdb1bd)'),
-        ('border-radius:12px', '스토리 카드 모서리(border-radius:12px)'),
-        ('background:#fff', '스토리 카드 흰 바탕(#fff)'),
+        ('background:var(--soft)', '스토리 카드 옅은 회색 바탕(background:var(--soft) #f5f5f6)'),
+        ('border:0', '스토리 카드 테두리 없음(border:0)'),
+        ('border-radius:10px', '스토리 카드 모서리(border-radius:10px)'),
+        ('padding:12px 13px 11px', '스토리 카드 안쪽 여백(padding:12px 13px 11px)'),
+        ('a.stc:hover,a.stc:active{background:#eeeff1}', '스토리 카드 hover 바탕(a.stc:hover,a.stc:active → #eeeff1)'),
+        ('font-size:15.5px', '스토리 제목 15.5px(font-size:15.5px)'),
+        ('margin:6px 0 4px', '스토리 제목 위아래 여백(margin:6px 0 4px)'),
         ('.sttag{color:#8a4a64', "스토리 딱지 색(#8a4a64)"),
         ('.str{color:#8a4a64', '남은 시간 글자 색(#8a4a64)'),
         ('-webkit-line-clamp:2', '스토리 제목 2줄 제한(-webkit-line-clamp:2)'),
@@ -5180,7 +5191,23 @@ def check_story_trial():
         ('flex-direction:column', '스토리 카드 세로 배치(flex-direction:column)'),
     ]:
         if need not in css:
-            errs.append(f'styles.css: 스토리 점선 카드 개편 요소 없음 — {why} ({need})')
+            errs.append(f'styles.css: 스토리 회색 바탕 카드 개편 요소 없음 — {why} ({need})')
+    # 카드 규칙별 정확한 값(다른 선택자의 같은 문자열에 걸리지 않게 선택자 단위로 확인)
+    _stc_m = re.search(r'(?m)^\.stc\{([^}]*)\}', css)
+    if not _stc_m or not all(x in _stc_m.group(1) for x in ('background:var(--soft)', 'border:0', 'border-radius:10px', 'padding:12px 13px 11px')):
+        errs.append('styles.css: 스토리 카드 모양(옅은 회색 바탕 var(--soft)·테두리 없음 border:0·모서리 10px·안쪽 여백 12px 13px 11px) 아님')
+    if not re.search(r'a\.stc:hover[^{]*\{[^}]*background:#eeeff1', css):
+        errs.append('styles.css: 스토리 카드 hover 바탕(#eeeff1) 규칙 없음 — a.stc:hover,a.stc:active{background:#eeeff1}')
+    _stb_m = re.search(r'(?m)^\.stc b\{([^}]*)\}', css)
+    if not _stb_m or 'font-size:15.5px' not in _stb_m.group(1) or 'margin:6px 0 4px' not in _stb_m.group(1):
+        errs.append('styles.css: 스토리 제목 15.5px·여백 6px 0 4px(.stc b) 아님')
+    _sts_m = re.search(r'(?m)^\.sts\{([^}]*)\}', css)
+    if not _sts_m or 'font-size:var(--fs-sub)' not in _sts_m.group(1) or 'line-height:1.5' not in _sts_m.group(1):
+        errs.append('styles.css: 스토리 요약 14px(--fs-sub)·줄 간격 1.5(.sts) 아님')
+    _stk_m = re.search(r'(?m)^\.stk\{([^}]*)\}', css)
+    _stf_m = re.search(r'(?m)^\.stf\{([^}]*)\}', css)
+    if not _stk_m or 'font-size:var(--fs-meta)' not in _stk_m.group(1) or not _stf_m or 'font-size:var(--fs-meta)' not in _stf_m.group(1):
+        errs.append('styles.css: 스토리 딱지(.stk)·남은 시간(.stf) 글자 12.5px(--fs-meta) 아님')
     if '#v-special .tp .spsrc-story{color:#8a4a64}' not in css:
         errs.append('styles.css: 스토리 출처 딱지 색(#v-special .tp .spsrc-story → #8a4a64) 없음')
     if '#b4316b' in app or '#b4316b' in css:
@@ -5342,12 +5369,22 @@ def _story_dom_check():
                   tops: [...L.querySelectorAll('.stc')].map(c => Math.round(c.getBoundingClientRect().top)),
                   footGap: [...L.querySelectorAll('.stc')].map(c => Math.round(c.getBoundingClientRect().bottom - c.querySelector('.stf').getBoundingClientRect().bottom)),
                   borderW: cc.borderTopWidth, borderS: cc.borderTopStyle, borderC: cc.borderTopColor, radius: cc.borderRadius, bg: cc.backgroundColor,
+                  bFs: sc.fontSize, bMt: sc.marginTop, bMb: sc.marginBottom, sFs: ss.fontSize, sLh: ss.lineHeight, pad: cc.padding,
+                  kFs: getComputedStyle(c0.querySelector('.stk')).fontSize, fFs: sf.fontSize,
                   tagColor: getComputedStyle(document.querySelector('#v-feed .sttag')).color, strColor: getComputedStyle(document.querySelector('#v-feed .str')).color,
                   clampB: sc.webkitLineClamp, clampS: ss.webkitLineClamp, fwStr: getComputedStyle(document.querySelector('#v-feed .str')).fontWeight,
                   dir: cc.flexDirection, mtAuto: sf.marginTop, footBottomOK: c0r.bottom - stf.getBoundingClientRect().bottom <= 22};
               }
               return out;
             }""")
+            try:
+                pg.hover('#v-feed .stlist a.stc', timeout=3000)
+                pg.wait_for_timeout(150)
+                res['hoverBg'] = pg.evaluate("() => { const c = document.querySelector('#v-feed .stlist a.stc'); return c ? getComputedStyle(c).backgroundColor : null; }")
+                pg.mouse.move(0, 0)
+            except Exception as _he:  # noqa: BLE001
+                res['hoverBg'] = None
+                errs.append(f'스토리 화면 검증: 카드 hover 확인 실패 — {str(_he)[:80]}')
             pg.set_viewport_size({'width': 344, 'height': 760})
             pg.wait_for_timeout(300)
             res['mobile'] = pg.evaluate("""() => {
@@ -5437,10 +5474,24 @@ def _story_dom_check():
                 errs.append(f"스토리 화면 검증: 카드 윗선이 한 줄로 맞지 않음 — {dk.get('tops')}")
             if not all(g <= 22 for g in (dk.get('footGap') or [99])):
                 errs.append(f"스토리 화면 검증: 남은 시간 줄이 카드 맨 아래에 붙지 않음 — {dk.get('footGap')}")
-            if dk.get('borderW') not in ('1.5px', '1px') or dk.get('borderS') != 'dashed' or dk.get('borderC') != 'rgb(205, 177, 189)':
-                errs.append(f"스토리 화면 검증: 점선 테두리(1.5px dashed #cdb1bd) 아님 — {dk.get('borderW')} {dk.get('borderS')} {dk.get('borderC')}")
-            if dk.get('radius') != '12px' or dk.get('bg') != 'rgb(255, 255, 255)':
-                errs.append(f"스토리 화면 검증: 카드 모양(border-radius 12px·#fff) 아님 — {dk.get('radius')}, {dk.get('bg')}")
+            if dk.get('borderW') != '0px' or dk.get('borderS') != 'none':
+                errs.append(f"스토리 화면 검증: 카드 테두리 없음(border:0) 아님 — {dk.get('borderW')} {dk.get('borderS')}")
+            if dk.get('radius') != '10px' or dk.get('bg') != 'rgb(245, 245, 246)':
+                errs.append(f"스토리 화면 검증: 카드 모양(border-radius 10px·옅은 회색 바탕 rgb(245, 245, 246)) 아님 — {dk.get('radius')}, {dk.get('bg')}")
+            if dk.get('bFs') != '15.5px' or dk.get('bMt') != '6px' or dk.get('bMb') != '4px':
+                errs.append(f"스토리 화면 검증: 제목 15.5px·여백 6px 0 4px 아님 — {dk.get('bFs')}, {dk.get('bMt')}, {dk.get('bMb')}")
+            try:
+                _slh = float(str(dk.get('sLh') or '0').replace('px', ''))
+            except ValueError:
+                _slh = 0.0
+            if dk.get('sFs') != '14px' or abs(_slh - 21.0) > 0.1:
+                errs.append(f"스토리 화면 검증: 요약 14px·줄 간격 1.5(21px) 아님 — {dk.get('sFs')}, {dk.get('sLh')}")
+            if dk.get('pad') != '12px 13px 11px':
+                errs.append(f"스토리 화면 검증: 카드 안쪽 여백(12px 13px 11px) 아님 — {dk.get('pad')}")
+            if dk.get('kFs') != '12.5px' or dk.get('fFs') != '12.5px':
+                errs.append(f"스토리 화면 검증: 딱지·남은 시간 12.5px 아님 — {dk.get('kFs')}, {dk.get('fFs')}")
+            if res.get('hoverBg') != 'rgb(238, 239, 241)':
+                errs.append(f"스토리 화면 검증: 카드 hover 바탕(#eeeff1) 아님 — {res.get('hoverBg')}")
             if dk.get('tagColor') != 'rgb(138, 74, 100)' or dk.get('strColor') != 'rgb(138, 74, 100)':
                 errs.append(f"스토리 화면 검증: 스토리·남은 시간 글자 색(#8a4a64) 아님 — {dk.get('tagColor')}, {dk.get('strColor')}")
             if dk.get('clampB') != '2' or dk.get('clampS') != '3':
