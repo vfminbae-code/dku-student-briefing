@@ -32,6 +32,12 @@
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
+- 2026-12-20 참고 자료(원문·출처) 정리(#10417): '원문·세부 자료'를 '참고 자료(원문·출처)'로 바꾸고, 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)과
+  겹치는 옛 심층 절(발생 배경·보도 배경·주요 내용 및 쟁점 분석·학내 반응 및 확산 추이·확산 추이·대학 차원의 영향·대학 관련성·상황별 검토 및 대응사항 등)이
+  다시 들어오면 exit 1. 참고 자료 산문이 위 칸 문장과 같아도 exit 1. 타 대학·전국 동향 3줄 이내, 기구별 선언 요지 4건(한 줄씩). 규정 판정 절은
+  규정 상세(spRuleBoxes) 전용으로 참고 자료에는 그리지 않는다. spKakao는 T_와 잠금 해제 페이로드(STAFF.special.topics) 양쪽에서 report를 찾고
+  비면 brief·gist로 채운다. 새로고침해도 같은 창(세션) 안에서는 sessionStorage(etSaved→etRestoreSession)로 잠금 해제 상태를 유지하고,
+  '이 기기에서 기억하기'는 github.io에서만(ET_CAN_KEEP) etAuto로 유지한다.
 - 2026-12-19 신규 배지 키 기준: 업무 참고 사안마다 고정 key(영문 소문자·숫자·하이픈 슬러그, 중복 금지)를 확인하고, 실제 app.js를 Playwright로 구동해 새 id·새 URL·새 key·새 관련 글·단계 상승 없이 ① 점검 시각만 변경 ② 조회수·숫자·문구(change_detail)만 변경 ③ 제목 표현만 수정 했을 때 신규 배지가 1건이라도 뜨면 exit 1로 실패한다(양성 대조: 새 게시물·새 일정·새 보도 URL·특별 보고 last/단계 상승·업무 참고 새 관련 글/단계 상승/새 key·일정 날짜 변경).
 - 2026-12-19 GoatCounter 방문 통계 연동 검사: 외부 CDN(gc.zgo.at) 참조 금지와 count.js 직접 번들, 전송 주소 https://dku-briefing.goatcounter.com/count·no_onload:true·제목 'D:briefing' 고정, 환경 구분(웹 github.io=/web, 피클 미니앱 등 그 밖=/app) + 5개 탭 화이트리스트 경로, #nocount(localStorage.skipgc='t')·#count 해제·skipgc 차단, 이벤트 이름 4종(업무 참고 잠금 해제·카카오톡 보고 복사·링크 복사·이용 안내 열기)만 전송, 쿼리(q)·이전 주소(r) 삭제, 화면·이용 안내에 통계 관련 문구 금지 규칙이 지켜지는지 확인한다.
 """
@@ -353,7 +359,20 @@ SEC_OK = {'발생 배경', '주요 경과', '주요 내용 및 쟁점 분석', '
           '향후 전망', '검토 및 대응사항', '관련 근거 및 자료 출처',
           '보도 배경', '주요 논조 및 사실관계', '확산 추이', '대학 관련성',
           '성립 요건', '참여율 및 확인 한계', '안건별 내용',
-          '의결 결과 및 후속 계획', '향후 확인사항', '개요'}
+          '의결 결과 및 후속 계획', '향후 확인사항', '개요',
+          '기구별 선언 요지', '타 대학·전국 동향', '발언 내용 및 영상 표기', '규정 판정'}
+# ── 2026-12-20참고 자료(원문·출처) 정리 검사(#10417) ──
+# 참고 자료 칸에는 위 칸(한 줄 결론·핵심 3줄·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만 넣는다.
+# 아래 옛 심층 분석 절은 위 칸과 겹쳐 지운 이름이라 다시 들어오면 실패한다.
+# '규정 판정' 절은 규정 상세(spRuleBoxes)가 읽는 판정 항목 전용이라 참고 자료에는 그리지 않는다(dpInnerRaw가 걸러 냄).
+REF_BANNED_SECTIONS = {'발생 배경', '보도 배경', '주요 경과', '주요 내용 및 쟁점 분석', '주요 내용 및 쟁점',
+                       '주요 논조 및 사실관계', '학내 반응 및 확산 추이', '확산 추이',
+                       '대학에 미치는 영향', '대학 차원의 영향', '대학 관련성',
+                       '상황별 검토 및 대응사항', '검토 및 대응사항'}
+REF_BANNED_PHRASES = ('설문 결과를 투명하게 공개', '총의조사 게시물은')
+REF_MAX_LINES = {'타 대학·전국 동향': 3}
+REF_GUIDE_RULE = '참고 자료 칸에는 위 칸에 없는 정보만 넣는다.'
+_JUDGE_LEAD_RE = re.compile(r'^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]')
 DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
 SUMMARY_MAX = 300
 KAKAO_MAX = 1100
@@ -373,6 +392,43 @@ def deep_texts(t):
                 res.append((s.get('t'), str(r[0]) + ' ' + str(r[1])))
     return secs, res
 
+def _report_above_fields(R, DET):
+    """위 칸(1단계 보고자료 + 2단계 통합 경과·규정 쟁점 표·경우별 대응) 산문 전부."""
+    F = _report_prose_fields(R, DET)
+    for i, b in enumerate(DET.get('branches') or []):
+        if isinstance(b, dict) and str(b.get('cond') or '').strip():
+            F.append((f'경우별 대응 {i + 1} 조건', str(b.get('cond'))))
+    return F
+
+def _ref_dup_check(t, w):
+    """참고 자료(원문·출처) 산문이 위 칸(1단계·2단계 본문)과 같은 문장이면 실패(#10417)."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    DET = R.get('detail') if isinstance(R.get('detail'), dict) else {}
+    seen = {}
+    for where, s in _report_above_fields(R, DET):
+        for x in sents(s):
+            n = norm(x)
+            if len(n) >= 15:
+                seen.setdefault(n, where)
+    if not seen:
+        return
+    for sec in ((t.get('deep') or {}).get('sec') or []):
+        if not isinstance(sec, dict):
+            continue
+        items = list(sec.get('p') or []) + list(sec.get('li') or [])
+        items += [str(r[1]) for r in (sec.get('tl') or []) if isinstance(r, (list, tuple)) and len(r) == 2]
+        for x in items:
+            if _JUDGE_LEAD_RE.match(str(x or '').strip()):
+                continue
+            for st in sents(x):
+                n = norm(st)
+                if len(n) < 15:
+                    continue
+                for pn, pw in seen.items():
+                    if n == pn or (len(n) >= 20 and (n in pn or pn in n)) or (len(pn) >= 20 and (pn in n)):
+                        out.append(f'{w}: 참고 자료에 위 칸({pw})과 같은 문장 — "{st[:26]}…" (참고 자료 칸에는 위 칸에 없는 정보만 넣는다)')
+                        break
+
 def deep_check(t, w):
     d = t.get('deep') or {}
     if not d:
@@ -381,10 +437,22 @@ def deep_check(t, w):
     if not secs:
         out.append(f'{w}: deep.sec가 비어 있음(심층 분석을 넣을 거면 항목 필수)')
         return
+    _has_rep = isinstance(t.get('report'), dict) and bool(t.get('report'))
+    _open = (not t.get('closed')) and _has_rep
     for s in secs:
         name = s.get('t') or ''
         if name not in SEC_OK:
             out.append(f'{w}: 심층 항목명 "{name}"이(가) 허용 항목 목록에 없음')
+        if _open and name in REF_BANNED_SECTIONS:
+            out.append(f'{w}: 참고 자료에 지운 옛 섹션 "{name}"이 남아 있음 — 위 칸과 겹쳐 참고 자료 칸에는 위 칸에 없는 정보만 넣는다')
+        if _open and name in REF_MAX_LINES:
+            _nl = len(s.get('p') or []) + len(s.get('li') or []) + len(s.get('tl') or [])
+            if _nl > REF_MAX_LINES[name]:
+                out.append(f'{w}/{name}: {_nl}줄(위 칸에 없는 것만, {REF_MAX_LINES[name]}줄 이내)')
+        if _open and name == '기구별 선언 요지':
+            _nl = len(s.get('li') or [])
+            if _nl != 4:
+                out.append(f'{w}/기구별 선언 요지: {_nl}개 항목(4건, 한 줄씩)')
         for x in (s.get('p') or []):
             if not isinstance(x, str) or not x.strip():
                 out.append(f'{w}/{name}: 빈 문단')
@@ -423,15 +491,25 @@ def deep_check(t, w):
             out.append(f'{w}: "{b}" 표현')
     if len(sents(note)) > 1:
         out.append(f'{w}: deep.note는 확인 한계 한 줄로')
-    # 심층 분석은 요약에 없는 사실 3개 이상일 때만
-    summ = norm(t.get('gist', '') + t.get('spread', '') + t.get('impact', ''))
-    fresh = 0
-    for _, x in texts:
-        n = norm(x)
-        if n and n not in summ and (re.search(r'\d', x) or '「' in x):
-            fresh += 1
-    if fresh < 3:
-        out.append(f'{w}: 심층 분석의 새 사실 {fresh}개(3개 이상일 때만 작성)')
+    if _open:
+        for s in secs:
+            for x in (s.get('p') or []) + (s.get('li') or []):
+                if _JUDGE_LEAD_RE.match(str(x or '').strip()):
+                    continue
+                for ph in REF_BANNED_PHRASES:
+                    if ph in str(x):
+                        out.append(f'{w}/참고 자료: 위 칸과 겹치는 문구 "{ph}"가 남아 있음 — 참고 자료 칸에는 위 칸에 없는 정보만 넣는다')
+        _ref_dup_check(t, w)
+    else:
+        # 옛 심층 분석(보고자료 형식 이전 사안)은 요약에 없는 사실 3개 이상일 때만
+        summ = norm(t.get('gist', '') + t.get('spread', '') + t.get('impact', ''))
+        fresh = 0
+        for _, x in texts:
+            n = norm(x)
+            if n and n not in summ and (re.search(r'\d', x) or '「' in x):
+                fresh += 1
+        if fresh < 3:
+            out.append(f'{w}: 심층 분석의 새 사실 {fresh}개(3개 이상일 때만 작성)')
 
 def dup_sentences(t, w):
     """같은 문장을 요약과 심층, 또는 사안 안에서 두 번 쓰지 않는다."""
@@ -4210,18 +4288,23 @@ def check_special_section_ui():
         errs.append('app.js: 첫 화면 특별 보고 목록(.spl3) 사안 이름 앞 번호(.spn) 없음')
     if 'T_.slice(0,3).map((t,i)=>' not in app:
         errs.append('app.js: 첫 화면 목록 번호가 T_ 순서(i)와 다름')
-    if "T_.forEach((t,i)=>{const R=t.report||{}" not in app or "out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`)" not in app:
+    if "TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=" not in app or "out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`)" not in app:
         errs.append('app.js: 카카오톡 보고 사안 머리([번호. 사안명] (추이 · 공식 변동))가 T_ 순서·새 형식과 다름')
     for need, why in [
+        ('const ST=(STAFF&&STAFF.special&&Array.isArray(STAFF.special.topics))?STAFF.special.topics:[];', '카카오톡 보고가 잠금 해제 페이로드(STAFF.special.topics)에서 report를 찾는 안전장치'),
+        ('const TT=T_.length?T_:buildTopics();', '카카오톡 보고 사안 목록이 비었을 때 buildTopics로 채움'),
+        ('(st0.report||{})', 'T_에 report가 없으면 잠금 해제 페이로드 report로 대신함'),
         ('unlocked=!LOCKED&&!!STAFF;', '카카오톡 여론 줄 잠금 해제 상태에서만 포함(!LOCKED)'),
         ("if(unlocked&&R.opinion&&R.opinion.text)out.push('- 여론: '", '카카오톡 여론 줄(잠금 해제 시만)'),
-        ("spBrief(t).slice(0,3).forEach(x=>out.push('- '+rpt(x)))", 'report가 없을 때 빈 문구 대신 brief로 채우는 안전장치'),
+        ("const B=spBrief(tt).slice(0,3);if(B.length)B.forEach(x=>out.push('- '+rpt(x)));", 'report가 없을 때 빈 문구 대신 brief로 채우는 안전장치'),
+        ("[t.gist,t.impact].map(x=>rpt(oneL(x||'',90)))", 'brief도 없을 때 gist·impact로 채우는 안전장치(제목 줄만 나오지 않게)'),
         ("const SPR_TR={up:'확산',flat:'유지',down:'진정'}", '추이 딱지 단어(확산·유지·진정)'),
         ("const sprTrend=t=>", '추이 딱지 렌더러(무엇의 추이인지: ↑ 여론 확산·→ 언론 유지)'),
         ("const sprDeadlines=t=>", '다음 고비에서 정기 갱신 제외(sprDeadlines)'),
         ("const SPSTAT_LABEL={'변동 없음':'공식 변동 없음','추가 동향':'공식 추가 동향'};", '공식 변동 딱지 문구(공식 변동 없음·공식 추가 동향)'),
         ("const spStatLabel=t=>", '공식 변동 딱지 라벨 함수(spStatLabel)'),
-        ("const tr=sprTrend(t),st=spStatLabel(t);", '카카오톡 사안 머리 추이·공식 변동 라벨 조합'),
+        ("const tr=sprTrend(tt),st=spStatLabel(t);", '카카오톡 사안 머리 추이·공식 변동 라벨 조합'),
+        ("sprDeadlines(tt).slice(0,3)", '카카오톡 다음 고비가 병합한 report(tt)를 읽음'),
     ]:
         if need not in app:
             errs.append(f'app.js: {why} 없음 — {need}')
@@ -4293,15 +4376,21 @@ def check_special_section_ui():
         ("data-lbl=\"규정 상세\" data-lbl-open=\"규정 상세 접기\"", '접힌 규정 상세(details) 제목'),
         ('class="spv2-h">경우별 대응', '2단계 경우별 대응 제목'),
         ('class="spbc"', '경우별 대응 카드(.spbc)'),
-        ("data-lbl=\"원문·세부 자료\" data-lbl-open=\"원문·세부 자료 접기\"", '접힌 원문·세부 자료(details) 제목'),
+        ("data-lbl=\"참고 자료(원문·출처)\" data-lbl-open=\"참고 자료(원문·출처) 접기\"", '접힌 참고 자료(원문·출처)(details) 제목'),
         ('<span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span>', '출처 딱지 범례 문구'),
-        ('const dpInnerRaw=t=>', '원문·세부 자료 렌더러(dpInnerRaw: 규정 판단·주요 경과 제외)'),
+        ('const dpInnerRaw=t=>', '참고 자료(원문·출처) 렌더러(dpInnerRaw: 규정 판정·주요 경과 제외)'),
         ('const spRuleBoxes=t=>', '규정 상세 렌더러(spRuleBoxes)'),
         ('details class="dp spd2"', '접힌 규정 상세 상자'),
-        ('details class="dp spd3"', '접힌 원문·세부 자료 상자'),
+        ('details class="dp spd3"', '접힌 참고 자료(원문·출처) 상자'),
     ]:
         if need not in app:
             errs.append(f'app.js: 2단계 자세히 보기 요소 없음 — {why} ({need})')
+    if '원문·세부 자료' in app:
+        errs.append('app.js: 옛 이름 "원문·세부 자료"가 남아 있음 — "참고 자료(원문·출처)"로 바꿀 것')
+    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
+    _gt = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    if REF_GUIDE_RULE not in _gt:
+        errs.append(f'WRITING-GUIDE.md: 참고 자료 규칙 문장 없음 — "{REF_GUIDE_RULE}"')
     for pat, why in [
         (r'#v-special \.tp \.sptl-i\.hot::before\{[^}]*background:var\(--hot\)', '통합 경과 최근 핵심 사건 빨간 점(.sptl-i.hot::before --hot)'),
         (r'#v-special \.tp \.sptl-x \.spsrc\{', '타임라인 줄 끝 출처 딱지(.sptl-x .spsrc)'),
@@ -4452,8 +4541,16 @@ def check_staff_lock_ui():
         ('const sprLines=', '보고자료 핵심 3줄(상황·여론·규정) 렌더러(sprLines)'),
         ('const spDetail=', '보고자료 접힘 상세(경과·근거·규정) 렌더러(spDetail)'),
         ('const spRuleBoxes=t=>', '규정 상세(근거·소관·검토 의견) 렌더러(spRuleBoxes)'),
-        ('const dpInnerRaw=t=>', '원문·세부 자료 렌더러(dpInnerRaw)'),
-        ('원문·세부 자료', '2단계 접힘 상세 원문·세부 자료'),
+        ('const dpInnerRaw=t=>', '참고 자료(원문·출처) 렌더러(dpInnerRaw)'),
+        ('참고 자료(원문·출처)', '2단계 접힘 상세 참고 자료(원문·출처)'),
+        ('function etRestoreSession(', '새로고침 잠금 해제 유지(etRestoreSession: sessionStorage 복원)'),
+        ('const d=etSaved();if(!d)return false;', 'sessionStorage에 저장한 잠금 해제 페이로드 복원(etSaved)'),
+        ('etRestoreSession(false);', '초기 로드 때 세션 복원 호출(etRestoreSession)'),
+        ('etRestoreSession(true)', '잠긴 주소(#special·#everytime)로 들어올 때 세션 복원 시도'),
+        ("etClear();etPwSet('');etAutoDone=true;clearStaff();", '잠그기에서 세션 저장·기억한 비밀번호·복호화 자료를 함께 지움'),
+        ("ET_CAN_KEEP=location.host.endsWith('github.io')", '이 기기에서 기억하기는 github.io에서만(ET_CAN_KEEP)'),
+        ('function etAuto(){', '이 기기에서 기억하기 자동 복호화(etAuto)'),
+        ('if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();', '초기 로드 때 기억한 비밀번호로 자동 잠금 해제(etAuto)'),
         ('출처 색 구분 · 같은 사실은 한 번만', '출처 딱지 범례 문구'),
         ('report.todos', '보고자료 학교가 할 일(todos) 렌더링'),
         ('report.deadlines', '보고자료 다음 고비(deadlines) 렌더링'),

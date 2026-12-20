@@ -731,21 +731,25 @@ setInterval(()=>{paintUpd();paintTrefs()},60000);addEventListener('resize',()=>p
 const spBrief=t=>(t.brief&&t.brief.length?t.brief:[oneL(t.gist||t.note,90),oneL(t.impact,90)]).map(rpt).filter(Boolean).slice(0,4);
 const home=()=>location.href.split('#')[0];
 /* 카카오톡 보고(2026-12-20 보고자료 형식): [번호. 사안명] (추이 · 공식 변동) / 결론·상황·여론(잠금 해제 시만)·규정 / 다음 고비 / 학교가 할 일.
-   사안 제목만 나오고 내용이 비어 나오지 않도록 report가 없으면 예전 brief 줄로 대신 채웁니다(캐시로 옛 data.js를 연 경우 대비). */
+   사안별 report는 화면 사안(T_)과 잠금 해제 페이로드(STAFF.special.topics) 양쪽에서 찾습니다 — 잠금 해제 직후·세션 복원(새로고침) 뒤
+   어느 쪽에 있어도 report를 읽고, report가 비면 brief·gist로 채워 사안 제목 줄만 나오는 문구를 막습니다. */
 const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  const out=['[학생자치기구 주요 동향 보고]',`${fd(d)} 작성`],unlocked=!LOCKED&&!!STAFF;
- T_.forEach((t,i)=>{const R=t.report||{},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(x)}]`).join(' ');
-  const tr=sprTrend(t),st=spStatLabel(t);
+ const ST=(STAFF&&STAFF.special&&Array.isArray(STAFF.special.topics))?STAFF.special.topics:[];
+ const TT=T_.length?T_:buildTopics();
+ TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=(t.report&&typeof t.report==='object'&&Object.keys(t.report).length)?t.report:(st0.report||{}),tt={...t,report:R},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(x)}]`).join(' ');
+  const tr=sprTrend(tt),st=spStatLabel(t);
   out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`);
   if(R.conclusion||R.situation||R.rule){
    if(R.conclusion)out.push('- 결론: '+rpt(R.conclusion.replace(/<\/?strong>/g,'')));
    if(R.situation&&R.situation.text)out.push('- 상황: '+rpt(R.situation.text)+(sg(R.situation)?' '+sg(R.situation):''));
    if(unlocked&&R.opinion&&R.opinion.text)out.push('- 여론: '+rpt(R.opinion.text)+(sg(R.opinion)?' '+sg(R.opinion):''));
    if(R.rule&&R.rule.text)out.push('- 규정: '+(j?`[${j}] `:'')+rpt(R.rule.text)+(sg(R.rule)?' '+sg(R.rule):''));
-   const D=sprDeadlines(t).slice(0,3);if(D.length)out.push('- 다음 고비: '+D.map(x=>`${sprDay(x.date)}${x.time?' '+x.time:''} ${rpt(x.event||'')}`.trim()).join(' · '));
+   const D=sprDeadlines(tt).slice(0,3);if(D.length)out.push('- 다음 고비: '+D.map(x=>`${sprDay(x.date)}${x.time?' '+x.time:''} ${rpt(x.event||'')}`.trim()).join(' · '));
    const A=(R.todos||[]).slice(0,3);if(A.length)out.push('- 학교가 할 일: '+A.map((x,k)=>`${k+1}) ${rpt(x)}`).join(' '));
   }else{
-   spBrief(t).slice(0,3).forEach(x=>out.push('- '+rpt(x)));
+   const B=spBrief(tt).slice(0,3);if(B.length)B.forEach(x=>out.push('- '+rpt(x)));
+   else [t.gist,t.impact].map(x=>rpt(oneL(x||'',90))).filter(Boolean).forEach(x=>out.push('- '+x));
   }
  });
  out.push(...ruleFooter());
@@ -875,7 +879,7 @@ const sprTodo=t=>{const A=(t.report&&t.report.todos)||[];if(!A.length)return '';
 /* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편 ──
    펼치면 ① 통합 경과(날짜순 한 줄 타임라인·줄 끝 출처 딱지·최근 핵심 사건 빨간 점)
    ② 규정 쟁점 표(쟁점·근거(조문)·현재 상태·판정) + 접힌 '규정 상세'(근거·소관·검토 의견)
-   ③ 경우별 대응 카드 ④ 접힌 '원문·세부 자료' ⑤ 출처 딱지 범례 순서입니다.
+   ③ 경우별 대응 카드 ④ 접힌 '참고 자료(원문·출처)' ⑤ 출처 딱지 범례 순서입니다.
    업무 참고 줄은 잠금 해제 상태(!LOCKED && STAFF)에서만 그립니다(자료는 staff_enc 안에만 있음). */
 const SPR_LEG=['자치 소식','언론','업무 참고','규정'];
 const sprUnlocked=()=>!LOCKED&&!!STAFF;
@@ -888,7 +892,8 @@ const spRuleBoxes=t=>{const RD=Array.isArray(t.rule_detail)?t.rule_detail:[];let
  dpSec(t).forEach(s=>{const xs=[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')];
   xs.forEach(x=>{if(!spRuleLead(x))return;const d=RD[ri++];out.push(`<div class="spru"><p class="spru-t">${jd(x)}</p>${rjHtml(d)}</div>`)})});
  return out.join('')};
-/* 원문·세부 자료: 심층 분석에서 규정 판단 항목(→ 규정 상세)과 옛 '주요 경과'(→ 통합 경과)를 뺀 나머지. */
+/* 참고 자료(원문·출처): 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만. 심층 분석에서 규정 판단 항목(→ 규정 상세)과
+   옛 '주요 경과'(→ 통합 경과)를 뺀 나머지이고, 판정 라벨 항목만 든 절은 걸러져 참고 자료에 그리지 않는다. */
 const dpInnerRaw=t=>{const S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRuleLead(x)),li:(s.li||[]).filter(x=>!spRuleLead(x)),tl:(s.tl||[]).filter(r=>!(Array.isArray(r)&&spRuleLead(r[1]))),link:s.link})).filter(s=>s.t!=='주요 경과'&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));
  if(!S.length)return '';
  return S.map(s=>`<div class="dps"><h4>${E(s.t)}</h4>`+
@@ -897,7 +902,7 @@ const dpInnerRaw=t=>{const S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRu
   (s.tl&&s.tl.length?`<table><tbody>${s.tl.map(r=>`<tr><td>${E(r[0])}</td><td>${jd(r[1])}</td></tr>`).join('')}</tbody></table>`:'')+
   (s.link&&s.link.length?`<ul class="lk">${s.link.map(l=>`<li><a href="${prSafe(l[1])}" target="_blank" rel="noopener">${E(l[0])}</a></li>`).join('')}</ul>`:'')+
   `</div>`).join('')+(t.deep&&t.deep.note?`<p class="dpn">${E(t.deep.note)}</p>`:'')};
-/* 접힘 상세(2단계): 통합 경과 → 규정 쟁점 표·규정 상세 → 경우별 대응 → 원문·세부 자료 → 출처 범례. */
+/* 접힘 상세(2단계): 통합 경과 → 규정 쟁점 표·규정 상세 → 경우별 대응 → 참고 자료(원문·출처) → 출처 범례. */
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
@@ -912,7 +917,7 @@ const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')
  const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
  const sgl=/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물';
  const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4>${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
- const rawd=raw?`<details class="dp spd3"><summary data-lbl="원문·세부 자료" data-lbl-open="원문·세부 자료 접기">원문·세부 자료</summary><div class="dpb">${raw}</div></details>`:'';
+ const rawd=raw?`<details class="dp spd3"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
  const legend=`<p class="spleg"><span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span><span class="spleg-l">${SPR_LEG.map(x=>sprTag(x)).join('')}</span></p>`;
  if(!raw&&!tl&&!rt&&!br)return '';
  const body=(tl||rt||br?`<div class="spv2w">${tl}${rt}${rdet}${br}</div>`:'')+rawd+legend;
@@ -1027,7 +1032,7 @@ function lockDialog(target){
  STAFF_PENDING=target||'';
  const d=$('#lockdlg');if(!d)return;
  const ttl=target==='special'?'특별 보고':target==='everytime'?'업무 참고':'업무용 확인';
- d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 화면을 닫을 때까지 다시 묻지 않습니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
+ d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
  if(!d.open)d.showModal();
  const f=$('#lock-f'),x=$('#lock-x');if(x)x.onclick=()=>d.close();
  if(!f)return;
@@ -1054,17 +1059,27 @@ async function etAuto(){
  if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)})}
  else if(STAFF_PENDING)lockDialog(STAFF_PENDING);
 }
+/* 같은 창(세션) 안에서 새로고침해도 잠금 해제 상태를 유지합니다: 잠금을 풀 때 복호화한 페이로드를 sessionStorage(dku.et.unlocked.v1)에
+   저장해 두고(etSave), 새로고침하면 비밀번호를 다시 묻지 않고 그 페이로드로 바로 연결합니다. data.js 암호문이 바뀌면(지문 불일치) 버립니다. */
+function etRestoreSession(repaint){
+ if(!ENC||!etCan()||!etKdfOK()||etAutoBusy||etAutoDone||!LOCKED)return false;
+ const d=etSaved();if(!d)return false;
+ try{applyStaff(d)}catch{etClear();clearStaff();return false}
+ etAutoDone=true;
+ if(repaint)staffAfterUnlock();else staffSeenSync();
+ return true;
+}
 function etLockView(){
  const v=$('#v-everytime');
  if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${E(tsubHtml('everytime'))}</p><p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
- v.innerHTML=`<section class="etl"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${E(tsubHtml('everytime'))}</p><p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 화면을 닫을 때까지 다시 묻지 않습니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 화면을 닫을 때까지 다시 묻지 않습니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
+ v.innerHTML=`<section class="etl"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${E(tsubHtml('everytime'))}</p><p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
  const f=$('#et-lock');if(!f)return;
  f.onsubmit=async evt=>{
   evt.preventDefault();
   const i=$('#et-pw'),b=f.querySelector('button'),er=$('#et-err');
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
-  try{const d=await etOpen(i.value);M.everytime=d;etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;etUnlocked();paintBadges();everytime();toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew()}
+  try{const d=await etOpen(i.value);etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(d);staffAfterUnlock();go('everytime');toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew()}
   catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
  };
 }
@@ -1555,9 +1570,12 @@ function route(){
  if(h=='accounts'){postHash=false;go('feed');openAbout(true);return}
  const spHash=h.startsWith('sp-')?h:'';
  if(LOCKED&&(h=='special'||h=='everytime'||spHash)){
-  postHash=false;STAFF_PENDING=h=='everytime'?'everytime':'special';if(spHash)selSp=spHash;go('feed');
-  if(ENC&&etPwGet()&&etCan()&&!etAutoDone){if(!etAutoBusy)etAuto()}else lockDialog(STAFF_PENDING);
-  return;
+  postHash=false;STAFF_PENDING=h=='everytime'?'everytime':'special';if(spHash)selSp=spHash;
+  if(etRestoreSession(true)){STAFF_PENDING=''}else{
+   go('feed');
+   if(ENC&&etPwGet()&&etCan()&&!etAutoDone){if(!etAutoBusy)etAuto()}else lockDialog(STAFF_PENDING);
+   return;
+  }
  }
  let t=h;
  if(!h){const s=ssGet(LASTTAB);if(s&&V.includes(s))t=s}
@@ -1595,6 +1613,7 @@ try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.po
  const pc={};P.forEach(p=>(p.acc||[]).forEach(a=>pc[a]=(pc[a]||0)+1));
  $('#org').innerHTML='<option value="">모든 기구</option>'+['중앙','단과대학','학과','기타'].map(l=>`<optgroup label="${l}"><option value="@${l}">${l} 전체</option>${M.accounts.filter(a=>a.lv==l).map(a=>{const n=pc[a.h]||0;return `<option value="${E(a.h)}"${n?'':' class="z0"'}>${E(a.n)}${n?'':' (0)'}</option>`}).join('')}</optgroup>`).join('');
  try{const f=JSON.parse(ssGet(FK)||'null');if(f){$('#q').value=f.q||'';cat=f.c||'전체';$('#org').value=f.o||'';$('#per').value=f.p||'0';ruleOnly=!!f.r}}catch(e){}
+ etRestoreSession(false);
  paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
  if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();
  })(B.posts.slice(),B.meta);}}catch(e){dataFail()}
