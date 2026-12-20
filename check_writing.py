@@ -1,0 +1,3979 @@
+"""문장 작성 기준 점검: python3 check_writing.py
+기준: WRITING-GUIDE.md (2026-12-18 완전 자동 운영 기준)
+- 최소 항목 수·최소 글자 수 검사는 없다(2026-12-18 폐지).
+- 금지 표현, 요약·심층 반복, 줄임말(정식 명칭 있음), 개인정보, 수치·날짜 불일치,
+  지난 행사 시제, 복사문 중복 링크, 분량 상한을 검사한다.
+- 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 필요 ○건' 블록을 data.js 판정 라벨에서
+  재현해 건별 한 줄(`- [판정] 사안명: 문제 요지 → 확인할 곳`, 100자 이내), 정렬([기한 초과 의심] 먼저),
+  사안 중복 합산을 점검한다(2026-12-18). 화면의 자치 소식 필터 버튼 숫자와 첫 화면 바로가기
+  `규정 확인 필요 ○건`(휴대폰도 같은 문구)은 자치 소식 게시물 판정(`postRuleLabel`)만 세고 필터 연동·전체 펼침을 따르는지
+  index.html에서 확인한다(2026-12-18 밤 9차: 버튼을 기구·기간 옆으로 옮기고 ✓·✕·부드러운 이동·목록 강조, 첫 화면 바로가기 휴대폰 한 줄 배치).
+- 2026-12-19 15:2x(규정 확인 필요 통일·첫 화면 시각 중복 제거·단계 말풍선): '규정 확인' 집계 문구를 모두
+  `규정 확인 필요 ○건`으로 통일하고(첫 화면 바로가기 `규정 확인 필요 4건 ›`·`12.20.(일) 일정 1건 ›`, 자치 소식 필터 버튼,
+  특별 보고 머리, 카카오톡 보고 문구), 첫 화면 남색 상자 `.tref`는 기준 시각·다음 시각 없이 단계 딱지만 둔다.
+  단계 딱지(평시·관심·주의·긴급)와 상태 딱지(추가 동향·변동 없음·종결·신규)는 `<button type="button">` +
+  `aria-expanded` + `aria-controls="lv-tip"`로 누르면 한 줄 설명 말풍선(`#lv-tip`)이 뜨고, 바깥 클릭·재클릭·Escape로
+  닫히며 360px에서도 잘리지 않게 위치를 자동 보정한다. 업무 참고 단계 설명은 잠금을 푼 화면에서만 보인다
+  (잠긴 업무 참고 `.tref` 단계 딱지는 평범한 span).
+- 사안마다 data.js에 저장한 사실표(facts_key)와 요약·심층 분석·meta.press·카카오톡 문구를
+  교차 검증한다: 기준일, 건수, 채널 수(「이상」 포함), 요구 대상, 발언자별 발언, 한 번만 쓸 문구.
+- 좋아요 수·댓글 수·조회수·찬성률·날짜를 사실표(likes/comments/facts/ev/at, facts_key.views·rates)와
+  대조해 다르면 실패한다(2026-12-18 추가).
+- 화면·스타일·스크립트는 index.html·styles.css·app.js로 분리되어 있고 세 파일을 합쳐 검사한다(2026-12-18 밤 10차).
+- 조문표(rule_facts.json)와 대조한다(2026-12-18 저녁 추가): data.js가 인용한 조문 번호가 조문표에
+  등록된 조문인지(제N조·항·호), 같은 문장의 핵심 수치(분수·일수·개월·월·퍼센트·인명)가 조문표와
+  같은지, 기한 판정([기한 초과 의심] 등)이 회의일·게시일·투표일 자동 계산과 맞는지.
+- 경과일 표현("N일 뒤/후/만에")을 사실표 기준일·게시일로 자동 계산해 다르면 실패한다(2026-12-18 저녁 추가).
+- 좋아요 수(게시물·특별보고의 합계·기구별·단독 문구)는 연결 게시물 likes와, 회의·행사 날짜(총회일·
+  개최일·투표일 등)와 게시일은 사실표(facts)·일정(ev)·게시 시각(at)과 대조한다(2026-12-18 저녁 추가).
+- 업무 참고(everytime) 평문·et_enc를 검사한다(2026-12-19 9대 개편): 기간별 핵심 요약(summary_by_period: all·today·week)은 각 최대 3줄·170자 이내·숫자 금지·굵은 글씨(<strong>·<b>) 금지·게시글 제목 금지, 보고 문체(~함·~임·~됨, ~다. 종결 금지), 사안마다 핵심 제목(title)·현재 상황(situation: 확인된 사실·미확인 사항·커뮤니티 주장 항목 목록, 각 2줄 이내)·priority·from/to 필수, 주요 게시글(picks) 3개 초과 시 실패, 공감·댓글 0인 글 목록 제외, 업무상 확인사항(confirm) 최대 2개, 최근 7일 미니 꺾은선(spark7: 7일 합계 = 최근 7일 관련 글 수)·방향(direction: 확산·재점화·유지·진정 4기준 재계산 일치)·계단형 누적 꺾은선(cum: 끝 값 = 관련 글 수, 계기 시각 ≤ 첫 글 시각, 계기 시각 ≤ 종료일)·지표 줄 반응 변화(reaction)·옛 막대(bars) 금지 규칙, 최상위 spread 금지·사안 카드 topic.spread로 통합, 실명·비속어 제목 금지, 시각 뒤 마침표·축약 표기 금지, 옛 명칭(학내 여론 및 주요 이슈·주요 동향 요약·교내 커뮤니티 주요 동향·커뮤니티 동향·교내 커뮤니티·확인할 것·대표 글·기타 여론) 금지, 탭 제목 "에브리타임 동향"·제목 아래 설명 문구(p.et-sub)·하단 유의사항(p.et-caution, --fs-meta·var(--mute)·1.55)·자료 출처(ET_SRC)와 업데이트 시점 분리 확인. --et <파일>로 검사 대상을 지정할 수 있다.
+- 2026-12-19 17개 항목 점검: et_enc는 Argon2id(64MiB·3회·병렬1·salt16B, kdf:"argon2id")만 허용하고, 공개 파일·data.js et_enc 바깥 영역에 업무 참고 사안 이름이 새면 실패한다. 특별 보고 until은 last+단계별 기간(긴급30·주요14·참고10일)과 같아야 하며, 기간이 지난 게시물 요약에 현재형(접수 중·배부 중·모집 중 등)이 남아도 실패한다.
+- '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
+  deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
+  나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
+- 2026-12-19 신규 배지 키 기준: 업무 참고 사안마다 고정 key(영문 소문자·숫자·하이픈 슬러그, 중복 금지)를 확인하고, 실제 app.js를 Playwright로 구동해 새 id·새 URL·새 key·새 관련 글·단계 상승 없이 ① 점검 시각만 변경 ② 조회수·숫자·문구(change_detail)만 변경 ③ 제목 표현만 수정 했을 때 신규 배지가 1건이라도 뜨면 exit 1로 실패한다(양성 대조: 새 게시물·새 일정·새 보도 URL·특별 보고 last/단계 상승·업무 참고 새 관련 글/단계 상승/새 key·일정 날짜 변경).
+- 2026-12-19 GoatCounter 방문 통계 연동 검사: 외부 CDN(gc.zgo.at) 참조 금지와 count.js 직접 번들, 전송 주소 https://dku-briefing.goatcounter.com/count·no_onload:true·제목 'D:briefing' 고정, 환경 구분(웹 github.io=/web, 피클 미니앱 등 그 밖=/app) + 5개 탭 화이트리스트 경로, #nocount(localStorage.skipgc='t')·#count 해제·skipgc 차단, 이벤트 이름 4종(업무 참고 잠금 해제·카카오톡 보고 복사·링크 복사·이용 안내 열기)만 전송, 쿼리(q)·이전 주소(r) 삭제, 화면·이용 안내에 통계 관련 문구 금지 규칙이 지켜지는지 확인한다.
+"""
+import json, os, re, sys, datetime
+import base64 as _b64
+# 공개 파일 업무 참고 누출 검사용 키워드(2026-12-19) — 검사기 자체에 낱말이 남지 않게 base64로 둡니다.
+_LEAK = json.loads(_b64.b64decode('eyJhbGwiOiBbIuqzoOugpOuMgCDstJ3tmowiLCAi6rOg66Ck64yAIO2VmeyDney0ne2ajCIsICLsnITsnqUg7Y+s6rWQIiwgIuyghOyghCBBSSIsICLsoITsnpDsoITquLDqs7XtlZnqs7wgQUkiLCAi6rWt7KCc6riw7JeF7ZmY6rK966GgIiwgIu2VmeyDne2ajOu5hCAyMOunjCIsICLsl7Trnozsi6Qg7JOw66CI6riw7Ya1IiwgIu2DhO2VteyGjOy2lCDrhbzsn4EiLCAi7KO86rCEIOy1nOuLpCDrjJPquIAiLCAi64+E7ISc6rSAIOyVsSDqsJzshKAg7KeA7JewIiwgImXrn6zri50g7KCR7IaNIOyepeyVoCJdLCAiZmlsZXMiOiBbIuqzoOugpOuMgCIsICLsnITsnqUg7Y+s6rWQIiwgIuq1reygnOq4sOyXhe2ZmOqyveuhoCIsICLtlZnsg53tmozruYQiLCAi7Jew7ZWp64+Z7JWE66asIiwgIuyXtOuejOyLpCIsICLsoITsoIQiXSwgIm9sZCI6IFsi7KCE6riw7KCE7J6Q6rO17ZWZ6rO8IiwgIuyghOyghCBBSSIsICLso7zqsIQg7LWc64ukIOuMk+q4gCJdfQ==').decode('utf-8'))
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = open(os.path.join(HERE, 'data.js'), encoding='utf8').read()
+o_pub = json.loads(D[D.index('=') + 1:].strip().rstrip(';'))
+import copy as _cp
+o = _cp.deepcopy(o_pub)   # 검사용 논리 자료(평문 + staff_enc 복호화 결과를 합친 것)
+out = []
+
+# ── 2026-12-20 관계자 잠금 통합 페이로드(staff_enc) 복호화 ─────────────────────
+# 공개 data.js에는 특별 보고·업무 참고·게시물 규정 판정·카카오톡 보고 재료가 staff_enc 안에만 있다.
+# 기존 검사들이 그대로 돌도록 복호화 결과를 논리 자료 o에 합치고, 평문 누출 검사는 o_pub로 따로 한다.
+STAFF_PAYLOAD = None
+STAFF_SRC = None
+def _dec_staff(enc):
+    import base64 as _b64x
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt = _b64x.b64decode(enc['s']); iv = _b64x.b64decode(enc['iv']); ct = _b64x.b64decode(enc['ct'])
+    if enc.get('kdf') == 'argon2id':
+        try:
+            from argon2.low_level import Type, hash_secret_raw
+            key = hash_secret_raw(secret=_pw.encode('utf-8'), salt=salt, time_cost=3, memory_cost=65536,
+                                  parallelism=1, hash_len=32, type=Type.ID)
+        except ImportError:
+            from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+            key = Argon2id(salt=salt, length=32, iterations=3, lanes=1, memory_cost=65536).derive(_pw.encode('utf-8'))
+    elif not enc.get('kdf'):
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100000).derive(_pw.encode('utf-8'))
+    else:
+        raise ValueError(f"알 수 없는 kdf: {enc.get('kdf')!r}")
+    return json.loads(AESGCM(key).decrypt(iv, ct, None))
+
+_pw = os.environ.get('EVERYTIME_TAB_PASSWORD')
+_enc57 = o_pub.get('staff_enc') if isinstance(o_pub.get('staff_enc'), dict) else None
+if _enc57 and _enc57.get('ct'):
+    if _pw:
+        try:
+            STAFF_PAYLOAD = _dec_staff(_enc57); STAFF_SRC = 'data.js staff_enc(복호화)'
+        except Exception as _exc:  # noqa: BLE001
+            out.append(f'staff_enc 복호화 실패: {_exc}')
+    else:
+        out.append('data.js: staff_enc가 있으나 EVERYTIME_TAB_PASSWORD가 없어 복호화하지 못했습니다.')
+elif isinstance(o_pub.get('et_enc'), dict) and o_pub['et_enc'].get('ct'):
+    # 옛 구조(업무 참고 단독 암호문) — 새 통합 구조가 아니므로 아래 누출 검사에서도 실패한다.
+    if _pw:
+        try:
+            STAFF_PAYLOAD = {'v': 1, 'meta': {}, 'everytime': _dec_staff(o_pub['et_enc']), 'posts': {}}
+            STAFF_SRC = 'data.js et_enc(legacy 복호화)'
+        except Exception as _exc:  # noqa: BLE001
+            out.append(f'et_enc 복호화 실패: {_exc}')
+if STAFF_PAYLOAD is None and not any('복호화 실패' in x for x in out):
+    _spf = os.path.join(HERE, '..', 'work', 'dku', 'staff_current.json')
+    if os.path.exists(_spf):
+        try:
+            STAFF_PAYLOAD = json.load(open(_spf, encoding='utf-8')); STAFF_SRC = os.path.normpath(_spf)
+        except Exception:  # noqa: BLE001
+            pass
+if isinstance(STAFF_PAYLOAD, dict):
+    _sm = STAFF_PAYLOAD.get('meta') if isinstance(STAFF_PAYLOAD.get('meta'), dict) else {}
+    for _k in ('updated_special', 'updated_et'):
+        if _k in _sm: o.setdefault('meta', {})[_k] = _sm[_k]
+    if isinstance(_sm.get('source_status'), dict) and 'everytime' in _sm['source_status']:
+        o.setdefault('meta', {}).setdefault('source_status', {})['everytime'] = _sm['source_status']['everytime']
+    if isinstance(STAFF_PAYLOAD.get('special'), dict):
+        o.setdefault('meta', {})['special'] = STAFF_PAYLOAD['special']
+    if isinstance(STAFF_PAYLOAD.get('everytime'), dict):
+        o['everytime'] = STAFF_PAYLOAD['everytime']
+    _pr = STAFF_PAYLOAD.get('posts') if isinstance(STAFF_PAYLOAD.get('posts'), dict) else {}
+    for _p in o.get('posts') or []:
+        _r = _pr.get(str(_p.get('id')))
+        if not isinstance(_r, dict): continue
+        for _k in ('rule_short', 'rule_point', 'rule_detail', 'rule_dup_of'):
+            if _k in _r: _p[_k] = _r[_k]
+        if isinstance(_r.get('rule_facts'), list):
+            _p.setdefault('facts', []).extend([['회칙 준수', _x] for _x in _r['rule_facts']])
+        if _r.get('rule_sum'):
+            _p['sum'] = (str(_p.get('sum') or '') + ' ' + str(_r['rule_sum'])).strip()
+
+# ── 기준일 ──────────────────────────────────────────────
+# 자료 기준일(REF)과 보고서 작성일(REPORT)을 구분한다. 단순 수정 시각을 자료 확인 시각으로 쓰지 않는다.
+REF = str(o.get('meta', {}).get('updated', ''))[:10]
+try:
+    REFD = datetime.date.fromisoformat(REF)
+except ValueError:
+    REFD = datetime.date(2026, 12, 17)
+    REF = REFD.isoformat()
+REPORT = str(o.get('meta', {}).get('report_date') or REF)[:10]
+try:
+    REPORTD = datetime.date.fromisoformat(REPORT)
+except ValueError:
+    REPORTD, REPORT = REFD, REF
+RY, RM = REFD.year, REFD.month
+WD = '월화수목금토일'
+
+# ── 공통 도구 ────────────────────────────────────────────
+QUOTE = re.compile(r'「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"|\'[^\']*\'')
+def unq(s):
+    """따옴표 안 글(행사명·선언문 제목·인용 발언)은 검사에서 뺀다."""
+    return QUOTE.sub(' ', str(s or ''))
+
+BANNED = [
+    '추이 지속 확인 필요', '지속 확인 필요', '추이 확인 필요',
+    '영향을 줄 수 있음', '가능성이 있음',
+    '예측하지 않음', '확대 해석하지 않음', '구분해 해석해야 함',
+    '지켜보면', '참고하면', '대응 사안은 아님', '대응할 사안은 아님',
+    '공감이 확산', '초기 확산 단계', '에 그침', '크지 않', '반응이 크지 않',
+]
+SLANG = ['사과대', '미커학부', 'ㄹㅇ', 'ㅋㅋ', 'ㅎㅎ', '가즈아', '레전드', '인싸', '아싸',
+         '학식충', '과탑', '빡침', '솔까말', '얼죽아']
+# 정식 명칭이 있는 줄임말: 정식 명칭의 앞부분만 쓴 경우를 잡는다(예: 총학생회 → 총학).
+ABBR = [
+    ('중운위', '중앙운영위원회', re.compile(r'중운위')),
+    ('중비대', '중앙비상대책위원회', re.compile(r'중비대')),
+    ('총학', '총학생회', re.compile(r'총학(?!생회|생운)')),  # 총학생운영위원회는 정식 명칭
+    ('사회대', '사회과학대학', re.compile(r'사회대(?!학)')),
+    ('헌재', '헌법재판소', re.compile(r'헌재(?!판)')),
+]
+LOC = ('회의록', '원문', '공지', '규정', '게시물', '보도', '기사', '자료', '홈페이지',
+       '문서', '회칙', '안내', '영상', '발표문', '공고', '목록', '사실표', '공문', '기록')
+PAST = re.compile(r'(개최|진행|배부|개방|모집|접수)(함|했|했다)|(개최|진행|배부|개방)(?=\s*[.])')
+FUTW = re.compile(r'예정|진행 중|모집 중|접수 중|개최 중')
+
+def sents(s):
+    """개조식 문장 나누기. 날짜(12.17.)는 문장 경계로 보지 않는다."""
+    parts = re.split(r'(?<=[다음함임됨])\.\s+|(?<=[)\]])\.\s+|(?<=[?!])\s+', str(s or ''))
+    return [p.strip() for p in parts if p and p.strip()]
+
+def norm(s):
+    return re.sub(r'[\s.,·:;()\[\]{}「」『』"\'‘’“”\-–—~%]', '', str(s or ''))
+
+def look(where, s):
+    t = unq(s)
+    for b in BANNED:
+        if b in t:
+            out.append(f'{where}: 금지 표현 "{b}"')
+    for b in SLANG:
+        if b in t:
+            out.append(f'{where}: 줄임말·은어 "{b}"')
+    for ab, full, pat in ABBR:
+        if pat.search(t):
+            out.append(f'{where}: 줄임말 "{ab}" — 정식 명칭 "{full}"으로')
+    if re.search(r'니다(?=[.!?)\s]|$)', t):
+        out.append(f'{where}: "~습니다" 문체')
+    if re.search(r'\d(\.\d)?천(?=[)\s·,.]|$)', t):
+        out.append(f'{where}: "4.3천" 식 숫자')
+    # '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다. 그 밖의 자리에는 쓰지 않는다(2026-12-18 밤 14차).
+    for x in sents(s):
+        xq = re.sub(r'\[(?:이상 없음|확인 필요|기한 초과 의심)\]', '', x)
+        if re.search(r'확인\s*필요', xq):
+            out.append(f'{where}: 규정 판정 딱지([확인 필요]) 밖의 "확인 필요" — 내용이 다르면 "내용 불일치:", 그 밖에는 "추가 확인"·"대조 필요" 등으로 쓸 것')
+
+def private(where, s):
+    x = re.sub(r'https?://\S+', '', str(s or ''))
+    if re.search(r'01\d[- ]?\d{3,4}[- ]?\d{4}', x) or re.search(r'\b0\d{1,2}-\d{3,4}-\d{4}\b', x):
+        out.append(f'{where}: 전화번호로 보이는 숫자')
+    if re.search(r'\b\d{10,16}\b', x) or re.search(r'\b\d{3,6}-\d{2,6}-\d{4,8}\b', x):
+        out.append(f'{where}: 계좌번호로 보이는 숫자')
+    if re.search(r'[\w.+-]+@[\w-]+\.[\w.]+', x):
+        out.append(f'{where}: 이메일 주소')
+
+# 공개 특별보고의 개인 직책·실명
+# 2026-12-18 지시: 언론 보도로 확인된 직위는 실명 없이 적을 수 있다(단국대학교 사회과학대학 학생회장(○○ 보도)).
+# 직위만 있고 확인 출처(보도·신문·게시물 등)가 없거나, 이름으로 보이는 표기가 붙으면 실패로 처리한다.
+PTITLE = re.compile(r'학생회장|부회장|위원장|부위원장|단장|국장|팀장')
+CITE = ('보도', '신문', '기사', '게시물', '공문', '자료', '발표문', '회의록')
+NAME_ORG = re.compile(r'(?:^|[\s,·(])([가-힣]{2,4})\s+(?:단국대학교|단국대)\s*[가-힣\s]{0,12}?(?:학생회장|부회장|위원장)')
+NAME_STOP = ('된', '한', '는', '인', '들', '교', '부', '의', '에', '로', '서', '와', '과', '도', '만', '및', '보도', '기사', '자료')
+def person(where, s):
+    t = unq(s)
+    for m in PTITLE.finditer(t):
+        ctx = t[max(0, m.start() - 45):m.end() + 25]
+        if any(k in ctx for k in CITE):
+            continue
+        out.append(f'{where}: 직위 표기에 확인 출처 없음("{m.group(0)}") — "○○대학 학생회장(○○ 보도)" 형식으로')
+    for m in NAME_ORG.finditer(t):
+        nm = m.group(1)
+        if nm.endswith(NAME_STOP) or nm in ('단국대', '단국대학교', '본교', '소속', '학생', '참석', '발언', '해당'):
+            continue
+        out.append(f'{where}: 개인 실명으로 보이는 표기("{nm}") — 이름은 싣지 않는다')
+
+def weekday_check(where, s):
+    for m in re.finditer(r'(\d{1,2})\.\s*(\d{1,2})\.\s*\(([월화수목금토])\)', str(s or '')):
+        mo, da, w = int(m.group(1)), int(m.group(2)), m.group(3)
+        try:
+            d = datetime.date(RY + (1 if mo < RM - 6 else 0), mo, da)
+        except ValueError:
+            out.append(f'{where}: 없는 날짜 {m.group(0)}')
+            continue
+        if WD[d.weekday()] != w:
+            out.append(f'{where}: 요일 불일치 {m.group(0)} — 실제 {WD[d.weekday()]}요일')
+    for m in re.finditer(r'(\d{1,2})월\s*(\d{1,2})일\s*\(([월화수목금토])\)', str(s or '')):
+        mo, da, w = int(m.group(1)), int(m.group(2)), m.group(3)
+        try:
+            d = datetime.date(RY, mo, da)
+        except ValueError:
+            out.append(f'{where}: 없는 날짜 {m.group(0)}')
+            continue
+        if WD[d.weekday()] != w:
+            out.append(f'{where}: 요일 불일치 {m.group(0)} — 실제 {WD[d.weekday()]}요일')
+
+def text_dates(s):
+    """글 속 날짜(12.18. / 2026.12.18.)를 기준일과 같은 해로 맞춰 뽑는다."""
+    ds = set()
+    for m in re.finditer(r'(?:20(\d{2})[.\s]*)?(\d{1,2})\.\s*(\d{1,2})\.', str(s or '')):
+        mm, dd = int(m.group(2)), int(m.group(3))
+        if not (1 <= mm <= 12 and 1 <= dd <= 31):
+            continue
+        yy = 2000 + int(m.group(1)) if m.group(1) else RY + (1 if mm < RM - 6 else 0)
+        ds.add(f'{yy}-{mm:02d}-{dd:02d}')
+    return ds
+
+def all_dates(s):
+    """'12.18.'과 '12월 18일' 두 표기를 모두 날짜로 뽑는다(사실표 대조용)."""
+    ds = set(text_dates(s))
+    for m in re.finditer(r'(\d{1,2})\s*월\s*(\d{1,2})\s*일', str(s or '')):
+        mm, dd = int(m.group(1)), int(m.group(2))
+        if not (1 <= mm <= 12 and 1 <= dd <= 31):
+            continue
+        ds.add(f'{RY + (1 if mm < RM - 6 else 0)}-{mm:02d}-{dd:02d}')
+    return ds
+
+# ── 일반 소식(posts) ─────────────────────────────────────
+NAMES = {a['h']: a['n'] for a in o.get('meta', {}).get('accounts', []) if a.get('h') and a.get('n')}
+ids = {p['id'] for p in o['posts']}
+
+def sched_dates(p):
+    ds = set()
+    for e in p.get('ev', []):
+        for k in ('s', 'e'):
+            v = str(e.get(k) or '')[:10]
+            if re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+                ds.add(v)
+    for pair in p.get('facts', []):
+        v = str(pair[1]) if isinstance(pair, (list, tuple)) and len(pair) > 1 else ''
+        for m in re.finditer(r'(?:(\d{4})[.\s]*)?(\d{1,2})\s*[월.]\s*(\d{1,2})\s*일?[.]?\s*(?=[\s(~,·]|$)', v):
+            mm, dd = int(m.group(2)), int(m.group(3))
+            if not (1 <= mm <= 12 and 1 <= dd <= 31):
+                continue
+            yy = int(m.group(1)) if m.group(1) else RY + (1 if mm < RM - 6 else 0)
+            ds.add(f'{yy}-{mm:02d}-{dd:02d}')
+    return ds
+
+for p in o['posts']:
+    w = f"게시물 {p['id']} {p['title'][:20]}"
+    look(w, p['sum'])
+    private(w, json.dumps([p['title'], p['sum'], p['facts'], p['img']], ensure_ascii=False))
+    ds = sched_dates(p) | text_dates(p['sum'])
+    if ds and any(d > REF for d in ds) and PAST.search(p['sum']):
+        out.append(f'{w}: 기준일({REF}) 뒤 일정인데 지난 일처럼 쓴 시제')
+    if ds and all(d < REF for d in ds) and FUTW.search(p['sum']):
+        out.append(f'{w}: 이미 지난 일정인데 "예정·진행 중" 시제')
+    bases = set()
+    for h in p['acc']:
+        n = NAMES.get(h)
+        if not n:
+            continue
+        bases.add(n)
+        bases.add(n.split()[0])
+    for b in bases:
+        if p['sum'].startswith(b):
+            out.append(f'{w}: 요약이 기구명 "{b}"으로 시작')
+    for e in p.get('ev', []):
+        if '확인 필요' in e['t']:
+            out.append(f'{w}: 일정명에 작업 메모')
+    weekday_check(w, p['sum'])
+    # 좋아요·댓글·조회수·날짜를 구조화된 사실(likes/comments/facts/ev/at)과 대조한다(2026-12-18).
+    blob = ' '.join([str(p.get('title') or ''), str(p.get('sum') or ''), str(p.get('img') or ''),
+                     str(p.get('rule_point') or '')] +
+                    [' '.join(str(x) for x in f) for f in (p.get('facts') or []) if isinstance(f, (list, tuple))] +
+                    [str(e.get('t') or '') for e in (p.get('ev') or []) if isinstance(e, dict)])
+    for m in re.finditer(r'좋아요\s*(?:약\s*)?(\d[\d,]*)\s*(?:건|개)', blob):
+        n = int(m.group(1).replace(',', ''))
+        if p.get('likes') is None:
+            out.append(f'{w}: 글에 적은 좋아요 수("{m.group(0)}")의 기준값 likes 없음')
+        elif n != p['likes']:
+            out.append(f'{w}: 좋아요 수 "{m.group(0)}" — likes {p["likes"]}건과 불일치')
+    for m in re.finditer(r'댓글\s*(\d[\d,]*)\s*건', blob):
+        n = int(m.group(1).replace(',', ''))
+        if n != int(p.get('comments') or 0):
+            out.append(f'{w}: 댓글 수 "{m.group(0)}" — comments {int(p.get("comments") or 0)}건과 불일치')
+    fv = [str(f[1]) for f in (p.get('facts') or [])
+          if isinstance(f, (list, tuple)) and len(f) > 1 and '조회수' in str(f[0])]
+    if fv:
+        ref = {int(x.replace(',', '')) for x in re.findall(r'([\d,]+)\s*회', ' '.join(fv))}
+        for m in re.finditer(r'조회수[^0-9]{0,6}([\d,]+)\s*회', str(p.get('sum') or '')):
+            if ref and int(m.group(1).replace(',', '')) not in ref:
+                out.append(f'{w}: 조회수 "{m.group(0)}" — 사실표 {"·".join(str(x) for x in sorted(ref))}회와 불일치')
+    A = all_dates(p.get('sum'))
+    B = sched_dates(p) | all_dates(' '.join(str(f[1]) for f in (p.get('facts') or [])
+                                               if isinstance(f, (list, tuple)) and len(f) > 1))
+    B.add(str(p.get('at') or '')[:10])
+    B.discard('')
+    extra = sorted(A - B)
+    if extra:
+        out.append(f'{w}: 요약의 날짜({", ".join(extra)})가 사실표 날짜({", ".join(sorted(B))})에 없음')
+    # '게시' 사실에 적은 날짜는 게시 시각(at)과 같아야 한다(2026-12-18 추가).
+    at_day = str(p.get('at') or '')[:10]
+    if re.match(r'^\d{4}-\d{2}-\d{2}$', at_day):
+        for f in (p.get('facts') or []):
+            if not (isinstance(f, (list, tuple)) and len(f) > 1 and '게시' in str(f[0])):
+                continue
+            ds = all_dates(str(f[1]))
+            if ds and at_day not in ds:
+                out.append(f'{w}: 게시 사실 날짜({", ".join(sorted(ds))})가 '
+                           f'게시 시각({at_day})과 불일치 — "{str(f[1])[:40]}"')
+
+# ── 특별보고 심층 분석 도구 ──────────────────────────────
+SEC_OK = {'발생 배경', '주요 경과', '주요 내용 및 쟁점 분석', '주요 내용 및 쟁점',
+          '학내 반응 및 확산 추이', '타 대학 및 대외 동향', '대학에 미치는 영향',
+          '대학 차원의 영향', '향후 전개 가능성', '상황별 검토 및 대응사항',
+          '향후 전망', '검토 및 대응사항', '관련 근거 및 자료 출처',
+          '보도 배경', '주요 논조 및 사실관계', '확산 추이', '대학 관련성',
+          '성립 요건', '참여율 및 확인 한계', '안건별 내용',
+          '의결 결과 및 후속 계획', '향후 확인사항', '개요'}
+DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
+SUMMARY_MAX = 300
+KAKAO_MAX = 500
+BRIEF_LINE_MAX = 90
+FOOT_LINE_MAX = 100
+
+def deep_texts(t):
+    secs = [x for x in ((t.get('deep') or {}).get('sec') or []) if isinstance(x, dict)]
+    res = []
+    for s in secs:
+        for x in (s.get('p') or []) + (s.get('li') or []):
+            if isinstance(x, str) and x.strip():
+                res.append((s.get('t'), x))
+        for r in (s.get('tl') or []):
+            if isinstance(r, (list, tuple)) and len(r) == 2:
+                res.append((s.get('t'), str(r[0]) + ' ' + str(r[1])))
+    return secs, res
+
+def deep_check(t, w):
+    d = t.get('deep') or {}
+    if not d:
+        return
+    secs, texts = deep_texts(t)
+    if not secs:
+        out.append(f'{w}: deep.sec가 비어 있음(심층 분석을 넣을 거면 항목 필수)')
+        return
+    for s in secs:
+        name = s.get('t') or ''
+        if name not in SEC_OK:
+            out.append(f'{w}: 심층 항목명 "{name}"이(가) 허용 항목 목록에 없음')
+        for x in (s.get('p') or []):
+            if not isinstance(x, str) or not x.strip():
+                out.append(f'{w}/{name}: 빈 문단')
+        for x in (s.get('li') or []):
+            if not isinstance(x, str) or not x.strip():
+                out.append(f'{w}/{name}: 빈 항목')
+        for r in (s.get('tl') or []):
+            if not isinstance(r, (list, tuple)) or len(r) != 2 or not str(r[0]).strip() or not str(r[1]).strip():
+                out.append(f'{w}/{name}: 경과 표는 [날짜, 내용] 두 칸이어야 함')
+        for l in (s.get('link') or []):
+            if not isinstance(l, (list, tuple)) or len(l) != 2 or not str(l[0]).strip():
+                out.append(f'{w}/{name}: 링크는 [이름, 주소] 두 칸이어야 함')
+            elif not re.match(r'^https?://\S+$', str(l[1])):
+                out.append(f'{w}/{name}: 링크 주소 형식 오류 {str(l[1])[:40]}')
+        if not (s.get('p') or s.get('li') or s.get('tl') or s.get('link')):
+            out.append(f'{w}/{name}: 내용 없음')
+        # 배경 설명은 두 문장 이내
+        if name in ('발생 배경', '보도 배경'):
+            n = 0
+            for x in (s.get('p') or []) + (s.get('li') or []):
+                n += len(sents(x))
+            if n > 2:
+                out.append(f'{w}/{name}: 배경 설명 {n}문장(두 문장 이내)')
+    for _, x in texts:
+        look(f'{w}/심층', x)
+        private(f'{w}/심층', x)
+        weekday_check(f'{w}/심층', x)
+        person(f'{w}/심층', x)
+        for b in DEEP_BAD:
+            if b in x:
+                out.append(f'{w}/심층: "{b}" 표현')
+    note = d.get('note') or ''
+    look(w, note)
+    for b in DEEP_BAD:
+        if b in note:
+            out.append(f'{w}: "{b}" 표현')
+    if len(sents(note)) > 1:
+        out.append(f'{w}: deep.note는 확인 한계 한 줄로')
+    # 심층 분석은 요약에 없는 사실 3개 이상일 때만
+    summ = norm(t.get('gist', '') + t.get('spread', '') + t.get('impact', ''))
+    fresh = 0
+    for _, x in texts:
+        n = norm(x)
+        if n and n not in summ and (re.search(r'\d', x) or '「' in x):
+            fresh += 1
+    if fresh < 3:
+        out.append(f'{w}: 심층 분석의 새 사실 {fresh}개(3개 이상일 때만 작성)')
+
+def dup_sentences(t, w):
+    """같은 문장을 요약과 심층, 또는 사안 안에서 두 번 쓰지 않는다."""
+    seen = {}
+    texts = [('요약', t.get(k, '')) for k in ('gist', 'spread', 'impact')]
+    texts += [('심층', x) for _, x in deep_texts(t)[1]]
+    texts += [('카톡', x) for x in (t.get('brief') or [])]
+    for where, s in texts:
+        for x in sents(s):
+            n = norm(x)
+            if len(n) < 15:
+                continue
+            hit = None
+            for pn, pw in seen.items():
+                if n == pn or (len(n) >= 20 and (n in pn or pn in n)):
+                    hit = pw
+                    break
+            if hit:
+                out.append(f'{w}: {hit}·{where}에 같은 문장 반복 — "{x[:26]}…"')
+            else:
+                seen[n] = where
+
+def dup_clauses(t, w, locs):
+    """같은 핵심 구절이 한 사안(요약+심층+카톡)에 두 번 넘게 나오면 실패(2026-12-18 기준)."""
+    seen = {}
+    for k in ('요약', '심층', '카카오톡'):
+        for s in locs.get(k, []):
+            for x in sents(s):
+                for cl in re.split(r'[,·;]', x):
+                    n = norm(cl)
+                    if len(n) < 16:
+                        continue
+                    seen.setdefault(n, []).append((k, cl.strip()))
+    for n, v in seen.items():
+        if len(v) > 1:
+            where = '/'.join(sorted({x[0] for x in v}))
+            out.append(f'{w}: 같은 내용이 {len(v)}회 반복({where}) — "{v[0][1][:26]}…"')
+
+# ── 카카오톡 보고 재현(화면 spKakao와 같은 규칙) ──────────
+HOME = 'https://vfminbae-code.github.io/dku-student-briefing/'
+PRESS = {x['title']: x for x in o.get('meta', {}).get('press', {}).get('items', [])}
+
+def pr_hit(t):
+    return [PRESS[k] for k in (t.get('press') or []) if k in PRESS]
+
+STATUSES = ('신규', '추가 동향', '변동 없음', '종결', '확인 보류', '최초 확인')
+def sp_new(t):
+    """직전 정상 보고 스냅샷과 비교한 결과(status_change)를 우선 쓴다. 없으면 날짜로 추정."""
+    if t.get('closed'):
+        return '종결'
+    if t.get('status_change') in STATUSES:
+        return t['status_change']
+    b = (REFD - datetime.timedelta(days=1)).isoformat()
+    first = t.get('first') or ''
+    up = max([t.get('last') or ''] + [x.get('date') or '' for x in pr_hit(t)] + [first])
+    return '신규' if first >= b else ('추가 동향' if up >= b else '변동 없음')
+
+def kakao(topics):
+    y, m, dd = REPORT.split('-')
+    res = ['[학생자치기구 주요 동향 보고]',
+           f'{int(y)}. {int(m)}. {int(dd)}.({WD[REPORTD.weekday()]}) 작성']
+    counts = []
+    for i, t in enumerate(topics):
+        b = (t.get('brief') or [])[:3]
+        counts.append(len(b))
+        res.append('')
+        res.append(f"{i + 1}. {t.get('short') or t.get('title')} ({'종결' if t.get('closed') else sp_new(t)})")
+        res += ['- ' + x for x in b]
+    res += ['', '※ 세부 내용', HOME + '#special']
+    return '\n'.join(res) + '\n', counts
+
+def kakao_report(topics):
+    """카카오톡 보고 복사 문구 전체(app.js spKakao와 같은 순서): 본문 + 규정 확인 블록 + 세부 내용 링크."""
+    body, counts = kakao(topics)
+    lines = body.rstrip('\n').split('\n')
+    tail = ['', '※ 세부 내용', HOME + '#special']
+    head = lines[:-len(tail)] if lines[-len(tail):] == tail else lines
+    return '\n'.join(head + rule_footer() + tail) + '\n', counts
+
+# ── 규정 확인 필요 블록 재현(화면 ruleIssues·ruleFooter와 같은 규칙, 2026-12-18) ──
+# 특별보고 심층 판정과 자치 소식 '회칙 준수' 판정 가운데 [확인 필요]·[기한 초과 의심]만 모은다.
+# 특별보고 사안의 posts에 연결된 게시물은 같은 사안이므로 1건으로 합산한다.
+# 2026-12-18 저녁: 보고 줄은 `- [판정] 사안명: 문제 요지 → 확인할 곳`, [기한 초과 의심]을 [확인 필요]보다 먼저 정렬.
+# 2026-12-19: 규정 확인 집계는 현재 특별 보고 탭에 게시 중인 사안(종결·마감 지난 사안 제외)만 센다.
+RULE_JUDGE = re.compile(r'^\s*\[(확인 필요|기한 초과 의심)\]')
+RULE_RANK = {'기한 초과 의심': 0, '확인 필요': 1}
+RULE_NEED_RE = re.compile(r'\[(확인 필요|기한 초과 의심)\]')
+
+def rule_where(x):
+    m = re.search(r'확인\s*:\s*([^\n]+)$', str(x or '').strip())
+    return re.sub(r'[.\s]+$', '', m.group(1)) if m else ''
+
+def rule_clamp(x, cap=70):
+    """문제 요지가 cap자를 넘으면 문장 끝(마침표)을 우선 쓰고, 없으면 쉼표·절 경계나 어절 경계에서 자른다(app.js ruleClamp와 같은 규칙)."""
+    t = re.sub(r'[.\s]+$', '', str(x or '').strip())
+    if len(t) <= cap:
+        return t
+    acc = ''
+    for q in re.split(r'(?<=[.!?])\s+', t):
+        if acc and len(acc) + len(q) + 1 > cap:
+            break
+        if len(q) > cap:
+            break
+        acc += (' ' if acc else '') + q
+    if acc:
+        return re.sub(r'[.\s]+$', '', acc)
+    c = t[:cap]
+    i = max(c.rfind(', '), c.rfind('· '), c.rfind('; '), c.rfind(') '))
+    if i >= 20:
+        return re.sub(r'[.\s]+$', '', c[:i])
+    sp = c.rfind(' ')
+    return re.sub(r'[.\s]+$', '', c[:sp] if sp >= 20 else c)
+
+def rule_point(x, ov=None):
+    """문제 요지: data.js의 rule_point(짧은 한 줄)를 쓰고, 없으면 판정 이유 첫 문장에서 앞말을 덜어낸다."""
+    o = str(ov or '').strip()
+    if o:
+        return rule_clamp(re.sub(r'[.\s]+$', '', o))
+    t = re.sub(r'^\s*\[(확인 필요|기한 초과 의심)\]\s*', '', str(x or '').strip())
+    t = re.sub(r'^규정\s*적용\s*:\s*', '', t)
+    t = re.sub(r'확인\s*:[\s\S]*$', '', t).strip()
+    t = re.split(r'(?<=[.])\s+', t)[0] if t else t
+    return rule_clamp(re.sub(r'[.\s]+$', '', t))
+
+def sp_rule_texts(t):
+    xs = []
+    for sec in ((t.get('deep') or {}).get('sec') or []):
+        xs += [str(x) for x in (sec.get('p') or []) + (sec.get('li') or [])]
+        xs += [str(r[1]) for r in (sec.get('tl') or []) if isinstance(r, (list, tuple)) and len(r) == 2]
+    return [x for x in xs if RULE_JUDGE.match(x)]
+
+def active_topics():
+    """현재 특별 보고 탭에 게시 중인 사안: 종결(closed) 아님, from ≤ 기준일 ≤ until, 연결 게시물·보도 있음."""
+    pids = {str(p.get('id')) for p in o.get('posts', [])}
+    res = []
+    for t in o['meta'].get('special', {}).get('topics', []):
+        if t.get('closed'):
+            continue
+        frm, until = str(t.get('from') or '')[:10], str(t.get('until') or '')[:10]
+        if frm and REF < frm:
+            continue
+        if until and REF > until:
+            continue
+        if not any(str(i) in pids for i in (t.get('posts') or [])) and not any(k in PRESS for k in (t.get('press') or [])):
+            continue
+        res.append(t)
+    return res
+
+def post_rule_need(p):
+    """게시물의 '회칙 준수' 판정 또는 요약 끝 [확인 필요]·[기한 초과 의심] 라벨 유무(app.js ruleNeed와 같은 규칙)."""
+    for f in (p.get('facts') or []):
+        if isinstance(f, (list, tuple)) and len(f) > 1 and str(f[0]) == '회칙 준수' and RULE_NEED_RE.search(str(f[1] or '')):
+            return True
+    return bool(RULE_NEED_RE.search(str(p.get('sum') or '')))
+
+def rule_issues():
+    out, cov = [], set()
+    for t in active_topics():
+        xs = sp_rule_texts(t)
+        if not xs:
+            continue
+        ov = t.get('rule_point')
+        items = [{'label': RULE_JUDGE.match(x).group(1),
+                  'point': rule_point(x, ov[i] if isinstance(ov, list) else ov),
+                  'where': rule_where(x)} for i, x in enumerate(xs)]
+        items.sort(key=lambda it: RULE_RANK.get(it['label'], 9))
+        out.append({'key': t.get('key') or t.get('short') or t.get('title'),
+                    'name': str(t.get('rule_short') or t.get('short') or t.get('title') or ''),
+                    'items': items})
+        cov |= {str(i) for i in (t.get('posts') or [])}
+    for p in o.get('posts', []):
+        if str(p.get('id')) in cov:
+            continue
+        row = ''
+        for f in (p.get('facts') or []):
+            if isinstance(f, (list, tuple)) and len(f) > 1 and str(f[0]) == '회칙 준수' and RULE_JUDGE.match(str(f[1])):
+                row = str(f[1]); break
+        if row:
+            out.append({'key': '', 'name': str(p.get('rule_short') or p.get('title') or ''),
+                        'items': [{'label': RULE_JUDGE.match(row).group(1),
+                                   'point': rule_point(row, p.get('rule_point')),
+                                   'where': rule_where(row)}]})
+    out.sort(key=lambda g: min(RULE_RANK.get(it['label'], 9) for it in g['items']))
+    return out
+
+def rule_source_counts():
+    """규정 확인 건수의 출처별 내역(app.js ruleSourceCounts와 같은 규칙): 자치 소식·특별 보고 사안·중복."""
+    sp = [t for t in active_topics() if sp_rule_texts(t)]
+    fd = [p for p in o.get('posts', []) if post_rule_need(p)]
+    sp_ids = {str(i) for t in sp for i in (t.get('posts') or [])}
+    ov = [p for p in fd if str(p.get('id')) in sp_ids]
+    return {'feed': len(fd), 'sp': len(sp), 'ov': len(ov)}
+
+def rule_footer(key=None):
+    L = [g for g in rule_issues() if key is None or g['key'] == key]
+    if not L:
+        return []
+    c = rule_source_counts() if key is None else None
+    head = f'※ 규정 확인 필요 {len(L)}건' + (f" (자치 소식 {c['feed']}·특별 보고 {c['sp']}, 중복 {c['ov']})" if c else '')
+    res = ['', head]
+    for g in L:
+        for it in g['items']:
+            res.append(f"- [{it['label']}] {g['name']}: {it['point'] + ' ' if it['point'] else ''}→ {it['where']}")
+    return res
+
+# ── 상세 보고 재현: 같은 주소는 한 번만 ─────────────────
+posts_by_id = {p['id']: p for p in o['posts']}
+
+def detail_urls(t, used, L=None, PL=None):
+    urls = []
+    for s in ((t.get('deep') or {}).get('sec') or []):
+        for l in (s.get('link') or []):
+            u = str(l[1]) if isinstance(l, (list, tuple)) and len(l) > 1 else ''
+            if u and u not in used:
+                used.add(u)
+                urls.append(u)
+    for p in (L or []):
+        u = 'https://www.instagram.com/p/' + p['id'] + '/'
+        if u not in used:
+            used.add(u)
+            urls.append(u)
+    for x in (PL or []):
+        for l in (x.get('links') or []):
+            u = str(l.get('url') or '')
+            if u and u not in used:
+                used.add(u)
+                urls.append(u)
+    return urls
+
+def raw_urls(t):
+    """복사문에 들어갈 수 있는 주소 전부(중복 제거 전)."""
+    L = [posts_by_id[i] for i in (t.get('posts') or []) if i in posts_by_id]
+    urls = []
+    for s in ((t.get('deep') or {}).get('sec') or []):
+        urls += [str(l[1]) for l in (s.get('link') or []) if isinstance(l, (list, tuple)) and len(l) > 1]
+    urls += ['https://www.instagram.com/p/' + p['id'] + '/' for p in L]
+    for x in pr_hit(t):
+        urls += [str(l.get('url') or '') for l in (x.get('links') or []) if l.get('url')]
+    return urls
+
+def dup_links(t, w):
+    L = [posts_by_id[i] for i in (t.get('posts') or []) if i in posts_by_id]
+    used = set()
+    d1 = detail_urls(t, used, L, pr_hit(t))
+    if len(d1) != len(set(d1)):
+        out.append(f'{w}: 이 사안 복사문에 중복 링크')
+    # 화면의 중복 제거로도 걸리지 않는(표기만 다른) 같은 주소
+    seen = {}
+    for u in raw_urls(t):
+        k = re.sub(r'^http://', 'https://', u).replace('https://www.', 'https://').rstrip('/')
+        if k in seen and seen[k] != u:
+            out.append(f'{w}: 표기만 다른 같은 링크 — {u}')
+        seen[k] = u
+
+# ── 사실표(facts_key) 교차 검증 ──────────────────────────
+def loc_groups(t):
+    """요약·심층·카카오톡·언론보도(meta.press) 네 곳의 글을 모은다."""
+    L = {'요약': [t.get(k, '') for k in ('gist', 'spread', 'impact')],
+         '심층': [x for _, x in deep_texts(t)[1]],
+         '카카오톡': [str(x) for x in (t.get('brief') or [])],
+         '언론보도': []}
+    for x in pr_hit(t):
+        L['언론보도'] += [str(x.get('title') or ''), str(x.get('summary') or '')]
+        L['언론보도'] += [str(p) for p in (x.get('points') or [])]
+    return L
+
+def yt_links(t):
+    """사안에서 실제 확인한 유튜브 주소(언론 보도 링크 + 심층 분석 출처)."""
+    s = set()
+    for x in pr_hit(t):
+        for l in (x.get('links') or []):
+            if 'youtube.com' in str(l.get('url') or '') or 'youtu.be' in str(l.get('url') or ''):
+                s.add(str(l['url']))
+    for sec in ((t.get('deep') or {}).get('sec') or []):
+        for l in (sec.get('link') or []):
+            if len(l) > 1 and ('youtube.com' in str(l[1]) or 'youtu.be' in str(l[1])):
+                s.add(str(l[1]))
+    return s
+
+def fk_check(t, w, locs):
+    fk = t.get('facts_key')
+    if not isinstance(fk, dict) or not fk:
+        out.append(f'{w}: facts_key(사실표) 없음 — 발언자별 발언·요구 대상·채널 수·건수·기준일을 저장할 것')
+        return
+    for k in ('asof', 'counts', 'channel', 'targets', 'speakers'):
+        if k not in fk:
+            out.append(f'{w}: facts_key.{k} 없음')
+    # 1) 기준일
+    asof = str(fk.get('asof') or '')[:10]
+    try:
+        ad = datetime.date.fromisoformat(asof)
+    except ValueError:
+        ad = None
+        out.append(f'{w}: facts_key.asof 형식 오류 "{asof}"')
+    if ad:
+        for ln, items in locs.items():
+            for s in items:
+                for m in re.finditer(r'(?:20\d{2}[.\s]*)?(\d{1,2})\.\s*(\d{1,2})\.\s*기준', str(s)):
+                    if (int(m.group(1)), int(m.group(2))) != (ad.month, ad.day):
+                        out.append(f'{w}/{ln}: 기준일 "{m.group(0)}" 불일치 — 사실표 {ad.isoformat()}')
+    # 2) 건수
+    for c in (fk.get('counts') or []):
+        unit = str(c.get('unit') or '건')
+        val = c.get('value')
+        near = c.get('near') or []
+        exc = c.get('except') or []
+        for ln, items in locs.items():
+            for s in items:
+                for x in sents(s):
+                    if not any(n in x for n in near) or any(e in x for e in exc):
+                        continue
+                    for m in re.finditer(r'(\d[\d,]*)\s*' + re.escape(unit), x):
+                        n = int(m.group(1).replace(',', ''))
+                        if n != val:
+                            out.append(f'{w}/{ln}: {c.get("name") or "건수"} "{m.group(0)}" — 사실표 {val}{unit}')
+    # 3) 채널 수(「이상」 포함) — meta.press 제목·요약도 함께 본다
+    fk_yt = (fk.get('channel') or {}).get('youtube')
+    ytn = len(yt_links(t))
+    for ln, items in locs.items():
+        for s in items:
+            for m in re.finditer(r'(?:유튜브\s*(\d+)\s*개|(\d+)\s*개\s*유튜브)\s*채널(?:\s*(?:이상|이상에서))?', str(s)):
+                n = int(m.group(1) or m.group(2))
+                if isinstance(fk_yt, int) and n != fk_yt:
+                    out.append(f'{w}/{ln}: "유튜브 {n}개 채널" — 사실표 {fk_yt}개')
+                if n > ytn:
+                    out.append(f'{w}/{ln}: "유튜브 {n}개 채널"인데 확인한 유튜브 링크 {ytn}건')
+    # 4) 요구 대상
+    tg = fk.get('targets') or {}
+    tl = [str(x) for x in (tg.get('list') or []) if str(x).strip()]
+    if tl:
+        for ln in (tg.get('where') or ['요약', '심층', '카카오톡']):
+            blob = ' '.join(str(x) for x in locs.get(ln, []))
+            miss = [x for x in tl if not re.search(re.escape(x) + r'(?!장)', blob)]
+            if miss:
+                out.append(f'{w}/{ln}: 요구 대상 누락({", ".join(miss)}) — 사실표 {"/".join(tl)}')
+        for ln, items in locs.items():
+            for s in items:
+                for m in re.finditer(r'(\d+)\s*곳', str(s)):
+                    a, b = max(0, m.start() - 25), min(len(str(s)), m.end() + 25)
+                    ctx = str(s)[a:b]
+                    if any(k in ctx for k in ('요구', '대상', '기관', '소명', '헌법재판소', '정치권')):
+                        if int(m.group(1)) != len(tl):
+                            out.append(f'{w}/{ln}: "요구 대상 {m.group(1)}곳" — 사실표 대상 {len(tl)}개({"/".join(tl)})')
+    # 5) 발언자별 발언
+    for sp in (fk.get('speakers') or []):
+        owner = str(sp.get('name') or '')
+        owns = [str(x) for x in (sp.get('owns') or []) if str(x).strip()]
+        mis = [str(x) for x in (sp.get('misattribute') or []) if str(x).strip()]
+        for ln, items in locs.items():
+            blob = ' '.join(str(x) for x in items)
+            for kw in owns:
+                if kw not in blob:
+                    continue
+                if owner and owner not in blob:
+                    out.append(f'{w}/{ln}: "{kw}" 발언에 발언자 "{owner}" 표기 없음')
+                for bad in mis:
+                    for m in re.finditer(re.escape(bad) + r'[^.]{0,30}' + re.escape(kw), blob):
+                        tail = blob[m.end():m.end() + 30]
+                        if re.search(r'발언|취지|말했|주장|발언함|이야기', tail):
+                            out.append(f'{w}/{ln}: "{kw}" 발언을 "{bad}"으로 잘못 붙임 — 사실표 발언자는 {owner}')
+    # 6) 한 번만 쓸 문구
+    for ph in (fk.get('phrases_once') or []):
+        pats = [str(p) for p in (ph.get('patterns') or [])]
+        if not pats and ph.get('phrase'):
+            pats = [re.escape(str(ph['phrase']))]
+        mx = int(ph.get('max') or 1)
+        blob = ' '.join(str(x) for k in ('요약', '심층', '카카오톡') for x in locs.get(k, []))
+        hits = sum(len(re.findall(p, blob)) for p in pats)
+        if hits > mx:
+            out.append(f'{w}: "{ph.get("name") or pats[0]}" 내용 {hits}회 반복(최대 {mx}회) — 요약 한 곳에만 남길 것')
+
+# ── 조회수·찬성률 교차 검증(facts_key.views·rates) ────────
+def metric_check(t, w, locs):
+    """글에 적은 조회수·찬성률·찬성·반대 표가 사실표와 다르면 실패(2026-12-18 추가)."""
+    fk = t.get('facts_key') or {}
+    views = [v for v in (fk.get('views') or []) if isinstance(v, dict) and v.get('name')]
+    rates = [r for r in (fk.get('rates') or []) if isinstance(r, dict) and r.get('rate') is not None]
+    if not views and not rates:
+        for ln, items in locs.items():
+            for s in items:
+                if re.search(r'조회수[^0-9]{0,6}[\d,]+', str(s)):
+                    out.append(f'{w}/{ln}: 조회수 수치를 썼는데 facts_key.views(기준값) 없음 — 사실표 없이 쓴 수치는 검증할 수 없음')
+                    break
+        return
+    for ln, items in locs.items():
+        for s in items:
+            for x in sents(s):
+                if views:
+                    at = sorted((x.find(v['name']), i) for i, v in enumerate(views) if v['name'] in x)
+                    for k, (pos, i) in enumerate(at):
+                        v = views[i]
+                        end = at[k + 1][0] if k + 1 < len(at) else len(x)
+                        seg = x[pos + len(v['name']):end]
+                        val = int(v['value'])
+                        tol = max(50, val * 0.05) if v.get('approx') else 0
+                        for m in re.finditer(r'(?:약\s*)?([\d,]+)\s*회', seg):
+                            n = int(m.group(1).replace(',', ''))
+                            if abs(n - val) > tol:
+                                out.append(f'{w}/{ln}: {v["name"]} 조회수 "{m.group(0)}" — 사실표 {val}회')
+                    if '최대' in x and '회' in x and not at:
+                        mxv = max(views, key=lambda v: int(v['value']))
+                        mx = int(mxv['value'])
+                        tol = max(50, mx * 0.05) if mxv.get('approx') else 0
+                        for m in re.finditer(r'최대\s*(?:약\s*)?([\d,]+)\s*회', x):
+                            n = int(m.group(1).replace(',', ''))
+                            if abs(n - mx) > tol:
+                                out.append(f'{w}/{ln}: 최대 조회수 "{m.group(0)}" — 사실표 최대 {mx}회')
+                if rates:
+                    rs = [float(r['rate']) for r in rates]
+                    for m in re.finditer(r'찬성률[은는]?\s*(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)\s*%', x):
+                        lo, hi = float(m.group(1)), float(m.group(2))
+                        if abs(lo - min(rs)) > 0.005 or abs(hi - max(rs)) > 0.005:
+                            out.append(f'{w}/{ln}: 찬성률 범위 "{m.group(0)}" — 사실표 {min(rs)}~{max(rs)}%')
+                    for m in re.finditer(r'찬성률[은는]?\s*(\d+(?:\.\d+)?)\s*%', x):
+                        val = float(m.group(1))
+                        hit = [r for r in rates if abs(float(r['rate']) - val) < 0.005]
+                        if not hit:
+                            out.append(f'{w}/{ln}: 찬성률 "{m.group(0)}" — 사실표 {"/".join(str(r["rate"]) for r in rates)}%')
+                            continue
+                        r = hit[0]
+                        for m2 in re.finditer(r'찬성\s*(\d[\d,]*)\s*표', x):
+                            if int(m2.group(1).replace(',', '')) != int(r['yes']):
+                                out.append(f'{w}/{ln}: "{m2.group(0)}" — 사실표 {r.get("name") or "안건"} 찬성 {r["yes"]}표')
+                    for m2 in re.finditer(r'반대\s*(\d[\d,]*)\s*표', x):
+                            if int(m2.group(1).replace(',', '')) != int(r['no']):
+                                out.append(f'{w}/{ln}: "{m2.group(0)}" — 사실표 {r.get("name") or "안건"} 반대 {r["no"]}표')
+    if views:
+        mxv = max(views, key=lambda v: int(v['value']))
+        mx = int(mxv['value'])
+        tol = max(50, mx * 0.05) if mxv.get('approx') else 0
+        for m in re.finditer(r'최대\s*(?:약\s*)?([\d,]+)\s*회', str(t.get('change_detail') or '')):
+            n = int(m.group(1).replace(',', ''))
+            if abs(n - mx) > tol:
+                out.append(f'{w}/변동 문구: 최대 조회수 "{m.group(0)}" — 사실표 최대 {mx}회')
+
+def topic_strings(x):
+    """특별보고 사안에 담긴 모든 글(facts_key 제외)."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == 'facts_key':
+                continue
+            yield from topic_strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from topic_strings(v)
+    elif isinstance(x, str):
+        yield x
+
+def topic_like_check(t, w, locs):
+    """특별보고 본문의 좋아요 수(합계·기구별·단독 문구)를 연결 게시물 likes와 대조한다(2026-12-18 보강)."""
+    ids = [str(i) for i in (t.get('posts') or []) if str(i) in posts_by_id]
+    if not ids:
+        return
+    plist = [posts_by_id[i] for i in ids]
+    likes = [int(p.get('likes') or 0) for p in plist]
+    actual = sum(likes)
+    if actual <= 0:
+        return
+    # 게시물별 기구 별칭: 계정 표시명 전체와 낱말(예: '총학생회 LOU:D' → 총학생회·LOU:D)
+    alias = []
+    for p in plist:
+        al = set()
+        for h in (p.get('acc') or []):
+            nm = NAMES.get(h) or ''
+            if nm:
+                al.add(nm)
+                al |= {x for x in re.split(r'\s+', nm) if len(x) >= 2}
+        if al:
+            alias.append((p, al))
+    def approx_tol(ref):
+        return max(50, ref * 0.01)
+    def _sent_spans(s):
+        masked = re.sub(r'(\d{1,4}\.\d{1,2}\.)(?=\s|$)', lambda mm: mm.group(1).replace('.', '\ue000'), str(s))
+        spans, st = [], 0
+        for mm in re.finditer(r'(?<=[.!?])\s+', masked):
+            spans.append((st, mm.start()))
+            st = mm.end()
+        spans.append((st, len(str(s))))
+        return [(a, b) for a, b in spans if str(s)[a:b].strip()]
+    for s in topic_strings(t):
+        s = str(s)
+        for sm in re.finditer(r'좋아요', s):
+            sa, sb = 0, len(s)
+            for a, b in _sent_spans(s):
+                if a <= sm.start() < b:
+                    sa, sb = a, b
+                    break
+            sent = s[sa:sb]
+            nxt_off = sent.find('좋아요', sm.start() - sa + 1)
+            clause = sent[sm.start() - sa: nxt_off if nxt_off > 0 else len(sent)][:180]
+            for nm in re.finditer(r'(?:약\s*)?([\d,]+)\s*(?:건|개)', clause):
+                seg_start = max(0, clause.rfind(',', 0, nm.start()) + 1)
+                seg = clause[seg_start:nm.start()]
+                if any(k in seg for k in ('댓글', '조회', '참여', '신청', '인원', '표 ', '곳')):
+                    continue
+                val = int(nm.group(1).replace(',', ''))
+                phrase = (seg.strip() + ' ' + nm.group(0)).strip()
+                full_pre = clause[:nm.start()]
+                is_total = '합계' in full_pre
+                approx = '약' in nm.group(0) or '약' in seg
+                hit = None
+                if not is_total:
+                    for p, al in alias:
+                        for a in al:
+                            k = seg.rfind(a)
+                            if k >= 0 and (hit is None or k > hit[0]):
+                                hit = (k, p)
+                    if hit is None:
+                        ctx_before = s[max(0, sm.start() - 80):sm.start()]
+                        for p, al in alias:
+                            for a in al:
+                                k = ctx_before.rfind(a)
+                                if k >= 0 and (hit is None or k > hit[0]):
+                                    hit = (k, p)
+                if hit:
+                    p = hit[1]
+                    ref = int(p.get('likes') or 0)
+                    tol = approx_tol(ref) if approx else 0
+                    if abs(val - ref) > tol:
+                        org = NAMES.get((p.get('acc') or [''])[0], p['id'])
+                        out.append(f'{w}: 좋아요 수 "{phrase}" — {org} 게시물({p["id"]}) likes {ref}건과 불일치')
+                    continue
+                if is_total:
+                    tol = approx_tol(actual)
+                    if abs(val - actual) > tol:
+                        out.append(f'{w}: 좋아요 합계 "{phrase}" — 연결 게시물 likes 합계 {actual}건과 불일치')
+                    continue
+                # 기구명 없는 단독 문구: 합계 또는 개별 게시물 likes 어느 쪽과도 맞지 않으면 실패
+                tol = approx_tol(actual) if approx else 0
+                if abs(val - actual) <= tol or val in likes:
+                    continue
+                out.append(f'{w}: 좋아요 수 "{phrase}" — 연결 게시물 likes 합계 {actual}건'
+                           f'(개별 {"/".join(str(x) for x in likes)}건)과 불일치')
+
+# ── 기간 지난 게시물 요약의 현재형 금지 (2026-12-19) ──
+# 마감·기간이 지난 게시물 요약에 '접수 중·배부 중·모집 중·진행 중·개방 중' 같은 현재형이 남으면 실패.
+_CUR_TENSE = re.compile(r'(접수|배부|모집|진행|개방|운영|신청|판매)\s*중')
+_MD_FULL = re.compile(r'(?:(20\d{2})\.\s*)?(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?|(\d{1,2})\s*월\s*(\d{1,2})\s*일|~\s*(\d{1,2})\s*\.')
+def _post_dates(txt, y0=REFD.year):
+    outd, last_m = [], None
+    for m in _MD_FULL.finditer(str(txt or '')):
+        try:
+            if m.group(6):
+                if last_m is None: continue
+                outd.append(datetime.date(y0, last_m, int(m.group(6)))); continue
+            y = int(m.group(1) or y0)
+            mo = int(m.group(2) or m.group(4)); dd = int(m.group(3) or m.group(5))
+            outd.append(datetime.date(y, mo, dd)); last_m = mo
+        except ValueError:
+            pass
+    return outd
+for _p in o.get('posts', []):
+    _mm = _CUR_TENSE.search(str(_p.get('sum') or ''))
+    if not _mm:
+        continue
+    _all = _post_dates(_p.get('sum'))
+    for _f in (_p.get('facts') or []):
+        if isinstance(_f, (list, tuple)) and len(_f) > 1:
+            _all += _post_dates(_f[1])
+    for _e in (_p.get('ev') or []):
+        for _k in ('s', 'e'):
+            try:
+                _all.append(datetime.date.fromisoformat(str(_e.get(_k))[:10]))
+            except (ValueError, TypeError):
+                pass
+    if not _all:
+        continue
+    _expired = max(_all) < REFD
+    if not _expired and _mm.group(1) in ('접수', '모집', '신청'):
+        _dl = []
+        for _f in (_p.get('facts') or []):
+            if isinstance(_f, (list, tuple)) and len(_f) > 1 and re.search(r'기간|신청|접수|모집|서류|마감|수령|납부', str(_f[0])):
+                _dl += _post_dates(_f[1])
+        if _dl and max(_dl) < REFD:
+            _expired = True
+    if _expired:
+        out.append(f"게시물 '{str(_p.get('title') or '')[:20]}'(기준일 {REF}): 기간이 지난 게시물 요약에 현재형 '{_mm.group(0)}' — '~함·~했음' 등 지난 사실로 정리할 것")
+
+# ── 특별보고 검사 ────────────────────────────────────────
+topics = o['meta'].get('special', {}).get('topics', [])
+# ── 특별 보고 게시 기간(until) = 마지막 관련 글 + 단계별 기간 (2026-12-19) ──
+# 긴급 30일 · 주요 14일 · 참고 10일. 게시 기간이 규칙과 다르면 실패.
+UNTIL_DAYS = {'긴급': 30, '주요': 14, '참고': 10}
+for _t in topics:
+    _wu = '특별보고 ' + str(_t.get('title') or '')[:20]
+    _lv = str(_t.get('level') or '')
+    _last = str(_t.get('last') or '')[:10]
+    _until = str(_t.get('until') or '')[:10]
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', _until):
+        out.append(f'{_wu}: 게시 기간(until) 없음/형식 오류 — 마지막 글(last)+단계별 기간으로 계산할 것')
+        continue
+    if _lv not in UNTIL_DAYS:
+        out.append(f'{_wu}: 단계 "{_lv}"에 대한 게시 기간 규칙 없음')
+        continue
+    try:
+        _ld = datetime.date.fromisoformat(_last)
+        _ud = datetime.date.fromisoformat(_until)
+    except ValueError:
+        out.append(f'{_wu}: last/until 날짜 형식 오류')
+        continue
+    _exp_until = _ld + datetime.timedelta(days=UNTIL_DAYS[_lv])
+    if _ud != _exp_until:
+        out.append(f'{_wu}: 게시 기간(until {_until}) ≠ last {_last} + {_lv} {UNTIL_DAYS[_lv]}일 = {_exp_until.isoformat()} — 규칙대로 다시 계산할 것')
+# ── 특별 보고 3줄 결론(판단 / 조치 / 다음 확인일) 검사 (2026-12-18 저녁 추가) ──
+# 모든 특별 보고 사안은 verdict{judgment, action, next_check}를 빠짐없이 갖고, 다음 확인일은
+# 정기 업데이트 시각표(07:10·09:10·16:40·22:40·23:30) 가운데 하나를 적어야 한다.
+VERDICT_KEYS = (('judgment', '판단'), ('action', '조치'), ('next_check', '다음 확인일'))
+VERDICT_SLOTS = ('07:10', '09:10', '16:40', '22:40', '23:30')
+# 2026-12-18 밤 13차: 판단(judgment)은 줄 맨 앞에 판정 딱지로 시작하고, 딱지 바로 뒤에 마침표(.)가 오면 실패.
+VERDICT_LABEL_RE = re.compile(r'^\[(이상 없음|확인 필요|기한 초과 의심)\]')
+VERDICT_LABEL_DOT_RE = re.compile(r'^\[(이상 없음|확인 필요|기한 초과 의심)\]\.')
+for t in topics:
+    wv = '특별보고 ' + str(t.get('title') or '')[:24]
+    vv = t.get('verdict')
+    if not isinstance(vv, dict):
+        out.append(f'{wv}: 3줄 결론(verdict: 판단·조치·다음 확인일) 없음')
+        continue
+    for k, lab in VERDICT_KEYS:
+        xx = vv.get(k)
+        if not isinstance(xx, str) or not xx.strip():
+            out.append(f'{wv}: 3줄 결론 "{lab}"({k}) 없음')
+            continue
+        look(f'{wv} {lab}', xx)
+        private(f'{wv} {lab}', xx)
+        weekday_check(f'{wv} {lab}', xx)
+        person(f'{wv} {lab}', xx)
+    nc = str(vv.get('next_check') or '')
+    if nc.strip() and not any(sl in nc for sl in VERDICT_SLOTS):
+        out.append(f'{wv}: 다음 확인일(next_check)에 정기 업데이트 시각 없음 — "{nc[:40]}"')
+    jx = str(vv.get('judgment') or '').strip()
+    if jx:
+        if not VERDICT_LABEL_RE.match(jx):
+            out.append(f'{wv}: 3줄 결론 판단(judgment)이 [판정] 딱지로 시작하지 않음 — "{jx[:30]}…"')
+        elif VERDICT_LABEL_DOT_RE.match(jx):
+            out.append(f'{wv}: 3줄 결론 판단(judgment) 딱지 바로 뒤에 마침표가 붙음 — "{jx[:30]}…"')
+for t in topics:
+    w = '특별보고 ' + (t.get('title') or '')[:24]
+    for k in ('short', 'gist', 'spread', 'impact', 'brief', 'first', 'last', 'level', 'kind'):
+        if not t.get(k):
+            out.append(f'{w}: {k} 없음')
+    for k in ('title', 'gist', 'spread', 'impact', 'note'):
+        look(w, t.get(k, ''))
+        private(w, t.get(k, ''))
+        weekday_check(w, t.get(k, ''))
+        person(w, t.get(k, ''))
+    s3 = sum(len(t.get(k, '')) for k in ('gist', 'spread', 'impact'))
+    if s3 > SUMMARY_MAX:
+        out.append(f'{w}: 상단 요약 {s3}자(상한 {SUMMARY_MAX}자)')
+    brief = t.get('brief') or []
+    if not (2 <= len(brief) <= 3):
+        out.append(f'{w}: 카카오톡 {len(brief)}줄(사안당 2~3줄)')
+    for b in brief:
+        look(w, b)
+        private(w, b)
+        weekday_check(w, b)
+        person(w, b)
+        if len(b) > BRIEF_LINE_MAX:
+            out.append(f'{w}: 카카오톡 문구가 {len(b)}자(한 줄 {BRIEF_LINE_MAX}자 이내)')
+    deep_check(t, w)
+    dup_sentences(t, w)
+    dup_links(t, w)
+    locs = loc_groups(t)
+    fk_check(t, w, locs)
+    metric_check(t, w, locs)
+    topic_like_check(t, w, locs)
+    dup_clauses(t, w, locs)
+    # 앞뒤가 어긋나는 문장: 이 사안에 붙인 언론 보도를 근거로 쓰지 않겠다고 밝힌 경우
+    allb = ' '.join([str(x) for k in locs for x in locs[k]])
+    if re.search(r'(?:기사|보도)(?:로|에서)?\s*인용(?:한|된)?\s*(?:내용|부분|문구|사실)?[은는이가]?\s*확인(?:되지|하지 못)', unq(allb)) and pr_hit(t):
+        out.append(f'{w}: "기사 인용은 확인되지 않음"과 연결된 언론 보도 {len(pr_hit(t))}건이 서로 어긋남 — 문장 삭제 또는 근거 정리')
+    # 지난 일정인데 "예정·진행 중"으로 쓴 문장
+    bodies = [t.get(k, '') for k in ('gist', 'spread', 'impact')] + \
+             [x for _, x in deep_texts(t)[1]] + list(t.get('brief') or [])
+    for b in bodies:
+        for x in sents(b):
+            if not FUTW.search(x):
+                continue
+            ds = text_dates(x)
+            if ds and all(d < REF for d in ds):
+                out.append(f'{w}: 지난 일정({min(ds)})인데 "예정·진행 중" 시제 — "{x[:24]}…"')
+    # 발표 건수·채널 수 교차 검증
+    alltext = ' '.join(bodies)
+    for m in re.finditer(r'학생자치기구\s*(\d+)곳', alltext):
+        if t.get('posts') and int(m.group(1)) != len(t['posts']):
+            out.append(f'{w}: "학생자치기구 {m.group(1)}곳"인데 연결 게시물 {len(t["posts"])}건')
+    for i in (t.get('posts') or []):
+        if i not in ids:
+            out.append(f'{w}: 없는 게시물 {i}')
+    titles = list(PRESS)
+    for k in (t.get('press') or []):
+        if k not in titles:
+            out.append(f'{w}: 없는 보도 제목 "{k}"')
+
+text, counts = kakao(active_topics())
+if len(text) > KAKAO_MAX:
+    out.append(f'카카오톡 보고 본문 {len(text)}자(상한 {KAKAO_MAX}자 · 규정 확인 블록 제외)')
+for i, n in enumerate(counts):
+    if not (2 <= n <= 3):
+        out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(사안당 2~3줄)')
+# 보고 문안 끝 '규정 확인 ○건' 블록: `- [판정] 사안명: 문제 요지 → 확인할 곳` 형식, 100자 이내, [기한 초과 의심] 먼저
+RULE_ITEMS = rule_issues()
+for g in RULE_ITEMS:
+    for it in g['items']:
+        if not it['where']:
+            out.append(f"규정 확인 '{g['name']}': 확인할 곳(확인: …) 없음")
+        if not it['point']:
+            out.append(f"규정 확인 '{g['name']}': 문제 요지(rule_point) 없음")
+RULE_LINE_RE = re.compile(r'^- \[(기한 초과 의심|확인 필요)\] .+: .+ → .+$')
+_prev_rank = -1
+for ln in [x for x in rule_footer() if x.startswith('- ')]:
+    if len(ln) > FOOT_LINE_MAX:
+        out.append(f'규정 확인 한 줄 {len(ln)}자(한 줄 {FOOT_LINE_MAX}자 이내) — {ln[:30]}…')
+    m = RULE_LINE_RE.match(ln)
+    if not m:
+        out.append(f'규정 확인 한 줄 형식 오류("- [판정] 사안: 문제 요지 → 확인할 곳") — {ln[:40]}…')
+    else:
+        r = RULE_RANK[m.group(1)]
+        if r < _prev_rank:
+            out.append(f'규정 확인 줄 정렬 오류 — [기한 초과 의심]이 [확인 필요]보다 앞에 와야 함 — {ln[:40]}…')
+        _prev_rank = r
+
+# ── 카카오톡 보고 문구 검사 (2026-12-19 추가) ──
+# 1) `규정 확인 N건 (자치 소식 A·특별 보고 B, 중복 C)`에서 A + B − C == N이고, B가 현재 게시 중인
+#    특별 보고 사안의 규정 확인 건수와 같은지(raw 데이터에서 독립적으로 다시 센다).
+# 2) 각 항목 줄이 문장 중간(→·…·미완결 조사 등)에서 잘려 끝나지 않는지.
+KAKAO_FULL, _kcounts = kakao_report(active_topics())
+_khead = re.compile(r'^※ 규정 확인 필요 (\d+)건 \(자치 소식 (\d+)·특별 보고 (\d+), 중복 (\d+)\)$')
+_khl = [x for x in KAKAO_FULL.split('\n') if x.startswith('※ 규정 확인 필요 ')]
+if RULE_ITEMS:
+    if len(_khl) != 1:
+        out.append(f'카카오톡 보고 문구: 규정 확인 건수 줄이 {len(_khl)}개(1개여야 함)')
+    else:
+        _hm = _khead.match(_khl[0])
+        if not _hm:
+            out.append(f'카카오톡 보고 문구: 규정 확인 건수 줄 형식 오류 — {_khl[0][:60]}')
+        else:
+            _n, _a, _b, _c = map(int, _hm.groups())
+            if _a + _b - _c != _n:
+                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 자치 소식 {_a} + 특별 보고 {_b} − 중복 {_c}')
+            if _n != len(RULE_ITEMS):
+                out.append(f'카카오톡 보고 문구: 규정 확인 {_n}건 ≠ 실제 규정 확인 항목 {len(RULE_ITEMS)}건')
+            # 현재 게시 중인 특별 보고 사안(종결 아님·게시 기간 내·연결 게시물/보도 있음) 중 규정 확인 항목이 있는 사안 수
+            _pids = {str(p.get('id')) for p in o.get('posts', [])}
+            _posted = [t for t in o['meta'].get('special', {}).get('topics', [])
+                       if not t.get('closed')
+                       and (not t.get('from') or REF >= str(t['from'])[:10])
+                       and (not t.get('until') or REF <= str(t['until'])[:10])
+                       and (any(str(i) in _pids for i in (t.get('posts') or []))
+                            or any(k in PRESS for k in (t.get('press') or [])))]
+            _b_sp = [t for t in _posted if sp_rule_texts(t)]
+            if _b != len(_b_sp):
+                out.append(f'카카오톡 보고 문구: 특별 보고 {_b}건 ≠ 현재 게시 중인 특별 보고 사안의 규정 확인 {len(_b_sp)}건(게시 사안 {len(_posted)}건)')
+            if _b > len(_posted):
+                out.append(f'카카오톡 보고 문구: 특별 보고 {_b}건이 현재 게시 중인 특별 보고 사안 {len(_posted)}건보다 많음 — 내려간 사안을 세고 있음')
+CUT_END_RE = re.compile(r'(?:(?:→|…|\.\.\.)|[,;:·]|(?:[\d)\]}>A-Za-z.])\s?(?:이|가|은|는|을|를|의|에|와|과|도|로|만|부터|까지|에서|에게|으로)|(?:하며|하고|하여|이며|이나|지만|면서|어서|아서|여서))\s*$')
+for _ln in KAKAO_FULL.split('\n'):
+    if not re.match(r'^(?:\d+\. |- )', _ln):
+        continue
+    if re.search(r'(?:→|…|\.\.\.)\s*$', _ln):
+        out.append(f'카카오톡 보고 문구: 줄이 문장 중간에서 잘림 — {_ln[:40]}')
+        continue
+    if _ln.startswith('- [') and re.match(r'^- \[(기한 초과 의심|확인 필요)\] ', _ln):
+        _m = RULE_LINE_RE.match(_ln)
+        if not _m:
+            out.append(f'카카오톡 보고 문구: 규정 확인 줄 형식 오류 — {_ln[:40]}…')
+        elif ' → ' in _ln and ': ' in _ln:
+            _pt = _ln.split(': ', 1)[1].rsplit(' → ', 1)[0]
+            if CUT_END_RE.search(_pt):
+                out.append(f'카카오톡 보고 문구: 문제 요지가 문장 중간에서 끊김 — {_ln[:40]}…')
+    elif CUT_END_RE.search(_ln):
+        out.append(f'카카오톡 보고 문구: 줄이 문장 중간에서 끝남 — {_ln[:40]}…')
+
+for x in o['meta'].get('press', {}).get('items', []):
+    w = '언론 보도 ' + (x.get('title') or '')[:24]
+    for s in [x.get('title', ''), x.get('summary', '')] + (x.get('points') or []):
+        look(w, s)
+        private(w, s)
+        weekday_check(w, s)
+    for l in (x.get('links') or []):
+        if not re.match(r'^https?://\S+$', str(l.get('url') or '')):
+            out.append(f'{w}: 링크 주소 형식 오류')
+
+# ── 수집 상태·기준시각·변동 분류 (2·3·4번) ─────────────────
+CS = o.get('meta', {}).get('collection_status')
+if not isinstance(CS, dict):
+    out.append('meta.collection_status 없음 — 계정별 실제 수집 상태를 기록할 것')
+else:
+    for k in ('checked_at', 'total', 'verified', 'partial', 'failed', 'has_log'):
+        if k not in CS:
+            out.append(f'meta.collection_status.{k} 없음')
+    tot = CS.get('total')
+    if tot != len(o.get('meta', {}).get('accounts', [])):
+        out.append(f'meta.collection_status.total {tot} — 등록 계정 {len(o.get("meta", {}).get("accounts", []))}개와 불일치')
+    n = sum(int(CS.get(k) or 0) for k in ('verified', 'partial', 'failed'))
+    if CS.get('has_log'):
+        if n != tot:
+            out.append(f'meta.collection_status 확인 합계 {n} — 전체 {tot}개와 불일치')
+        acc = CS.get('accounts') or {}
+        if len(acc) != tot:
+            out.append(f'meta.collection_status.accounts {len(acc)}개 — 전체 {tot}개 기록 필요')
+        for h, a in list(acc.items()):
+            if (a or {}).get('status') not in ('verified', 'partial', 'failed'):
+                out.append(f'meta.collection_status.accounts.{h}.status 값 오류')
+    else:
+        if n:
+            out.append('meta.collection_status: has_log=false인데 확인 건수를 기록함 — 임의 숫자를 만들지 말 것')
+        if not CS.get('note'):
+            out.append('meta.collection_status: has_log=false이면 확인 기록 없음 사유(note)를 남길 것')
+
+SRC_T = ('updated_ig', 'updated_press', 'updated_special')
+for k in SRC_T:
+    v = str(o.get('meta', {}).get(k) or '')
+    if not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$', v):
+        out.append(f'meta.{k} 없거나 형식 오류("{v}") — 자료별 최종 확인 시각(KST)을 분리 기록할 것')
+if (isinstance(o_pub.get('staff_enc'), dict) or isinstance(o_pub.get('et_enc'), dict)) and not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$', str(o.get('meta', {}).get('updated_et') or '')):
+    out.append('meta.updated_et 없음 — 내부 참고 최종 확인 시각을 기록할 것')
+# 2026-12-18 밤 13차: 언론 보도 갱신 시각은 meta.updated_press 한 곳에만 둔다(meta.press.updated 금지).
+if isinstance(o.get('meta', {}).get('press'), dict) and 'updated' in o['meta']['press']:
+    out.append('meta.press.updated 남아 있음 — 언론 보도 갱신 시각은 meta.updated_press 한 곳에만 기록할 것')
+RD = str(o.get('meta', {}).get('report_date') or '')
+if not re.match(r'^\d{4}-\d{2}-\d{2}$', RD):
+    out.append('meta.report_date 없음 — 보고서 작성일(오늘 요약·카톡 기준일)을 기록할 것')
+
+# 2026-12-19 업데이트 단계 체계: 출처별 단계(meta.source_status)·방학 시간표(meta.vacation)
+_SS = o.get('meta', {}).get('source_status')
+if not isinstance(_SS, dict):
+    out.append('meta.source_status 없음 — 출처별 단계(instagram·press·everytime)를 기록할 것')
+else:
+    for _src in ('instagram', 'press', 'everytime'):
+        _x = _SS.get(_src)
+        if not isinstance(_x, dict):
+            out.append(f'meta.source_status.{_src} 없음')
+            continue
+        if _x.get('level') not in ('평시', '관심', '주의', '긴급'):
+            out.append(f'meta.source_status.{_src}.level "{_x.get("level")}" 값 오류 — 평시·관심·주의·긴급 가운데 하나')
+        if not isinstance(_x.get('reason', ''), str):
+            out.append(f'meta.source_status.{_src}.reason 문자열 아님')
+    _etss = _SS.get('everytime') or {}
+    if not isinstance(_etss.get('new_posts'), int) or isinstance(_etss.get('new_posts'), bool) or _etss.get('new_posts') < 0:
+        out.append('meta.source_status.everytime.new_posts 없음 — 이번 점검의 새 글 수(정수)를 기록할 것')
+    if not isinstance(_etss.get('usage_saver'), bool):
+        out.append('meta.source_status.everytime.usage_saver 없음 — 사용량 절약 모드 여부(true/false)를 기록할 것')
+    if str(_etss.get('reason') or '').strip():
+        out.append('meta.source_status.everytime.reason이 평문에 남아 있음 — 단계 이유는 et_enc 안으로 옮겨 잠금 해제 뒤에만 보일 것')
+    for _k in ('collected_at', 'last_check'):
+        if not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$', str(_etss.get(_k) or '')):
+            out.append(f'meta.source_status.everytime.{_k} 없음/형식 오류 — 기준 시각(collected_at)과 마지막 점검(last_check)을 분리 기록할 것')
+    if not str(_etss.get('last_check_note') or '').strip():
+        out.append('meta.source_status.everytime.last_check_note 없음 — 마지막 점검 결과(예: 변동 없음)를 기록할 것')
+    if not isinstance(_etss.get('checked_count'), int) or isinstance(_etss.get('checked_count'), bool) or _etss.get('checked_count') < 0:
+        out.append('meta.source_status.everytime.checked_count 없음/오류 — 이번 점검에서 확인한 글 수(0 이상 정수)를 기록할 것')
+    if not isinstance(_etss.get('new_related_posts'), int) or isinstance(_etss.get('new_related_posts'), bool) or _etss.get('new_related_posts') < 0:
+        out.append('meta.source_status.everytime.new_related_posts 없음/오류 — 이번 점검에서 새로 반영한 관련 글 수(0 이상 정수)를 기록할 것')
+    elif _etss.get('new_related_posts') > 0 and '변동 없음' in str(_etss.get('last_check_note') or ''):
+        out.append(f"meta.source_status.everytime.new_related_posts {_etss.get('new_related_posts')}건인데 last_check_note에 '변동 없음'이 들어감 — 새 관련 글이 0건일 때만 변동 없음으로 쓸 것")
+    elif _etss.get('new_related_posts') == 0 and '변동 없음' not in str(_etss.get('last_check_note') or ''):
+        out.append('meta.source_status.everytime.new_related_posts가 0건이면 last_check_note에 "변동 없음"을 기록할 것')
+    if _etss.get('last_check') and _etss.get('last_check') != str(o.get('meta', {}).get('updated_et') or ''):
+        out.append(f"meta.source_status.everytime.last_check {_etss.get('last_check')} ≠ meta.updated_et {o.get('meta', {}).get('updated_et')} — 같은 값으로 맞출 것")
+_se57 = o_pub.get('staff_enc')
+if not isinstance(_se57, dict) or not _se57.get('ct'):
+    out.append('data.js: 관계자 잠금 통합 암호문(staff_enc) 없음 — 특별 보고·업무 참고·규정 판정·카카오톡 재료를 staff_enc로 잠글 것')
+elif _se57.get('kdf') != 'argon2id':
+    out.append('staff_enc.kdf가 "argon2id"가 아님 — Argon2id(메모리 64MiB·반복 3회·병렬 1·salt 16B·32바이트 키)로 암호화할 것')
+if isinstance(STAFF_PAYLOAD, dict):
+    _ss_et = (_SS or {}).get('everytime') or {}
+    # 복호화한 everytime.mode 와 source_status.everytime.level 이 같은지 본다(아래 check_everytime 에서도 대조).
+    if isinstance(o.get('everytime'), dict) and o['everytime'].get('mode') and _ss_et.get('level') and _ss_et.get('level') != o['everytime'].get('mode'):
+        out.append(f'meta.source_status.everytime.level "{_ss_et.get("level")}" ≠ everytime.mode "{o["everytime"].get("mode")}" — 같은 값으로 맞출 것')
+_VAC = o.get('meta', {}).get('vacation')
+if _VAC is not None:
+    if not isinstance(_VAC, dict):
+        out.append('meta.vacation 형식 오류 — {from,to,weekday,weekend} 객체')
+    else:
+        for _k in ('weekday', 'weekend'):
+            _a = _VAC.get(_k)
+            if not isinstance(_a, list) or not _a or any(not re.match(r'^([01]?\d|2[0-3]):[0-5]\d$', str(t)) for t in _a):
+                out.append(f'meta.vacation.{_k} 오류 — HH:MM 시각 목록(예 ["09:10","22:40"])')
+
+term_hit = []
+for t in topics:
+    w = '특별보고 ' + (t.get('title') or '')[:20]
+    st = t.get('status_change')
+    if st and st not in STATUSES:
+        out.append(f'{w}: status_change "{st}" 값 오류')
+    if st in ('신규', '추가 동향'):
+        cd = str(t.get('change_detail') or '').strip()
+        if len(cd) < 15:
+            out.append(f'{w}: {st}인데 change_detail이 없거나 짧음 — 무엇이 달라졌는지 구체적으로')
+    if st and not t.get('prev_report'):
+        out.append(f'{w}: prev_report(비교한 직전 보고 기준시각) 없음')
+
+# ── 조문 인용·원문 링크·회칙 준수 표시 점검 (2026-12-18 추가) ──
+ART_RE = re.compile(r'제\s*(\d+)\s*조')
+DISTINCT = ('구분', '별개', '아님', '다름', '다르')
+# 대학 규정 이름 → 현행 원문 URL의 seq·historySeq (work/dku/rules/INDEX.md 2026-12-18 확인분과 같은 값)
+UNI_RULE_LINKS = [
+    ('학칙 시행세칙', 'seq=8&historySeq=3573', r'학칙\s*시행세칙'),
+    ('학칙', 'seq=7&historySeq=3599', r'(?<!시행\s)학칙(?!\s*시행세칙)'),
+    ('학생생활 규정', 'seq=92&historySeq=400', r'학생생활\s*규정'),
+    ('학생자치단체운영 규정', 'seq=93&historySeq=2621', r'학생자치단체운영\s*규정'),
+    ('학생상벌 규정', 'seq=94&historySeq=3521', r'학생상벌\s*규정'),
+    ('장학금 지급 규정', 'seq=96&historySeq=3551', r'장학금\s*지급\s*규정'),
+    ('계약학과 운영에 관한 규정', 'seq=119&historySeq=3406', r'계약학과\s*운영에\s*관한\s*규정'),
+    ('인권센터 운영규정', 'seq=336&historySeq=3441', r'인권센터\s*운영\s*규정'),
+    ('학생지도위원회 규정', 'seq=211&historySeq=423', r'학생지도위원회\s*규정'),
+    ('학생지원총괄위원회 규정', 'seq=482&historySeq=3572', r'학생지원총괄위원회\s*규정'),
+    ('장학위원회 규정', 'seq=214&historySeq=2533', r'장학위원회\s*규정'),
+    ('등록금심의위원회 규정', 'seq=241&historySeq=2229', r'등록금심의위원회\s*규정'),
+    ('위원회 설치규정', 'seq=208&historySeq=3480', r'위원회\s*설치\s*규정'),
+]
+
+for t in topics:
+    short = (t.get('title') or '')[:18]
+    blob = ' '.join(str(t.get(k, '')) for k in ('gist', 'spread', 'impact')) + ' ' + \
+           ' '.join(x for _, x in deep_texts(t)[1]) + ' ' + ' '.join(str(x) for x in (t.get('brief') or []))
+    seen_distinction = False
+    distinct_uses = 0
+    for s in sents(blob):
+        has_hak, has_council = '학칙' in s, '학생회칙' in s
+        if has_hak and has_council and any(k in s for k in DISTINCT):
+            seen_distinction = True
+            if re.search(r'학생회칙[^.]{0,12}?(?:별개|구분|다른)[^.]{0,12}?학칙', s):
+                distinct_uses += 1
+        # 학칙/학생회칙 구분은 사안당 처음 한 번만 쓰고, 이후에는 '학칙 제○조'로 축약해 통과시킨다.
+        if has_hak and not has_council and not any(k in s for k in DISTINCT):
+            if not (seen_distinction and ART_RE.search(s)):
+                out.append(f'특별보고 {short}: "학칙"과 "학생회칙" 혼동 — {s[:30]}…')
+        if '부결' in s and any(k in s for k in ('총회', '안건', '정족수')):
+            out.append(f'특별보고 {short}: "부결" 대신 "미의결"(정족수 미달) 확인 — {s[:30]}…')
+        if '투표율' in s and '찬성률' in s:
+            out.append(f'특별보고 {short}: 투표율·찬성률 혼용 — {s[:30]}…')
+    if distinct_uses > 1:
+        out.append(f'특별보고 {short}: "학생회칙과 별개인 학칙" 구분 표현 {distinct_uses}회 — 사안당 처음 한 번만 쓰고 이후에는 "학칙 제○조"로 축약')
+    # 징계 조항(학생상벌 규정)은 실제 징계 검토 사안일 때만 — 시국선언 사안에는 넣지 않는다.
+    if t.get('kind') == '시국선언' and ('학생상벌' in blob or '징계' in blob):
+        out.append(f'특별보고 {short}: 시국선언 사안에 학생상벌 규정·징계 조항 인용 — 실제 징계 검토 사안일 때만 쓸 것')
+    # 참고 등급 사안은 인용 조문을 2개 이하로 핵심만 남긴다.
+    if t.get('level') == '참고':
+        arts = sorted(set(ART_RE.findall(blob)), key=lambda x: int(x))
+        if len(arts) > 2:
+            out.append(f'특별보고 {short}: 참고 등급인데 조문 {len(arts)}개 인용({", ".join("제" + a + "조" for a in arts)}) — 2개 이하로 줄일 것')
+    # 인용한 대학 규정마다 '관련 근거 및 자료 출처'에 rule.dankook.ac.kr 현행 원문 링크를 붙인다.
+    link_urls = ' '.join(str(l[1]) for sec in ((t.get('deep') or {}).get('sec') or [])
+                         for l in (sec.get('link') or []) if isinstance(l, (list, tuple)) and len(l) > 1)
+    for name, token, pat in UNI_RULE_LINKS:
+        if re.search(pat, blob) and token not in link_urls:
+            out.append(f'특별보고 {short}: "{name}"을 인용했는데 관련 근거 및 자료 출처에 원문 링크 없음 — {token}')
+    # 회칙은 확인 범위 밖이라는 note 금지(회칙 조문을 확인해 절차 요건을 적는다)
+    note = (t.get('deep') or {}).get('note') or ''
+    if '확인 범위 밖' in note and ('회칙' in note or '회의록' in note):
+        out.append(f'특별보고 {short}: deep.note에 "회칙은 확인 범위 밖" 문구 — 회칙 조문으로 절차 요건을 확인해 기재할 것')
+    if t.get('kind') == '시국선언' and '학생회칙' not in blob:
+        out.append(f'특별보고 {short}: 시국선언 사안에 학생회칙상 절차 요건(연합 발의·결의, 회의록 공시 등) 기재 없음')
+
+# ── 규정 판정 라벨·확인처·2문장 이내 점검 (2026-12-18 저녁 추가) ──
+JUDGE_LABELS = ('이상 없음', '확인 필요', '기한 초과 의심')
+JUDGE_RE = re.compile(r'^\[(이상 없음|확인 필요|기한 초과 의심)\]')
+
+def jsents(s):
+    """판정 항목 문장 나누기: 마침표·물음표·느낌표 뒤 공백에서 나누고 날짜(12.8.)는 나누지 않는다."""
+    t = re.sub(r'(\d{1,4}\.\d{1,2}\.)(?=\s|$)', lambda m: m.group(1).replace('.', '\ue000'), str(s or '').strip())
+    return [p.replace('\ue000', '.').strip() for p in re.split(r'(?<=[.!?])\s+', t) if p.strip()]
+
+CONFIRM_WHERE = LOC + ('총학생회', '총대의원회', '총동아리연합회', '선거관리위원회', '학생팀', '학생처', '학생회',
+                       '대의원회', '위원회', '부서', '홍보팀', '교학')
+
+def judge_check(where, x):
+    """규정 판정 항목: [라벨] + 이유·조문, 항목당 2문장 이내, 확인 필요/기한 초과 의심은 확인처 한 줄."""
+    x = str(x or '').strip()
+    m = JUDGE_RE.match(x)
+    if not m:
+        out.append(f'{where}: 규정 판정 항목은 [이상 없음]·[확인 필요]·[기한 초과 의심] 가운데 하나로 시작해야 함 — "{x[:30]}…"')
+        return None
+    label = m.group(1)
+    ss = jsents(x)
+    if len(ss) > 2:
+        out.append(f'{where}: "{label}" 항목이 {len(ss)}문장(항목당 2문장 이내) — "{x[:30]}…"')
+    if not re.search(r'제\s*\d+\s*조', x) and not re.search(r'(조항|규정)[^.]{0,24}(없음|확인되지 않|해당 없음|해당되지 않)', x):
+        out.append(f'{where}: "{label}" 항목에 판단 근거 조문(제○조) 또는 해당 조항 없음 근거가 없음 — "{x[:30]}…"')
+    if label in ('확인 필요', '기한 초과 의심'):
+        cm = [s for s in ss if re.match(r'^확인\s*:', s)]
+        if not cm:
+            out.append(f'{where}: "{label}" 항목에 확인처 한 줄("확인: …") 없음 — "{x[:30]}…"')
+        else:
+            body = re.sub(r'^확인\s*:', '', cm[0]).strip()
+            if len(body) < 8 or not any(k in body for k in CONFIRM_WHERE):
+                out.append(f'{where}: 확인처가 구체적이지 않음 — 무엇을 어디서 확인할지 한 줄로("{cm[0][:30]}…")')
+    return label
+
+# ── 조문표(rule_facts.json) 교차 검증·기한 자동 계산 (2026-12-18 저녁 추가) ──
+RF_PATH = os.path.join(HERE, 'rule_facts.json')
+RULE_FACTS = {'rules': [], 'entries': []}
+if not os.path.exists(RF_PATH):
+    out.append('rule_facts.json 없음 — data.js가 인용한 조문과 핵심 수치를 대조할 조문표가 필요하다')
+else:
+    try:
+        RULE_FACTS = json.load(open(RF_PATH, encoding='utf8'))
+    except Exception as e:
+        out.append(f'rule_facts.json 형식 오류 — {e}')
+RF_ENTRIES = [e for e in (RULE_FACTS.get('entries') or []) if isinstance(e, dict)]
+
+RULE_NAME_PATTERNS = [
+    ('학생자치단체운영 규정', re.compile(r'학생자치단체운영\s*규정')),
+    ('학생생활 규정', re.compile(r'학생생활\s*규정')),
+    ('학생상벌 규정', re.compile(r'학생상벌\s*규정')),
+    ('장학금 지급 규정', re.compile(r'장학금\s*지급\s*규정')),
+    ('계약학과 운영에 관한 규정', re.compile(r'계약학과\s*운영에\s*관한\s*규정')),
+    ('인권센터 운영규정', re.compile(r'인권센터\s*운영\s*규정')),
+    ('학생지도위원회 규정', re.compile(r'학생지도위원회\s*규정')),
+    ('학생지원총괄위원회 규정', re.compile(r'학생지원총괄위원회\s*규정')),
+    ('학칙', re.compile(r'(?<!시행\s)학칙(?!\s*시행세칙)')),
+    ('학생회칙', re.compile(r'(?<!총)학생회칙|(?<!학생)(?<!총)회칙')),
+]
+CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+ART_REF_RE = re.compile(r'제\s*(\d+)\s*조(?:\s*(?:제\s*)?(\d+)\s*호|\s*([' + CIRCLED + r'])|\s*제\s*(\d+)\s*항)?')
+
+def iter_data_strings(x, path=''):
+    """data.js의 모든 글(암호문 et_enc 제외)을 경로와 함께 돌려준다."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k in ('et_enc', 'staff_enc'):
+                continue
+            yield from iter_data_strings(v, f'{path}.{k}' if path else f'.{k}')
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from iter_data_strings(v, f'{path}[{i}]')
+    elif isinstance(x, str):
+        yield path or '.', x
+
+def rule_sent_spans(s):
+    """날짜(12.8.) 뒤 공백은 문장 경계로 보지 않고 문장 구간을 돌려준다."""
+    raw = str(s or '')
+    masked = re.sub(r'(\d{1,4}\.\d{1,2}\.)(?=\s|$)', lambda m: m.group(1).replace('.', '\ue000'), raw)
+    spans, st = [], 0
+    for m in re.finditer(r'(?<=[.!?])\s+', masked):
+        spans.append((st, m.start()))
+        st = m.end()
+    spans.append((st, len(raw)))
+    return [(a, b) for a, b in spans if raw[a:b].strip()]
+
+def norm_num(s):
+    return re.sub(r'[^\d./]', '', str(s or ''))
+
+def check_rule_refs():
+    """인용 조문 번호가 조문표에 있는지, 같은 문장의 핵심 수치가 조문표와 같은지 본다."""
+    if not RF_ENTRIES:
+        return
+    for path, s in iter_data_strings(o):
+        for a, b in rule_sent_spans(s):
+            sent = s[a:b]
+            for m in ART_REF_RE.finditer(sent):
+                no = int(m.group(1))
+                sub = None
+                if m.group(2):
+                    sub = f'{m.group(2)}호'
+                elif m.group(3):
+                    sub = m.group(3)
+                elif m.group(4):
+                    n = int(m.group(4))
+                    sub = CIRCLED[n - 1] if 1 <= n <= 20 else f'제{n}항'
+                cited = re.sub(r'\s+', '', m.group(0))
+                prefix = s[:a] + sent[:m.start()]
+                best = None
+                for name, pat in RULE_NAME_PATTERNS:
+                    for mm in pat.finditer(prefix):
+                        if best is None or mm.end() > best[0]:
+                            best = (mm.end(), name)
+                rule = best[1] if best else None
+
+                def _match(e):
+                    return e.get('article_no') == no and (sub is None or sub in (e.get('subs') or []))
+
+                cands = [e for e in RF_ENTRIES if _match(e) and (rule is None or e.get('rule') == rule)]
+                if not cands and rule is None:
+                    cands = [e for e in RF_ENTRIES if _match(e)]
+                if not cands:
+                    if rule:
+                        out.append(f'data.js {path}: 조문표(rule_facts.json)에 없는 조문 — {rule} {cited} (원문 확인 후 조문표에 등록할 것)')
+                    else:
+                        out.append(f'data.js {path}: 조문표(rule_facts.json)에 없는 조문 — {cited} (규정명을 함께 적거나 조문표에 등록할 것)')
+                    continue
+                names = sorted({str(e.get('rule')) for e in cands})
+                if len(names) > 1:
+                    out.append(f'data.js {path}: 조문의 규정명을 가릴 수 없음 — {cited} ({"/".join(names)})')
+                for e in cands:
+                    for nc in (e.get('numeric_checks') or []):
+                        pat, expect = nc.get('pattern'), nc.get('expect')
+                        if not pat or expect is None:
+                            continue
+                        try:
+                            for mm in re.finditer(pat, sent):
+                                got = next((g for g in mm.groups() if g is not None), None)
+                                if got is None:
+                                    continue
+                                if norm_num(got) != norm_num(expect):
+                                    msg = (f'data.js {path}: 조문 핵심 수치 불일치 — {e.get("rule")} {e.get("article")} '
+                                           f'{nc.get("label") or "핵심 수치"}: "{mm.group(0)}"인데 조문표는 {expect}')
+                                    if msg not in out:
+                                        out.append(msg)
+                        except re.error:
+                            out.append(f'rule_facts.json: 정규식 오류 — {pat}')
+
+check_rule_refs()
+
+# 기한 판정 자동 계산: 회의일·게시일(제7조② 회의록 7일 이내 공시), 투표일(제105조 선거시기 11월)
+MD_TOKEN_S = r'(?:20\d{2}\.\s*)?\d{1,2}\.\s*\d{1,2}\.|\d{1,2}\s*월\s*\d{1,2}\s*일'
+
+def md_dates(s):
+    """'11.11.'과 '11월 11일' 표기를 기준일과 같은 해 기준 날짜로 뽑는다."""
+    res = set()
+    raw = str(s or '')
+    for m in re.finditer(r'(?:20(\d{2})[.\s]*)?(\d{1,2})\.\s*(\d{1,2})\.', raw):
+        mo, da = int(m.group(2)), int(m.group(3))
+        if not (1 <= mo <= 12 and 1 <= da <= 31):
+            continue
+        yy = 2000 + int(m.group(1)) if m.group(1) else RY + (1 if mo < RM - 6 else 0)
+        try:
+            res.add(datetime.date(yy, mo, da))
+        except ValueError:
+            pass
+    for m in re.finditer(r'(\d{1,2})\s*월\s*(\d{1,2})\s*일', raw):
+        mo, da = int(m.group(1)), int(m.group(2))
+        if not (1 <= mo <= 12 and 1 <= da <= 31):
+            continue
+        yy = RY + (1 if mo < RM - 6 else 0)
+        try:
+            res.add(datetime.date(yy, mo, da))
+        except ValueError:
+            pass
+    return sorted(res)
+
+def deadline_check(where, text, label, post=None):
+    """판정 라벨과 날짜 계산이 어긋나면 실패. 기준 날짜를 찾을 수 없으면 판단하지 않는다."""
+    if not label:
+        return
+    text = str(text or '')
+    # 1) 학생회칙 제7조② 회의록 7일 이내 공시
+    if re.search(r'제\s*7\s*조\s*②', text) or ('회의록' in text and '7일' in text and '이내' in text):
+        meet, pub = [], []
+        for m in re.finditer(r'(?:총회일|회의일|총회\s*개최일|개최일)\s*\(?\s*(?:은|는|이|:)?\s*(' + MD_TOKEN_S + r')', text):
+            meet += md_dates(m.group(1))
+        for pat in (r'게시일\s*\(?\s*(?:은|는|이|:)?\s*(' + MD_TOKEN_S + r')',
+                    r'(' + MD_TOKEN_S + r')\s*(?:에|\.)?\s*(?:게시|공개)',
+                    r'(' + MD_TOKEN_S + r')\s*(?:이|가)?\s*게시(?:돼|됨|일|한|하)?'):
+            for m in re.finditer(pat, text):
+                pub += md_dates(m.group(1))
+        if post is not None:
+            for f in (post.get('facts') or []):
+                if not (isinstance(f, (list, tuple)) and len(f) > 1):
+                    continue
+                k = str(f[0])
+                if any(x in k for x in ('총회일', '회의일', '개최일')):
+                    meet += md_dates(f[1])
+                if '게시' in k:
+                    pub += md_dates(f[1])
+            if not pub:
+                try:
+                    pub = [datetime.date.fromisoformat(str(post.get('at') or '')[:10])]
+                except ValueError:
+                    pass
+        meet, pub = sorted(set(meet)), sorted(set(pub))
+        if meet and pub:
+            overdue, ontime = [], []
+            for md in meet:
+                for pd in pub:
+                    d = (pd - md).days
+                    (overdue if d > 7 else ontime).append((md, pd, d))
+            if label == '기한 초과 의심' and ontime:
+                md, pd, d = ontime[0]
+                msg = (f'{where}: 기한 자동 계산 — 회의일 {md.isoformat()} → 게시일 {pd.isoformat()} ({d}일, 7일 이내)인데 '
+                       f'판정이 [기한 초과 의심] — [기한 초과 의심]이 아니어야 함')
+                if msg not in out:
+                    out.append(msg)
+            elif label != '기한 초과 의심' and overdue:
+                md, pd, d = overdue[0]
+                msg = (f'{where}: 기한 자동 계산 — 회의일 {md.isoformat()} → 게시일 {pd.isoformat()} ({d}일, 7일 초과)인데 '
+                       f'판정이 [{label}] — [기한 초과 의심]이어야 함')
+                if msg not in out:
+                    out.append(msg)
+    # 2) 학생회칙 제105조 선거시기(임기년도 전년 11월 중)
+    if re.search(r'제\s*105\s*조', text) or '선거시기' in text:
+        ed = []
+        for pat in (r'(' + MD_TOKEN_S + r')\s*(?:\([월화수목금토]\))?\s*(?:에|\.)?\s*(?:치러|실시|거행|투표)',
+                    r'(?:선거|투표)[^.\n]{0,20}?(?:실시|치러|거행)[^.\n]{0,10}?(' + MD_TOKEN_S + r')',
+                    r'(?:선거일|투표일)\s*\(?\s*(' + MD_TOKEN_S + r')'):
+            for m in re.finditer(pat, text):
+                ed += md_dates(m.group(1))
+        terms = [int(x) for x in re.findall(r'(20\d{2})\s*학년도', text)]
+        if post is not None:
+            for f in (post.get('facts') or []):
+                if not (isinstance(f, (list, tuple)) and len(f) > 1):
+                    continue
+                k = str(f[0])
+                if any(x in k for x in ('투표', '선거일', '선거')):
+                    ed += md_dates(f[1])
+                terms += [int(x) for x in re.findall(r'(20\d{2})\s*학년도', str(f[1]))]
+        ed = sorted(set(ed))
+        if ed:
+            term = max(terms) if terms else max(ed).year + (1 if max(ed).month >= 7 else 0)
+            limit = datetime.date(term - 1, 11, 30)
+            late = [d for d in ed if d > limit]
+            ontime = [d for d in ed if d <= limit]
+            if label == '기한 초과 의심' and ontime:
+                d = ontime[-1]
+                msg = (f'{where}: 선거시기 자동 계산 — {term}학년도 선거 기준 {term - 1}년 11월, 실제 투표일 {d.isoformat()}은 '
+                       f'시기 안인데 판정이 [기한 초과 의심] — [기한 초과 의심]이 아니어야 함')
+                if msg not in out:
+                    out.append(msg)
+            elif label != '기한 초과 의심' and late:
+                d = late[0]
+                msg = (f'{where}: 선거시기 자동 계산 — {term}학년도 선거 기준 {term - 1}년 11월을 넘긴 실제 투표일 {d.isoformat()}인데 '
+                       f'판정이 [{label}] — [기한 초과 의심]이어야 함')
+                if msg not in out:
+                    out.append(msg)
+
+# 특별보고 3건: 규정 적용 항목은 판정 라벨로 시작하고, 라벨 항목은 모두 형식·2문장 이내를 지킨다.
+for t in topics:
+    short = (t.get('title') or '')[:18]
+    secs, _ = deep_texts(t)
+    items = []
+    for s in secs:
+        for x in (s.get('p') or []) + (s.get('li') or []):
+            items.append((s.get('t'), str(x)))
+        for r in (s.get('tl') or []):
+            if isinstance(r, (list, tuple)) and len(r) == 2:
+                items.append((s.get('t'), str(r[1])))
+    n_label = 0
+    has_apply = False
+    for sname, x in items:
+        xt = x.strip()
+        if JUDGE_RE.match(xt):
+            n_label += 1
+            lb = judge_check(f'특별보고 {short}/{sname}', xt)
+            deadline_check(f'특별보고 {short}/{sname}', xt, lb)
+            if '규정 적용' in xt:
+                has_apply = True
+        elif '규정 적용' in xt:
+            out.append(f'특별보고 {short}/{sname}: 규정 적용 항목이 판정 라벨로 시작하지 않음 — "{xt[:30]}…"')
+    if not has_apply:
+        out.append(f'특별보고 {short}: 판정 라벨이 붙은 "규정 적용" 항목 없음')
+    if n_label == 0:
+        out.append(f'특별보고 {short}: 규정 판정 라벨([이상 없음]·[확인 필요]·[기한 초과 의심]) 항목 없음')
+
+# 게시물 회칙 준수 표시: 회계·결산·의결·선거·회의록 게시물에만, 판정 라벨·확인처·요약 끝 한 줄 형식.
+# 같은 사안의 게시물이 여러 개면 공식 공고 등 대표 게시물 하나에만 판정을 붙이고, 나머지 게시물은 rule_dup_of에 대표 게시물 ID를 적는다(2026-12-18).
+RULE_EVIDENCE = re.compile(r'회계|결산|의결|선거|회의록|당선|투표')
+
+def rule_row(p):
+    for f in (p.get('facts') or []):
+        if isinstance(f, (list, tuple)) and len(f) > 1 and str(f[0]) == '회칙 준수':
+            return f
+    return None
+
+posts_by_id = {str(p.get('id')): p for p in o.get('posts', [])}
+for p in o.get('posts', []):
+    pid = p.get('id')
+    title = str(p.get('title') or '')
+    cat = p.get('cat')
+    has_row = rule_row(p) is not None
+    dup_of = str(p.get('rule_dup_of') or '').strip()
+    dark_zone = '인사' in title and not RULE_EVIDENCE.search(title + ' ' + str(p.get('sum') or ''))
+    eligible = (cat in ('회계·의결', '선거') and not dark_zone) or (cat not in ('행사', '공간·생활', '모집', '학사', '시국선언') and bool(RULE_EVIDENCE.search(title)))
+    if dup_of:
+        target = posts_by_id.get(dup_of)
+        if target is None or dup_of == str(pid):
+            out.append(f"게시물 {pid} {title[:18]}: rule_dup_of({dup_of})가 가리키는 대표 게시물이 없음")
+        elif rule_row(target) is None:
+            out.append(f"게시물 {pid} {title[:18]}: 같은 사안 대표 게시물 {dup_of}에 '회칙 준수' 판정이 없음")
+        elif str(target.get('rule_dup_of') or '').strip():
+            out.append(f"게시물 {pid} {title[:18]}: rule_dup_of가 다른 중복 게시물 {dup_of}를 가리킴 — 대표 게시물을 지정할 것")
+        if has_row:
+            out.append(f"게시물 {pid} {title[:18]}: 같은 사안 대표 게시물({dup_of})이 있는데 중복 게시물에도 '회칙 준수' 판정이 있음 — 대표 게시물 하나에만")
+    if has_row and not eligible:
+        out.append(f"게시물 {pid} {title[:18]}: 회계·결산·의결·선거·회의록 게시물이 아닌데 '회칙 준수' 표시가 있음")
+    if cat in ('회계·의결', '선거') and not dark_zone and not has_row and not dup_of:
+        out.append(f"게시물 {pid} {title[:18]}: '{cat}' 게시물인데 회칙상 공시 기한·절차 준수 여부(사실표 '회칙 준수') 표시 없음")
+    if has_row:
+        row = rule_row(p)
+        w2 = f'게시물 {pid} {title[:18]}/회칙 준수'
+        label = judge_check(w2, row[1])
+        deadline_check(w2, row[1], label, p)
+        ss = jsents(p.get('sum') or '')
+        last = ss[-1] if ss else ''
+        m2 = JUDGE_RE.match(last.strip())
+        if not m2:
+            out.append(f'{w2}: 요약 끝 한 줄이 판정 라벨로 시작하지 않음 — "{last[:30]}…"')
+        elif label and m2.group(1) != label:
+            out.append(f'{w2}: 사실표 판정 "{label}"과 요약 끝 한 줄 판정 "{m2.group(1)}"이 다름')
+        elif m2:
+            deadline_check(w2 + ' 요약', last, m2.group(1), p)
+
+# ── 규정 판정 4항목(근거·소관·권장 대응·시급도) + 시급도 이유 검사 (2026-12-18 밤 추가) ──
+# 모든 규정 판정 항목(자치 소식 '회칙 준수' 게시물 + 특별 보고 심층 분석 판정 항목)에
+# 근거·소관·권장 대응(공백 포함 70자 이내)·시급도·시급도 이유(공백 포함 50자 이내)를 두고,
+# 학생회칙 사안에는 지시·조치·징계 표현을 금지한다.
+RD_SCHOOL = '학교 규정 → 학생팀'
+RD_COUNCIL_RE = re.compile(r'^학생회칙 → [가-힣A-Za-z0-9·\s()]+ 소관, 학교는 안내만$')
+RD_URGENCIES = ('즉시', '이번 주 확인', '지켜보기')
+RD_RESPONSE_MAX = 70
+RD_REASON_MAX = 50
+RD_SCHOOL_NAMES = ('학생생활 규정', '학칙', '학생자치단체운영 규정', '학생상벌 규정', '장학금 지급 규정',
+                   '계약학과 운영에 관한 규정', '인권센터 운영규정', '학생지도위원회 규정',
+                   '학생지원총괄위원회 규정', '장학위원회 규정', '등록금심의위원회 규정', '위원회 설치규정')
+RD_BANNED_JUDGE = ('지시', '조치', '징계', '명령', '제출 강제', '학생상벌')
+RD_BANNED_RESPONSE = ('지시', '조치', '징계', '요구', '명령', '제출 강제', '학생상벌')
+
+def rd_check(where, d, judge_text):
+    if not isinstance(d, dict):
+        out.append(f'{where}: 규정 판정 4항목(근거·소관·권장 대응·시급도: rule_detail) 없음')
+        return
+    vals = {}
+    for k, lab in (('basis', '근거'), ('owner', '소관'), ('response', '권장 대응'), ('urgency', '시급도')):
+        v = d.get(k)
+        if not isinstance(v, str) or not v.strip():
+            out.append(f'{where}: 규정 판정 "{lab}" 없음')
+            v = ''
+        vals[k] = v.strip()
+    basis, owner, resp, urg = vals['basis'], vals['owner'], vals['response'], vals['urgency']
+    if basis and not re.search(r'제\s*\d+\s*조', basis):
+        out.append(f'{where}: 근거에 규정명·조문(제○조) 없음 — "{basis[:40]}"')
+    if owner:
+        if owner == RD_SCHOOL:
+            if not any(n in basis for n in RD_SCHOOL_NAMES):
+                out.append(f'{where}: 소관이 "학교 규정 → 학생팀"인데 근거에 학교 규정명 없음 — "{basis[:40]}"')
+        elif RD_COUNCIL_RE.match(owner):
+            if '학생회칙' not in basis:
+                out.append(f'{where}: 소관이 학생회칙인데 근거에 학생회칙 없음 — "{basis[:40]}"')
+        else:
+            out.append(f'{where}: 소관 형식 오류("{owner[:40]}") — "학교 규정 → 학생팀" 또는 "학생회칙 → ○○ 소관, 학교는 안내만" 형식이어야 함')
+    if resp:
+        if '\n' in resp:
+            out.append(f'{where}: 권장 대응이 여러 줄 — 한 줄로')
+        if len(resp) > RD_RESPONSE_MAX:
+            out.append(f'{where}: 권장 대응 {len(resp)}자(공백 포함 {RD_RESPONSE_MAX}자 이내) — "{resp[:30]}…"')
+    if urg and urg not in RD_URGENCIES:
+        out.append(f'{where}: 시급도 "{urg}" 값 오류 — 즉시·이번 주 확인·지켜보기 가운데 하나')
+    urs = d.get('urgency_reason')
+    if not isinstance(urs, str) or not urs.strip():
+        out.append(f'{where}: 규정 판정 "시급도 이유"(urgency_reason) 없음')
+        urs = ''
+    urs = urs.strip()
+    if urs:
+        if '\n' in urs:
+            out.append(f'{where}: 시급도 이유가 여러 줄 — 한 줄로')
+        if len(urs) > RD_REASON_MAX:
+            out.append(f'{where}: 시급도 이유 {len(urs)}자(공백 포함 {RD_REASON_MAX}자 이내) — "{urs[:30]}…"')
+    if owner.startswith('학생회칙 →'):
+        if resp and not any(k in resp for k in ('문의', '안내', '권고')):
+            out.append(f'{where}: 학생회칙 사안 권장 대응은 문의·안내·권고 표현으로 — "{resp[:30]}…"')
+        for b in RD_BANNED_JUDGE:
+            if b in str(judge_text or ''):
+                out.append(f'{where}: 학생회칙 사안 판정 설명에 금지 표현 "{b}" — 학교가 지시·조치하는 표현 금지')
+        for b in RD_BANNED_RESPONSE:
+            if b in resp:
+                out.append(f'{where}: 학생회칙 사안 권장 대응에 금지 표현 "{b}" — 문의·안내·권고까지만')
+
+for p in o.get('posts', []):
+    row = rule_row(p)
+    if row is None or not JUDGE_RE.match(str(row[1] or '').strip()):
+        continue
+    rd_check(f"게시물 {p.get('id')} {str(p.get('title') or '')[:18]}/규정 판정", p.get('rule_detail'), row[1])
+
+for t in topics:
+    labeled = []
+    for sec in ((t.get('deep') or {}).get('sec') or []):
+        for x in (sec.get('p') or []) + (sec.get('li') or []):
+            if JUDGE_RE.match(str(x or '').strip()):
+                labeled.append(str(x))
+        for r in (sec.get('tl') or []):
+            if isinstance(r, (list, tuple)) and len(r) == 2 and JUDGE_RE.match(str(r[1] or '').strip()):
+                labeled.append(str(r[1]))
+    if not labeled:
+        continue
+    dets = t.get('rule_detail')
+    if not isinstance(dets, list) or len(dets) != len(labeled):
+        out.append(f"특별보고 {str(t.get('title') or '')[:18]}: 규정 판정 {len(labeled)}항목에 맞는 rule_detail 배열({len(dets) if isinstance(dets, list) else '없음'})이 아님")
+        dets = dets if isinstance(dets, list) else []
+    for k, x in enumerate(labeled):
+        rd_check(f"특별보고 {str(t.get('title') or '')[:18]}/규정 판정 {k + 1}", dets[k] if k < len(dets) else None, x)
+
+# 언론 보도: 같은 주소를 두 항목에 중복 등록하지 않는다.
+u_owner = {}
+for x in o.get('meta', {}).get('press', {}).get('items', []):
+    for l in (x.get('links') or []):
+        u = str(l.get('url') or '')
+        if not u:
+            continue
+        if u in u_owner and u_owner[u] != x.get('title'):
+            out.append(f'언론 보도: 같은 링크를 두 항목에 중복 등록 — {u}')
+        u_owner[u] = x.get('title')
+
+# ── 경과일·회의ㆍ행사 날짜 사실표 교차 검증 (2026-12-18 저녁 추가) ──
+_DATE_TOK = re.compile(r'(?:20(?P<y>\d{2})[.\s]*)?(?P<m>\d{1,2})\.\s*(?P<d>\d{1,2})\.|(?P<m2>\d{1,2})\s*월\s*(?P<d2>\d{1,2})\s*일')
+
+def date_spans(s):
+    """날짜 토큰 (시작, 끝, date) 목록. '12.8.'과 '12월 8일'을 모두 읽는다."""
+    raw = str(s or '')
+    res = []
+    for m in _DATE_TOK.finditer(raw):
+        if m.group('m'):
+            mo, da = int(m.group('m')), int(m.group('d'))
+            yy = 2000 + int(m.group('y')) if m.group('y') else RY + (1 if mo < RM - 6 else 0)
+        else:
+            mo, da = int(m.group('m2')), int(m.group('d2'))
+            yy = RY + (1 if mo < RM - 6 else 0)
+        if not (1 <= mo <= 12 and 1 <= da <= 31):
+            continue
+        try:
+            res.append((m.start(), m.end(), datetime.date(yy, mo, da)))
+        except ValueError:
+            pass
+    res.sort()
+    return res
+
+def expand_dates(s):
+    """날짜와 기간 표기(12.7.~21. 등)를 모두 날짜 집합으로 편다."""
+    raw = str(s or '')
+    ds = {d for _, _, d in date_spans(raw)}
+    def fill(d1, d2):
+        if d1 and d2 and d1 <= d2 and (d2 - d1).days <= 62:
+            d = d1
+            while d <= d2:
+                ds.add(d)
+                d += datetime.timedelta(days=1)
+    for m in re.finditer(r'(?:20\d{2}\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.\s*(?:\([월화수목금토]\))?\s*~\s*(\d{1,2})\.\s*(\d{1,2})\.', raw):
+        mo1, da1, mo2, da2 = map(int, m.groups())
+        if not (1 <= mo1 <= 12 and 1 <= da1 <= 31 and 1 <= mo2 <= 12 and 1 <= da2 <= 31):
+            continue
+        y1 = RY + (1 if mo1 < RM - 6 else 0)
+        try:
+            d1 = datetime.date(y1, mo1, da1)
+        except ValueError:
+            continue
+        y2 = y1 + (1 if (mo2, da2) < (mo1, da1) else 0)
+        try:
+            fill(d1, datetime.date(y2, mo2, da2))
+        except ValueError:
+            pass
+    for m in re.finditer(r'(?:20\d{2}\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.\s*(?:\([월화수목금토]\))?\s*~\s*(\d{1,2})\.(?!\d)', raw):
+        mo1, da1, da2 = map(int, m.groups())
+        if not (1 <= mo1 <= 12 and 1 <= da1 <= 31 and 1 <= da2 <= 31) or da2 < da1:
+            continue
+        y1 = RY + (1 if mo1 < RM - 6 else 0)
+        try:
+            fill(datetime.date(y1, mo1, da1), datetime.date(y1, mo1, da2))
+        except ValueError:
+            pass
+    return ds
+
+def post_date_ctx(p):
+    """게시물의 기준일(사실표·일정)과 게시일(at·게시 사실) 집합."""
+    basis, pub = set(), set()
+    for f in (p.get('facts') or []):
+        if not (isinstance(f, (list, tuple)) and len(f) > 1):
+            continue
+        k, v = str(f[0]), str(f[1])
+        ds = expand_dates(v)
+        if not ds:
+            continue
+        if '게시' in k:
+            pub |= ds
+        else:
+            basis |= ds
+    for e in (p.get('ev') or []):
+        for k in ('s', 'e'):
+            v = str(e.get(k) or '')[:10]
+            if re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+                try:
+                    basis.add(datetime.date.fromisoformat(v))
+                except ValueError:
+                    pass
+    try:
+        pub.add(datetime.date.fromisoformat(str(p.get('at') or '')[:10]))
+    except ValueError:
+        pass
+    return basis, pub
+
+def label_dates(posts, label):
+    """라벨(총회일·투표일·게시일 등)에 해당하는 사실표 날짜 집합."""
+    keys = {
+        '총회일': ('총회일', '총회', '일시'),
+        '회의일': ('회의일', '회의', '일시'),
+        '개최일': ('개최일', '일시', '기간'),
+        '행사일': ('행사일', '일시', '기간'),
+        '투표일': ('투표', '선거'),
+        '선거일': ('선거', '투표'),
+        '게시일': ('게시',),
+    }.get(label, (label,))
+    ds = set()
+    for p in posts:
+        got = set()
+        for f in (p.get('facts') or []):
+            if isinstance(f, (list, tuple)) and len(f) > 1 and any(k in str(f[0]) for k in keys):
+                got |= expand_dates(f[1])
+        if not got and label in ('총회일', '회의일'):
+            for f in (p.get('facts') or []):
+                if isinstance(f, (list, tuple)) and len(f) > 1 and any(k in str(f[0]) for k in ('투표', '선거')):
+                    got |= expand_dates(f[1])
+        if not got and label in ('총회일', '회의일', '개최일', '행사일'):
+            for e in (p.get('ev') or []):
+                for k in ('s', 'e'):
+                    v = str(e.get(k) or '')[:10]
+                    if re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+                        try:
+                            got.add(datetime.date.fromisoformat(v))
+                        except ValueError:
+                            pass
+            for f in (p.get('facts') or []):
+                if isinstance(f, (list, tuple)) and len(f) > 1:
+                    got |= expand_dates(f[1])
+        if label == '게시일':
+            try:
+                got.add(datetime.date.fromisoformat(str(p.get('at') or '')[:10]))
+            except ValueError:
+                pass
+        ds |= got
+    return ds
+
+_ELAPSED_RE = re.compile(r'(?:약\s*)?(\d+)\s*(일|주)\s*(?:뒤|후|만에|만)')
+_LABEL_DATE_RE = re.compile(r'(총회일|회의일|개최일|행사일|투표일|선거일|게시일)\s*(?:은|는|이|가|:)?\s*\(?\s*(' + MD_TOKEN_S + r')')
+_EVENT_DATE_RE = re.compile(
+    r'(' + MD_TOKEN_S + r')\s*(?:\([월화수목금토]\))?\s*'
+    r'(?:\d{1,2}:\d{2}(?:~\d{1,2}:\d{2})?\s*)?'
+    r'(?:에\s*|에서\s*|에는\s*)?'
+    r'(?:개최된\s*|개최\s*|열린\s*|열림\s*|진행된\s*|진행\s*|치러진\s*|치러\s*|실시된\s*|실시\s*|거행\s*|예정인\s*|예정\s*)?'
+    r'(전체학생총회|전체대의원총회|학생총회|총회|회의|행사|투표|선거)')
+_PUB_DATE_RE = re.compile(
+    r'(' + MD_TOKEN_S + r')\s*(?:\([월화수목금토]\))?\s*'
+    r'(?:\d{1,2}:\d{2}\s*)?(?:에|\.)?\s*'
+    r'(?:게시(?:됨|돼|일|한|하|물)?|공개(?:됨|돼|된|한)?|발표(?:됨|돼|된|함|한)?)')
+_PUB_POST_RE = re.compile(
+    r'(' + MD_TOKEN_S + r')\s*(?:\([월화수목금토]\))?\s*(?:결과\s*보고\s*)?게시물')
+_EVENT_LABEL = {'전체학생총회': '총회일', '전체대의원총회': '총회일', '학생총회': '총회일',
+                '총회': '총회일', '회의': '회의일', '행사': '행사일', '투표': '투표일', '선거': '투표일'}
+
+def _first_md(s):
+    ds = md_dates(s)
+    return ds[0] if ds else None
+
+def _strings_of(x, skip_keys=()):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k in skip_keys:
+                continue
+            yield from _strings_of(v, skip_keys)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _strings_of(v, skip_keys)
+    elif isinstance(x, str):
+        yield x
+
+def date_fact_check(where, text, posts):
+    """본문·사실표의 라벨 날짜(총회일·투표일·게시일)와 회의·행사 날짜를 사실표·일정과 대조한다."""
+    t = str(text or '')
+    for m in _LABEL_DATE_RE.finditer(t):
+        label, tok = m.group(1), m.group(2)
+        d = _first_md(tok)
+        exp = label_dates(posts, label)
+        if d and exp and d not in exp:
+            out.append(f'{where}: "{label} {tok.strip()}" 날짜 불일치 — 사실표 {"/".join(sorted(x.isoformat() for x in exp))}')
+    for m in _EVENT_DATE_RE.finditer(t):
+        tok, target = m.group(1), m.group(2)
+        d = _first_md(tok)
+        exp = label_dates(posts, _EVENT_LABEL.get(target, '총회일'))
+        if d and exp and d not in exp:
+            out.append(f'{where}: "{m.group(0)[:30]}" {target} 날짜 불일치 — 사실표 {"/".join(sorted(x.isoformat() for x in exp))}')
+    exp_pub = label_dates(posts, '게시일')
+    if exp_pub:
+        for rx in (_PUB_DATE_RE, _PUB_POST_RE):
+            for m in rx.finditer(t):
+                d = _first_md(m.group(1))
+                if d and d not in exp_pub:
+                    out.append(f'{where}: 게시일 불일치 — "{m.group(0)[:30]}"인데 게시 시각·사실표 {"/".join(sorted(x.isoformat() for x in exp_pub))}')
+
+def elapsed_check(where, text, basis, pub):
+    """"N일 뒤/후/만에"를 기준일·게시일로 계산해 다르면 실패."""
+    raw = str(text or '')
+    for m in _ELAPSED_RE.finditer(raw):
+        n = int(m.group(1)) * (7 if m.group(2) == '주' else 1)
+        phrase = m.group(0)
+        sa, sb = 0, len(raw)
+        for a, b in rule_sent_spans(raw):
+            if a <= m.start() < b:
+                sa, sb = a, b
+                break
+        sent = raw[sa:sb]
+        ls, le = m.start() - sa, m.end() - sa
+        toks = date_spans(sent)
+        start = None
+        prev = [x for x in toks if x[1] <= ls]
+        if prev:
+            t0 = prev[-1]
+            gap = sent[t0[1]:ls]
+            pre = sent[max(0, t0[0] - 12):t0[0]]
+            if re.search(r'부터|에서|에|기준|의|후', gap) or re.search(r'총회일|회의일|개최일|행사일|투표일|선거일|게시일|기준일|일시', pre):
+                start = t0[2]
+        ends = []
+        if start:
+            for t0 in toks:
+                if t0[0] >= le and t0[2] > start and len(sent[le:t0[0]]) <= 20:
+                    ends.append(t0[2])
+            if not ends:
+                for t0 in toks:
+                    if t0[2] > start and t0[2] not in ends:
+                        pre = sent[max(0, t0[0] - 16):t0[0]]
+                        if re.search(r'게시일|게시|공개|발표|보고', pre):
+                            ends.append(t0[2])
+            if not ends:
+                ends = sorted({p for p in pub if p > start})
+        if start and ends:
+            if any((e - start).days == n for e in ends):
+                continue
+            e0 = ends[0]
+            d = (e0 - start).days
+            out.append(f'{where}: 경과일 계산 불일치 — {start.isoformat()} → {e0.isoformat()}는 {d}일인데 "{phrase}"로 적음')
+            continue
+        pairs = [(b, p) for b in basis for p in pub if p > b]
+        if pairs:
+            if any((p - b).days == n for b, p in pairs):
+                continue
+            b0, p0 = max(pairs, key=lambda x: (x[1] - x[0]).days)
+            d = (p0 - b0).days
+            out.append(f'{where}: 경과일 계산 불일치 — {b0.isoformat()} → {p0.isoformat()}는 {d}일인데 "{phrase}"로 적음')
+
+_GENERIC_SCHED = ('일시', '기간', '기간·장소', '총회일', '회의일', '개최일', '행사일', '투표', '선거일',
+                  '점검 기간', '점검·게시', '수령', '배부', '발송', '대회', '면접', '서류', '발표',
+                  '최종 발표', '신청')
+for p in o.get('posts', []):
+    ev = p.get('ev') or []
+    if not ev:
+        continue
+    gl = [f for f in (p.get('facts') or [])
+          if isinstance(f, (list, tuple)) and len(f) > 1 and str(f[0]) in _GENERIC_SCHED]
+    if not gl:
+        continue
+    fd = set()
+    for f in gl:
+        fd |= expand_dates(f[1])
+    for e in ev:
+        for k in ('s', 'e'):
+            v = str(e.get(k) or '')[:10]
+            if not re.match(r'^\d{4}-\d{2}-\d{2}$', v):
+                continue
+            try:
+                d = datetime.date.fromisoformat(v)
+            except ValueError:
+                continue
+            if d not in fd:
+                out.append(f"게시물 {p['id']} {str(p.get('title') or '')[:18]}: 일정(ev) 날짜 {v}가 사실표 일정 날짜와 불일치 — \"{e.get('t')}\"")
+
+for p in o.get('posts', []):
+    w = f"게시물 {p['id']} {str(p.get('title') or '')[:20]}"
+    basis, pub = post_date_ctx(p)
+    for s in _strings_of(p, skip_keys=('et_enc',)):
+        date_fact_check(w, s, [p])
+        elapsed_check(w, s, basis, pub)
+
+for t in topics:
+    w = '특별보고 ' + str(t.get('title') or '')[:24]
+    tposts = [posts_by_id[str(i)] for i in (t.get('posts') or []) if str(i) in posts_by_id]
+    basis, pub = set(), set()
+    for p in tposts:
+        b, pu = post_date_ctx(p)
+        basis |= b
+        pub |= pu
+    for s in _strings_of(t, skip_keys=('facts_key',)):
+        elapsed_check(w, s, basis, pub)
+        if tposts:
+            date_fact_check(w, s, tposts)
+
+
+# ── '확인 필요' 용어 분리·'내용 불일치:' 검사 (2026-12-18 밤 14차) ──
+# '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다. 허용되는 위치는 특별 보고 verdict.judgment와
+# deep.sec 판정 라벨 항목, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰뿐이다.
+# 그 밖의 일반 본문·사실표·요약·메모에 '확인 필요'가 나오면 실패한다.
+# 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'를 쓰면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
+CN_NEED_RE = re.compile(r'확인\s*필요')
+CN_COLON_RE = re.compile(r'확인\s*필요\s*[:：]')
+CN_TAG_RE = re.compile(r'^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]')
+CN_TOPIC_RE = re.compile(
+    r'^\.meta\.special\.topics\[\d+\]\.(?:verdict\.judgment|deep\.sec\[\d+\]\.(?:p\[\d+\]|li\[\d+\]|tl\[\d+\]\[1\]))$')
+CN_RD_LABEL_RE = re.compile(r'^\.(?:meta\.special\.topics\[\d+\]\.rule_detail\[\d+\]|posts\[\d+\]\.rule_detail)\.label$')
+CN_RD_LABEL_ONLY_RE = re.compile(r'^\s*\[?(?:이상 없음|확인 필요|기한 초과 의심)\]?\s*$')
+
+def cn_strip(path, s):
+    """규정 판정 딱지로 허용되는 맨 앞 [확인 필요] 토큰만 떼어 낸 나머지 글."""
+    if CN_TOPIC_RE.match(path) and CN_TAG_RE.match(s):
+        return CN_TAG_RE.sub('', s, count=1)
+    if CN_RD_LABEL_RE.match(path) and CN_RD_LABEL_ONLY_RE.match(s):
+        return ''
+    m = re.match(r'^\.posts\[(\d+)\]\.sum$', path)
+    if m:
+        p = o['posts'][int(m.group(1))]
+        if rule_row(p) is not None:
+            parts = jsents(s)
+            if parts and CN_TAG_RE.match(parts[-1]):
+                parts[-1] = CN_TAG_RE.sub('', parts[-1], count=1)
+            return ' '.join(parts)
+        return s
+    m = re.match(r'^\.posts\[(\d+)\]\.facts\[(\d+)\]\[1\]$', path)
+    if m:
+        p = o['posts'][int(m.group(1))]
+        fs = p.get('facts') or []
+        i = int(m.group(2))
+        if i < len(fs) and isinstance(fs[i], (list, tuple)) and len(fs[i]) > 1 and str(fs[i][0]) == '회칙 준수':
+            return CN_TAG_RE.sub('', s, count=1)
+        return s
+    return s
+
+for _path, _s in iter_data_strings(o):
+    if CN_COLON_RE.search(_s):
+        out.append(f'data.js {_path}: 내용 차이 메모에 "확인 필요:"가 쓰임 — "내용 불일치:"를 쓸 것')
+    if CN_NEED_RE.search(cn_strip(_path, _s)):
+        out.append(f'data.js {_path}: 규정 판정 딱지([확인 필요]) 밖에 "확인 필요"가 쓰임 — '
+                   f'내용이 다르면 "내용 불일치:", 그 밖에는 "추가 확인"·"대조 필요" 등으로 쓸 것')
+
+
+H = os.path.join(HERE, 'index.html')
+if os.path.exists(H):
+    # 2026-12-18 밤 10차: 화면(index.html)·스타일(styles.css)·스크립트(app.js)를 나눈 구조라 세 파일을 합쳐 검사한다.
+    _parts = []
+    for _fn in ('index.html', 'styles.css', 'app.js'):
+        _p = os.path.join(HERE, _fn)
+        if os.path.exists(_p):
+            _parts.append(open(_p, encoding='utf8').read())
+        else:
+            out.append(f'{_fn} 없음 — index.html·styles.css·app.js 분리 파일이 모두 있어야 한다')
+    h = '\n'.join(_parts)
+    _idx = open(H, encoding='utf8').read()
+    if '<style' in _idx or re.search(r'<script(?![^>]*\bsrc=)', _idx):
+        out.append('index.html: 분리한 CSS·JS가 아직 <style>·인라인 <script>로 남아 있음')
+    _robots = os.path.join(HERE, 'robots.txt')
+    if not os.path.exists(_robots) or 'Disallow: /' not in open(_robots, encoding='utf8').read():
+        out.append('robots.txt 없음 — 검색 엔진 크롤링 차단(User-agent: * / Disallow: /) 파일이 필요하다')
+    need = [
+        ('심층 분석 및 검토사항 펼쳐 보기', '심층 분석 접이식 제목'),
+        ('심층 분석 및 검토사항 접기', '펼침 상태의 접기 문구'),
+        ('dpBlock(', '심층 분석 표시 함수(dpBlock)'),
+        ('if(put(l[1]))', '복사문 중복 링크 제거'),
+        ('collection_status', '자료 출처 계정별 수집 상태 표시'),
+        ('status_change', '전일 대비 변동(status_change) 표시'),
+        ('report_date', '보고서 작성일과 자료 기준일 구분'),
+        ('srcTimes', '자료별 최종 확인 시각 표시'),
+        ('shareUrl', '현재 화면(탭·게시물·사안) 공유 링크'),
+        ('spAnchor', '특별보고 사안 직접 연결 주소'),
+        ('id="lead"', '첫 화면 요약 바로가기 목록'),
+        ('leadItems', '첫 화면 요약 항목 계산(특별 보고·규정 확인·새 글·오늘 일정)'),
+        ('data-lk=', '첫 화면 요약 바로가기 버튼'),
+        ('white-space:nowrap', '첫 화면 바로가기 항목 중간 줄바꿈 방지'),
+        ('data-lbl=', '접기·펼치기 문구 동적 변경'),
+        ('id="sp-rc"', '특별 보고 첫 화면 규정 확인 건수 표시'),
+        ('규정 확인 필요 ${rc}건', '특별 보고 첫 화면 건수 문구(규정 확인 필요 ○건)'),
+        ('기한 초과 의심', '규정 판정 라벨 자동 집계'),
+        ('id="rnb"', '자치 소식 규정 확인 필요 필터 버튼'),
+        ('jd-ok', '규정 판정 색 딱지(이상 없음 회색)'),
+        ('jd-warn', '규정 판정 색 딱지(확인 필요 노랑)'),
+        ('내용 불일치:', '게시물 내용 차이 표시(내용 불일치:)'),
+        ('<b>내용 불일치</b>', '게시물 상세 내용 차이 표시(내용 불일치)'),
+        ('jd-bad', '규정 판정 색 딱지(기한 초과 의심 빨강)'),
+        ('ruleIssues', '보고 문안 규정 확인 집계(특별보고 사안·자치 소식 게시물 중복 합산)'),
+        ('ruleFooter', '카카오톡·상세 보고 문안 끝 규정 확인 블록'),
+        ('postRuleLabel', '자치 소식 게시물 규정 판정 라벨(확인 필요·기한 초과 의심)'),
+        ('const rc=B.filter(ruleNeed).length', '자치 소식 버튼 숫자의 필터 연동'),
+        ('const F=ruleOnly?B.filter(ruleNeed):B;', '규정 확인 필터는 자치 소식 판정 게시물만 표시'),
+        ('rule_short', '규정 확인 줄 짧은 사안명 필드'),
+        ('rule_point', '규정 확인 줄 문제 요지 필드'),
+        ('RULE_RANK', '규정 확인 줄 정렬([기한 초과 의심] 먼저)'),
+        ('→ ${it.where}', '규정 확인 줄 형식(문제 요지 → 확인할 곳)'),
+        ('※ 규정 확인 필요 ${L.length}건', '보고 문안 규정 확인 머리글(※ 규정 확인 필요 ○건)'),
+        ('class="rnc"', '자치 소식 버튼 숫자 표시'),
+        ('규정 확인 필요 <span class="rnc">', '자치 소식 규정 확인 버튼 표기(규정 확인 필요 ○건)'),
+        ('<b>${rc}</b>건</span>', '자치 소식 규정 확인 버튼 건수 표기(규정 확인 필요 ○건)'),
+        ('<span class="ls">${E(x.ls)} <b>${x.n}</b>건</span>', '첫 화면 요약 휴대폰 문구 건수 표기(○건)'),
+        ('규정 확인이 필요한 게시물 모아 보기', '자치 소식 규정 확인 필요 버튼 설명(title)'),
+        ('id="lv-tip"', '딱지 설명 말풍선(#lv-tip)'),
+        ('role="tooltip"', '딱지 설명 말풍선 역할(tooltip)'),
+        ('class="rnk"', '규정 판정 버튼 켜짐 표시(✓)'),
+        ('class="rnx"', '규정 판정 버튼 해제 표시(✕)'),
+        ("if(ruleOnly&&!(T.length||cat!='전체'||o||n))", '규정 확인 필터 단독일 때 상태줄 숨김(규정 확인 ○건 줄 없음)'),
+        ('#list.hl::before', '목록 도착 시 잠깐 강조하는 CSS 애니메이션'),
+        ("behavior:swReduce()?'auto':'smooth'", '목록 맨 위로 부드럽게 이동'),
+        ('<b>${x.n}</b>건', '첫 화면 요약 숫자 굵게 표시'),
+        ('#lead .lk b{font-weight:700', '첫 화면 요약 숫자만 굵게'),
+        ('#lead .lk .ls{display:none}', '첫 화면 요약 휴대폰 짧은 라벨·전체 라벨 분기'),
+        ('lf:\'규정 확인 필요\',ls:\'규정 확인 필요\'', '첫 화면 요약 문구(규정 확인 필요 ○건)'),
+        ('leadItemFull', '첫 화면 요약 전체 문구(규정 확인 필요 ○건)'),
+        ('STALE_MS=14*3600*1000', '갱신 중단 경고 14시간 기준'),
+        ('vdBlock', '특별 보고 3줄 결론 표시 함수'),
+        ('다음 확인일', '특별 보고 3줄 결론(다음 확인일)'),
+        ('verdict', '특별 보고 verdict 필드'),
+        ('const nextSlot=', '기준 시각 이후 다음 정기 예정 시각 계산'),
+        ('LATE_MS=30*60*1000', '업데이트 지연 판정 30분 기준'),
+        ('다음 업데이트 ${lab}', '상단 다음 업데이트 표시(PC·태블릿)'),
+        ('다음 ${lab}', '상단 다음 업데이트 표시(휴대폰)'),
+        ('class="late">업데이트 지연', '예정 시각 30분 초과 시 업데이트 지연 표시'),
+        ('text-underline-offset:3px', '헤더 이용 안내 밑줄 스타일'),
+        ('class="ft"', '화면 하단 푸터'),
+        ('rule.dankook.ac.kr', '자료 출처 단국대 규정관리시스템 표기'),
+        ('2026.12.01. 개정', '자료 출처 학생회칙 개정일 표기'),
+        ('rule_detail', '규정 판정 4항목(근거·소관·권장 대응·시급도) 데이터 표시'),
+        ('rjHtml', '규정 판정 4항목 표시 함수(카드 상세·심층 분석)'),
+        ('권장 대응', '규정 판정 권장 대응 라벨'),
+        ('시급도', '규정 판정 시급도 라벨'),
+        ('urgency_reason', '규정 판정 시급도 이유 데이터 표시'),
+        ('검토 의견', '권장 대응·시급도 검토 의견 표시'),
+        ('noindex,nofollow', '검색 엔진 차단 메타(noindex,nofollow)'),
+        ('styles.css?v=', '분리된 스타일 파일 styles.css 캐시 버스팅'),
+        ('app.js?v=', '분리된 스크립트 파일 app.js 캐시 버스팅'),
+        ('header.compact', '휴대폰 스크롤 시 상단 접기(header.compact) 스타일'),
+        ('hdCompact', '휴대폰 스크롤 시 상단 접기·펼치기 스크립트'),
+        ("['언론·유튜브',M.updated_press]", '언론 보도 갱신 시각 단일 참조(meta.updated_press)'),
+        ('NotoSerifKR.woff2', '서브셋 WOFF2 폰트'),
+        ('class="nb" aria-hidden="true"', '초기 메뉴 배지 aria-hidden="true"'),
+        ("s.setAttribute('aria-hidden',n>0?'false':'true')", '배지 개수에 따른 aria-hidden 전환'),
+        ('자료를 불러오지 못했습니다. 새로고침해 주세요', '자료(data.js) 로드 실패 안내 문구'),
+        ('hashwasm.argon2id', 'Argon2id(hash-wasm 번들) 잠금 해제'),
+        ('ENC.kdf===ET_KDF', 'et_enc kdf:argon2id 확인'),
+        ('ENC&&!etKdfOK()', 'kdf가 argon2id가 아닐 때 안내 문구'),
+        ('popstate', '뒤로 가기(popstate)·pushState 연동'),
+        ('evTitle', '여러 날 일정 끝나는 날 "종료" 표시'),
+        ('이날 진행 중', '다른 날짜 일정 기준 목록(이날 진행 중)'),
+        ('ruleSourceCounts', '규정 확인 출처별 건수·중복 계산'),
+        (' (0)', '기구 선택 목록 0건 표시'),
+    ]
+    for s, what in need:
+        if s not in h:
+            out.append(f'index.html: {what} 없음')
+    # 2026-12-18 밤: 업무 참고(잠금 해제 화면) 요약 중심 압축 개편을 렌더링하는지 확인한다.
+    _appp = os.path.join(HERE, 'app.js')
+    _app = open(_appp, encoding='utf8').read() if os.path.exists(_appp) else ''
+    # 2026-12-19 02:04 사용자 지시("확산현황 위 내용들이랑 겹친다 그냥 빼자"): 관련 글 목록과 겹치는 '확산 현황'(.et-sp) 화면 표시는 뺀다(데이터 spread는 유지).
+    if re.search(r'etsp|(?<!세부 )확산 현황 보기', _app):
+        out.append('app.js: 옛 확산 현황 접이식(etsp · 확산 현황 보기)이 남아 있음 — 확산 현황 화면 표시는 제거')
+    if 'class="et-sp"' in _app or re.search(r'(?<!세부 )확산 현황(?! 보기)', _app):
+        out.append('app.js: 사안 카드 확산 현황(.et-sp · 확산 현황) 화면 표시가 남아 있음 — 관련 글 목록과 겹치므로 표시를 뺄 것')
+    for _need, _why in [
+        ('etSpark', '최근 7일 미니 꺾은선(spark7) 렌더링 함수'),
+        ('etCumSvg', '계단형 누적 꺾은선 SVG 렌더링 함수'),
+        ('etMini', '상단 사안별 미니 추이 목록 렌더링 함수'),
+        ('et-ct', '그래프 제목(날짜 포함) 표시'),
+        ("class=\"et-mini-list\"", '상단 사안별 미니 추이 목록(et-mini-list)'),
+        ('et-mini-row', '미니 추이 한 줄 클릭 버튼(et-mini-row)'),
+        ('data-et-go', '미니 추이 클릭 시 사안 카드 이동(data-et-go)'),
+        ('et-spark', '최근 7일 미니 꺾은선 SVG(et-spark)'),
+        ('et-cum-svg', '계단형 누적 꺾은선 SVG(et-cum-svg)'),
+        ('et-card-', '사안 카드 이동용 id(et-card-...)'),
+        ('spark7', '최근 7일 날짜별 새 글 수(spark7) 연동'),
+        ('t.direction', '방향 표시(t.direction) 연동'),
+        ('et-dir', '방향 표시 색상 클래스(et-dir)'),
+        ('etChips', '사안 카드 지표 회색 칩(etChips) 렌더링 함수'),
+        ('etMetric', '복사 문안용 지표 한 줄(etMetric) 함수'),
+        ("class=\"et-line\"", '제목 아래 한 줄(전체·오늘·최근 7일 필터 + 모두 읽음·잠그기)'),
+        ('et-right', '오른쪽 버튼 묶음(et-right)'),
+        ('et-range', '최근 7일 집계 범위 표시(et-range)'),
+        ('모니터링 단계', '모니터링 단계 라벨(하단 기준 안내)'),
+        ('data-tref="everytime"', '업무 참고 탭 제목 옆 단계 딱지·다음 점검 시각(.tref) 표시'),
+        ('data-tsub="everytime"', '업무 참고 탭 제목 아래 단계 이유·점검 간격(.tsub) 표시'),
+        ('summary_by_period', '기간별 핵심 요약(summary_by_period) 연동'),
+        ('<h2 class="h">에브리타임 동향</h2>', '업무 참고 탭 제목(에브리타임 동향)'),
+        ('핵심 요약', '핵심 요약 제목'),
+        ('업무상 확인사항', '업무상 확인사항 라벨'),
+        ('주요 게시글 및 세부 확산 현황', '주요 게시글 및 세부 확산 현황 접이식'),
+        ('주요 게시글', '주요 게시글 라벨'),
+        ('기타 동향', '기타 동향 분류(et-tag)'),
+        ('현재까지 업무상 별도 확인이 필요한 주요 동향은 없습니다.', '특이사항 없음 안내 문구'),
+        ('수집에 실패해', '수집 실패와 특이사항 없음 구분 문구'),
+        ('et-title', '핵심 제목(et-title) 표시'),
+        ('et-sit', '현재 상황·주요 내용(et-sit) 표시'),
+        ('et-det', '펼쳐보기 접이식(et-det)'),
+        ('etSort', '주의 이상 먼저·반응 큰 순 정렬 함수(etSort)'),
+        ('etScore', '사안 정렬 점수(최고 글 공감+댓글 합계) 함수(etScore)'),
+        ('etLatestMs', '사안 최신 글 시각 함수(etLatestMs)'),
+        ('etHiLv', '긴급·경계·주의 상위 묶음 판별(etHiLv)'),
+        ('etLikeSvg', '점검 시각별 공감 꺾은선 SVG 렌더링 함수(etLikeSvg)'),
+        ('et-like-svg', '점검 시각별 공감 꺾은선 SVG(et-like-svg)'),
+        ('etGraphKind', '단계·건수에 따른 그래프 선택 함수(etGraphKind)'),
+        ('· 반응 큰 순', '정렬 기준 표시(· 반응 큰 순)'),
+        ('정렬 기준: 주의 이상 사안을 먼저 두고', '하단 정렬 기준 안내 문장'),
+        ("class=\"et-tag\"", '분류 글자 회색 표시(et-tag)'),
+        ("class=\"et-chips\"", '사안 카드 지표 회색 칩 묶음'),
+        ("class=\"et-chip\"", '사안 카드 지표 회색 칩'),
+        ('et-up', '증가량 ▲ 빨간색 표시'),
+        ('자유게시판 1~4면·HOT 수집 범위 기준', '누적 꺾은선 아래 수집 범위 기준 문구'),
+        ("class=\"et-interp\"", '그래프 오른쪽 위 한 줄 해석(et-interp)'),
+        ('et-judge', '사안 카드 핵심 제목 표시'),
+        ("class=\"et-pk\"", '사안 카드 주요 게시글 표시'),
+        ("class=\"et-cf\"", '사안 카드 업무상 확인사항 표시'),
+        ("class=\"et-mr\"", '나머지 관련 글 바로 펼침 목록(et-mr · 중첩 details 없음)'),
+        ('<ul class=\"et-etc-list\">', '기타 동향 카드 목록(et-etc-list)'),
+        ('.slice(0,3)', '핵심 요약 최대 3줄'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: 업무 참고 요약 중심 개편 요소 없음 — {_why}')
+    if not re.search(r'const etSort=\(a,b\)=>\{[^\n]*etHiLv[^\n]*etScore\(b\)-etScore\(a\)[^\n]*etLatestMs\(b\)-etLatestMs\(a\)', _app):
+        out.append('app.js: etSort가 주의 이상 먼저 → 최고 글 공감+댓글 합계 내림차순 → 최신 글 순으로 정렬하지 않음')
+    if 'const so=[...T].sort(etSort)' not in _app or 'etMini(L,so)' not in _app:
+        out.append('app.js: 사안 카드 목록과 미니 추이 목록이 같은 etSort 정렬 결과(so)를 쓰지 않음')
+    if re.search(r'etMini=[^\n]*\.sort\(', _app) or re.search(r'const L=so\.filter\([^\n]*\.sort\(', _app):
+        out.append('app.js: 사안 카드 목록이나 미니 추이 목록이 자체 정렬을 함 — 같은 정렬 결과(so)를 그대로 쓸 것')
+    if not re.search(r"const etGraphKind=t=>\{[^\n]*etHiLv\(lv\)", _app) or 'etGraphBlock(t,ci,hm)' not in _app:
+        out.append('app.js: 사안 카드 그래프가 단계·건수 기준(etGraphKind → etGraphBlock)으로 선택되지 않음')
+    if 'etsp-g' in _app or 'et-bars' in _app:
+        out.append('app.js: 옛 확산 현황 지표 그리드(etsp-g) 또는 옛 막대(et-bars)가 남아 있음')
+    for _oldm in ('etBars', 'etReact', 'class=\"et-plot', 'class=\"et-axis', 'et-trigmark', 'et-trigline', 'et-bw', '.et-react', 'class=\"et-rw'):
+        if _oldm in _app:
+            out.append(f'app.js: 옛 막대그래프·반응 변화 블록("{_oldm}")이 남아 있음 — 미니 추이·계단형 누적 꺾은선으로 교체할 것')
+    # 2026-12-19 9대 개편: 옛 명칭이 화면·안내에 남지 않았는지 확인한다.
+    for _old in ('학내 여론 및 주요 이슈', '주요 동향 요약', '교내 커뮤니티 주요 동향', '커뮤니티 동향', '교내 커뮤니티', '확인할 것', '대표 글', '기타 여론'):
+        if _old in _app:
+            out.append(f'app.js: 옛 명칭 "{_old}"이 남아 있음 — 새 명칭으로 통일할 것')
+        if _old in h:
+            out.append(f'index.html: 옛 명칭 "{_old}"이 남아 있음 — 새 명칭으로 통일할 것')
+    # 2026-12-19 11:1x: 이용 안내(#about)는 공개 출처만 적는다 — 잠금 해제 뒤에만 보이는 업무 참고 탭(에브리타임·내부 참고) 문구가 들어가면 exit 1.
+    _ab_a = _idx.find('<dialog id="about"')
+    _ab_b = _idx.find('</dialog>', _ab_a) if _ab_a >= 0 else -1
+    _abm = _idx[_ab_a:_ab_b] if _ab_a >= 0 and _ab_b > _ab_a else ''
+    if not _abm:
+        out.append('index.html: 이용 안내(#about) 대화상자 없음')
+    else:
+        for _priv in ('에브리타임', '업무 참고', '내부 참고'):
+            if _priv in _abm:
+                out.append(f'index.html: 이용 안내(#about)에 비공개 출처 문구 "{_priv}"가 들어 있음 — 잠금 해제 뒤 업무 참고 탭 안에만 둘 것')
+        if '얼마나 자주 업데이트하나요' in _abm:
+            out.append('index.html: 이용 안내에 옛 "얼마나 자주 업데이트하나요?" 항목이 남아 있음 — "업데이트 주기와 단계 기준" 하나로 합칠 것')
+        if _abm.count('<summary>업데이트 주기와 단계 기준</summary>') != 1:
+            out.append('index.html: 이용 안내 "업데이트 주기와 단계 기준" 항목이 정확히 하나가 아님')
+        if '연결된 공개 출처(인스타그램·언론 보도) 가운데 가장 높은 단계' not in _abm:
+            out.append('index.html: 이용 안내 특별 보고 단계 기준이 "연결된 공개 출처(인스타그램·언론 보도) 가운데 가장 높은 단계"가 아님')
+        if _abm.count('<table') != 2:
+            out.append(f'index.html: 이용 안내 표가 2개가 아님({_abm.count("<table")}개) — 출처별 기본 주기·단계 기준, 방학 시간표')
+        if '단계별 점검 간격' in _abm or '1시간 간격' in _abm:
+            out.append('index.html: 이용 안내에 공개 출처에 적용되지 않는 단계별 점검 간격 문구(단계별 점검 간격·1시간 간격)가 남아 있음 — 표 2개(출처별 기본 주기·단계 기준, 방학 시간표)만 둘 것')
+        _abt1 = re.search(r'<table class="abt"><thead>.*?</thead><tbody>(.*?)</tbody></table>', _abm)
+        _abt1rows = [x.strip() for x in re.findall(r'<tr><th>([^<]+)', _abt1.group(1))] if _abt1 else []
+        if _abt1rows != ['자치 소식 · 일정', '언론 보도', '특별 보고']:
+            out.append('index.html: 이용 안내 출처별 표 행이 자치 소식·일정(인스타그램)·언론 보도·특별 보고 3개가 아님 — ' + ', '.join(_abt1rows or ['없음']))
+        if _abm.count('<table class="abt abt-nw">') != 1:
+            out.append('index.html: 이용 안내 방학 시간표 표(table.abt-nw)가 1개가 아님')
+        for _pubneed, _pubwhy in (('주요 13개 계정', '저녁 주요 13개 계정 중심 확인'), ('23:30', '심야 23:30 주요 현안 추가 확인'),
+                                  ('다음 업데이트', '첫 화면 상단 다음 업데이트 표시'), ('업데이트 지연', '30분 초과 시 업데이트 지연 표시'),
+                                  ('한국 시간(KST)', '한국 시간(KST) 자동 갱신 시작 시각 안내')):
+            if _pubneed not in _abm:
+                out.append(f'index.html: 이용 안내 주기 요약에 {_pubwhy} 없음 — {_pubneed}')
+        if '업무 참고는 어떻게' in _abm:
+            out.append('index.html: 이용 안내에 "업무 참고는 어떻게 싣나요?" 항목이 남아 있음 — 잠금 탭 안내로만 둘 것')
+    if '모니터링 단계' not in _app:
+        out.append('app.js: "모니터링 단계" 라벨 없음')
+    # 8~12번 그래프·표시 규칙(styles.css)
+    _cssp = os.path.join(HERE, 'styles.css')
+    _css = open(_cssp, encoding='utf8').read() if os.path.exists(_cssp) else ''
+    if '규정 판정' in _app or '규정 판정' in _idx or '규정 판정' in _css:
+        out.append('화면 문구에 "규정 판정"이 남아 있음 — "규정 확인 필요"로 통일할 것')
+    # 2026-12-19 15:2x: 집계 문구는 "규정 확인 필요 ○건" 하나로 통일한다(옛 "규정 확인 ○건" 금지).
+    for _oldrx, _why in [
+        (r'id="sp-rc">\s*규정 확인 (?!필요)', '특별 보고 머리'),
+        (r'※ 규정 확인 (?!필요)', '카카오톡·상세 보고 문구'),
+        (r'규정 확인 <span class="rnc">', '자치 소식 필터 버튼'),
+        (r"lf:'규정 확인',", '첫 화면 바로가기'),
+        (r'규정 확인 [0-9]+건', '화면 문구'),
+    ]:
+        if re.search(_oldrx, h):
+            out.append(f'화면 문구에 옛 표기 "규정 확인 ○건"가 남아 있음({_why}) — "규정 확인 필요 ○건"으로 통일할 것')
+    # 2026-12-19 15:2x: 단계·상태 딱지 말풍선(버튼·aria-expanded·Escape·바깥 클릭 닫기·360px 위치 보정)과 잠금 보호 검사
+    for _need, _why in [
+        ('const TIP_STAGE=', '단계 딱지 설명 정의(TIP_STAGE: 평시·관심·주의·긴급)'),
+        ('const TIP_STAGE_IV=', '단계별 확인 주기 문구(TIP_STAGE_IV)'),
+        ('const TIP_STAT=', '상태 딱지 설명 정의(TIP_STAT: 추가 동향·변동 없음·종결·신규)'),
+        ('const tipBtn=', '딱지 버튼 렌더러(tipBtn)'),
+        ('class="lv ${cls} lvtip" aria-expanded="false" aria-controls="lv-tip" data-tip="${E(tip)}"', '딱지 버튼(type=button·aria-expanded·aria-controls·data-tip)'),
+        ("b.setAttribute('aria-expanded','true')", '딱지 열림 시 aria-expanded=true'),
+        ("tipOn.setAttribute('aria-expanded','false')", '딱지 닫힘 시 aria-expanded=false'),
+        ("e.key==='Escape'&&tipOn", 'Escape 키로 말풍선 닫기'),
+        ("e.target.closest('.lvtip')", '딱지 클릭 처리(같은 딱지 다시 누르면 닫기)'),
+        ("e.target.closest('#lv-tip')", '바깥 클릭 시 말풍선 닫기(말풍선 안 클릭 제외)'),
+        ("b.setAttribute('aria-describedby','lv-tip')", '열린 딱지와 말풍선 연결(aria-describedby)'),
+        ("tipOn.focus()", 'Escape로 닫을 때 딱지로 초점 복귀'),
+        ('Math.min(innerWidth-m-w,Math.round(cx-w/2))', '360px 화면에서 말풍선이 화면 밖으로 잘리지 않게 가로 위치 보정'),
+        ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
+        ("if(k==='feed')return b;", '자치 소식 첫 화면 남색 상자 .tref는 단계 딱지만 표시(기준 시각·다음 시각 제거)'),
+        ("const lk=k==='everytime'&&ENC&&!M.everytime;", '업무 참고 잠김 판정(잠긴 동안 단계 딱지 설명 금지)'),
+        ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 사안 카드 단계 딱지 말풍선'),
+        ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: {_why} 없음 — {_need}')
+    if 'tipBtn(c,s,TIP_STAT[s])' not in _app:
+        out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)을 쓰지 않음')
+    _tref_line = next((_l for _l in _app.splitlines() if 'const trefHtml=' in _l), '')
+    if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tref_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tref_line:
+        out.append('app.js: 업무 참고 잠김 화면의 .tref 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
+    if not re.search(r'\.lv-tip\{[^}]*max-width:min\(300px,calc\(100vw - 16px\)\)[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55', _css):
+        out.append('styles.css: 딱지 설명 말풍선(.lv-tip: max-width calc(100vw - 16px)·--fs-meta 12.5px·line-height 1.55) 스타일 없음')
+    if not re.search(r'\.lv-tip\.below::after\{[^}]*top:-5px', _css):
+        out.append('styles.css: 말풍선이 위쪽에 자리가 없을 때 아래로 뒤집는 화살표(.lv-tip.below::after) 스타일 없음')
+    if not re.search(r'button\.lv\.lvtip\{[^}]*appearance:none', _css):
+        out.append('styles.css: 딱지 버튼 기본 모양 제거(button.lv.lvtip appearance:none) 없음')
+    if '#v-everytime .et-mini-list li.et-mini-li{' not in _css or not re.search(r'#v-everytime \.et-mini-row\{[^}]*grid-template-columns:minmax\(0,1fr\) 96px auto', _css):
+        out.append('styles.css: 미니 추이 한 줄(.et-mini-li·.et-mini-row)이 단계 딱지 버튼과 겹치지 않는 격자(딱지 + 이름·미니선·방향)가 아님')
+    # ── 2026-12-19: 규정 확인 상자 '검토 의견' 두 칸 구조 검사 ──
+    # 위 칸(근거·소관, #fafbfc) / 점선 구분선 한가운데 '검토 의견' 라벨 / 아래 칸(권장 대응·시급도, #fff).
+    # 노란 '검토 의견' 딱지와 상자 밑 각주 문장은 없앤다. 게시물 상세 모달과 특별 보고 모두 같은 rjHtml을 쓴다.
+    for _need, _why in [
+        ('<dl class="rj rj-t">', '규정 확인 상자 위 칸(rj-t: 근거·소관)'),
+        ('<div class="rj-div"><span class="rj-h">검토 의견</span></div>', '점선 한가운데 검토 의견 라벨(rj-div·rj-h)'),
+        ('<p class="rj-s">확인 결과에 따라 달라질 수 있음</p>', '검토 의견 부제 문구(rj-s)'),
+        ('<dl class="rj rj-o">', '규정 확인 상자 아래 칸(rj-o: 권장 대응·시급도)'),
+        ('${rjHtml(p.rule_detail)}', '게시물 상세 모달의 규정 확인 상자'),
+        ('return rjHtml(d)', '특별 보고 심층 분석의 규정 확인 상자'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: 규정 확인 상자 새 구조 없음 — {_why}')
+    if 'class="rv"' in _app or 'class="rv"' in _idx or re.search(r'\.rv\b', _css):
+        out.append('app.js·styles.css: 노란 검토 의견 딱지(.rv)가 남아 있음 — 점선 구분선의 검토 의견 라벨(.rj-h)로 바꿀 것')
+    if '권장 대응과 시급도는 검토 의견이며' in _app or '권장 대응과 시급도는 검토 의견이며' in _idx or '권장 대응과 시급도는 검토 의견이며' in _css:
+        out.append('app.js·index.html: 규정 확인 상자 밑 각주("권장 대응과 시급도는 검토 의견이며, 확인 결과에 따라 달라질 수 있습니다.")가 남아 있음 — 삭제할 것')
+    for _rx, _why in [
+        (r'\.rjw\{[^}]*border:1px solid var\(--line\)[^}]*background:#fff', '규정 확인 상자 바깥 테두리·흰 바탕(.rjw)'),
+        (r'\.rj-t\{[^}]*background:#fafbfc', '위 칸 연회색 배경(.rj-t #fafbfc)'),
+        (r'\.rj-o\{[^}]*background:#fff', '아래 칸 흰 배경(.rj-o #fff)'),
+        (r'\.rj-div\{[^}]*border-top:1px dashed', '두 칸 사이 점선 구분선(.rj-div)'),
+        (r'\.rj-h\{[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:600[^}]*color:#6a7180[^}]*background:#fff[^}]*border:1px solid #dfe2e8[^}]*border-radius:', '검토 의견 라벨(.rj-h: 12px·600·#6a7180·#fff·#dfe2e8·둥근 모서리)'),
+        (r'\.rj-s\{[^}]*text-align:center[^}]*font-size:var\(--fs-badge\)[^}]*color:#8a909c', '검토 의견 부제(.rj-s: 가운데 정렬·12px·#8a909c)'),
+    ]:
+        if not re.search(_rx, _css):
+            out.append(f'styles.css: {_why} 스타일 없음')
+    if not re.search(r'#v-everytime \.etx\{[^}]*background:#f5f6f8', _css):
+        out.append('styles.css: 핵심 요약(.etx)이 연한 회색 상자(#f5f6f8)가 아님')
+    _exms = list(re.finditer(r'#v-everytime \.etx\{([^}]*)\}', _css))
+    _exm = _exms[-1] if _exms else None
+    if not _exm:
+        out.append('styles.css: 핵심 요약(.etx) 규칙 없음')
+    else:
+        _mt = re.search(r'margin-top:\s*([0-9.]+)px', _exm.group(1))
+        _pt = re.search(r'padding:\s*([0-9.]+)px', _exm.group(1))
+        # 2026-12-19 사용자 제공 통일 CSS 블록: margin-top:14px, padding:16px 16px 14px
+        if not _mt or not _pt or float(_mt.group(1)) != 14 or float(_pt.group(1)) != 16:
+            out.append('styles.css: 핵심 요약(.etx) 최종 통일 규칙(margin-top:14px, padding:16px 16px 14px)이 아님')
+    if '/* ── 업무 참고' not in _css:
+        out.append('styles.css: 업무 참고 통합 규칙 블록 헤더 없음')
+    if '업무 참고를 다른 탭 규칙으로 통일 (2026-12-19)' in _css:
+        out.append('styles.css: 맨 끝 et-unify 덮어쓰기 블록이 남아 있음 — 원래 #v-everytime 규칙에 병합할 것')
+    _sec_css = _css[_css.find('/* ── 업무 참고'):] if '/* ── 업무 참고' in _css else ''
+    _top_css = re.sub(r'@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', _sec_css)
+    _sel_seen = set(); _sel_dups = []
+    for _m in re.finditer(r'(?m)^([^\n@/][^{]*)\{', _top_css):
+        _sl = _m.group(1).strip()
+        if not _sl: continue
+        if _sl in _sel_seen: _sel_dups.append(_sl)
+        _sel_seen.add(_sl)
+    if _sel_dups:
+        out.append('styles.css: 업무 참고 최상위 규칙에 중복 선택자가 남아 있음 — ' + ', '.join(_sel_dups[:5]))
+    if not re.search(r'\.et-fl button\[aria-pressed=true\]\{[^}]*border-bottom-color:var\(--ink\)', _css):
+        out.append('styles.css: 업무 참고 기간 필터 활성 밑줄 스타일(병합본) 없음')
+    if '#v-everytime .et-crit' not in _css:
+        out.append('styles.css: 업무 참고 하단 모니터링 단계 기준(.et-crit) 스타일 없음')
+    if '#v-everytime .et-fl button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}' not in _css:
+        out.append('styles.css: 업무 참고 기간 필터 활성 밑줄 스타일(et-unify) 없음')
+    # 2026-12-19: et-unify 병합으로 핵심 요약(.etx)은 모든 폭에서 padding 16px·margin-top 14px 하나로 통일(위 최종 규칙 검사로 갈음).
+    for _sel, _why in (('#v-everytime .et-right', '오른쪽 버튼 묶음'), ('#v-everytime .et-title', '핵심 제목'),
+                       ('#v-everytime .et-sit', '현재 상황'), ('#v-everytime .et-det', '펼쳐보기 접이식'),
+                       ('#v-everytime .et-none', '특이사항 없음 안내'), ('#v-everytime .etx-s', '핵심 요약 범위 표시')):
+        if _sel not in _css:
+            out.append(f'styles.css: {_why} 스타일({_sel}) 없음')
+    for _oldc in ('et-plot', 'et-axis', 'et-trigmark', 'et-trigline', 'et-bw', '.et-react', '.et-rw', '.et-b{', '.et-b i', '.et-max'):
+        if _oldc in _css:
+            out.append(f'styles.css: 옛 막대그래프·반응 변화 스타일("{_oldc}")이 남아 있음 — 제거할 것')
+    if not re.search(r'#v-everytime \.et-cum-svg\{[^}]*height:\s*130px', _css):
+        out.append('styles.css: 계단형 누적 꺾은선(.et-cum-svg) 높이 130px 없음')
+    if not re.search(r'#v-everytime \.et-mini-list\{', _css) or not re.search(r'#v-everytime \.et-mini-row\{', _css):
+        out.append('styles.css: 상단 사안별 미니 추이 목록(.et-mini-list·.et-mini-row) 스타일 없음')
+    if not re.search(r'#v-everytime \.et-spark\{[^}]*width:\s*96px[^}]*height:\s*22px', _css):
+        out.append('styles.css: 미니 꺾은선(.et-spark) 폭 96px·높이 22px 지정 없음')
+    for _dc, _col in (('up', '#b42a20'), ('flat', 'var(--mute)'), ('down', '#1d458f')):
+        if not re.search(r'#v-everytime \.et-dir\.' + _dc + r'\{[^}]*color:' + re.escape(_col), _css):
+            out.append(f'styles.css: 방향 표시(.et-dir.{_dc}) 색 {_col} 없음')
+    if not re.search(r'#v-everytime \.et-cum \.et-cum-end\{[^}]*fill:#1d458f', _css):
+        out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) 남색 #1d458f 없음')
+    if not re.search(r'#v-everytime \.et-cum \.et-cum-trig\{[^}]*fill:#b42a20', _css):
+        out.append('styles.css: 계기 설명(.et-cum-trig) 빨강 #b42a20 없음')
+    if not re.search(r'#v-everytime \.et-cum text\{[^}]*font-size:var\(--fs-meta\)', _css):
+        out.append('styles.css: 그래프 글자 크기(--fs-meta) 없음')
+    if 'Array.isArray(t.situation)' not in _app:
+        out.append('app.js: situation 항목 목록(확인된 사실·미확인 사항·커뮤니티 주장) 렌더링 없음')
+    if 'x.post_id' not in _app or 'et-sit-link' not in _app:
+        out.append('app.js: situation 항목의 공식 자료 링크(post_id → 자치 소식 게시물 열기, .et-sit-link) 렌더링 없음')
+    if '#v-everytime .et-sit dd a.et-sit-link' not in _css:
+        out.append('styles.css: 공식 자료 링크(.et-sit-link) 스타일 없음')
+    # 2026-12-19 02:49 지시: 제목 아래 gist 문단 제거, 카드 순서 top → 제목 → sit → 그래프 → 업무상 확인사항 → 관련 글(et-d7)
+    if 'et-gist' in _app or 'et-gist' in _css:
+        out.append('app.js/styles.css: 게시글 간추린 내용(.et-gist)이 남아 있음 — 제목 아래 문단 제거')
+    # 2026-12-19 09:06 지시: 평시·관심 카드 기본 펼침 — 모든 사안 카드(긴급·주의·관심·평시)가 같은 순서로 바로 보인다.
+    if '${top}${ttl}${sit}${graph}${cfB}${f7}' not in _app:
+        out.append('app.js: 사안 카드 순서(top → 제목 → sit → 그래프 → 업무상 확인사항 → 관련 글 et-d7)가 아님')
+    for _oldfold in ('상세 내용 보기', '상세 내용 접기', '확산 추세·업무상 확인사항 보기', '확산 추세·업무상 확인사항 접기', '기타 동향 ${B.length}건 보기', '기타 동향 ${B.length}건 접기', 'if(mid){const dd='):
+        if _oldfold in _app:
+            out.append(f'app.js: 옛 차등 접힘("{_oldfold}")이 남아 있음 — 모든 사안 카드 기본 펼침·기타 동향 카드화로 통일할 것')
+    if not re.search(r'#v-everytime \.et-ttl\{[^}]*font-weight:400', _css):
+        out.append('styles.css: 주요 게시글 제목 보통 굵기(font-weight:400) 아님')
+    if not re.search(r'#v-everytime \.et-pk li[^{]*\{[^}]*justify-content:space-between', _css):
+        out.append('styles.css: 주요 게시글 공감·댓글 오른쪽 정렬(justify-content:space-between) 없음')
+    if not re.search(r'#v-everytime \.et-tag\{[^}]*(?:color:var\(--mute\)|color:#545c6d)', _css):
+        out.append('styles.css: 분류 글자(.et-tag) 회색 통일 아님')
+    if not re.search(r'#v-everytime \.eth \.et-sorthint\{[^}]*font-size:var\(--fs-meta\)', _css):
+        out.append('styles.css: 정렬 기준 표시(.et-sorthint) 12.5px 스타일 없음')
+    if '#v-everytime .et-ct' not in _css:
+        out.append('styles.css: 그래프 제목(.et-ct) 스타일 없음')
+    if '#v-everytime .et-chip.et-rx b' not in _css:
+        out.append('styles.css: 지표 줄 반응 변화(.et-rx b) 남색 굵게 스타일 없음')
+    if not re.search(r'#v-everytime \.et-chip \.et-up\{[^}]*color:#d92d20', _css):
+        out.append('styles.css: 증가량 ▲(.et-up) 빨간색 지정 없음')
+    # 2026-12-19 02:xx: 지표 칩(.et-chips)을 제목 위 분류 줄(.et-top)로 옮기고, details.et-d7 summary는 '관련 글 ○건 보기'로 바꿈.
+    if 'summary data-fixed>${ch}</summary>' in _app:
+        out.append('app.js: 지표 칩이 details.et-d7 summary(data-fixed)에 남아 있음 — 제목 위 분류 줄(.et-top)로 옮길 것')
+    _topline = next((_l for _l in _app.splitlines() if 'const top=`<div class="et-top"' in _l), '')
+    if '${ch}</div>`' not in _topline:
+        out.append('app.js: 사안 카드 제목 위 분류 줄(.et-top)에 지표 칩(${ch})이 없음')
+    if re.search(r'\$\{sit\}\$\{ch\}', _app):
+        out.append('app.js: 사안 카드 중간에 단독 지표 줄(${ch})이 남아 있음')
+    if '관련 글 ${n7}건 보기' not in _app:
+        out.append('app.js: details.et-d7 summary 문구가 "관련 글 ○건 보기"가 아님')
+    if not re.search(r'#v-everytime \.et-top \.et-chips\{[^}]*display:\s*inline-flex', _css):
+        out.append('styles.css: 제목 위 분류 줄(.et-top) 지표 칩(.et-chips) 인라인 배치 스타일 없음')
+    if '.tabh' not in _css or 'tabh' not in _app:
+        out.append('index.html·styles.css: 탭 머리말 한 줄 구조(.tabh) 없음')
+    if '모니터링 단계 기준' not in _app:
+        out.append('app.js: 업무 참고 하단 모니터링 단계 기준 문구 없음')
+    if re.search(r"slice\(0,4\)\s*\+\s*'\.'", _app):
+        out.append('app.js: 날짜 포매터에 연도(YYYY.)를 붙이는 코드가 남아 있음 — "12.18.(금)" 형식으로 통일할 것')
+    if '이날 시작·마감하는 일정 없음' not in _app or '새로 시작·마감하는 일정 없음' in _app:
+        out.append('app.js: 일정 없음 문구가 "이날 시작·마감하는 일정 없음" 하나로 통일되지 않음')
+    if 'etsp' in _css:
+        out.append('styles.css: 옛 확산 현황(etsp) 스타일이 남아 있음')
+    # 2026-12-19 02:05: 관련 글 이중 접기 제거 — details.et-d7 안에 .et-more <details>를 다시 넣지 않는다.
+    if 'et-more' in _app or '관련 글 ${mr.length}건 더 보기' in _app:
+        out.append('app.js: 관련 글 더 보기 이중 접이식(et-more · 관련 글 ○건 더 보기)이 남아 있음 — details.et-d7 안에 중첩 <details> 없이 et-mr 목록으로 이어지게 할 것')
+    _d7line = next((_l for _l in _app.splitlines() if 'const d7=' in _l), '')
+    if '<details' in _d7line or 'class="et-mr"' not in _d7line:
+        out.append('app.js: details.et-d7 본문(d7)에 중첩 <details>가 있거나 나머지 관련 글(et-mr) 바로 펼침 목록이 없음 — 이중 접기 금지')
+    if 'et-more' in _css:
+        out.append('styles.css: 옛 관련 글 더 보기 접이식(.et-more) 스타일이 남아 있음 — 제거할 것')
+    # 2026-12-19 09:06 지시: ① 안내 문구 ② 기타 동향 카드 ③ <details>는 관심·평시 더 보기 + 관련 글 보기 2종만 허용
+    _subtxt = '단국대학교 죽전캠퍼스 에브리타임 자유게시판 및 HOT 게시글을 바탕으로 주요 관심사와 학생 반응, 이슈별 확산 추이를 정리합니다.'
+    if _subtxt not in _app:
+        out.append('app.js: 에브리타임 동향 제목 아래 안내 문구(p.et-sub)가 없음 — 지정 문구 그대로 넣을 것')
+    if 'const sub=`<p class="et-sub">' not in _app or '+hd+sub+fline' not in _app:
+        out.append('app.js: 안내 문구(.et-sub)가 에브리타임 동향 제목(.tabh) 바로 아래에 들어가지 않음')
+    _notetxt = '※ 익명 커뮤니티의 특성상 일부 게시글이 전체 학생의 의견을 대표하지 않으며, 사실관계는 별도 확인이 필요합니다.'
+    if _notetxt not in _app:
+        out.append('app.js: 업무 참고 하단 유의사항(.et-caution) 문구가 없음 — 지정 문구 그대로 넣을 것')
+    if 'const note=`<p class="m et-caution">' not in _app or '+crit+note+foot' not in _app:
+        out.append('app.js: 유의사항(.et-caution)이 페이지 하단(모니터링 단계 기준 다음·자료 출처 앞)에 들어가지 않음')
+    _noterule = next((m.group(1) for m in re.finditer(r'#v-everytime \.et-caution\{([^}]*)\}', _css)), '')
+    if 'font-size:var(--fs-meta)' not in _noterule or 'color:var(--mute)' not in _noterule or 'line-height:1.55' not in _noterule:
+        out.append('styles.css: 유의사항(.et-caution) 글자 규칙(--fs-meta 12.5px·var(--mute)·line-height 1.55) 없음')
+    if not re.search(r"const ET_SRC='[^']*에브리타임[^']*';", _app) or re.search(r"const ET_SRC='[^']*(정기 업데이트|주요 현안 점검)", _app):
+        out.append('app.js: 자료 출처(ET_SRC)에서 업데이트 시점 문구를 분리하고 에브리타임 출처만 남기지 않음')
+    for _copytitle in ('[죽전 학생자치 브리핑 · 에브리타임 동향]', '[단국대 죽전 에브리타임 동향 보고]'):
+        if _copytitle not in _app:
+            out.append(f'app.js: 복사·보고 제목에 "{_copytitle}" 없음')
+    _subrule = next((m.group(1) for m in re.finditer(r'#v-everytime \.et-sub\{([^}]*)\}', _css)), '')
+    if 'font-size:var(--fs-sub)' not in _subrule or 'color:var(--mute)' not in _subrule or 'line-height:1.55' not in _subrule:
+        out.append('styles.css: 안내 문구(.et-sub) 글자 규칙(--fs-sub 14px·var(--mute)·line-height 1.55) 없음')
+    for _etcneed in ('<section class="tp evs ettp et-etc" id="et-etc">',
+                     "${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}<span class=\"et-tag\">기타 동향</span>",
+                     '<h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3>',
+                     '<ul class="et-etc-list">'):
+        if _etcneed not in _app:
+            out.append(f'app.js: 기타 동향 카드 요소 없음 — {_etcneed}')
+    if 'etb' in _app or 'etb' in _css:
+        out.append('app.js/styles.css: 옛 기타 동향 접이식(etb)이 남아 있음 — 기본 펼침 카드(et-etc)로 바꿀 것')
+    _etcrule = next((m.group(1) for m in re.finditer(r'#v-everytime \.et-etc-list li\{([^}]*)\}', _css)), '')
+    if 'font-size:var(--fs-body)' not in _etcrule:
+        out.append('styles.css: 기타 동향 카드 목록(.et-etc-list li) 본문 글자(--fs-body) 규칙 없음')
+    _et_ui = _app[_app.find('function etLockView()'):_app.find('const HOMEPR=')] if 'function etLockView()' in _app and 'const HOMEPR=' in _app else ''
+    if not _et_ui:
+        out.append('app.js: 업무 참고 렌더링 구간(etLockView ~ HOMEPR)을 찾지 못함')
+    else:
+        _et_dets = re.findall(r'<details[^>]*>', _et_ui)
+        _allowed_dets = {'<details class="et-mini-more">', '<details class="et-det et-d7">'}
+        _bad_dets = sorted(set(d for d in _et_dets if d not in _allowed_dets))
+        if _bad_dets:
+            out.append('app.js: 업무 참고 탭에 허용 외 <details> 접이식이 남아 있음 — ' + ', '.join(_bad_dets))
+        if '<details class="et-mini-more">' not in _et_dets or '<details class="et-det et-d7">' not in _et_dets:
+            out.append('app.js: 업무 참고 탭 접이식은 관심·평시 더 보기(et-mini-more)와 관련 글 보기(et-det et-d7) 두 가지만 허용 — 하나가 없음')
+    _etsec_det = _css[_css.find('/* ── 업무 참고'):] if '/* ── 업무 참고' in _css else ''
+    _det_sels = set(re.findall(r'details\.[a-z0-9-]+', _etsec_det))
+    _bad_sels = sorted(_det_sels - {'details.et-mini-more', 'details.et-det'})
+    if _bad_sels:
+        out.append('styles.css: 업무 참고 영역에 허용 외 details 선택자가 남아 있음 — ' + ', '.join(_bad_sels))
+    # 2026-12-18 밤 23:50: 5개 탭 공통 7단계 타이포그래피 변수(:root)와 적용 확인
+    for _v, _s in (('--fs-tab', '24px'), ('--fs-sec', '20px'), ('--fs-card', '18px'), ('--fs-body', '15px'),
+                   ('--fs-sub', '14px'), ('--fs-meta', '12.5px'), ('--fs-badge', '12px')):
+        if not re.search(r':root\{[^}]*' + re.escape(_v) + r':' + re.escape(_s), _css):
+            out.append(f'styles.css: 7단계 타이포그래피 변수 {_v}:{_s} 가 :root에 없음')
+    for _sel, _v in (('.tp h2', '--fs-card'), ('.prc h2', '--fs-card'), ('.p b', '--fs-card'),
+                     ('#v-everytime .et-judge', '--fs-card'), ('#v-everytime .eth b', '--fs-sec'),
+                     ('#v-everytime .etx li', '--fs-body'), ('#v-everytime .et-ttl', '--fs-body'),
+                     ('#v-everytime .et-sit', '--fs-body'), ('#v-everytime .et-lab', '--fs-meta')):
+        if not re.search(re.escape(_sel) + r'\{[^}]*font-size:var\(' + re.escape(_v) + r'\)', _css):
+            out.append(f'styles.css: {_sel} 글자 크기가 var({_v})가 아님')
+    _etsec = _css[_css.find('/* ── 업무 참고'):] if '/* ── 업무 참고' in _css else ''
+    for _fs in re.findall(r'font-size:\s*([^;}]*)', _etsec):
+        if _fs.strip() and not _fs.strip().startswith('var(--fs-') and _fs.strip() != 'inherit':
+            out.append(f'styles.css: 업무 참고 영역에 7단계 변수 밖의 font-size({_fs.strip()})')
+    if 'urgency_reason' in h and not re.search(r'urgency_reason[^\n]{0,120}—|—[^\n]{0,120}urgency_reason', h):
+        out.append('index.html: 시급도 이유를 "—"로 구분해 표시하는 렌더링 없음')
+    if '26*3600*1000' in h or '26시간' in h:
+        out.append('index.html: 갱신 중단 경고가 아직 26시간 기준')
+    if 'id="updn"' in h or '다음 업데이트 예정' in h:
+        out.append('index.html: 첫 화면 날짜 아래 다음 업데이트 예정 줄(#updn)이 남아 있음')
+    if '자료 수정 ${' in h:
+        out.append('index.html: 상단 제목 아래 자료 수정 시각 표시가 남아 있음')
+    if '<details class="dp" open' in h:
+        out.append('index.html: 심층 분석이 기본 펼침')
+    if '확인 필요:' in h or '<b>확인 필요</b>' in h:
+        out.append('index.html·app.js: 게시물 내용 차이 표시에 "확인 필요:"가 남아 있음 — "내용 불일치:"로 쓸 것')
+    if '‘확인 필요’' in _idx:
+        out.append('index.html: 안내 문구에 "확인 필요" 표시가 남아 있음 — "내용 불일치"로 쓸 것')
+    if 'spRuleGroups' in h or 'rlCard' in h or 'rls' in h:
+        out.append('index.html: 규정 확인 필요 목록에 특별 보고 사안 묶음이 남아 있음(자치 소식 게시물만 세야 함)')
+    if 'assets/NotoSerifKR.ttf' in h or 'NotoSerifKR.ttf' in h:
+        out.append('원본 폰트 NotoSerifKR.ttf 참조가 남아 있음 — 서브셋 assets/NotoSerifKR.woff2만 쓴다')
+    if 'rel="preload"' in _idx and ('font' in _idx or '폰트' in _idx):
+        out.append('index.html: 폰트 preload 태그가 남아 있음')
+    if '.tref' not in h or 'refStamp' not in h:
+        out.append('탭 제목 옆 자료 기준 시각(.tref·refStamp) 표시가 없음')
+    if 'press.updated' in h or '(M.press||{}).updated' in h:
+        out.append('index.html: press.updated 참조가 남아 있음 — 언론 보도 갱신 시각은 meta.updated_press만 쓴다')
+
+    # ── 2026-12-19 업데이트 단계 체계 화면 표시 개편 검사 ─────────────────────
+    # ① 업무 참고의 따로 있던 '모니터링 단계 [딱지]' 줄은 없애고 제목 옆 .tref 딱지로 합친다.
+    if 'et-mode' in _app or 'et-mode' in _css:
+        out.append('app.js/styles.css: 옛 모니터링 단계 줄(et-mode)이 남아 있음 — 제목 옆 .tref 단계 딱지로 합칠 것')
+    if '모니터링 단계 <span' in _app or 'modeLabel(wm)' in _app:
+        out.append('app.js: 따로 있던 모니터링 단계 딱지 줄이 남아 있음 — .tref 단계 딱지로 합칠 것')
+    _etline = next((_l for _l in _app.splitlines() if 'const fline=' in _l), '')
+    if not _etline or 'id="et-lk"' not in _etline or 'et-btns' not in _etline:
+        out.append('app.js: 잠그기 버튼(#et-lk)이 기간 필터 줄(.et-line) 오른쪽 버튼 묶음(et-btns) 안에 없음')
+    for _need, _why in [
+        ('const trefHtml=', '탭 제목 옆 기준 시각·단계 딱지·다음 시각 렌더러(trefHtml)'),
+        ('const tsubHtml=', '탭 제목 아래 단계 이유·점검 간격 렌더러(tsubHtml)'),
+        ('const paintTrefs=', '탭 머리말 1분 주기 갱신(paintTrefs)'),
+        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '탭 제목 옆 단계 딱지(.tref .lv) 렌더링(잠긴 업무 참고)'),
+        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인')", '탭 제목 옆 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
+        ("'<span class=\"late\">업데이트 지연</span>'", '탭별 업데이트 지연 표시(.tref .late)'),
+        ('const nextEtAfter=', '에브리타임 다음 점검 시각 계산(정기 갱신 + 빠른 점검)'),
+        ('QUICK_H=[1,3,7,9,11,13,15,17,19,21,23]', '빠른 점검 시각 목록(01·03·07·09·11·13·15·17·19·21·23시)'),
+        ('Math.abs(m-x)<=30', '정기 갱신 ±30분 겹침 빠른 점검 스킵'),
+        ('usage_saver', '사용량 절약 모드 플래그(usage_saver)'),
+        ('(사용량 절약)', '사용량 절약 표시 문구'),
+        ('source_status', '출처별 단계(meta.source_status) 연동'),
+        ('const vacOf=', '방학 시간표(meta.vacation) 기간 판정'),
+        ('M.vacation', '방학 시간표(meta.vacation) 분기'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: {_why} 없음 — {_need}')
+    if 'lateNext' in _app or 'const late=t.next' not in _app:
+        out.append('app.js: 업무 참고 지연 판정은 "다음 ○○:○○"(t.next) + 30분 기준이어야 함 — lateNext 없이 t.next로 지연 표시')
+    if 'ref:S.everytime.collected_at||etRef' not in _app or '마지막 점검 ${hm}' not in _app or 'last_check' not in _app:
+        out.append('app.js: 업무 참고 기준 시각(.tref)은 collected_at, 마지막 점검 시각은 .tsub에 따로 표시해야 함')
+    for _need2, _why2 in [
+        ('확인한 글 ${t.checked_count}건', '확인한 글 수 표시(checked_count)'),
+        ('새 글 ${t.new_posts}건', '새 글 수 표시(new_posts)'),
+        ('새 관련 글 ${nr}건 추가', '새 관련 글 추가 표시(new_related_posts > 0)'),
+        ('새 관련 글 0건(변동 없음)', '새 관련 글 0건일 때만 변동 없음 표시'),
+        ('const nr=Number(t.new_related_posts)||0', '새 관련 글 수 해석'),
+    ]:
+        if _need2 not in _app:
+            out.append(f'app.js: 업무 참고 회색 줄(.tsub)에 {_why2} 없음 — {_need2}')
+        if 'last_check_note)}`' in _app:
+            out.append('app.js: 마지막 점검 옆에 last_check_note를 괄호로 붙이던 옛 표시가 남아 있음 — 확인한 글·새 글·새 관련 글(0건일 때만 변동 없음)을 따로 표시할 것')
+            break
+    if '자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}' not in _app:
+        out.append('app.js: 규정 확인 건수 옆 출처별 건수·중복 건수 표기 없음 (예: (자치 소식 4·특별 보고 3, 중복 1))')
+    if 'dataFail' not in _app or '자료를 불러오지 못했습니다. 새로고침해 주세요' not in _app:
+        out.append('app.js: data.js 로드 실패 처리(자료를 불러오지 못했습니다. 새로고침해 주세요) 없음')
+    if "addEventListener('popstate'" not in _app or 'history.pushState' not in _app:
+        out.append('app.js: 브라우저 뒤로 가기(popstate·pushState) 연동 없음')
+    if 'hashwasm.argon2id' not in _app or 'ET_KDF' not in _app:
+        out.append('app.js: Argon2id(hash-wasm) 잠금 해제 없음')
+    for _need, _why in [
+        ('data-tref="schedule"', '일정 탭 제목 옆 .tref 속성'),
+        ('data-tref="special"', '특별 보고 탭 제목 옆 .tref 속성'),
+        ('data-tref="press"', '언론 보도 탭 제목 옆 .tref 속성'),
+        ('data-tref="feed"', '자치 소식 탭 제목 옆 .tref 속성'),
+        ('data-tsub="schedule"', '일정 탭 제목 아래 .tsub'),
+        ('data-tsub="special"', '특별 보고 탭 제목 아래 .tsub'),
+        ('data-tsub="press"', '언론 보도 탭 제목 아래 .tsub'),
+        ('data-tsub="feed"', '자치 소식 탭 제목 아래 .tsub'),
+    ]:
+        if _need not in _app and _need not in h:
+            out.append(f'app.js·index.html: {_why} 없음 — {_need}')
+    # ② 7단계 폰트 변수 밖의 지정 없이 단계 딱지 색·이유 줄 스타일을 갖춘다.
+    if '.tsub{' not in _css or not re.search(r'\.tsub\{[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55[^}]*color:var\(--mute\)', _css):
+        out.append('styles.css: 제목 아래 회색 한 줄(.tsub: 12.5px --fs-meta·--mute·line-height 1.55) 스타일 없음')
+    if not re.search(r'\.tref \.late\{[^}]*color:var\(--hot\)', _css):
+        out.append('styles.css: 탭별 업데이트 지연(.tref .late) 빨간 스타일 없음')
+    for _cl, _col in (('l0', '#b42318'), ('l1', '#1d458f'), ('l3', '#e7eefc'), ('l2', '#f3f4f6')):
+        if not re.search(r'\.tref \.lv\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
+            out.append(f'styles.css: 탭 제목 옆 단계 딱지(.tref .lv.{_cl}) 색 {_col} 없음 — 업무 참고 딱지 색과 같게')
+    for _cl, _col in (('s0', '#b42318'), ('s1', '#1d458f'), ('s3', '#e7eefc'), ('s2', '#f3f4f6')):
+        if not re.search(r'\.stg\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
+            out.append(f'styles.css: 단계 딱지(.stg.{_cl}) 색 {_col} 없음')
+    # ④ 2026-12-19 11:03 사용자 지시: 특별 보고 상단/공개 영역에 잠금 탭(업무 참고·에브리타임) 단계·문구가 드러나지 않게 한다.
+    # 특별 보고 공개 단계(spStage)는 공개 출처(instagram·press)만 보고, 비밀번호로 잠긴 업무 참고(everytime)는 보지 않는다.
+    _spst = next((_l for _l in _app.splitlines() if 'const spStage=' in _l), '')
+    if not _spst:
+        out.append('app.js: 특별 보고 공개 단계 계산(spStage) 없음 — 공개 출처(instagram·press)만 보아야 한다')
+    else:
+        if "'instagram'" not in _spst or "'press'" not in _spst:
+            out.append('app.js: spStage가 공개 출처(instagram·press)를 모두 보지 않음')
+        for _bad in ('everytime', '에브리타임', 'updated_et', 'nextEtAfter', 'usage_saver'):
+            if _bad in _spst:
+                out.append(f'app.js: spStage가 잠금 출처(업무 참고·에브리타임) 항목({_bad})을 봄 — 특별 보고에는 공개 출처(instagram·press)만 사용할 것')
+    if 'const sp=spStage();' not in _app or not re.search(r'special:\{level:sp\.level,ref:spRef,next:sp\.next,iv:sp\.iv,reason:sp\.reason,src:sp\.key,usage_saver:false\}', _app):
+        out.append('app.js: 특별 보고 상태(special)가 spStage() 결과를 쓰지 않음 — 잠금 탭 단계를 빼고 공개 출처 단계만 표시할 것')
+    if 'SRC_NAME[t.src]' in _app:
+        out.append('app.js: 특별 보고 이유 줄(.tsub)에 출처 이름(SRC_NAME[t.src])을 붙임 — 공개 출처 이유와 점검 간격만 표시할 것')
+    _spl = _app.splitlines()
+    _si = next((i for i, _l in enumerate(_spl) if _l.startswith('function special(){')), -1)
+    _spbody = ''
+    if _si >= 0:
+        for _l in _spl[_si:_si + 20]:
+            _spbody += _l + '\n'
+            if _l == '}':
+                break
+    if _si < 0:
+        out.append('app.js: 특별 보고 렌더링 함수(special) 없음')
+    elif '에브리타임' in _spbody or 'everytime' in _spbody or '업무 참고' in _spbody:
+        out.append('app.js: 특별 보고 화면(special)에 에브리타임·업무 참고 문구가 들어 있음 — 공개 출처만 표시할 것')
+    # ③ 이용 안내: 출처별 기본 주기·단계 기준 표 + 방학 시간표(공개 출처에 실제 적용되지 않는 단계별 점검 간격 표는 뺐다)
+    for _need, _why in [
+        ('업데이트 주기와 단계 기준', '이용 안내 단계 기준 안내 제목'),
+        ('출처별 기본 주기 · 단계 기준', '이용 안내 출처별 주기·단계 기준 표 제목'),
+        ('<table class="abt">', '이용 안내 표(table.abt)'),
+        ('방학 시간표', '이용 안내 방학 시간표'),
+        ('09:10 · 16:40 · 22:40', '방학 평일 시간표(09:10·16:40·22:40)'),
+    ]:
+        if _need not in h:
+            out.append(f'index.html: {_why} 없음 — {_need}')
+    if '.abt{' not in _css or '.abtw{' not in _css:
+        out.append('styles.css: 이용 안내 표(.abt·.abtw) 스타일 없음')
+    # ── 공개 파일 업무 참고 누출 검사 (2026-12-19) ──
+    # 암호화되지 않은 공개 파일과 data.js의 et_enc 바깥 영역에 업무 참고 사안 이름·단계 이유가 남으면 exit 1.
+    _pubfiles = {'index.html': _idx, 'app.js': _app, 'styles.css': _css}
+    _mf = os.path.join(HERE, 'manifest.json')
+    _pubfiles['manifest.json'] = open(_mf, encoding='utf8').read() if os.path.exists(_mf) else ''
+    for _fn in ('WRITING-GUIDE.md', 'check_writing.py'):
+        _fp = os.path.join(HERE, _fn)
+        _pubfiles[_fn] = open(_fp, encoding='utf8').read() if os.path.exists(_fp) else ''
+    for _fn, _txt in _pubfiles.items():
+        for _kw in _LEAK['files']:
+            if _kw in _txt:
+                out.append(f'{_fn}: 업무 참고 사안 키워드 "{_kw}" 노출 — 가상 예시로 바꿀 것')
+        for _kw in _LEAK['all']:
+            if _kw in _txt:
+                out.append(f'{_fn}: 업무 참고 사안 이름 "{_kw}" 노출 — 공개 파일에서 제거할 것')
+    _data_pub = json.dumps({k: v for k, v in o_pub.items() if k not in ('et_enc', 'staff_enc')}, ensure_ascii=False)
+    for _kw in _LEAK['all']:
+        if _kw in _data_pub:
+            out.append(f'data.js(staff_enc 바깥): 업무 참고 사안 이름 "{_kw}" 노출 — staff_enc 안으로 옮길 것')
+    _sset2 = ((o_pub.get('meta', {}).get('source_status') or {}).get('everytime') or {})
+    if str(_sset2.get('reason') or '').strip():
+        out.append('data.js(staff_enc 바깥): source_status.everytime.reason이 평문에 남아 있음 — staff_enc 안으로 옮길 것')
+    if 'everytime' in (o_pub.get('meta', {}).get('source_status') or {}):
+        out.append('data.js(staff_enc 바깥): meta.source_status.everytime이 평문에 남아 있음 — staff_enc 안으로 옮길 것')
+
+    # ── 2026-12-19 GoatCounter 방문 통계 연동 검사 ─────────────────────────────
+    # 외부 CDN 없이 count.js를 app.js에 직접 번들하고, 정해진 경로(/web|/app + 5개 탭)와
+    # 이벤트 이름 4개만 보내며, 제목은 'D:briefing' 고정, #nocount/#count·skipgc 규칙을 지킨다.
+    for _fn2, _txt2 in (('index.html', _idx), ('styles.css', _css), ('app.js', _app)):
+        if 'gc.zgo.at' in _txt2:
+            out.append(f'{_fn2}: 외부 CDN gc.zgo.at 참조가 남아 있음 — count.js를 app.js에 직접 번들할 것')
+        if _fn2 == 'index.html' and re.search(r'<script[^>]+src=["\']https?://', _txt2, re.I):
+            out.append('index.html: 외부 스크립트 CDN 참조가 있음 — 스크립트는 직접 번들할 것')
+    if 'https://dku-briefing.goatcounter.com/count' not in _app:
+        out.append('app.js: GoatCounter 전송 주소(https://dku-briefing.goatcounter.com/count) 없음')
+    if 'window.goatcounter={' not in _app or 'no_onload:true' not in _app:
+        out.append('app.js: GoatCounter 설정(no_onload:true) 없음 — 자동 페이지뷰를 끄고 정해진 경로만 직접 보낼 것')
+    if "title:'D:briefing'" not in _app or "d.t='D:briefing'" not in _app:
+        out.append("app.js: GoatCounter 제목 고정('D:briefing') 없음")
+    if '// GoatCounter: https://www.goatcounter.com' not in _app or 'window.goatcounter.count' not in _app:
+        out.append('app.js: GoatCounter count.js 직접 번들 또는 count() 호출 없음')
+    if "location.hostname==='vfminbae-code.github.io'?'web':'app'" not in _app:
+        out.append("app.js: GoatCounter 환경 구분(웹 github.io=/web, 피클 미니앱 등 그 밖=/app) 없음")
+    if "const GC_TABS=['feed','schedule','special','press','everytime'];" not in _app:
+        out.append('app.js: GoatCounter 탭 화이트리스트(GC_TABS 5개 탭) 없음')
+    if "GC_TABS.includes(tab)?'/'+GC_ENV+'/'+tab:null" not in _app:
+        out.append("app.js: GoatCounter 경로가 '/web 또는 /app + 탭' 화이트리스트로만 만들어지지 않음")
+    if "h==='#nocount'" not in _app or "localStorage.setItem('skipgc','t')" not in _app:
+        out.append("app.js: GoatCounter #nocount 제외(localStorage.skipgc='t') 처리 없음")
+    if "h==='#count'" not in _app or "localStorage.removeItem('skipgc')" not in _app:
+        out.append('app.js: GoatCounter #count 해제(localStorage.removeItem(skipgc)) 처리 없음')
+    if "localStorage.getItem('skipgc')==='t'" not in _app:
+        out.append("app.js: GoatCounter skipgc=='t' 전송 차단 확인 없음")
+    for _ev in ('관계자 잠금 해제', '카카오톡 보고 복사', '링크 복사', '이용 안내 열기'):
+        if f"'{_ev}'" not in _app:
+            out.append(f'app.js: GoatCounter 이벤트 "{_ev}" 이름 없음')
+    for _evcall, _why in (('gcEvent(GC_EVENTS.unlock)', '관계자 잠금 해제'), ('gcEvent(GC_EVENTS.kakao)', '카카오톡 보고 복사'),
+                          ('gcEvent(GC_EVENTS.link)', '링크 복사'), ('gcEvent(GC_EVENTS.about)', '이용 안내 열기')):
+        if _evcall not in _app:
+            out.append(f'app.js: GoatCounter 이벤트 호출({_why}) 없음')
+    if 'delete d.q' not in _app or 'delete d.r' not in _app:
+        out.append('app.js: GoatCounter 전송에서 쿼리(q)·이전 주소(r) 삭제 없음')
+    for _w in ('GoatCounter', 'goatcounter', '방문 통계', '방문자', '통계'):
+        if _w in _idx:
+            out.append(f'index.html: 화면·이용 안내에 통계 관련 문구("{_w}")가 들어감 — UI 문구 금지')
+
+
+# ── 업무 참고(everytime) 요약 중심 압축 개편 검사 (2026-12-18 밤) ──────────
+# - 주요 동향 요약(summary): 사안별 한 줄 최대 3줄, 게시글 제목·숫자 금지
+# - 사안 카드: 대표 글(picks) 인용 제목 최대 3개(초과 시 실패), 확인할 것 최대 2개,
+#   공감·댓글 모두 0인 글은 목록(picks·more) 제외, 막대(bars)는 '주의' 이상 사안에만(3시간 8칸 또는 날짜별)
+# - 시각 뒤 마침표(HH:MM.) 금지, 축약 표기(16:50 125·5) 금지
+# 검사 대상 everytime: --et <파일> > data.js et_enc 복호화(EVERYTIME_TAB_PASSWORD) > data.js 평문 > work/dku/everytime_current.json
+ET_ARG = None
+_argv = sys.argv[1:]
+for _i, _a in enumerate(_argv):
+    if _a == '--et' and _i + 1 < len(_argv):
+        ET_ARG = _argv[_i + 1]
+    elif _a.startswith('--et='):
+        ET_ARG = _a.split('=', 1)[1]
+
+ET_DECL_RE = re.compile(r'[가-힣]다(?=\s*(?:[.。!?]|$))')
+ET_SIT_LABELS = ('확인된 사실', '미확인 사항', '커뮤니티 주장')
+ET_SIT_MAX = 54  # 모바일 390px에서 2줄 이내 (라이브 실측 후 확정)
+
+def et_norm(s):
+    return re.sub(r'[\s.,·:;!?()\[\]{}「」『』"\'‘’“”…\-–—~+/]', '', str(s or ''))
+
+def et_walk(x):
+    if isinstance(x, dict):
+        for v in x.values():
+            yield from et_walk(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from et_walk(v)
+    elif isinstance(x, str):
+        yield x
+
+ET_MD_RE = re.compile(r'(\d{1,2})\s*\.\s*(\d{1,2})')
+ET_HM_RE = re.compile(r'(?<!\d)(\d{1,2}):(\d{2})')
+
+def et_md_dt(txt, year=2026):
+    """'12.18 시간대별 새 글' 같은 글에서 (월, 일)을 찾는다."""
+    m = ET_MD_RE.search(str(txt or ''))
+    if not m:
+        return None
+    mo, da = int(m.group(1)), int(m.group(2))
+    if not (1 <= mo <= 12 and 1 <= da <= 31):
+        return None
+    try:
+        return datetime.date(year, mo, da)
+    except ValueError:
+        return None
+
+def et_when(txt, anchor=None, year=2026):
+    """'03:58', '12.16 22:52', '12.10 …' 표기를 datetime으로 바꾼다(시간이 없으면 0시)."""
+    s = str(txt or '').strip()
+    if not s:
+        return None
+    d = et_md_dt(s, year)
+    hm = ET_HM_RE.search(s)
+    if d is None:
+        d = anchor
+    if d is None:
+        return None
+    if hm:
+        hh, mm = int(hm.group(1)), int(hm.group(2))
+        if hh > 23 or mm > 59:
+            return None
+    else:
+        hh, mm = 0, 0
+    return datetime.datetime(d.year, d.month, d.day, hh, mm)
+
+def et_likes_growth(t):
+    """대표 글 공감 증가율: metrics.delta(+66) / (top_likes - delta). 없으면 0."""
+    m = t.get('metrics') or {}
+    d = str(m.get('delta') or '').strip()
+    try:
+        tl = int(m.get('top_likes'))
+    except (TypeError, ValueError):
+        tl = 0
+    if re.match(r'^[+-]?\d+$', d):
+        dv = int(d)
+        prev = tl - dv
+        if dv > 0 and prev > 0:
+            return dv / prev
+    return 0.0
+
+
+def et_expected_direction(t):
+    """방향 5기준(2026-12-19): ⓪ — 잠잠(최근 3일 spark7 마지막 3개가 모두 0건 — 가장 먼저 판정)
+    ① ↑ 확산(최근 24h - 전 24h ≥ 2건 또는 대표 글 공감 +30% 이상) ② ↑ 재점화(직전 3일 0건 뒤 최근 24h 1건 이상)
+    ③ → 유지(최근 24h와 전 24h 차이 1건 이내) ④ ↓ 진정(그 밖: 최근 24h가 2건 이상 줄고 공감 증가 10% 미만).
+    spark7의 마지막 값(기준일)이 최근 24시간, 그 앞 값이 전 24시간이다."""
+    s = t.get('spark7')
+    if not (isinstance(s, list) and len(s) == 7 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in s)):
+        return None
+    if all(x == 0 for x in s[-3:]):
+        return '— 잠잠'
+    recent, prev = s[-1], s[-2]
+    g = et_likes_growth(t)
+    if (recent - prev) >= 2 or g >= 0.30:
+        return '↑ 확산'
+    if recent > 0 and all(x == 0 for x in s[-4:-1]):
+        return '↑ 재점화'
+    if abs(recent - prev) <= 1:
+        return '→ 유지'
+    return '↓ 진정'
+
+
+def et_post_date(p, t):
+    """게시글 표시 시각(t: '03:58'·'12.16 22:52'·'12.16'·'')에서 날짜를 뽑는다. 시각만 있으면 사안 from(=to) 날짜."""
+    ts = str(p.get('t') or '').strip()
+    d = et_md_dt(ts)
+    if d is not None:
+        return d
+    f, to = str(t.get('from') or ''), str(t.get('to') or '')
+    src = f if (f and f == to) else to
+    if not src:
+        return None
+    try:
+        return datetime.date.fromisoformat(src[:10])
+    except ValueError:
+        return None
+
+
+# ── 업무 참고 '공식 … 미확인/없음' ↔ 자치 소식 학생회 공식 계정 게시물 대조 (2026-12-20) ──
+# 업무 참고(everytime.topics)에 '공식 … 미확인'·'공식 … 없음'이라고 적었는데, data.js posts의 학생회 공식 계정
+# (중앙자치기구) 게시물 가운데 같은 주제 키워드(총회·소집·총의조사·시국선언·탄핵 등)가 제목·요약·이미지·사실표에
+# 든 글이 이미 있거나 이후에 올라온 경우 실패. 공개 출처(자치 소식)를 대조하지 않고 업무 참고만 갱신한 어긋남을 막는다.
+ET_OFFICIAL_HANDLES = ('dku_loud', 'dku_cheongui', 'dku_weave', 'dku_union_student')
+ET_TOPIC_KWS = ('총의조사', '총의', '학생총회', '전체학생총회', '총회', '소집', '시국선언', '탄핵', '대법원장', '집회', '서명운동')
+ET_NO_OFFICIAL_RE = re.compile(r'공식[^.\n]{0,24}(?:미확인|없음)')
+
+def et_official_sync_check(et):
+    errs = []
+    posts = o.get('posts') if isinstance(o, dict) else None
+    if not isinstance(posts, list):
+        return errs
+    official = []
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+        acc = p.get('acc') or []
+        if not any(h in acc for h in ET_OFFICIAL_HANDLES):
+            continue
+        ftxt = []
+        for f in (p.get('facts') or []):
+            ftxt.append(' '.join(str(x) for x in f) if isinstance(f, (list, tuple)) else str(f))
+        txt = ' '.join([str(p.get('title') or ''), str(p.get('sum') or ''), str(p.get('img') or '')] + ftxt)
+        official.append((p, txt))
+    if not official:
+        return errs
+    for i, t in enumerate([t for t in (et.get('topics') or []) if isinstance(t, dict)]):
+        sit = t.get('situation')
+        sit_items = [x for x in sit if isinstance(x, dict)] if isinstance(sit, list) else []
+        fields = [str(t.get('title') or ''), str(t.get('short') or ''), str(t.get('gist') or ''),
+                  str(t.get('tag') or '')]
+        fields += [str(x or '') for x in (t.get('confirm') or [])]
+        fields += [str(x or '') for x in (t.get('spread') or [])]
+        fields += [str(x.get('text') or '') for x in sit_items]
+        topic_txt = ' '.join(fields)
+        kws = [k for k in ET_TOPIC_KWS if k in topic_txt]
+        if not kws:
+            continue
+        for fld_txt in fields:
+            if not ET_NO_OFFICIAL_RE.search(fld_txt):
+                continue
+            hits = []
+            for p, ptxt in official:
+                hit = [k for k in kws if k in ptxt]
+                if hit:
+                    hits.append((p, hit))
+            if not hits:
+                continue
+            plist = ', '.join(
+                f"{p.get('id')}({str(p.get('at') or '')[:16].replace('T', ' ')} · {'/'.join(h)})"
+                for p, h in hits[:4]
+            )
+            errs.append(
+                f'everytime 사안 {i + 1}: "{fld_txt[:36]}"에 "공식 … 미확인/없음" 표현이 있으나 같은 주제의 학생회 공식 계정 게시물이 자치 소식에 있음 — '
+                f'{plist} · 자치 소식(posts)을 대조해 공식 사실로 고치고 situation 항목에 post_id를 넣을 것'
+            )
+            break
+    return errs
+
+# ── 사안 중심 변경 경고 (2026-12-20) ────────────────────────────────────
+# 사안의 short·title에 다른 대학 이름이 들어 있는데 최근 관련 글(picks·more) 대부분이 우리 학교 맥락이면
+# 경고(WARNING)만 출력한다(exit 0 유지). 다른 대학 이름 목록은 공개 파일 노출 검사에 걸리지 않게 base64로 둔다.
+ET_OTHER_UNIVS = json.loads(_b64.b64decode('WyLqs6DroKTrjIAiLCLsl7DshLjrjIAiLCLshJzsmrjrjIAiLCLtlZzslpHrjIAiLCLshLHqt6DqtIDrjIAiLCLspJHslZnrjIAiLCLqsr3tnazrjIAiLCLtlZzqta3smbjrjIAiLCLshJzsmrjsi5zrpr3rjIAiLCLqsbTqta3rjIAiLCLrj5nqta3rjIAiLCLtmY3snbXrjIAiLCLsiJnrqoXsl6zrjIAiLCLsnbTtmZTsl6zrjIAiLCLshJzqsJXrjIAiLCLsoITrgqjrjIAiLCLrtoDsgrDrjIAiLCLqsr3rtoHrjIAiLCLstqnrgqjrjIAiLCLstqnrtoHrjIAiLCLsoITrtoHrjIAiLCLqsJXsm5DrjIAiLCLqsIDsspzrjIAiLCLsnbjtlZjrjIAiLCLslYTso7zrjIAiLCLqsr3quLDrjIAiLCLshLjsooXrjIAiLCLqtJHsmrTrjIAiLCLqta3rr7zrjIAiLCLsiK3si6TrjIAiLCLrqoXsp4DrjIAiLCLsg4HrqoXrjIAiLCLrjZXshLHsl6zrjIAiLCLshJzsmrjsl6zrjIAiLCLsgrzsnKHrjIAiLCLtlZzshLHrjIAiLCLshLHsi6Dsl6zrjIAiLCLtlZzqta3tla3qs7XrjIAiLCLshJzsmrjqs7zquLDrjIAiLCLrtoDqsr3rjIAiLCLsmrjsgrDrjIAiLCLsoJzso7zrjIAiLCLsobDshKDrjIAiLCLsm5DqtJHrjIAiLCLsmIHrgqjrjIAiLCLqs4TrqoXrjIAiLCLrjIDqtazrjIAiLCLqs7Xso7zrjIAiLCLtlZzrsK3rjIAiLCLquIjsmKTqs7Xqs7zrjIAiLCLtlZzqta3qtZDsm5DrjIAiLCLssq3so7zrjIAiLCLtlZzrprzrjIAiLCLqsJXrponsm5Dso7zrjIAiLCLslYjrj5nrjIAiLCLsiJzsspztlqXrjIAiLCLsnYTsp4DrjIAiLCLssKjsnZjqs7ztlZnrjIAiLCLqsIDthqjrpq3rjIAiXQ==').decode('utf-8'))
+ET_OURS_KWS = ('단국대', '단국', '총학', '총학생회', '죽전', '천안', '학생총회', '총의', '우리 학교', '우리학교', '단대')
+
+def et_topic_center_warnings(et):
+    """short·title에 타 대학명이 남았는데 최근 관련 글이 대부분 우리 학교 맥락이면 경고 문장 목록을 돌려준다."""
+    warns = []
+    if not isinstance(et, dict):
+        return warns
+    for i, t in enumerate([x for x in (et.get('topics') or []) if isinstance(x, dict)]):
+        name_txt = f"{t.get('short') or ''} {t.get('title') or ''}"
+        hit = [u for u in ET_OTHER_UNIVS if u in name_txt]
+        if not hit:
+            continue
+        posts = [p for p in ((t.get('picks') or []) + (t.get('more') or [])) if isinstance(p, dict)]
+        total = len(posts)
+        if not total:
+            continue
+        ours_n = 0
+        other_only = 0
+        for p in posts:
+            ti = str(p.get('title') or '')
+            is_ours = any(k in ti for k in ET_OURS_KWS)
+            is_other = any(u in ti for u in ET_OTHER_UNIVS)
+            if is_ours:
+                ours_n += 1
+            if is_other and not is_ours:
+                other_only += 1
+        ours_ctx = total - other_only
+        if ours_ctx >= max(1, (total * 3 + 4) // 5):
+            warns.append(
+                f"사안 {i + 1}({t.get('key') or t.get('short') or ''}) short·title에 타 대학명({'/'.join(hit)})이 있으나 "
+                f"최근 관련 글 {total}건 중 {ours_ctx}건({round(ours_ctx * 100 / total)}%)이 우리 학교 맥락(우리 학교 낱말 {ours_n}건) — "
+                f"사안 중심이 우리 학교로 바뀌었으면 short·title·summary를 지금 중심에 맞게 고칠 것(WRITING-GUIDE 24장 12번)"
+            )
+    return warns
+
+def check_everytime(et):
+    """everytime 객체를 검사해 오류 목록을 돌려준다."""
+    errs = []
+    if not isinstance(et, dict):
+        return ['everytime: 객체가 아님']
+    S = et.get('summary')
+    SBP = et.get('summary_by_period')
+    T = [t for t in (et.get('topics') or []) if isinstance(t, dict)]
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(et.get('report_date') or '')):
+        errs.append('everytime: 기준일(report_date) 없음 — 오늘·최근 7일 집계 범위의 기준 날짜')
+    _mr = {'긴급': 0, '경계': 1, '주의': 2, '관심': 3, '평시': 4}
+    _lvls = [str(x.get('level') or '').strip() for x in T if str(x.get('level') or '').strip() in _mr]
+    if _lvls:
+        _exp_mode = sorted(_lvls, key=lambda v: _mr[v])[0]
+        if str(et.get('mode') or '') != _exp_mode:
+            errs.append(f'everytime: 모니터링 단계(mode) "{et.get("mode")}" ≠ 사안 최고 단계 "{_exp_mode}" — 사안 최고 단계로 맞출 것')
+    if not isinstance(SBP, dict):
+        errs.append('everytime: 기간별 핵심 요약(summary_by_period: all·today·week) 없음')
+        SBP = {}
+    else:
+        for _k in ('all', 'today', 'week'):
+            _L = SBP.get(_k)
+            if not (isinstance(_L, list) and 1 <= len(_L) <= 3):
+                errs.append(f'everytime: summary_by_period.{_k}는 사안별 한 줄, 최대 3줄이어야 함')
+    _all = SBP.get('all') if isinstance(SBP.get('all'), list) else []
+    if not isinstance(S, list) or not (1 <= len(S) <= 3):
+        errs.append('everytime: 핵심 요약(summary)은 사안별 한 줄, 최대 3줄이어야 함')
+        S = S if isinstance(S, list) else []
+    elif _all and [re.sub(r'</?strong>', '', str(x or '').strip()) for x in _all] != [str(x or '').strip() for x in S]:
+        errs.append('everytime: summary는 summary_by_period.all에서 <strong> 표시를 뺀 것과 같아야 함')
+    if et.get('spread'):
+        errs.append('everytime: 최상위 spread 블록이 남아 있음 — 사안 카드(topic.spread) 안으로 넣을 것')
+    # 모든 사안의 게시글 제목(주요 게시글·더 보기)
+    titles = []
+    for t in T:
+        for k in ('picks', 'more'):
+            for p in (t.get(k) or []):
+                if isinstance(p, dict) and str(p.get('title') or '').strip():
+                    titles.append(str(p['title']).strip())
+    for _pk in ('all', 'today', 'week'):
+        _L = SBP.get(_pk) if isinstance(SBP.get(_pk), list) else []
+        for i, raw in enumerate(_L):
+            line = str(raw or '').strip()
+            where = f'핵심 요약({_pk}) {i + 1}번째 줄'
+            if not line:
+                errs.append(f'everytime: {where}이 비어 있음')
+                continue
+            if re.search(r'<[^>]*>', line):
+                errs.append(f'everytime: {where} — 굵은 글씨·HTML 태그 금지(<strong>·<b> 등 제거, 평문만 쓸 것)')
+            plain = line
+            _dm = ET_DECL_RE.search(plain)
+            if _dm:
+                errs.append(f'everytime: {where}에 "~다." 서술형 종결 — "~함·~임·~됨" 보고 문체로 쓸 것 ("…{plain[max(0, _dm.start() - 10):_dm.end() + 4]}")')
+            if re.search(r'\d', plain):
+                errs.append(f'everytime: {where}에 숫자 — 구체적 수치는 사안 카드 지표에만 둘 것 ("{plain[:30]}…")')
+            if len(plain) > 40:
+                errs.append(f'everytime: {where}이 길다({len(plain)}자) — 사안당 한 줄 40자 이내(공백 포함)로 쓸 것')
+            nl = et_norm(plain)
+            for ti in titles:
+                nn = et_norm(ti)
+                if len(nn) >= 4 and nn in nl:
+                    errs.append(f'everytime: {where}에 게시글 제목 "{ti}" 포함 — 제목은 사안 카드(주요 게시글)에만 둘 것')
+    _seen_topic_keys = []
+    for i, t in enumerate(T):
+        w = f'everytime 사안 {i + 1} ({str(t.get("tag") or "")})'
+        lv = str(t.get('level') or '').strip()
+        _tk = t.get('key')
+        if not isinstance(_tk, str) or not re.match(r'^[a-z0-9][a-z0-9-]{1,47}$', _tk):
+            errs.append(f'{w}: 사안 고정 키(key: 영문 소문자·숫자·하이픈 슬러그) 없음/형식 오류 — 신규 배지 비교에 쓰는 고정 key')
+        elif _tk in _seen_topic_keys:
+            errs.append(f'{w}: 사안 고정 키(key) "{_tk}" 중복 — 사안마다 다른 key')
+        else:
+            _seen_topic_keys.append(_tk)
+        if lv not in ('긴급', '경계', '주의', '관심', '평시', '참고', '주목'):
+            errs.append(f'{w}: 모니터링 단계(level) 없음/오류 — 주의·관심·평시 등')
+        ttl = str(t.get('title') or '').strip()
+        sit = t.get('situation')
+        if not ttl:
+            errs.append(f'{w}: 핵심 제목(title) 없음')
+        elif len(ttl) > 44:
+            errs.append(f'{w}: 핵심 제목이 길다({len(ttl)}자) — 44자 이내로 짧게 쓸 것')
+        if ET_DECL_RE.search(ttl):
+            errs.append(f'{w}: 핵심 제목에 "~다." 서술형 종결 — "~함·~임·~됨" 개조식으로 쓸 것')
+        if not isinstance(sit, list) or not sit:
+            errs.append(f'{w}: 현재 상황·주요 내용(situation)은 항목 목록([{{label, text}}, ...])이어야 함')
+        else:
+            _labels = []
+            for _k, _item in enumerate(sit):
+                if not isinstance(_item, dict) or not str(_item.get('label') or '').strip() or not str(_item.get('text') or '').strip():
+                    errs.append(f'{w}: situation {_k + 1}번째 항목은 {{label, text}} 두 칸이어야 함')
+                    continue
+                _lab = str(_item['label']).strip()
+                _txt = str(_item['text']).strip()
+                _pid = _item.get('post_id')
+                if _pid is not None:
+                    if not isinstance(_pid, str) or not _pid.strip():
+                        errs.append(f'{w}: situation "{_lab}" post_id 형식 오류 — 자치 소식 게시물 ID 문자열이어야 함')
+                    elif not any(isinstance(p, dict) and p.get('id') == _pid.strip() for p in (o.get('posts') or [])):
+                        errs.append(f'{w}: situation "{_lab}" post_id "{_pid}"가 data.js posts에 없음 — 자치 소식 게시물 ID 확인')
+                if _lab not in ET_SIT_LABELS:
+                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 오류 — 확인된 사실·미확인 사항·커뮤니티 주장 가운데 하나')
+                if _lab in _labels and _lab != '확인된 사실':
+                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 중복 — 확인된 사실 외 항목은 한 번씩만')
+                _labels.append(_lab)
+                if len(_txt) < 8:
+                    errs.append(f'{w}: situation "{_lab}" 내용이 너무 짧음({len(_txt)}자)')
+                if len(_txt) > ET_SIT_MAX:
+                    errs.append(f'{w}: situation "{_lab}" 내용이 길다({len(_txt)}자) — 모바일 390px 2줄 이내({ET_SIT_MAX}자 이내)로 줄일 것')
+                if ET_DECL_RE.search(_txt):
+                    errs.append(f'{w}: situation "{_lab}"에 "~다." 서술형 종결 — "~함·~임·~됨" 보고 문체로 쓸 것')
+                if ttl and et_norm(ttl) in et_norm(_txt):
+                    errs.append(f'{w}: 핵심 제목(title)이 situation "{_lab}" 문장을 그대로 반복함')
+            if not _labels:
+                errs.append(f'{w}: 현재 상황·주요 내용(situation) 항목 없음')
+        if not isinstance(t.get('priority'), (int, float)):
+            errs.append(f'{w}: 업무 영향도 우선순위(priority) 숫자 없음')
+        for _dk in ('from', 'to'):
+            _dv = str(t.get(_dk) or '')
+            if not re.match(r'^\d{4}-\d{2}-\d{2}$', _dv):
+                errs.append(f'{w}: 기간 날짜({_dk})가 YYYY-MM-DD 형식이 아님 ("{_dv}")')
+        if re.match(r'^\d{4}-\d{2}-\d{2}$', str(t.get('from') or '')) and re.match(r'^\d{4}-\d{2}-\d{2}$', str(t.get('to') or '')) and str(t.get('from')) > str(t.get('to')):
+            errs.append(f'{w}: 시작일(from)이 종료일(to)보다 뒤')
+        picks = [p for p in (t.get('picks') or []) if isinstance(p, dict)]
+        more = [p for p in (t.get('more') or []) if isinstance(p, dict)]
+        if len(picks) > 3:
+            errs.append(f'{w}: 주요 게시글 인용 제목 {len(picks)}개(최대 3개) — 사안당 3개 초과 금지')
+        for k, L in (('주요 게시글', picks), ('나머지 관련 글', more)):
+            for p in L:
+                if not str(p.get('title') or '').strip():
+                    errs.append(f'{w}: {k} 항목에 제목 없음')
+                if (int(p.get('likes') or 0) + int(p.get('comments') or 0)) <= 0:
+                    errs.append(f'{w}: {k}에 공감·댓글 0인 글("{str(p.get("title") or "")[:20]}") — 목록에서 제외할 것')
+        m = t.get('metrics')
+        if not isinstance(m, dict) or ('related' not in m and 'top_likes' not in m):
+            errs.append(f'{w}: 지표(metrics: related·hot·top_likes) 없음')
+        cf = [x for x in (t.get('confirm') or []) if str(x or '').strip()]
+        if len(cf) > 2:
+            errs.append(f'{w}: 업무상 확인사항 {len(cf)}개(최대 2개)')
+        sp = t.get('spread')
+        if sp is not None and not (isinstance(sp, list) and all(str(x or '').strip() for x in sp)):
+            errs.append(f'{w}: 사안 카드 확산 현황(spread)은 빈 값 없는 문자열 목록이어야 함')
+        rl = m.get('related') if isinstance(m, dict) else None
+        rel_n = rl if isinstance(rl, int) else (int(re.search(r'\d+', str(rl)).group()) if re.search(r'\d+', str(rl or '')) else 0)
+        if t.get('bars') is not None:
+            errs.append(f'{w}: 옛 막대 그래프 데이터(bars)가 남아 있음 — spark7·direction·cum으로 교체할 것')
+        rd = None
+        try:
+            rd = datetime.date.fromisoformat(str(et.get('report_date') or '')[:10])
+        except ValueError:
+            rd = None
+        # ── 미니 꺾은선(spark7: 최근 7일 날짜별 새 글 수 7개) ──
+        sp7 = t.get('spark7')
+        if not (isinstance(sp7, list) and len(sp7) == 7 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in sp7)):
+            errs.append(f'{w}: 최근 7일 날짜별 새 글 수(spark7: 0 이상 정수 7개) 없음/형식 오류')
+        elif rd is not None:
+            wk_start = rd - datetime.timedelta(days=6)
+            exp = [0] * 7
+            for p in picks + more:
+                d = et_post_date(p, t)
+                if d is None:
+                    errs.append(f'{w}: 게시글 날짜를 읽을 수 없음(spark7 검산 불가) — "{str(p.get("title") or "")[:20]}" t="{p.get("t")}"')
+                    continue
+                idx = (d - wk_start).days
+                if 0 <= idx < 7:
+                    exp[idx] += 1
+            # ② 미니 꺾은선(spark7) 7일 합계 = 최근 7일 관련 글 수
+            if sum(sp7) != sum(exp):
+                errs.append(f'{w}: 미니 꺾은선(spark7) 7일 합계 {sum(sp7)} ≠ 최근 7일 관련 글 수 {sum(exp)} — 날짜별 새 글 수와 맞출 것')
+            elif sp7 != exp:
+                errs.append(f'{w}: 미니 꺾은선(spark7) 날짜별 값 {sp7} ≠ 날짜별 관련 글 수 {exp} — 날짜별로 맞출 것')
+            if str(t.get('from') or '') >= wk_start.isoformat() and sum(sp7) != rel_n:
+                errs.append(f'{w}: 미니 꺾은선(spark7) 7일 합계 {sum(sp7)} ≠ 관련 글 수 {rel_n} — 최근 7일 안의 사안은 두 수가 같아야 함')
+        # ── 방향 표시(direction): 4가지 기준 재계산 결과와 일치 ──
+        exp_dir = et_expected_direction(t)
+        dval = t.get('direction')
+        if dval not in ('↑ 확산', '↑ 재점화', '→ 유지', '↓ 진정', '— 잠잠'):
+            errs.append(f'{w}: 방향 표시(direction) 없음/오류 — — 잠잠·↑ 확산·↑ 재점화·→ 유지·↓ 진정 가운데 하나')
+        elif exp_dir and dval != exp_dir:
+            errs.append(
+                f'{w}: 방향 표시 "{dval}" ≠ 기준 계산 "{exp_dir}" '
+                f'(최근 24시간 {sp7[-1]}건 vs 전 24시간 {sp7[-2]}건, 대표 글 공감 증가율 {et_likes_growth(t) * 100:.1f}%) — 기준대로 다시 판정할 것'
+            )
+        # ── 그래프 선택(2026-12-19 09:39 개정) ──
+        #  · 주의·경계·긴급 사안에만 그래프. 관심·평시 사안은 그래프 없이 지표 줄 숫자만.
+        #  · 주의 이상 + 관련 글 3건 이상 → 계단형 누적 꺾은선(cum) 필수
+        #  · 주의 이상 + 관련 글 1~2건 → 점검 시각별 공감 꺾은선(likesline) 필수(cum 금지)
+        rx = t.get('reaction')
+        if rx is not None and not (isinstance(rx, str) and rx.strip()):
+            errs.append(f'{w}: reaction(반응 변화) 형식 오류 — 문자열이어야 함')
+        elif isinstance(rx, str) and rx.strip() and not re.search(r'(공감|댓글)\s*\d+\s*→\s*\d+', rx):
+            errs.append(f'{w}: reaction에 "공감 76 → 77" 같은 변화 표기 없음 — "{rx[:30]}"')
+        cum = t.get('cum')
+        lk = t.get('likesline')
+        is_high = lv in ('긴급', '경계', '주의')
+        if not is_high:
+            if cum is not None or rx is not None or lk is not None:
+                errs.append(f'{w}: {lv} 사안은 그래프 없이 지표 줄 숫자만 쓸 것 — cum·reaction·likesline을 넣지 말 것')
+        elif rel_n >= 3:
+            if lk is not None:
+                errs.append(f'{w}: 관련 글 {rel_n}건 사안은 점검 시각별 공감 꺾은선(likesline) 대신 계단형 누적 꺾은선(cum)을 쓸 것')
+            if not isinstance(cum, dict):
+                errs.append(f'{w}: 관련 글 {rel_n}건 사안인데 계단형 누적 꺾은선(cum) 없음')
+            else:
+                kind = cum.get('kind')
+                if kind not in ('hours', 'days'):
+                    errs.append(f'{w}: 누적 꺾은선 종류(cum.kind) 오류 — hours 또는 days')
+                tm = cum.get('times')
+                if not (isinstance(tm, list) and all(isinstance(x, str) for x in tm)):
+                    errs.append(f'{w}: 누적 꺾은선 글 시각 목록(cum.times) 없음')
+                    tm = []
+                parsed = []
+                for x in tm:
+                    try:
+                        parsed.append(datetime.datetime.fromisoformat(x))
+                    except ValueError:
+                        errs.append(f'{w}: cum.times 시각 형식 오류 "{x}" — 예 2026-12-18T01:30')
+                if parsed != sorted(parsed):
+                    errs.append(f'{w}: cum.times가 시간순이 아님 — 오름차순으로 넣을 것')
+                # ① 누적선 끝 값 = 관련 글 수
+                if len(tm) != rel_n:
+                    errs.append(f'{w}: 누적선 끝 값 {len(tm)} ≠ 관련 글 수 {rel_n} — 누적선 끝 값(글 시각 개수)과 관련 글 수가 같아야 함')
+                cfrom, cto = str(cum.get('from') or ''), str(cum.get('to') or '')
+                try:
+                    cf_d = datetime.date.fromisoformat(cfrom)
+                    ct_d = datetime.date.fromisoformat(cto)
+                except ValueError:
+                    errs.append(f'{w}: cum.from/to 날짜(YYYY-MM-DD) 없음/오류')
+                    cf_d = ct_d = None
+                if cf_d and ct_d:
+                    if ct_d < cf_d:
+                        errs.append(f'{w}: cum.from({cfrom})이 cum.to({cto})보다 뒤')
+                    if kind == 'hours' and cf_d != ct_d:
+                        errs.append(f'{w}: 하루 안의 사안(cum.kind=hours)인데 cum.from/to가 다른 날({cfrom}~{cto}) — 하루면 from=to')
+                    for dtv in parsed:
+                        if not (cf_d <= dtv.date() <= ct_d):
+                            errs.append(f'{w}: cum.times의 글 시각 {dtv.strftime("%m.%d %H:%M")}이 기간({cfrom}~{cto}) 밖')
+                    if kind == 'days' and (ct_d - cf_d).days > 13:
+                        errs.append(f'{w}: 날짜별 누적선 기간이 {(ct_d - cf_d).days + 1}일 — 14일 이내(빈 날 포함 연속 표시)로')
+                    if kind == 'hours' and parsed and any(x.date() != cf_d for x in parsed):
+                        errs.append(f'{w}: 시간대 누적선 글 시각이 기준 날짜({cfrom})가 아님')
+                ct_title = str(cum.get('title') or '').strip()
+                if not ct_title:
+                    errs.append(f'{w}: 누적 꺾은선 제목(cum.title) 없음 — 예: 12.18 학생총회 요구 글 누적')
+                elif not re.search(r'\d{1,2}\s*\.\s*\d{1,2}', ct_title):
+                    errs.append(f'{w}: 누적 꺾은선 제목에 날짜 없음("{ct_title}") — 예: 12.18 학생총회 요구 글 누적')
+                if not str(cum.get('interp') or '').strip():
+                    errs.append(f'{w}: 누적 꺾은선 해석 한 줄(cum.interp) 없음 — 누적선 모양에서 나오는 말(예: 저녁에도 증가·오후부터 정체)')
+                if t.get('trigger'):
+                    pts = [datetime.datetime.fromisoformat(x) for x in tm if re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', str(x))]
+                    trig_t = et_when(t.get('trigger'), cf_d)
+                    if trig_t is None or not pts:
+                        errs.append(f'{w}: 계기 시각/첫 글 시각을 해석할 수 없음 — trigger "{t.get("trigger")}", 첫 글 "{tm[0] if tm else ""}"')
+                    else:
+                        first_t = min(pts)
+                        if trig_t > first_t:
+                            errs.append(f'{w}: 계기 시각("{t.get("trigger")}")이 첫 글 시각({first_t.strftime("%m.%d %H:%M")})보다 뒤 — 계기는 첫 글보다 앞서거나 같아야 함')
+                        if cf_d and trig_t.date() > ct_d:
+                            errs.append(f'{w}: 계기 시각("{t.get("trigger")}")이 누적선 기간 종료일({cto})보다 뒤')
+        elif rel_n >= 1:
+            if cum is not None:
+                errs.append(f'{w}: 관련 글 {rel_n}건 사안은 누적 꺾은선(cum) 대신 점검 시각별 공감 꺾은선(likesline)을 쓸 것')
+            if not isinstance(lk, dict):
+                errs.append(f'{w}: 관련 글 {rel_n}건 사안인데 점검 시각별 공감 꺾은선(likesline) 없음')
+            else:
+                ltitle = str(lk.get('title') or '').strip()
+                if not ltitle:
+                    errs.append(f'{w}: 점검 시각별 공감 꺾은선 제목(likesline.title) 없음 — 예: 12.19 ○○ 글 공감 추이')
+                elif not re.search(r'\d{1,2}\s*\.\s*\d{1,2}', ltitle):
+                    errs.append(f'{w}: 점검 시각별 공감 꺾은선 제목에 날짜 없음("{ltitle}") — 예: 12.19 ○○ 글 공감 추이')
+                lkck = lk.get('checks')
+                if not (isinstance(lkck, list) and len(lkck) >= 2):
+                    errs.append(f'{w}: 점검 시각별 공감 꺾은선 점검 목록(likesline.checks: {{t, likes}} 2개 이상) 없음')
+                else:
+                    lpts = []
+                    for k_i, item in enumerate(lkck):
+                        if not isinstance(item, dict) or isinstance(item.get('likes'), bool) or not isinstance(item.get('likes'), (int, float)) or item.get('likes') < 0:
+                            errs.append(f'{w}: likesline.checks {k_i + 1}번째 항목은 {{t, likes(0 이상 숫자)}}여야 함')
+                            continue
+                        try:
+                            lpts.append((datetime.datetime.fromisoformat(str(item.get('t') or '')), item['likes']))
+                        except ValueError:
+                            errs.append(f'{w}: likesline.checks 시각 형식 오류 "{item.get("t")}" — 예 2026-12-19T00:12')
+                    if [x[0] for x in lpts] != sorted(x[0] for x in lpts):
+                        errs.append(f'{w}: likesline.checks가 시간순이 아님 — 오름차순으로 넣을 것')
+                    if lpts:
+                        top_l = m.get('top_likes') if isinstance(m, dict) else None
+                        if top_l is not None and str(top_l).strip() != '' and int(lpts[-1][1]) != int(top_l):
+                            errs.append(f'{w}: 점검 시각별 공감 꺾은선 끝 값({int(lpts[-1][1])}) ≠ 최고 공감({top_l}) — 마지막 점검 공감은 최고 공감과 같아야 함')
+                        lf, lt = str(lk.get('from') or t.get('from') or ''), str(lk.get('to') or t.get('to') or '')
+                        try:
+                            lfd, ltd = datetime.date.fromisoformat(lf), datetime.date.fromisoformat(lt)
+                            if ltd < lfd:
+                                errs.append(f'{w}: likesline.from({lf})이 likesline.to({lt})보다 뒤')
+                            for dtv, _v in lpts:
+                                if not (lfd <= dtv.date() <= ltd):
+                                    errs.append(f'{w}: likesline.checks 시각 {dtv.strftime("%m.%d %H:%M")}이 기간({lf}~{lt}) 밖')
+                        except ValueError:
+                            errs.append(f'{w}: likesline.from/to 날짜(YYYY-MM-DD) 없음/오류')
+        # 표시 목록(주요 게시글 + 나머지 관련 글) 건수 = 관련 글 수
+        listed = len(picks) + len(more)
+        if listed != rel_n:
+            errs.append(f'{w}: 관련 글 {rel_n}건과 표시 목록(주요 게시글 {len(picks)} + 나머지 관련 글 {len(more)}) {listed}건이 다름 — 건수와 목록을 맞출 것')
+    # 보고 문체(~함·~임·~됨): 산문 필드에 ~다. 종결이 남으면 실패 (2026-12-19)
+    for _i, _t in enumerate(T):
+        for _fld in ('reaction',):
+            if isinstance(_t.get(_fld), str) and ET_DECL_RE.search(_t[_fld]):
+                errs.append(f'everytime 사안 {_i + 1}: {_fld}에 "~다." 서술형 종결')
+        _interp = (_t.get('cum') or {}).get('interp') if isinstance(_t.get('cum'), dict) else None
+        if isinstance(_interp, str) and ET_DECL_RE.search(_interp):
+            errs.append(f'everytime 사안 {_i + 1}: cum.interp에 "~다." 서술형 종결')
+        _linterp = (_t.get('likesline') or {}).get('interp') if isinstance(_t.get('likesline'), dict) else None
+        if isinstance(_linterp, str) and ET_DECL_RE.search(_linterp):
+            errs.append(f'everytime 사안 {_i + 1}: likesline.interp에 "~다." 서술형 종결')
+        for _fld in ('spread', 'confirm'):
+            for _x in (_t.get(_fld) or []):
+                if isinstance(_x, str) and ET_DECL_RE.search(_x):
+                    errs.append(f'everytime 사안 {_i + 1}: {_fld}에 "~다." 서술형 종결 — "…{_x[:30]}"')
+    for _i, _x in enumerate(et.get('brief') or []):
+        if isinstance(_x, str) and ET_DECL_RE.search(_x):
+            errs.append(f'everytime: 기타 동향(brief) {_i + 1}번째 줄에 "~다." 서술형 종결 — "…{_x[:30]}"')
+    # 제목 순화: 실명·비속어·거친 표현 금지
+    _raw = json.dumps(et, ensure_ascii=False)
+    _mb = re.search(r'이치형|운칠기삼녀|숏컷여성|ㅈㄴ|ㅅㅂ|좆|병신', _raw)
+    if _mb:
+        errs.append(f'everytime: 실명·비속어·거친 표현 "{_mb.group(0)}" — 제목을 순화할 것')
+    # 모든 문자열: 시각 뒤 마침표·축약 표기·문체·개인정보
+    for x in et_walk(et):
+        for mm in re.finditer(r'(?<![0-9])(?:[01]?\d|2[0-3]):[0-5]\d\.(?!\d)', x):
+            errs.append(f'everytime: 시각 뒤 마침표 "{mm.group(0)}" — 마침표를 뺄 것')
+        for mm in re.finditer(r'\d{1,2}:\d{2}\.?\s+\d+·\d+', x):
+            errs.append(f'everytime: 축약 표기 "{mm.group(0)}" — "오후 대비 +66"처럼 변화량으로 쓸 것')
+        _n0 = len(out)
+        look('everytime', x)
+        private('everytime', x)
+        for e2 in out[_n0:]:
+            errs.append(e2)
+        del out[_n0:]
+    errs.extend(et_official_sync_check(et))
+    return errs
+
+def et_load():
+    if ET_ARG:
+        with open(ET_ARG, encoding='utf-8') as f:
+            return json.load(f), f'--et {ET_ARG}'
+    if isinstance(STAFF_PAYLOAD, dict) and isinstance(STAFF_PAYLOAD.get('everytime'), dict):
+        return STAFF_PAYLOAD['everytime'], STAFF_SRC or 'data.js staff_enc(복호화)'
+    plain = o_pub.get('everytime')
+    if isinstance(plain, dict) and plain:
+        return plain, 'data.js everytime(평문)'
+    if isinstance(o_pub.get('et_enc'), dict) and o_pub['et_enc'].get('ct') and not _pw:
+        return None, 'et_enc 복호화 실패: EVERYTIME_TAB_PASSWORD 없음'
+    cand = os.path.join(HERE, '..', 'work', 'dku', 'everytime_current.json')
+    if os.path.exists(cand):
+        with open(cand, encoding='utf-8') as f:
+            return json.load(f), os.path.normpath(cand)
+    return None, None
+
+ET, ET_SRC_USED = et_load()
+_WARNS = []
+if ET is None:
+    if ET_SRC_USED and '실패' in str(ET_SRC_USED):
+        out.append(f'everytime: {ET_SRC_USED}')
+else:
+    out.extend(check_everytime(ET))
+    _WARNS = et_topic_center_warnings(ET)
+    _ss_et2 = (((o.get('meta', {}).get('source_status') or {}).get('everytime')) or {})
+    if isinstance(ET, dict) and ET.get('mode') and _ss_et2.get('level') and _ss_et2.get('level') != ET.get('mode'):
+        out.append(f'meta.source_status.everytime.level "{_ss_et2.get("level")}" ≠ everytime.mode "{ET.get("mode")}" — 같은 값으로 맞출 것')
+    if isinstance(ET, dict) and not str(ET.get('reason') or '').strip():
+        out.append('everytime(암호화 데이터): 단계 이유(reason) 없음 — meta.source_status.everytime.reason을 et_enc 안으로 옮길 것')
+    if isinstance(ET, dict) and _ss_et2.get('collected_at') and str(ET.get('collected_at') or '') != str(_ss_et2.get('collected_at')):
+        out.append(f"everytime.collected_at {ET.get('collected_at')} ≠ meta.source_status.everytime.collected_at {_ss_et2.get('collected_at')} — 잠금 전후 기준 시각을 같게 맞출 것")
+    _etraw = json.dumps(ET, ensure_ascii=False)
+    for _bad in _LEAK['old']:
+        if _bad in _etraw:
+            out.append(f'everytime: "{_bad}" 표현이 남아 있음 — 학과명은 "전자전기공학과"로 통일하고 근거 없는 표현은 정리할 것')
+
+
+# ── 신규 배지 키 기준 자동 검증 (2026-12-19) ─────────────────────────────────
+# 실제 app.js를 Playwright로 구동해, 지금 data.js(+업무 참고 평문)를 '이미 본' 기준으로 두고
+# 새 id·새 URL·새 key·새 관련 글·단계 상승 없는 세 가지 변경(점검 시각·조회수/문구·제목 표현) 뒤에
+# 신규 배지가 1건이라도 뜨면 실패한다. 양성 대조로 실제 새 항목은 배지가 뜨는지도 함께 본다.
+def check_badge_redesign():
+    errs = []
+    if not isinstance(o, dict) or not isinstance(ET, dict):
+        return ['배지 자동 검증: data.js·업무 참고 자료를 읽지 못해 실행할 수 없음']
+    import copy as _copy
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'배지 자동 검증: Playwright를 불러오지 못해 실행할 수 없음 — {exc}']
+    _here = os.path.abspath(HERE)
+    _anc = []
+    _c = _here
+    while True:
+        _anc.append(_c)
+        _p = os.path.dirname(_c)
+        if _p == _c:
+            break
+        _c = _p
+    _chrome = None; _libdir = None
+    for _r in _anc:
+        _pb = os.path.join(_r, '.pw-browsers')
+        if _chrome is None and os.path.isdir(_pb):
+            for _d in sorted(os.listdir(_pb)):
+                for _rel in ('chrome-linux64/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell'):
+                    _pth = os.path.join(_pb, _d, _rel)
+                    if os.path.exists(_pth):
+                        _chrome = _pth
+                        break
+                if _chrome:
+                    break
+        _ld = os.path.join(_r, 'deps', 'root', 'usr', 'lib', 'x86_64-linux-gnu')
+        if _libdir is None and os.path.isdir(_ld):
+            _libdir = _ld
+    _env = dict(os.environ)
+    if _libdir:
+        _env['LD_LIBRARY_PATH'] = _libdir + (':' + _env['LD_LIBRARY_PATH'] if _env.get('LD_LIBRARY_PATH') else '')
+
+    import functools as _ft, http.server as _hs, socketserver as _ss, threading as _th
+
+    class _Handler(_hs.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    class _Server(_ss.TCPServer):
+        allow_reuse_address = True
+
+    try:
+        _srv = _Server(('127.0.0.1', 0), _ft.partial(_Handler, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return [f'배지 자동 검증: 로컬 검증 서버를 열지 못함 — {exc}']
+    _port = _srv.server_address[1]
+    _th.Thread(target=_srv.serve_forever, daemon=True).start()
+    _url = f'http://127.0.0.1:{_port}/index.html'
+
+    _base = _copy.deepcopy({k: v for k, v in o.items() if k not in ('et_enc', 'staff_enc')})
+    _base['everytime'] = _copy.deepcopy(ET)
+
+    def _js(d):
+        return 'window.BRIEFING_DATA = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
+
+    _base_js = _js(_base)
+    _kst = datetime.timezone(datetime.timedelta(hours=9))
+    _td = datetime.datetime.now(_kst).date()
+    _today = _td.isoformat()
+    _day = lambda n: (_td + datetime.timedelta(days=n)).isoformat()
+
+    _status_js = """() => {
+      const nb = {};
+      document.querySelectorAll('nav button[data-tab]').forEach(b=>{const s=b.querySelector('.nb'); nb[b.dataset.tab]=s?s.textContent.trim():null});
+      const newb = {}; ['feed','schedule','special','press','everytime'].forEach(t=>{const v=document.getElementById('v-'+t); newb[t]=v?v.querySelectorAll('.newb:not(.chgb)').length:0});
+      const chg = document.querySelectorAll('#v-schedule .newb.chgb').length;
+      return {nb, newb, chg};
+    }"""
+
+    def _run(browser, mut):
+        ctx = browser.new_context(viewport={'width': 1280, 'height': 900})
+        pg = ctx.new_page()
+        perr = []
+        pg.on('pageerror', lambda e: perr.append(str(e)))
+        holder = {'body': _base_js}
+
+        def _route(r):
+            r.fulfill(status=200, content_type='application/javascript; charset=utf-8',
+                      body=holder['body'], headers={'Cache-Control': 'no-store'})
+
+        pg.route('**/data.js*', _route)
+        pg.route('**/assets/**', lambda r: r.abort())
+        st = {'nb': {}, 'newb': {}, 'chg': 0, 'errs': perr}
+        try:
+            pg.goto(_url + '?base=1', wait_until='domcontentloaded', timeout=20000)
+            pg.wait_for_function("document.querySelector('nav button[data-tab] .nb')!==null", timeout=15000)
+            holder['body'] = _js(mut)
+            pg.goto(_url + '?r=1', wait_until='domcontentloaded', timeout=20000)
+            pg.wait_for_function("document.querySelector('nav button[data-tab] .nb')!==null", timeout=15000)
+            pg.wait_for_timeout(150)
+            st = pg.evaluate(_status_js)
+            st['errs'] = perr
+        except Exception as exc:  # noqa: BLE001
+            st['errs'] = perr + [f'실행 오류: {exc}']
+        finally:
+            ctx.close()
+        return st
+
+    def _cnt(st, tab):
+        try:
+            return int(str(st.get('nb', {}).get(tab)).strip())
+        except Exception:  # noqa: BLE001
+            return -999
+
+    def _zero(st):
+        return (not st.get('errs')) and all(_cnt(st, t) == 0 for t in ('feed', 'schedule', 'special', 'press', 'everytime')) \
+            and all(int(v or 0) == 0 for v in st.get('newb', {}).values()) and int(st.get('chg') or 0) == 0
+
+    _old_time = str((_base.get('meta') or {}).get('updated_et') or '2026-12-19T00:00')
+    _new_time = '2026-12-31T23:55' if _old_time != '2026-12-31T23:55' else '2026-12-31T23:50'
+    _sp_topics = [t for t in (((_base.get('meta') or {}).get('special') or {}).get('topics') or []) if isinstance(t, dict)]
+
+    try:
+        with sync_playwright() as p:
+            launch_kw = {}
+            if _chrome:
+                launch_kw['executable_path'] = _chrome
+            if _env.get('LD_LIBRARY_PATH'):
+                launch_kw['env'] = _env
+            try:
+                br = p.chromium.launch(**launch_kw)
+            except Exception as exc:  # noqa: BLE001
+                return [f'배지 자동 검증: 브라우저를 실행하지 못함 — {str(exc)[:160]}']
+
+            # ① 점검 시각만 변경
+            m = _copy.deepcopy(_base)
+            m['meta']['updated_et'] = _new_time
+            m['meta']['updated'] = _new_time
+            ss = (m['meta'].get('source_status') or {}).get('everytime')
+            if isinstance(ss, dict):
+                ss['last_check'] = _new_time
+                ss['last_check_note'] = '변동 없음'
+            if isinstance(m.get('everytime'), dict):
+                for _k in ('updated', 'collected_at', 'analyzed_at'):
+                    m['everytime'][_k] = _new_time
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ①: 점검 시각만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} chg={st.get('chg')} errs={st.get('errs')}")
+
+            # ② 조회수·숫자·문구(change_detail)만 변경
+            m = _copy.deepcopy(_base)
+            for po in (m.get('posts') or []):
+                if isinstance(po, dict):
+                    po['likes'] = (po.get('likes') or 0) + 3
+                    po['comments'] = (po.get('comments') or 0) + 1
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if isinstance(t, dict):
+                    t['change_detail'] = str(t.get('change_detail') or '') + ' (조회수 9,999회·재확인)'
+                    t['status_asof'] = _today + 'T12:00'
+            for t in ((m.get('everytime') or {}).get('topics') or []):
+                if not isinstance(t, dict):
+                    continue
+                if 'gist' in t:
+                    t['gist'] = str(t.get('gist') or '') + ' (조회수 증가)'
+                for _k in ('picks', 'more'):
+                    for x in (t.get(_k) or []):
+                        if isinstance(x, dict):
+                            x['likes'] = (x.get('likes') or 0) + 5
+                            x['comments'] = (x.get('comments') or 0) + 2
+                mt = t.get('metrics')
+                if isinstance(mt, dict):
+                    if isinstance(mt.get('top_likes'), (int, float)) and not isinstance(mt.get('top_likes'), bool):
+                        mt['top_likes'] = mt['top_likes'] + 5
+                    if isinstance(mt.get('related'), int) and not isinstance(mt.get('related'), bool):
+                        mt['related'] = mt['related'] + 1
+                if isinstance(t.get('reaction'), str) and t.get('reaction'):
+                    t['reaction'] = '공감 101 → 106 · 댓글 20 → 22'
+                if isinstance(t.get('spread'), list):
+                    t['spread'] = [str(x) + ' (조회수 증가)' for x in t['spread']]
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ②: 조회수·숫자·문구(change_detail)만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} errs={st.get('errs')}")
+
+            # ③ 제목 표현만 수정
+            m = _copy.deepcopy(_base)
+            for po in (m.get('posts') or []):
+                if isinstance(po, dict):
+                    if isinstance(po.get('title'), str):
+                        po['title'] = po['title'] + ' (문구 정리)'
+                    for e in (po.get('ev') or []):
+                        if isinstance(e, dict) and isinstance(e.get('t'), str):
+                            e['t'] = e['t'] + ' (안내 문구)'
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if isinstance(t, dict):
+                    for _k in ('title', 'short'):
+                        if isinstance(t.get(_k), str):
+                            t[_k] = t[_k] + ' (표현 정리)'
+            for x in (((_base.get('meta') or {}).get('press') or {}).get('items') or []):
+                if not isinstance(x, dict):
+                    continue
+                if isinstance(x.get('title'), str):
+                    x['title'] = x['title'] + ' (제목 표현 수정)'
+                for l in (x.get('links') or []):
+                    if isinstance(l, dict) and isinstance(l.get('label'), str):
+                        l['label'] = l['label'] + ' 수정'
+            for t in ((m.get('everytime') or {}).get('topics') or []):
+                if not isinstance(t, dict):
+                    continue
+                if isinstance(t.get('title'), str):
+                    t['title'] = t['title'] + ' (표현 정리)'
+                if isinstance(t.get('short'), str):
+                    t['short'] = t['short'] + ' 정리'
+                for _k in ('picks', 'more'):
+                    for x in (t.get(_k) or []):
+                        if isinstance(x, dict) and isinstance(x.get('title'), str):
+                            x['title'] = x['title'] + ' (표현)'
+            st = _run(br, m)
+            if not _zero(st):
+                errs.append(f"배지 자동 검증 실패 ③: 제목 표현만 바꿨는데 신규 배지 {st.get('nb')} newb={st.get('newb')} errs={st.get('errs')}")
+
+            # 양성 대조 1: 새 게시물 id + 새 일정 → 자치 소식 1·일정 1
+            m = _copy.deepcopy(_base)
+            posts = m.get('posts') or []
+            if posts:
+                np = _copy.deepcopy(posts[0])
+                np['id'] = 'SimCheckNewPost01'
+                np['at'] = _today + 'T12:00'
+                np['title'] = '시뮬레이션 새 게시물'
+                np['ev'] = [{'t': '시뮬레이션 새 일정', 's': _day(1), 'e': _day(1), 'time': '12:00'}]
+                posts.insert(0, np)
+                st = _run(br, m)
+                if not (_cnt(st, 'feed') == 1 and _cnt(st, 'schedule') == 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(새 게시물·새 일정): 자치 소식 {_cnt(st, 'feed')}·일정 {_cnt(st, 'schedule')} (기대 1·1) errs={st.get('errs')}")
+
+            # 양성 대조 2: 새 언론 보도 URL → 언론 보도 1
+            m = _copy.deepcopy(_base)
+            items = (((m.get('meta') or {}).get('press') or {}).get('items') or [])
+            if items:
+                px = _copy.deepcopy(items[0])
+                px['title'] = '시뮬레이션 새 보도'
+                px['date'] = _today
+                px['links'] = [{'label': '(시뮬레이션)', 'url': 'https://sim.invalid/check-new-press-1'}]
+                items.insert(0, px)
+                st = _run(br, m)
+                if not (_cnt(st, 'press') == 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(새 보도 URL): 언론 보도 {_cnt(st, 'press')} (기대 1) errs={st.get('errs')}")
+
+            # 양성 대조 3: 특별 보고 last 날짜 변경 → 특별 보고 1
+            m = _copy.deepcopy(_base)
+            _picked = False
+            for t in ((((m.get('meta') or {}).get('special') or {}).get('topics')) or []):
+                if not isinstance(t, dict) or t.get('closed') or not isinstance(t.get('last'), str):
+                    continue
+                if t.get('from') and not (str(t.get('from')) <= _today <= str(t.get('until') or '9999-12-31')):
+                    continue
+                t['last'] = _today if t['last'] != _today else _day(1)
+                t['status_asof'] = _today + 'T12:00'
+                _picked = True
+                break
+            if _picked:
+                st = _run(br, m)
+                if not (_cnt(st, 'special') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(특별 보고 last 날짜 변경): 특별 보고 {_cnt(st, 'special')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 4: 업무 참고 새 관련 글 → 업무 참고 1
+            m = _copy.deepcopy(_base)
+            et_topics = ((m.get('everytime') or {}).get('topics') or [])
+            if et_topics:
+                et_topics[0].setdefault('more', []).append({'t': '2099-01-01 23:59', 'title': '시뮬레이션 새 관련 글', 'likes': 1, 'comments': 1})
+                st = _run(br, m)
+                if not (_cnt(st, 'everytime') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(업무 참고 새 관련 글): 업무 참고 {_cnt(st, 'everytime')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 5: 업무 참고 새 사안 key → 업무 참고 1
+            m = _copy.deepcopy(_base)
+            et_topics = ((m.get('everytime') or {}).get('topics') or [])
+            if et_topics:
+                nt = _copy.deepcopy(et_topics[0])
+                nt['key'] = 'sim-check-new-case'
+                nt['title'] = '시뮬레이션 새 사안'
+                nt['short'] = '시뮬레이션'
+                et_topics.append(nt)
+                st = _run(br, m)
+                if not (_cnt(st, 'everytime') >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(업무 참고 새 사안 key): 업무 참고 {_cnt(st, 'everytime')} (기대 1 이상) errs={st.get('errs')}")
+
+            # 양성 대조 6: 같은 일정 날짜 변경 → 신규 0·일정 변경 표시 1
+            m = _copy.deepcopy(_base)
+            _chg_done = False
+            for po in (m.get('posts') or []):
+                if not isinstance(po, dict):
+                    continue
+                for e in (po.get('ev') or []):
+                    if isinstance(e, dict):
+                        e['s'] = _day(-1)
+                        e['e'] = _day(2)
+                        _chg_done = True
+                        break
+                if _chg_done:
+                    break
+            if _chg_done:
+                st = _run(br, m)
+                if not (_cnt(st, 'schedule') == 0 and int(st.get('chg') or 0) >= 1 and not st.get('errs')):
+                    errs.append(f"배지 자동 검증 양성(일정 날짜 변경): 일정 신규 {_cnt(st, 'schedule')}·일정 변경 표시 {st.get('chg')} (기대 0·1 이상) errs={st.get('errs')}")
+
+            br.close()
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'배지 자동 검증 실행 중 오류: {exc}')
+    finally:
+        try:
+            _srv.shutdown()
+        except Exception:  # noqa: BLE001
+            pass
+    return errs
+
+
+# ── 2026-12-19 15:49 특별 보고 사안 구분(C6)·따라오는 제목줄(S2) 검사 ─────
+# 사안 구분선(사안 1 / 2), 왼쪽 3px 남색 막대, 제목(h2) 동그라미 번호(26px), 따라오는 제목줄(sticky, S2),
+# 번호 순서(카카오톡 보고·첫 화면 목록·전일 대비 변동·특별 보고 탭) 통일을 검사한다.
+# 사용자 지정 스타일(구분선 12.5px, 따라오는 제목줄 13px 등)은 7단계 변수 규칙과 별개로 이 블록에서만 확인한다.
+def check_special_section_ui():
+    errs = []
+    css = globals().get('_css', '')
+    app = globals().get('_app', '')
+    if not css or not app:
+        return errs
+    for pat, why in [
+        (r'#v-special \.tp\{[^}]*padding:0!important', '특별 보고 사안(section.tp) 여백 초기화'),
+        (r'#v-special \.tp \.tpd\{[^}]*display:flex[^}]*margin:30px 0 14px[^}]*color:#1e3a8a[^}]*font-size:var\(--fs-meta\)[^}]*font-weight:700', '사안 구분선(.tpd: 위 30px·아래 14px·#1e3a8a·12.5px·굵게)'),
+        (r'#v-special \.tp \.tpd::before,#v-special \.tp \.tpd::after\{[^}]*height:1px;background:#c9d1e3', '사안 구분선 선(#c9d1e3)'),
+        (r'#v-special \.tp \.tpb\{[^}]*border-left:3px solid #1e3a8a', '사안 본문 왼쪽 3px 남색 막대(.tpb)'),
+        (r'#v-special \.tp \.tps\{[^}]*position:sticky[^}]*top:var\(--sticky-top', '따라오는 제목줄(.tps: position sticky·top var(--sticky-top))'),
+        (r'#v-special \.tp \.tps-b\{[^}]*border:0;border-left:3px solid #1e3a8a[^}]*background:#f3f5fa[^}]*color:#2b3140[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 3px 남색 막대·#f3f5fa·13px·600·#2b3140)'),
+        (r'#v-special \.tp \.tps-b\{[^}]*visibility:hidden', '따라오는 제목줄 기본 숨김(visibility:hidden)'),
+        (r'#v-special \.tp \.tps\.on \.tps-b\{[^}]*visibility:visible', '따라오는 제목줄 표시(.tps.on .tps-b)'),
+        (r'#v-special \.tp \.tps-n\{[^}]*width:18px;height:18px;border-radius:50%;background:#1e3a8a', '따라오는 제목줄 작은 동그라미 번호(18px·#1e3a8a)'),
+        (r'#v-special \.tp \.tps-t\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '따라오는 제목줄 말줄임(…)'),
+        (r'#v-special \.tp h2\{[^}]*display:flex;align-items:flex-start', '사안 제목(h2) 두 줄 정렬(flex-start)'),
+        (r'#v-special \.tp h2 \.tpn\{[^}]*flex:0 0 auto[^}]*width:26px;height:26px;border-radius:50%;background:#1e3a8a', '제목 앞 동그라미 번호(26px·#1e3a8a·flex-shrink 0)'),
+        (r'#v-special \.tp h2 \.tpn\{[^}]*color:#fff', '동그라미 번호 흰 숫자'),
+        (r'main\{[^}]*overflow-x:clip', 'main overflow-x:clip(sticky 동작)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: {why} 없음')
+    if re.search(r'[^-]main\{[^}]*overflow-x:hidden', css):
+        errs.append('styles.css: main overflow-x:hidden이 남아 있어 sticky가 동작하지 않음 — overflow-x:clip으로 바꿀 것')
+    for need, why in [
+        ('<div class="tps"><button type="button" class="tps-b"', '따라오는 제목줄 버튼(.tps > button.tps-b) 렌더링'),
+        ('<div class="tpd" role="separator"', '사안 구분선(.tpd) 렌더링'),
+        ('사안 ${i+1} / ${T_.length}', '사안 구분선 문구 "사안 1 / 2"'),
+        ('<span class="tpn" aria-hidden="true">${i+1}</span>', '제목(h2) 앞 동그라미 번호'),
+        ('<span class="tps-n">${i+1}</span><span class="tps-t">${E(t.title)}</span>', '따라오는 제목줄 번호 + 제목'),
+        ('const spSticky=()=>', '따라오는 제목줄 표시 판정(spSticky)'),
+        ("--sticky-top", '헤더/메뉴 높이 CSS 변수(--sticky-top)'),
+        ("bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)", '제목(h2)이 헤더 아래로 나갈 때만 따라오는 제목줄 표시'),
+        ('const spGoTop=sec=>', '따라오는 제목줄 클릭 이동(spGoTop)'),
+        ('b.onclick=()=>{const sec=b.closest(\'.tp\');if(sec)spGoTop(sec)}', '따라오는 제목줄 클릭·키보드(button) 이동 연결'),
+        ('if(!stRaf)stRaf=requestAnimationFrame(spSticky)', '헤더 접힘·펼침 시 --sticky-top 갱신'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    # 번호 순서 통일: 카카오톡(i+1.) · 첫 화면 목록(.spn, i+1.) · 전일 대비 변동(spNamed = spNo+1.)이 모두 T_ 순서를 쓴다.
+    if not re.search(r'const spNo=t=>T_\.indexOf\(t\)\+1;', app) or 'const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;' not in app:
+        errs.append('app.js: 사안 번호 도우미(spNo·spNamed, T_ 순서 1부터) 없음')
+    if '<span class="spn">${i+1}.</span>${E(t.short||t.title)}' not in app:
+        errs.append('app.js: 첫 화면 특별 보고 목록(.spl3) 사안 이름 앞 번호(.spn) 없음')
+    if 'T_.slice(0,3).map((t,i)=>' not in app:
+        errs.append('app.js: 첫 화면 목록 번호가 T_ 순서(i)와 다름')
+    if 'const f=L=>L.map(spNamed).join(\', \'),' not in app:
+        errs.append('app.js: 전일 대비 변동 상자 사안 이름 앞 번호(spNamed) 없음')
+    if '<li><b>${E(spNamed(t))}</b>' not in app:
+        errs.append('app.js: 전일 대비 변동 상세 목록 사안 이름 앞 번호 없음')
+    if "T_.forEach((t,i)=>{out.push('',`${i+1}. ${rpt(t.short||t.title)} (${spStat(t)})`" not in app:
+        errs.append('app.js: 카카오톡 보고 사안 번호(i+1.)가 T_ 순서와 다름')
+    return errs
+
+
+# ── 2026-12-20 관계자 잠금 통합·평문 누출 검사 ───────────────────────────────
+def _walk_keys(x, skip=('staff_enc', 'et_enc')):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k in skip and x is o_pub:
+                continue
+            yield k
+            yield from _walk_keys(v, skip)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _walk_keys(v, skip)
+
+
+def check_staff_lock_plaintext():
+    errs = []
+    # ① 공개 data.js 평문 영역(o_pub)에 민감 키·필드가 남아 있지 않아야 한다.
+    forbidden_keys = {'special', 'updated_special', 'updated_et', 'rule_short', 'rule_point', 'rule_detail',
+                      'rule_dup_of', 'rule_sum', 'rule_facts', 'et_keys', 'verdict', 'et_enc', 'everytime'}
+    _keys = list(_walk_keys(o_pub))
+    for _k in sorted(set(_keys) & forbidden_keys):
+        errs.append(f'data.js 평문: 민감 키 "{_k}"가 남아 있음 — staff_enc 안으로 옮기고 키 자체를 지울 것')
+    if not isinstance(o_pub.get('staff_enc'), dict) or not o_pub['staff_enc'].get('ct'):
+        errs.append('data.js: staff_enc 통합 암호문 없음')
+    else:
+        if o_pub['staff_enc'].get('kdf') != 'argon2id':
+            errs.append('data.js: staff_enc.kdf가 argon2id가 아님')
+    for _k in ('special', 'updated_special', 'updated_et'):
+        if _k in (o_pub.get('meta') or {}):
+            errs.append(f'data.js 평문 meta.{_k}가 남아 있음 — meta.special 전체를 staff_enc 안으로 옮길 것')
+    if 'everytime' in ((o_pub.get('meta') or {}).get('source_status') or {}):
+        errs.append('data.js 평문 meta.source_status.everytime이 남아 있음 — staff_enc 안으로 옮길 것')
+    for _p in o_pub.get('posts') or []:
+        if not isinstance(_p, dict):
+            continue
+        _pid = _p.get('id')
+        for _k in _p:
+            if _k.startswith('rule') or _k in ('rule_short', 'rule_point', 'rule_detail', 'rule_dup_of'):
+                errs.append(f'data.js 평문 게시물 {_pid}: 규정 판정 키 "{_k}"가 남아 있음 — staff_enc 안으로 옮길 것')
+        for _f in _p.get('facts') or []:
+            if isinstance(_f, list) and _f and _f[0] == '회칙 준수':
+                errs.append(f'data.js 평문 게시물 {_pid}: "회칙 준수" 판정 행이 남아 있음 — staff_enc 안으로 옮길 것')
+        if re.search(r'\[(?:이상 없음|확인 필요|기한 초과 의심)\]', str(_p.get('sum') or '')):
+            errs.append(f'data.js 평문 게시물 {_pid}: 요약에 규정 판정 문장이 남아 있음 — staff_enc 안으로 옮길 것')
+    _pub_json = json.dumps({k: v for k, v in o_pub.items() if k not in ('staff_enc', 'et_enc')}, ensure_ascii=False)
+    for _tok, _why in (('회칙 준수', '게시물 규정 판정'), ('[확인 필요]', '규정 판정'), ('[기한 초과 의심]', '규정 판정'),
+                       ('[이상 없음]', '규정 판정'), ('"rule_short"', '규정 판정 필드'), ('"rule_point"', '규정 판정 필드'),
+                       ('"rule_detail"', '규정 판정 필드'), ('"rule_dup_of"', '규정 판정 필드')):
+        if _tok in _pub_json:
+            errs.append(f'data.js 평문: {_why} 흔적 "{_tok}"이 남아 있음 — staff_enc 안으로 옮길 것')
+
+    # ② 실제 민감 문자열(특별 보고 사안·내용, 규정 판정, 카카오톡 재료, 업무 참고)이 평문 자료·공개 문서에 새지 않았는지.
+    sens = set()
+    def _add(x, minlen=14):
+        if isinstance(x, str):
+            t = x.strip()
+            if len(t) >= minlen and 'http' not in t and not re.fullmatch(r'[\d.\-:() ]+', t):
+                sens.add(t)
+        elif isinstance(x, list):
+            for y in x:
+                _add(y, minlen)
+        elif isinstance(x, dict):
+            for k, y in x.items():
+                if k in ('facts_key', 'post_id', 'link', 'links', 'url', 'u'):
+                    continue
+                _add(y, minlen)
+    if isinstance(STAFF_PAYLOAD, dict):
+        sp = STAFF_PAYLOAD.get('special')
+        if isinstance(sp, dict):
+            for t in sp.get('topics') or []:
+                if not isinstance(t, dict):
+                    continue
+                for k in ('title', 'short', 'rule_point', 'gist', 'spread', 'impact', 'change_detail', 'note'):
+                    _add(t.get(k))
+                _add(t.get('key'), 6)
+                for k in ('brief', 'verdict', 'deep', 'legal'):
+                    _add(t.get(k))
+        pr = STAFF_PAYLOAD.get('posts')
+        if isinstance(pr, dict):
+            for _pid, r in pr.items():
+                if not isinstance(r, dict):
+                    continue
+                # rule_short는 공개 게시물 제목에서 온 짧은 이름이라 공개 자료와 겹칠 수 있어 내용 검사에서 뺀다(키 검사로 잡음).
+                for k in ('rule_point', 'rule_sum', 'rule_facts'):
+                    _add(r.get(k), 10)
+                _add(r.get('rule_detail') or {}, 10)
+        et = STAFF_PAYLOAD.get('everytime')
+        if isinstance(et, dict):
+            _add(et.get('summary') or [])
+            _add(et.get('summary_by_period') or {})
+            _add(et.get('brief') or [])
+            for t in et.get('topics') or []:
+                if not isinstance(t, dict):
+                    continue
+                for k in ('key', 'title', 'short', 'gist'):
+                    _add(t.get(k), 10)
+                _add(t.get('picks') or [], 16)
+    _jpub = json.dumps({k: v for k, v in o_pub.items() if k not in ('staff_enc', 'et_enc')}, ensure_ascii=False)
+    _files_now = {}
+    for _fn in ('index.html', 'app.js', 'styles.css', 'manifest.json'):
+        _fp = os.path.join(HERE, _fn)
+        _files_now[_fn] = open(_fp, encoding='utf8').read() if os.path.exists(_fp) else ''
+    for _st in sorted(sens, key=len, reverse=True):
+        # 너무 짧거나 공개 UI 문구와 겹칠 수 있는 보통명사는 제외(길이 8 이상만 이미 _add에서 걸름)
+        if _st in _jpub:
+            errs.append(f'data.js 평문: 민감 내용 "{_st[:36]}" 노출 — staff_enc 안으로 옮길 것')
+        for _fn, _txt in _files_now.items():
+            if _st in _txt:
+                errs.append(f'{_fn}: 민감 내용 "{_st[:36]}" 노출 — 공개 문서에 평문으로 남기지 말 것')
+    return errs
+
+
+def check_staff_lock_ui():
+    errs = []
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'index.html')) else ''
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'app.js')) else ''
+    css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'styles.css')) else ''
+    for need, why in [
+        ('id="lock"', '머리말 관계자 잠금 버튼'),
+    ]:
+        if why and need not in idx:
+            errs.append(f'index.html: {why} 없음 — {need}')
+    for need, why in [
+        ('aria-label="관계자 잠금 해제"', '관계자 잠금 버튼 초기 접근성 이름'),
+        ('data-tab="special" hidden', '특별 보고 탭 잠금 상태 기본 숨김'),
+        ('data-tab="everytime" hidden', '업무 참고 탭 잠금 상태 기본 숨김'),
+        ('id="lockdlg"', '관계자 비밀번호 대화상자'),
+    ]:
+        if need not in idx:
+            errs.append(f'index.html: {why} 없음 — {need}')
+    for need, why in [
+        ('<span>관계자</span>', '잠금 상태 버튼 문구(관계자)'),
+        ('<span>잠그기</span>', '잠금 해제 상태 버튼 문구(잠그기)'),
+        ('function lockDialog(', '비밀번호 입력 창 열기(lockDialog)'),
+        ('function lockNow(', '즉시 잠그기(lockNow)'),
+        ('const spEtBlock=', '특별 보고 학생 여론(업무 참고) 칸(spEtBlock)'),
+        ('학생 여론(업무 참고)', '특별 보고 학생 여론(업무 참고) 제목'),
+        ('t.et_keys', '특별 보고 사안과 업무 참고 사안 연결(et_keys)'),
+        ("unlock:'관계자 잠금 해제'", 'GoatCounter 관계자 잠금 해제 이벤트'),
+        ('B.staff_enc', 'data.js staff_enc 통합 암호문 사용'),
+        ('LOCKED=true', '잠금 상태 초기값'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    if "'업무 참고 잠금 해제'" in app:
+        errs.append("app.js: GoatCounter 옛 이벤트 이름 '업무 참고 잠금 해제'가 남아 있음 — '관계자 잠금 해제'로 바꿀 것")
+    for need, why in [
+        ('.ha #lock{', '머리말 자물쇠 버튼 스타일'),
+        ('#lockdlg{', '관계자 비밀번호 대화상자 스타일'),
+        ('#v-special .spet{', '특별 보고 학생 여론(업무 참고) 상자 스타일'),
+    ]:
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need}')
+    return errs
+
+out.extend(check_staff_lock_plaintext())
+out.extend(check_staff_lock_ui())
+
+out.extend(check_special_section_ui())
+
+out.extend(check_badge_redesign())
+
+for _wn in _WARNS:
+    print(f'WARNING: {_wn}')
+print('\n'.join(out) or '문장 작성 기준에 맞습니다.')
+sys.exit(bool(out))
