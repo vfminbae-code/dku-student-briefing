@@ -858,25 +858,30 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
 #v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
 #v-special .tp .spchg{margin:5px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:normal;word-break:keep-all}
-#v-special .tp .spone{margin:10px 0 0;padding:0;border-radius:0;background:transparent;color:#14284f;font-size:16px;font-weight:500;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
-#v-special .tp .spone strong{font-weight:600;color:#1d458f}
-#v-special .tp .sp3{margin:8px 0 0;padding:0;border:0}
-#v-special .tp .sp3 .spr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;padding:6px 0;border:0;align-items:start}
-#v-special .tp .sp3 dt{width:34px;font-size:var(--fs-meta);font-weight:700;line-height:1.6;color:var(--blue);padding-top:1px;letter-spacing:-.02em}
+/* 2026-12-20 사안 카드 '판단 / 근거' 표(C-4): 개요 아래 옅은 점선 1px 하나 → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정.
+   다섯 줄 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px. 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. */
+#v-special .tp .spc4{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+#v-special .tp .spgrp{margin:0;font-size:11.5px;font-weight:700;line-height:1.55;color:#8a909b;letter-spacing:-.01em}
+#v-special .tp .spgrp-b{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#v-special .tp .sp3{margin:2px 0 0;padding:0;border:0}
+#v-special .tp .sp3 .spr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 10px;padding:6px 0;border:0;align-items:start}
+#v-special .tp .sp3 dt{width:48px;font-size:var(--fs-meta);font-weight:700;line-height:1.6;color:#1d458f;padding-top:1px;letter-spacing:-.02em}
 #v-special .tp .sp3 dd{margin:0;font-size:var(--fs-sub);line-height:1.6;word-break:keep-all}
+#v-special .tp .sp3 dd .spv{display:block}
+#v-special .tp .sp3 dd .spv strong{font-weight:600;color:#1d458f}
+#v-special .tp .sp3 dd .spdl{margin:5px 0 1px}
+#v-special .tp .sp3 dd .sptl{margin:5px 0 0}
+#v-special .tp .sp3 dd .sptl li{font-size:var(--fs-sub)}
 #v-special .tp .spsrc{display:inline;font-size:11.5px;font-weight:400;line-height:1.55;padding:0;border:0;border-radius:0;background:none;color:#8a909b;white-space:normal;vertical-align:baseline;letter-spacing:-.01em}
-#v-special .tp .spdue,#v-special .tp .sptodo{margin-top:10px}
-#v-special .tp .spdue h3,#v-special .tp .sptodo h3{margin:0 0 5px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
-#v-special .tp .spdl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
-#v-special .tp .spdl li{display:flex;flex-direction:column;gap:1px;padding:7px 9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+#v-special .tp .spdl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px 6px}
+#v-special .tp .spdl li{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;padding:3px 8px 4px;border:0;border-radius:6px;background:var(--soft)}
 #v-special .tp .spdd{font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:var(--hot);letter-spacing:-.01em}
 #v-special .tp .spdt{font-size:var(--fs-sub);font-weight:700;line-height:1.4;color:var(--ink);letter-spacing:-.01em}
 #v-special .tp .spev{font-size:var(--fs-meta);font-weight:400;line-height:1.55;color:var(--mute)}
 #v-special .tp .sptl{margin:0;padding:0;list-style:none;counter-reset:spt}
 #v-special .tp .sptl li{counter-increment:spt;position:relative;padding:1px 0 1px 21px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
 #v-special .tp .sptl li::before{content:counter(spt);position:absolute;left:0;top:4px;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1}
-#v-special .tp .sptodo .sptl li{font-size:var(--fs-sub)}
-#v-special .tp .spfn{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute)}
+#v-special .tp .spfn{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}
 #v-special .tp .spd{margin-top:10px}
 #v-special .tp .spd>summary::after{content:none}
 #v-special .tp .spdlg{margin-top:16px;padding-top:4px;border-top:1px dashed var(--line)}
