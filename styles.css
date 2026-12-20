@@ -812,6 +812,8 @@ header.compact nav{order:0;flex:1 0 100%}}
 #about .ab-staff details .abt-t:first-child{margin-top:0}
 #about .ab-staff details p{padding:0 0 14px;color:var(--mute);font-size:var(--fs-body);line-height:1.55;letter-spacing:-.01em}
 #about .ab-staff .abt thead th:first-child,#about .ab-staff .abt tbody th{white-space:nowrap;width:1%}
+#about .ab-staff .abt th:nth-child(2),#about .ab-staff .abt td:nth-child(2){width:78px}
+#about .ab-staff .abt th:nth-child(4),#about .ab-staff .abt td:nth-child(4){width:64px}
 .ab-dl{margin:0 0 14px;font-size:var(--fs-body);line-height:1.55;letter-spacing:-.01em}
 .ab-dl>div{display:grid;grid-template-columns:112px 1fr;gap:4px 10px;padding:6px 0;border-top:1px dashed var(--line)}
 .ab-dl>div:first-child{border-top:0;padding-top:0}
