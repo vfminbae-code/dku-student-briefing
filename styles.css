@@ -854,8 +854,8 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
 #v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
 #v-special .tp .spchg{margin:5px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:normal;word-break:keep-all}
-#v-special .tp .spone{margin:10px 0 0;padding:0;border-radius:0;background:transparent;color:#14284f;font-size:15.5px;font-weight:700;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
-#v-special .tp .spone strong{font-weight:700;color:#1d458f}
+#v-special .tp .spone{margin:10px 0 0;padding:0;border-radius:0;background:transparent;color:#14284f;font-size:16px;font-weight:500;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
+#v-special .tp .spone strong{font-weight:600;color:#1d458f}
 #v-special .tp .sp3{margin:8px 0 0;padding:0;border:0}
 #v-special .tp .sp3 .spr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;padding:6px 0;border:0;align-items:start}
 #v-special .tp .sp3 dt{width:34px;font-size:var(--fs-meta);font-weight:700;line-height:1.6;color:var(--blue);padding-top:1px;letter-spacing:-.02em}

@@ -4617,8 +4617,8 @@ def check_special_section_ui():
         if gone in _spfn:
             errs.append(f'app.js: 특별 보고 첫 화면에 옛 중복 칸({why})이 남아 있음 — 보고자료 1~5로 합칠 것')
     for pat, why in [
-        (r'#v-special \.tp \.spone\{[^}]*background:transparent;color:#14284f;font-size:15\.5px;font-weight:700', '상자 없는 결론 문장(.spone: 배경 없음·15.5px·700·#14284f)'),
-        (r'#v-special \.tp \.spone strong\{[^}]*color:#1d458f', '결론 날짜·시각 강조(#1d458f)'),
+        (r'#v-special \.tp \.spone\{[^}]*background:transparent;color:#14284f;font-size:16px;font-weight:500', '상자 없는 결론 문장(.spone: 배경 없음·16px·500·#14284f)'),
+        (r'#v-special \.tp \.spone strong\{[^}]*font-weight:600;[^}]*color:#1d458f', '결론 날짜·시각 강조(strong: 600·#1d458f)'),
         (r'#v-special \.tp \.spsrc\{[^}]*font-size:11\.5px;[^}]*color:#8a909b', '문장 끝 출처 회색 글자(.spsrc: 11.5px·#8a909b)'),
         (r'#v-special \.tp \.spsrc\{[^}]*border:0;', '출처 글자에 테두리 없음(.spsrc border:0)'),
         (r'#v-special \.tp \.spdd\{[^}]*color:var\(--hot\)', 'D-day 빨간 글씨(.spdd)'),
@@ -4639,6 +4639,12 @@ def check_special_section_ui():
     # F안에서 없앤 옛 모양이 남지 않았는지
     if re.search(r'#v-special \.tp \.spone\{[^}]*background:var\(--panel\)', css) or re.search(r'#v-special \.tp \.spone\{[^}]*color:#fff', css) or re.search(r'#v-special \.tp \.spone strong\{[^}]*color:#fff', css):
         errs.append('styles.css: 옛 결론 남색 상자·흰 글씨 규칙(.spone background/color:#fff)이 남아 있음 — 흰 바탕에서 글자가 사라질 수 있음')
+    _spone_m = re.search(r'#v-special \.tp \.spone\{([^}]*)\}', css)
+    if _spone_m and ('font-size:15.5px' in _spone_m.group(1) or 'font-weight:700' in _spone_m.group(1)):
+        errs.append('styles.css: 결론 문장(.spone)에 옛 15.5px·700이 남아 있음 — 16px·500으로 조정')
+    _spone_s = re.search(r'#v-special \.tp \.spone strong\{([^}]*)\}', css)
+    if _spone_s and 'font-weight:700' in _spone_s.group(1):
+        errs.append('styles.css: 결론 날짜·시각 강조(.spone strong)가 700 — 600으로 조정')
     if re.search(r'\.spsrc-(?:feed|press|et|rule|story)\{', css):
         errs.append('styles.css: 옛 색깔 출처 딱지(.spsrc-*) 규칙이 남아 있음 — 회색 글자(.spsrc #8a909b)로 통일')
     if re.search(r'#v-special \.tp \.spsrc\{[^}]*border-radius:999px', css) or 'border:1px solid currentColor' in css.split('#v-special .tp .spsrc{',1)[-1].split('}',1)[0]:
