@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201405") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201456") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -189,7 +189,7 @@ dd{margin:0;font-weight:500}
 #man textarea{width:100%;height:200px;font:inherit;background:var(--soft);color:var(--ink);border:0;padding:12px;margin-top:10px}
 #man>div{padding:24px}
 /* 편집 지면 느낌의 마감 */
-h1,.h,#dt,#list h2,.p b,.dd h2,.sg h3,.day h3{font-family:"Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}
+h1,.h,#dt,#list h2,.p b,.dd h2,.day h3{font-family:"Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}
 h1{font-size:23px;font-weight:700}
 /* 제목 서체 고정: 영문 브랜드(D:briefing)는 크고 두껍게, 국문 부제(죽전 학생자치 브리핑)는 작고 가늘게(2026-12-18). */
 header h1,header h1 button{font-family:"Noto Serif KR","Hahmlet",serif;font-weight:700;font-optical-sizing:auto}
@@ -279,7 +279,7 @@ aside{position:static;display:block;margin:0 calc(50% - 50vw) 34px;background:va
 .day h3{font-weight:700;font-size:var(--fs-sec)}
 .sg{gap:0 56px;margin-top:34px}
 .sg article{border:0;border-top:1px solid var(--ink);border-radius:0;padding:24px 0 34px}
-.sg h3{font-size:var(--fs-card);font-weight:700}
+.sg h3{font-size:var(--fs-body);font-weight:700;line-height:1.4;letter-spacing:-.01em}
 .bar i,.bar div{height:3px;border-radius:0}
 .bar{font-weight:500}
 dialog{border-radius:6px}
@@ -385,24 +385,24 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .dp>summary::before{content:"+";display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid var(--mute);border-radius:2px;font-size:var(--fs-meta);line-height:1;color:var(--mute);flex:0 0 auto}
 .dp[open]>summary::before{content:"－"}
 .dp>summary::after{content:"확인된 항목만 표시";margin-inline-start:auto;font-size:var(--fs-meta);font-weight:500;color:var(--mute)}
-.dp .dpb{counter-reset:dsec;padding:2px 0 4px}
-.dps{counter-increment:dsec;padding:13px 0 15px;border-top:1px dashed var(--line)}
-.dps>h4{margin:0 0 8px;font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.015em;color:var(--ink)}
-.dps>h4::before{content:counter(dsec) ". ";color:var(--mute);font-weight:600}
+.dp .dpb{padding:2px 0 4px}
+/* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목 .spv2-h·본문 15px·위 칸 목록(.sptl)·촘촘한 근거 목록(.sprl)·개별 게시물(.sg) */
+.dps{padding:13px 0 15px;border-top:1px dashed var(--line)}
 .dps p{margin:5px 0 0;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
-.dps ul{margin:6px 0 0;padding-inline-start:17px}
+.dps ol.sptl{margin:6px 0 0}
 .dps li{font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
-.dps li+li{margin-top:4px}
 .dps table{width:100%;border-collapse:collapse;margin-top:4px}
 .dps td{padding:8px 0;border-top:1px dashed var(--line);font-size:var(--fs-body);line-height:1.55;vertical-align:top;word-break:keep-all}
 .dps tr:first-child td{border-top:0}
 .dps td:first-child{width:88px;padding-inline-end:12px;color:var(--mute);font-weight:600;font-size:var(--fs-meta);white-space:nowrap}
-.dps ul.lk{list-style:none;padding:0;margin:4px 0 0}
-.dps ul.lk li{padding:7px 0;border-top:1px dashed var(--line)}
-.dps ul.lk li:first-child{border-top:0}
-.dps ul.lk a{text-decoration:none;font-weight:500;line-height:1.55;font-size:var(--fs-body)}
-.dps ul.lk a:hover{text-decoration:underline}
-.dpn{margin:0;padding:11px 0 0;border-top:1px dashed var(--line);font-size:var(--fs-sub);line-height:1.55;color:var(--mute)}
+#v-special .tp .spd3 .dps>ul.sprl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+#v-special .tp .spd3 .dps>ul.sprl li{margin:0;padding:0}
+#v-special .tp .spd3 .dps>ul.sprl a{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px;padding:1px 0;text-decoration:none;font-size:var(--fs-sub);font-weight:400;line-height:1.55;color:var(--ink);word-break:keep-all}
+#v-special .tp .spd3 .dps>ul.sprl a:hover{text-decoration:underline}
+#v-special .tp .spd3 .dps>ul.sprl .spsrc{margin:2px 0 0;flex:0 0 auto}
+#v-special .tp .spd3 .dps>ul.sprl .spref-m{color:var(--mute)}
+#v-special .tp .spd3 .dps>ul.sprl .spref-t{color:var(--ink)}
+.dpn{margin:8px 0 0;padding:8px 0 0;border-top:1px dashed var(--line);font-size:var(--fs-sub);line-height:1.55;color:var(--mute)}
 @media(max-width:699px){.dp>summary{font-size:var(--fs-body)}
 .dp>summary::after{display:none}
 .dps p,.dps li{font-size:var(--fs-body);line-height:1.55}
@@ -865,8 +865,11 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spd{margin-top:10px}
 #v-special .tp .spd>summary::after{content:none}
 #v-special .tp .spdlg{margin-top:16px;padding-top:4px;border-top:1px dashed var(--line)}
-#v-special .tp .spdlg>h4{margin:0 0 2px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink)}
+#v-special .tp .spdlg>h4{margin:0 0 6px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink)}
 #v-special .tp .spdlg .sg{margin-top:6px}
+#v-special .tp .spdlg .sg article{gap:5px}
+#v-special .tp .spdlg .sg h3{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-body);font-weight:700;line-height:1.4;letter-spacing:-.01em;color:var(--ink)}
+#v-special .tp .spdlg .sg .sgm{margin:0;font-size:var(--fs-meta);font-weight:400;line-height:1.55;color:var(--mute)}
 /* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편: 통합 경과·규정 쟁점 표·규정 상세·경우별 대응·원문·세부 자료·출처 범례 ── */
 #v-special .tp .spv2w{margin:6px 0 2px}
 #v-special .tp .spv2{margin-top:16px}

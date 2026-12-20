@@ -894,14 +894,29 @@ const spRuleBoxes=t=>{const RD=Array.isArray(t.rule_detail)?t.rule_detail:[];let
  return out.join('')};
 /* 참고 자료(원문·출처): 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만. 심층 분석에서 규정 판단 항목(→ 규정 상세)과
    옛 '주요 경과'(→ 통합 경과)를 뺀 나머지이고, 판정 라벨 항목만 든 절은 걸러져 참고 자료에 그리지 않는다. */
-const dpInnerRaw=t=>{const S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRuleLead(x)),li:(s.li||[]).filter(x=>!spRuleLead(x)),tl:(s.tl||[]).filter(r=>!(Array.isArray(r)&&spRuleLead(r[1]))),link:s.link})).filter(s=>s.t!=='주요 경과'&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));
+/* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목은 위 칸 소제목(.spv2-h: 고딕 14px·굵게·왼쪽 막대·번호 없음),
+   본문·목록은 15px·행간 1.55, 글머리 목록은 '학교가 할 일'(.sptl)과 같은 남색 동그라미 번호,
+   근거·출처는 출처 딱지(.spsrc) + 매체 (날짜)(회색) + 제목을 한 줄 14px 촘촘한 목록(.sprl)으로 그린다. */
+const sprRefKind=u=>/rule\.dankook\.ac\.kr/.test(String(u))?'규정':/instagram\.com/.test(String(u))?'자치 소식':'언론';
+const sprRefTitle=s=>{const x=String(s||'').replace(/^\s*\d+\s*[.)]\s*/,'').trim();return x==='관련 근거 및 자료 출처'?'근거·출처':x};
+const sprRefRow=l=>{const s=String(l[0]||'').trim(),u=String(l[1]||''),k=sprRefKind(u);
+ let lead='',title=s;
+ const dm=s.match(/^(.+?)\s*(\(\d{1,2}\.\d{1,2}\.\))($|\s+)(.*)$/);
+ if(dm){lead=dm[1]+' '+dm[2];title=dm[4]||'';}
+ else if(k==='규정'){const rm=s.match(/^(.+?)\s*(\(제[^)]*\))$/);if(rm){lead=rm[1];title=rm[2];}}
+ else{const om=s.match(/^(R\.I\.P\s*Korea|[^\s]+)\s+(.+)$/);if(om){lead=om[1];title=om[2];}}
+ return `<li><a href="${prSafe(u)}" target="_blank" rel="noopener">${sprTag(k)}<span class="spref-x">${lead?`<span class="spref-m">${E(lead)}</span> `:''}${title?`<span class="spref-t">${E(title)}</span>`:''}</span></a></li>`;
+};
+const sprRefList=L=>`<ul class="sprl">${L.map(sprRefRow).join('')}</ul>`;
+const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRuleLead(x)),li:(s.li||[]).filter(x=>!spRuleLead(x)),tl:(s.tl||[]).filter(r=>!(Array.isArray(r)&&spRuleLead(r[1]))),link:s.link})).filter(s=>s.t!=='주요 경과'&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));
  if(!S.length)return '';
- return S.map(s=>`<div class="dps"><h4>${E(s.t)}</h4>`+
+ let noteDone=false;
+ return S.map(s=>{const tt=sprRefTitle(s.t),pn=(tt==='기구별 선언 요지'&&note&&!noteDone)?(noteDone=true,`<p class="dpn">${E(note)}</p>`):'';
+  return `<div class="dps"><h4 class="spv2-h">${E(tt)}</h4>`+
   (s.p||[]).map(x=>`<p>${jd(x)}</p>`).join('')+
-  (s.li&&s.li.length?`<ul>${s.li.map(x=>`<li>${jd(x)}</li>`).join('')}</ul>`:'')+
+  (s.li&&s.li.length?`<ol class="sptl">${s.li.map(x=>`<li>${jd(x)}</li>`).join('')}</ol>`:'')+
   (s.tl&&s.tl.length?`<table><tbody>${s.tl.map(r=>`<tr><td>${E(r[0])}</td><td>${jd(r[1])}</td></tr>`).join('')}</tbody></table>`:'')+
-  (s.link&&s.link.length?`<ul class="lk">${s.link.map(l=>`<li><a href="${prSafe(l[1])}" target="_blank" rel="noopener">${E(l[0])}</a></li>`).join('')}</ul>`:'')+
-  `</div>`).join('')+(t.deep&&t.deep.note?`<p class="dpn">${E(t.deep.note)}</p>`:'')};
+  (s.link&&s.link.length?sprRefList(s.link):'')+pn+`</div>`}).join('')+(note&&!noteDone?`<p class="dpn">${E(note)}</p>`:'')};
 /* 접힘 상세(2단계): 통합 경과 → 규정 쟁점 표·규정 상세 → 경우별 대응 → 참고 자료(원문·출처) → 출처 범례. */
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
@@ -914,9 +929,9 @@ const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')
  const BR=(D.branches||[]);
  const br=BR.length?`<section class="spv2 spv2-br"><h4 class="spv2-h">경우별 대응</h4><div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(b.then)} ${sprTags(b)}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(b.act)}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></section>`:'';
  const din=dpInnerRaw(t);
- const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
+ const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><h3>${E(p.title)}</h3><p class="sgm">${E(org(p))} · ${fd(p.at)} · 좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</p><p>${jd(p.sum)}</p><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
  const sgl=/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물';
- const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4>${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
+ const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4 class="spv2-h">${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
  const rawd=raw?`<details class="dp spd3"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
  const legend=`<p class="spleg"><span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span><span class="spleg-l">${SPR_LEG.map(x=>sprTag(x)).join('')}</span></p>`;
  if(!raw&&!tl&&!rt&&!br)return '';

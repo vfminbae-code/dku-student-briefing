@@ -360,7 +360,7 @@ SEC_OK = {'발생 배경', '주요 경과', '주요 내용 및 쟁점 분석', '
           '보도 배경', '주요 논조 및 사실관계', '확산 추이', '대학 관련성',
           '성립 요건', '참여율 및 확인 한계', '안건별 내용',
           '의결 결과 및 후속 계획', '향후 확인사항', '개요',
-          '기구별 선언 요지', '타 대학·전국 동향', '발언 내용 및 영상 표기', '규정 판정'}
+          '기구별 선언 요지', '타 대학·전국 동향', '발언 내용 및 영상 표기', '규정 판정', '근거·출처'}
 # ── 2026-12-20참고 자료(원문·출처) 정리 검사(#10417) ──
 # 참고 자료 칸에는 위 칸(한 줄 결론·핵심 3줄·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만 넣는다.
 # 아래 옛 심층 분석 절은 위 칸과 겹쳐 지운 이름이라 다시 들어오면 실패한다.
@@ -372,6 +372,8 @@ REF_BANNED_SECTIONS = {'발생 배경', '보도 배경', '주요 경과', '주�
 REF_BANNED_PHRASES = ('설문 결과를 투명하게 공개', '총의조사 게시물은')
 REF_MAX_LINES = {'타 대학·전국 동향': 3}
 REF_GUIDE_RULE = '참고 자료 칸에는 위 칸에 없는 정보만 넣는다.'
+REF_UNIFY_RULE = '참고 자료(원문·출처) 소제목은 위 칸 소제목(.spv2-h)과 같이 번호 없이 고딕 14px 굵게·왼쪽 세로 막대로 쓰고, 본문은 15px·행간 1.55로 맞춘다.'
+REF_OLD_NAME = '관련 근거 및 자료 출처'
 _JUDGE_LEAD_RE = re.compile(r'^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]')
 DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
 SUMMARY_MAX = 300
@@ -443,6 +445,8 @@ def deep_check(t, w):
         name = s.get('t') or ''
         if name not in SEC_OK:
             out.append(f'{w}: 심층 항목명 "{name}"이(가) 허용 항목 목록에 없음')
+        if re.match(r'^\s*\d+\s*[.)]\s*', name):
+            out.append(f'{w}: 심층 항목명 "{name}"에 앞 번호가 붙음 — 번호 없이 쓸 것')
         if _open and name in REF_BANNED_SECTIONS:
             out.append(f'{w}: 참고 자료에 지운 옛 섹션 "{name}"이 남아 있음 — 위 칸과 겹쳐 참고 자료 칸에는 위 칸에 없는 정보만 넣는다')
         if _open and name in REF_MAX_LINES:
@@ -1854,12 +1858,12 @@ for t in topics:
         arts = sorted(set(ART_RE.findall(blob)), key=lambda x: int(x))
         if len(arts) > 2:
             out.append(f'특별보고 {short}: 참고 등급인데 조문 {len(arts)}개 인용({", ".join("제" + a + "조" for a in arts)}) — 2개 이하로 줄일 것')
-    # 인용한 대학 규정마다 '관련 근거 및 자료 출처'에 rule.dankook.ac.kr 현행 원문 링크를 붙인다.
+    # 인용한 대학 규정마다 '근거·출처'에 rule.dankook.ac.kr 현행 원문 링크를 붙인다.
     link_urls = ' '.join(str(l[1]) for sec in ((t.get('deep') or {}).get('sec') or [])
                          for l in (sec.get('link') or []) if isinstance(l, (list, tuple)) and len(l) > 1)
     for name, token, pat in UNI_RULE_LINKS:
         if re.search(pat, blob) and token not in link_urls:
-            out.append(f'특별보고 {short}: "{name}"을 인용했는데 관련 근거 및 자료 출처에 원문 링크 없음 — {token}')
+            out.append(f'특별보고 {short}: "{name}"을 인용했는데 근거·출처에 원문 링크 없음 — {token}')
     # 회칙은 확인 범위 밖이라는 note 금지(회칙 조문을 확인해 절차 요건을 적는다)
     note = (t.get('deep') or {}).get('note') or ''
     if '확인 범위 밖' in note and ('회칙' in note or '회의록' in note):
@@ -4387,10 +4391,54 @@ def check_special_section_ui():
             errs.append(f'app.js: 2단계 자세히 보기 요소 없음 — {why} ({need})')
     if '원문·세부 자료' in app:
         errs.append('app.js: 옛 이름 "원문·세부 자료"가 남아 있음 — "참고 자료(원문·출처)"로 바꿀 것')
+    # ── 2026-12-20 참고 자료(원문·출처) 양식 통일 검사(#10471) ──
+    for need, why in [
+        ('const sprRefKind=u=>', '근거·출처 딱지 구분(규정·언론·자치 소식)'),
+        ('const sprRefTitle=s=>', '참고 자료 소제목 앞 번호 제거·근거·출처 이름'),
+        ('const sprRefRow=l=>', '근거·출처 한 줄(딱지 + 매체 (날짜) + 제목)'),
+        ('const sprRefList=L=>', '근거·출처 촘촘한 목록(sprl)'),
+        ('<h4 class="spv2-h">${E(tt)}</h4>', '참고 자료 소제목 .spv2-h 렌더링'),
+        ('(s.li&&s.li.length?`<ol class="sptl">', '참고 자료 글머리 목록 .sptl(위 칸 목록과 같은 모양)'),
+        ("tt==='기구별 선언 요지'&&note&&!noteDone", 'deep.note(공동 명의 설명)를 기구별 선언 요지 안으로 이동'),
+        ('<span class="spref-m">${E(lead)}</span>', '근거·출처 매체·날짜 회색(.spref-m)'),
+        ('<span class="spref-t">${E(title)}</span>', '근거·출처 제목(.spref-t)'),
+        ('<h4 class="spv2-h">${sgl} ${L.length}건</h4>', '개별 게시물 소제목 .spv2-h'),
+        ('<h3>${E(p.title)}</h3><p class="sgm">${E(org(p))} · ${fd(p.at)} · 좋아요 ', '개별 게시물 제목 + 기구·날짜·좋아요 12.5px 회색 한 줄(.sgm)'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 참고 자료 양식 통일(#10471) 요소 없음 — {why} ({need})')
+    _dpi = app.find('const dpInnerRaw=t=>')
+    _dpx = app.find('const spDetail=', _dpi) if _dpi >= 0 else -1
+    _dpseg = app[_dpi:_dpx] if _dpi >= 0 and _dpx > _dpi else ''
+    for gone, why in [
+        ('<div class="dps"><h4>${E(s.t)}</h4>', '참고 자료 옛 명조 18px 번호 소제목'),
+        ('<div class="bar"><span>좋아요 ', '개별 게시물 옛 좋아요 막대 줄(.bar)'),
+    ]:
+        if gone in _dpseg:
+            errs.append(f'app.js: 참고 자료 양식 통일(#10471) 이전 모습이 남아 있음 — {why}')
+    if '<span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>' in app:
+        errs.append('app.js: 개별 게시물 옛 기구·날짜 한 줄(.m) + 제목 구조가 남아 있음 — .sgm 한 줄로 모을 것')
+    for pat, why in [
+        (r'\.dps p\{[^}]*font-size:var\(--fs-body\)[^}]*line-height:1\.55', '참고 자료 본문 15px·행간 1.55(.dps p)'),
+        (r'\.dps ol\.sptl\{[^}]*margin', '참고 자료 글머리 목록(.dps ol.sptl)'),
+        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl\{[^}]*display:grid', '근거·출처 촘촘한 목록(.sprl: grid, 구분선 없음)'),
+        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl a\{[^}]*font-size:var\(--fs-sub\)[^}]*line-height:1\.55', '근거·출처 한 줄 14px(.sprl a)'),
+        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl \.spref-m\{color:var\(--mute\)', '근거·출처 매체·날짜 회색(.spref-m)'),
+        (r'#v-special \.tp \.spdlg \.sg h3\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:700', '개별 게시물 제목 고딕 15px 굵게(.spdlg .sg h3)'),
+        (r'#v-special \.tp \.spdlg \.sg \.sgm\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '개별 게시물 기구·날짜·좋아요 12.5px 회색 한 줄(.sgm)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: 참고 자료 양식 통일(#10471) 스타일 없음 — {why}')
+    if re.search(r'\.dps>h4\{[^}]*Noto Serif', css) or '.dps>h4::before{' in css:
+        errs.append('styles.css: 참고 자료 옛 명조 18px 번호 소제목(.dps>h4) 규칙이 남아 있음')
+    if re.search(r'\.sg h3\{[^}]*Noto Serif', css) or 'Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}' in css and '.sg h3,' in css:
+        errs.append('styles.css: 개별 게시물 제목(.sg h3)이 아직 명조(Noto Serif KR)로 지정돼 있음')
     _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
     _gt = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
     if REF_GUIDE_RULE not in _gt:
         errs.append(f'WRITING-GUIDE.md: 참고 자료 규칙 문장 없음 — "{REF_GUIDE_RULE}"')
+    if REF_UNIFY_RULE not in _gt:
+        errs.append(f'WRITING-GUIDE.md: 참고 자료 양식 통일 규칙 문장 없음 — "{REF_UNIFY_RULE}"')
     for pat, why in [
         (r'#v-special \.tp \.sptl-i\.hot::before\{[^}]*background:var\(--hot\)', '통합 경과 최근 핵심 사건 빨간 점(.sptl-i.hot::before --hot)'),
         (r'#v-special \.tp \.sptl-x \.spsrc\{', '타임라인 줄 끝 출처 딱지(.sptl-x .spsrc)'),
