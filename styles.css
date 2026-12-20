@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612202343") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612202356") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -228,7 +228,7 @@ nav svg{display:none}
 #menu{border-radius:6px}
 #menu button{border-radius:3px}
 @media(min-width:1281px){main{overflow-x:visible}}
-section:not(#v-feed):not(#list section){padding-top:44px}
+main > section:not(#v-feed){padding-top:12px}
 #v-feed{display:block}
 aside{position:static;display:block;margin:0 calc(50% - 50vw) 34px;background:var(--panel);color:#fff;padding:46px max(clamp(16px,2.6vw,36px),calc((100vw - 1280px)/2 + 36px)) 40px}
 .wk{background:none;border-radius:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
@@ -300,7 +300,7 @@ nav button[aria-current]::after{inset:auto 12% -1px}}
 .ds button{min-height:68px;font-size:var(--fs-meta)}
 .ds i{font-size:var(--fs-sec)}
 .sp .m:last-child{display:block}
-section:not(#v-feed):not(#list section){padding-top:10px}
+main > section:not(#v-feed){padding-top:0;margin-top:-2px}
 .f{gap:20px}
 .q input[type=search]{font-size:var(--fs-body);min-height:50px}
 #list h2{font-size:var(--fs-sec);margin:34px 0 8px}
@@ -732,14 +732,8 @@ header .ha{order:2;margin-inline-start:auto}
 header #upd{order:3;flex:1 0 100%;display:block;margin-top:0;font-size:12px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip}
 header nav{order:4}}
 /* 탭 제목 옆 자료 기준 시각 */
-.tref{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-meta);font-weight:500;color:var(--mute);letter-spacing:-.01em;white-space:nowrap;line-height:1.55;flex:none}
-.tref:empty{display:none}
-.tref-w{color:#b9c6e2}
-.tref strong{color:#1d458f;font-weight:700}
 .dth{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
-.thx{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0;flex:1}
 .ch .h{flex:none}
-@media(max-width:699px){.tref{font-size:var(--fs-meta)}}
 /* PC 긴 글 읽기 너비 최대 760px (목록 카드 그리드·달력은 그대로) */
 #v-special>*,#v-press>*,#v-everytime>*,#list .sps .spl,#list .prc{max-width:760px}
 @media(max-width:699px){#v-special>*,#v-press>*,#v-everytime>*{max-width:none}}
@@ -757,40 +751,31 @@ header nav{order:4}}
 @media(max-width:760px){header.compact .ttl,header.compact .ha{display:none}
 header.compact .w{padding-block:0;gap:0;min-height:0}
 header.compact nav{order:0;flex:1 0 100%}}
-/* 2026-12-19: 탭 머리말 한 줄(탭 제목 + 기준 시각) 공통 + 일정 '오늘' 라벨·명조 14px → 고딕 14px */
-.tabh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.tabh .thx{flex:0 1 auto}
+/* 2026-12-20 #11788: 네 탭 머리말 3줄 — ① 제목(+오른쪽 버튼) → ② 설명(.tdesc) → ③ 시각(.tref). 간격: 메뉴 아래~제목 12px·①~② 4px·②~③ 3px·③ 아래~본문 18px */
+.tabh{display:block;margin:0 0 18px}
+.thid{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.thid h2{flex:1;min-width:0}
+.tdesc{margin:4px 0 0;font-size:var(--fs-sub);line-height:1.55;color:#3a4150;letter-spacing:-.01em;word-break:keep-all}
+.tref{margin:3px 0 0;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-meta);font-weight:500;color:var(--mute);letter-spacing:-.01em;line-height:1.55;word-break:keep-all}
+.tref:empty{display:none}
+.tref strong{color:#1d458f;font-weight:700}
+.tref .late{color:var(--hot);font-weight:700}
+.tref .trule{margin:0;padding:0;border:0;background:none;font:inherit;color:#7a5200;font-weight:600;letter-spacing:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tref .trule:hover{color:#5e3f00}
+.sp-act{display:flex;align-items:center;gap:8px;flex:none}
+/* 2026-12-20 #11800: 특별 보고 제목 오른쪽 카카오톡 보고 복사 — 머리말 자물쇠·공유와 같은 34px 동그라미, 일반 말풍선 선 아이콘 18px, 44px 터치 영역(::after) */
+.sp-kk{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid #c9ced8;border-radius:50%;background:#ffffff;color:#14284f;flex:0 0 auto;box-shadow:none}
+.sp-kk::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+.sp-kk svg{display:block;width:18px;height:18px;stroke:currentColor}
+.sp-kk:hover{background:var(--soft);border-color:#9aa3b2}
+.sp-kk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .day h3 .m{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:var(--fs-sub);font-weight:400;line-height:1.55}
-/* ==== 2026-12-19: 업데이트 단계 체계 — 탭 제목 옆 단계 딱지(.tref)·이유 줄(.tsub)·지연(.late)·이용 안내 표 ==== */
+/* ==== 2026-12-19: 업데이트 단계 체계 — 단계 딱지(.stg)·지연(.late)·이용 안내 표 (2026-12-20 #11788: 탭 제목 주변 단계 딱지·이유 줄 삭제) ==== */
 .stg{border-radius:4px;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border:1px solid transparent;letter-spacing:-.01em;display:inline-block;white-space:nowrap}
 .stg.s0{background:#b42318;color:#fff;border-color:#b42318}
 .stg.s1{background:#1d458f;color:#fff;border-color:#1d458f}
 .stg.s3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
 .stg.s2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
-.tsub .lv{font-size:var(--fs-badge);padding:1px 7px;line-height:1.55;font-weight:700;letter-spacing:-.01em;vertical-align:baseline}
-.tsub .lv.l0{background:#b42318;color:#fff;border-color:#b42318}
-.tsub .lv.l1{background:#1d458f;color:#fff;border-color:#1d458f}
-.tsub .lv.l3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
-.tsub .lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
-.tref .late{color:var(--hot);font-weight:700}
-.tref-w .late{color:#ffb4a8}
-.tsub{margin:6px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em;word-break:keep-all}
-.tsub:empty{display:none}
-.wk .tsub{color:#b9c6e2}
-#v-everytime .tsub{margin-top:3px}
-/* 휴대폰(≤699px): 탭 머리말은 제목 줄 / 기준·딱지·다음 줄로 깔끔하게 나뉘도록 */
-@media(max-width:699px){
-  .tabh{gap:4px 10px}
-  .tabh .thx{gap:3px 8px;align-items:center}
-  .tabh .thx .tref{display:inline;max-width:100%;white-space:normal;line-height:1.55}
-  #v-special .tabh .thx h2{flex:1 0 100%}
-}
-/* 특별 보고: 머리말을 격자로 두어 제목·기준 줄 아래에 이유 줄(.tsub)이 바로 오고 버튼은 오른쪽(모바일은 아래)에 둔다 */
-.tabh.tabh-sp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
-.tabh-sp>.thx{grid-column:1;grid-row:1}
-.tabh-sp>.sp-b{grid-column:2;grid-row:1}
-.tabh-sp>.tsub{grid-column:1/-1;grid-row:2;margin-top:0}
-@media(max-width:699px){.tabh.tabh-sp{grid-template-columns:minmax(0,1fr)}.tabh-sp>.sp-b{grid-column:1;grid-row:3}.tabh-sp>.tsub{grid-column:1;grid-row:2}}
 /* 이용 안내: 업데이트 주기·단계 기준·방학 시간표 표 */
 #about .abt-t{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);margin:14px 0 4px;padding:0;letter-spacing:-.01em}
 #about details .abt-t:first-of-type{margin-top:0}
@@ -827,7 +812,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 @media(max-width:480px){.ab-dl>div{grid-template-columns:1fr;gap:1px}}
 @media(max-width:699px){.abt th,.abt td{padding:6px 5px}.abt thead th,.abt tbody th{white-space:normal}.abt td:first-child{white-space:normal}}
 /* ==== 2026-12-20 특별 보고 사안 카드 F안(남색 머리띠): 흰 카드·남색 머리띠·띠 아래 딱지 줄·따라오는 제목줄 ==== */
-#v-special .tabh.tabh-sp{margin-bottom:18px}
+#v-special .tabh{margin-bottom:18px}
 #v-special .tp{padding:0!important;margin-top:0;overflow:clip;background:#fff;border:1px solid #e2e4e8;border-radius:12px}
 #v-special .tp+.tp{margin-top:24px}
 #v-special .tp .tpband{background:#eef2f9;padding:12px 14px;border-radius:12px 12px 0 0}
@@ -1012,7 +997,6 @@ header h1 .ko{font-size:11px}
 #v-everytime .et-top .et-chips{display:inline-flex;flex-wrap:wrap;align-items:center;min-width:0;margin-top:0;gap:0}
 #v-everytime .et-top .lv{font-size:var(--fs-badge);flex:none;margin-top:0;padding:1px 7px}
 #v-everytime .et-tag{flex:none;font-size:var(--fs-meta);font-weight:600;line-height:1.55;letter-spacing:-.013em;color:#545c6d;margin-top:0}
-#v-everytime .et-sub{margin:8px 0 0;max-width:46em;font-size:var(--fs-sub);line-height:1.55;letter-spacing:-.011em;color:var(--mute)}
 #v-everytime .et-judge{font-family:"Noto Serif KR","Hahmlet",serif;font-weight:700;color:var(--ink);margin:8px 0 0;font-size:var(--fs-card);line-height:1.4;letter-spacing:-.02em}
 #v-everytime .et-title{flex:none}
 #v-everytime .et-sit{margin:4px 0 0;color:var(--ink);margin-top:10px;font-size:var(--fs-body);line-height:1.55;letter-spacing:-.011em}

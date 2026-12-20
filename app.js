@@ -351,10 +351,10 @@ W='일월화수목금토',fd=k=>{const d=dt(k);return `${d.getMonth()+1}.${d.get
 stamp=v=>{const s=String(v||'');if(!s)return '-';const d=s.slice(0,10),t=s.slice(11,16);return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)?fd(d)+(t?' '+t:''):s},org=p=>p.acc.filter(a=>A[a]).map(a=>A[a].n).join(' · ')||p.acc[0],src=p=>'assets/'+encodeURIComponent(p.id)+'.jpg',ig=p=>'https://www.instagram.com/p/'+encodeURIComponent(p.id)+'/',
 num=n=>n>=1000?'약 '+(Math.round(n/100)*100).toLocaleString('ko-KR')+'건':n+'건',kpi=p=>[p.likes!=null?'좋아요 '+num(p.likes):'',p.comments?'댓글 '+num(p.comments):''].filter(Boolean).join(' · '),
 slug=p=>'p-'+[...p.id].map(c=>/[a-z0-9]/.test(c)?c:c=='-'?'--':c=='_'?'-u':'-'+c.toLowerCase()+'0').join('');
-const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
-const copy=async(t,m)=>{
- try{await navigator.clipboard.writeText(t);toast(m);return}catch{}
- try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(e);e.select();e.setSelectionRange(0,t.length);const ok=document.execCommand('copy');e.remove();if(ok){toast(m);return}}catch{}
+const toast=(t,ms)=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||2600)};
+const copy=async(t,m,ms)=>{
+ try{await navigator.clipboard.writeText(t);toast(m,ms);return}catch{}
+ try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(e);e.select();e.setSelectionRange(0,t.length);const ok=document.execCommand('copy');e.remove();if(ok){toast(m,ms);return}}catch{}
  $('#man textarea').value=t;$('#man').showModal();$('#man textarea').select()
 };
 /* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지(버튼)를 누르면 한 줄 설명을 작은 말풍선(#lv-tip)으로 띄웁니다.
@@ -373,7 +373,7 @@ const tipPlace=(b,t)=>{const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.off
 const tipClose=(refocus)=>{const t=tipBox();if(!t||!tipOn)return;t.hidden=true;t.textContent='';if(tipOn.isConnected){tipOn.setAttribute('aria-expanded','false');tipOn.removeAttribute('aria-describedby');if(refocus)tipOn.focus()}tipOn=null};
 const tipOpen=b=>{const t=tipBox();if(!t||!b.dataset.tip)return;if(tipOn===b){tipClose();return}if(tipOn){tipOn.setAttribute('aria-expanded','false');tipOn.removeAttribute('aria-describedby')}tipOn=b;t.textContent=b.dataset.tip;t.hidden=false;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','lv-tip');tipPlace(b,t)};
 const tipKeep=()=>{if(!tipOn)return;if(!tipOn.isConnected){tipClose();return}const t=tipBox();if(t&&!t.hidden)tipPlace(tipOn,t)};
-document.addEventListener('click',e=>{const hit=e.target&&e.target.closest?e.target.closest('.lvtip'):null;if(hit){e.preventDefault();e.stopPropagation();tipOpen(hit);return}if(tipOn&&!(e.target&&e.target.closest&&e.target.closest('#lv-tip')))tipClose()},true);
+document.addEventListener('click',e=>{const rb=e.target&&e.target.closest?e.target.closest('#sp-rc.trule'):null;if(rb&&rb.closest('#v-special')){const sec=[...document.querySelectorAll('#v-special .tp')].find(s=>{const t=T_.find(x=>spAnchor(x)===s.id);return t&&spRuleItems(t).length>0});if(sec)spGoTop(sec);return}const hit=e.target&&e.target.closest?e.target.closest('.lvtip'):null;if(hit){e.preventDefault();e.stopPropagation();tipOpen(hit);return}if(tipOn&&!(e.target&&e.target.closest&&e.target.closest('#lv-tip')))tipClose()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tipOn){e.stopPropagation();tipClose(true)}},true);
 addEventListener('scroll',tipKeep,true);
 addEventListener('resize',tipKeep);
@@ -666,7 +666,7 @@ function schedule(){
  /* 달 제목 아래 요약 한 줄: 다른 달까지 모두 합산한 새 일정·변경 건수. 누르면 가장 가까운 새 일정(없으면 변경 일정) 날짜로 이동 */
  const totN=NEW.schedule.size,totC=NEW.schedChg.size,near=set=>{const ds=ev().filter(e=>set.has(evKey(e))&&e.s).map(e=>e.s);if(!ds.length)return '';const fu=ds.filter(x=>x>=t).sort()[0],pa=ds.filter(x=>x<t).sort().pop();if(fu&&pa)return(dt(fu)-dt(t))<=(dt(t)-dt(pa))?fu:pa;return fu||pa},jump=totN?near(NEW.schedule):(totC?near(NEW.schedChg):'');
  const sum=totN+totC?`<button type="button" class="csum"${jump?` data-jump="${jump}"`:''}><span class="cn">새 일정 ${totN}건</span><span class="csl">·</span><span class="cc">변경 ${totC}건</span>${jump?'<span class="cg" aria-hidden="true">›</span>':''}</button>`:'';
- const L=on(sel);$('#v-schedule').innerHTML=`<div class="tabh"><div class="thx"><h2 class="h">일정</h2><span class="tref" data-tref="schedule">${trefHtml('schedule')}</span></div>${arBtn('schedule')}</div><p class="tsub" data-tsub="schedule">${tsubHtml('schedule')}</p><div class="sc"><div><div class="ch"><button class="b" data-m="-1" aria-label="이전 달${hasP?', 새 일정 있음':''}">${ar(L_)}${hasP?'<span class="mdot" aria-hidden="true"></span>':''}</button><h3 class="h">${y}년 ${m}월</h3><button class="b" data-m="1" aria-label="다음 달${hasN?', 새 일정 있음':''}">${ar(R_)}${hasN?'<span class="mdot" aria-hidden="true"></span>':''}</button><button class="b" data-m="0">오늘</button></div>${sum}<div class="cal">${cells}</div></div><div><div class="day"><h3>${fd(sel)} ${sel>=t?`<span class="m">${dd(sel)}</span>`:''}</h3>${L.map(e=>row(e)).join('')||'<p class="m">이날 시작·마감하는 일정 없음</p>'}</div>${go.length?`<div class="day"><h3 class="a1">${isT?'지금 진행 중':'이날 진행 중'}</h3>${go.map(e=>row(e,fd(e.e)+'까지')).join('')}</div>`:''}</div></div>`;
+ const L=on(sel);$('#v-schedule').innerHTML=`${tabHead('schedule','일정',arBtn('schedule'))}<div class="sc"><div><div class="ch"><button class="b" data-m="-1" aria-label="이전 달${hasP?', 새 일정 있음':''}">${ar(L_)}${hasP?'<span class="mdot" aria-hidden="true"></span>':''}</button><h3 class="h">${y}년 ${m}월</h3><button class="b" data-m="1" aria-label="다음 달${hasN?', 새 일정 있음':''}">${ar(R_)}${hasN?'<span class="mdot" aria-hidden="true"></span>':''}</button><button class="b" data-m="0">오늘</button></div>${sum}<div class="cal">${cells}</div></div><div><div class="day"><h3>${fd(sel)} ${sel>=t?`<span class="m">${dd(sel)}</span>`:''}</h3>${L.map(e=>row(e)).join('')||'<p class="m">이날 시작·마감하는 일정 없음</p>'}</div>${go.length?`<div class="day"><h3 class="a1">${isT?'지금 진행 중':'이날 진행 중'}</h3>${go.map(e=>row(e,fd(e.e)+'까지')).join('')}</div>`:''}</div></div>`;
  observeNew();
 }
 /* 보고용 문구 정돈: 이모지·과한 기호·날것의 표기를 걷어내고 한 줄 보고 문장으로 다듬습니다. */
@@ -722,7 +722,8 @@ const chkAt=()=>{const c=M.collection_status||{},s=[c.checked_at,M.updated_ig].m
 const krHm=hm=>{const m=/^(\d{2}):(\d{2})$/.exec(String(hm||''));if(!m)return String(hm||'');const h=+m[1];return `${h<12?'오전':'오후'} ${h%12||12}:${m[2]}`};
 const dayLab=k=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return k===cur?'오늘':k===add(cur,-1)?'어제':fd(k)};
 const refLab=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return '';return `${dayLab(s.slice(0,10))} <strong>${krHm(s.slice(11,16))}</strong>`};
-const TREF_WORD={schedule:'확인한 일정',press:'확인한 보도',special:'정리한 보고',everytime:'확인한 내용'};
+const TREF_WORD={schedule:'확인',press:'확인',special:'정리',everytime:'확인'};
+const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 자치 소식·언론·업무 참고·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'};
 /* 대한민국 법정공휴일·대체공휴일 2026~2027 (인사척신처 공휴일 규정·우주항공청 월력요항 기준). */
 const HOL=new Set(('2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25 '+'2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27').split(/\s+/));
 const kstNow=()=>{const d=new Date(Date.now()+9*36e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}};
@@ -753,13 +754,14 @@ const tabState=()=>{const S=stgInfo(),igRef=M.updated_ig||M.updated,prRef=M.upda
  const sp=spStage();
  return{feed:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},schedule:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},press:{level:S.press.level,ref:prRef,next:prNext,iv:'정기 갱신 때마다 확인',reason:S.press.reason},everytime:{level:S.everytime.level,ref:S.everytime.collected_at||etRef,next:etNext,iv:etIv,reason:S.everytime.reason,new_posts:S.everytime.new_posts,usage_saver:S.everytime.usage_saver,last_check:S.everytime.last_check,last_check_note:S.everytime.last_check_note,checked_count:S.everytime.checked_count,new_related_posts:S.everytime.new_related_posts},special:{level:sp.level,ref:spRef,next:sp.next,iv:sp.iv,reason:sp.reason,src:sp.key,usage_saver:false}};
 };
-const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?`<strong>${krHm(n.t)}</strong>`:`${fd(n.k)} <strong>${krHm(n.t)}</strong>`};
-const trefHtml=k=>{const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';return `${rf}에 ${TREF_WORD[k]||''}${nx?' · '+nx:''}`};
-const tsubHtml=k=>{const t=tabState()[k];if(!t)return '';const lk=k==='everytime'&&ENC&&!M.everytime;const b=lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`:stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인',t.reason),df=lk?'':stgDefHtml(t.level);
- if(k==='everytime'){const hm=String(t.last_check||'').slice(11,16)||'-',parts=[`마지막 점검 ${hm}`];if(t.checked_count!=null&&t.checked_count!=='')parts.push(`확인한 글 ${t.checked_count}건`);if(t.new_posts!=null&&t.new_posts!=='')parts.push(`새 글 ${t.new_posts}건`);if(t.new_related_posts!=null&&t.new_related_posts!==''){const nr=Number(t.new_related_posts)||0;parts.push(nr>0?`새 관련 글 ${nr}건 추가`:'새 관련 글 0건(변동 없음)')}else if(t.last_check_note){parts.push(t.last_check_note)}if(t.level!=='평시'){parts.push(t.iv+(t.usage_saver?' (사용량 절약)':''));if(t.reason)parts.push(t.reason)}return `${b}${df?' '+df:''} · ${E(parts.join(' · '))}`}
- return `${b}${df?' '+df:''}${t.reason?` · ${E(t.reason)}`:''}`};
-/* 탭 제목 옆 `.tref`(날짜·시각에 확인한 일정·보도·정리한 보고·확인한 내용 · 다음 시각/지연)와 제목 아래 `.tsub`(맨 앞 단계 딱지 · 단계 이유)를 1분마다 다시 그립니다(2026-12-20 #11621). */
-const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});document.querySelectorAll('[data-tsub]').forEach(el=>{const s=tsubHtml(el.getAttribute('data-tsub'));if(el._h!==s){el.innerHTML=s;el._h=s}});if(tipOn&&!tipOn.isConnected)tipClose()};
+const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?`<strong>${krHm(n.t)}</strong>`:`${n.k===add(cur,1)?'내일':fd(n.k)} <strong>${krHm(n.t)}</strong>`};
+const spRuleTxt=()=>{const rc=spRuleNeedN();return rc>0?`<button type="button" class="trule" id="sp-rc" aria-label="규정 확인 필요 ${rc}건, 첫 해당 사안으로 이동">규정 확인 필요 ${rc}건</button>`:`<span id="sp-rc">규정 확인 필요 ${rc}건</span>`};
+const trefHtml=k=>{const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';const rl=k==='special'?' · '+spRuleTxt():'';return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};
+/* 2026-12-20 #11788: 네 탭 머리말은 ① 제목(+오른쪽 버튼) → ② 설명 한 줄(.tdesc) → ③ 시각 한 줄(.tref) 세 줄입니다. 단계 딱지는 사안 카드(특별 보고·업무 참고)에만 둡니다. */
+const tabHead=(k,title,right='')=>`<div class="tabh"><div class="thid"><h2 class="h">${E(title)}</h2>${right}</div><p class="tdesc" data-tdesc="${k}">${E(TDESC[k]||'')}</p><p class="tref" data-tref="${k}">${trefHtml(k)}</p></div>`;
+const spKkBtn=`<button type="button" class="sp-kk" id="sp-kk" aria-label="카카오톡 보고 복사" title="카카오톡 보고 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 3v-4.2A8.5 8.5 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg></button>`;
+/* ② 설명·③ 시각 줄(.tref)을 1분마다 다시 그립니다(2026-12-20 #11788). */
+const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});if(tipOn&&!tipOn.isConnected)tipClose()};
 /* 상단 부제: 700px 이상 `학생팀 · 인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`, 휴대폰 `인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`. 어제면 '어제', 그 전이면 `12.19.(토)`. 다음 예정 시각이 다른 날이면 날짜를 붙이고, 예정 시각을 30분 넘겨도 확인 시각이 갱신되지 않았으면 빨간 '업데이트 지연'(2026-12-20 #11621 말투 정리). */
 const paintUpd=()=>{const u=$('#upd');if(!u||!M||!M.updated)return;const rf=refLab(chkAt())||'-',ns=nextSlot(),now=Date.now(),mob=innerWidth<700;let nx='';
  if(ns){if(now>ns.ms+LATE_MS)nx='<span class="late">업데이트 지연</span>';else nx=`다음 ${nextLab(ns)}`}
@@ -1033,13 +1035,13 @@ function special(){
  const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';return}
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
- v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'sx':'sz'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${tsubHtml('special')}</p></div>`+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
+ v.innerHTML=tabHead('special','특별 보고',`<span class="sp-act">${arBtn('special')}${spKkBtn}</span>`)+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
   const ov=sprOv(t);
   const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
   const ovb=ov?`<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>`:'';
   const badges=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
   return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('')+$('#crit').innerHTML;
- v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고 문구를 복사했습니다.')};
+ v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고를 복사했습니다 — 카톡 대화창에 붙여 넣으세요',2000)};
  v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
  v.querySelectorAll('.tp .sprmore').forEach(b=>{b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}});
  if(window.ResizeObserver&&!spStickyRO){const hd=document.querySelector('header');if(hd){spStickyRO=new ResizeObserver(()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});spStickyRO.observe(hd)}}
@@ -1172,8 +1174,8 @@ function etRestoreSession(repaint){
 }
 function etLockView(){
  const v=$('#v-everytime');
- if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
- v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
+ if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
+ v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
  const f=$('#et-lock');if(!f)return;
  f.onsubmit=async evt=>{
   evt.preventDefault();
@@ -1314,13 +1316,12 @@ function everytime(){
  const xs=sl.length?`<section class="etx"><div class="etx-h"><h2>핵심 요약</h2><span class="etx-s">${E(rng[etP]||'전체')}</span></div><ul>${sl.map(l=>`<li>${etRich(l)}</li>`).join('')}</ul></section>`:'';
  const hm=String(e.updated||'').slice(11,16);
  const fline=`<div class="et-line"><div class="et-fl" role="group" aria-label="기간 선택"><button type="button" data-ep="all" aria-pressed="${etP=='all'}">전체 <b>${cnt.all}</b></button><button type="button" data-ep="today" aria-pressed="${etP=='today'}" title="${md(base)} 기준">오늘 <b>${cnt.today}</b></button><button type="button" data-ep="week" aria-pressed="${etP=='week'}" title="${md(wk0)}~${md(base)}">최근 7일<span class="et-range">(${md(wk0)}~${md(base)})</span> <b>${cnt.week}</b></button></div><div class="et-right"><div class="et-btns">${arBtn('everytime')}</div></div></div>`;
- const hd=`<div class="et-h tabh"><div class="thx"><h2 class="h">에브리타임 동향</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p>`;
- const sub=`<p class="et-sub">단국대학교 죽전캠퍼스 에브리타임 자유게시판 및 HOT 게시글을 바탕으로 주요 관심사와 학생 반응, 이슈별 확산 추이를 정리합니다.</p>`;
+ const hd=tabHead('everytime','에브리타임 동향');
  const crit=`<p class="m et-crit">모니터링 단계 기준 — 긴급: 실제 행동·사고 발생(1시간 간격) · 주의: 집단행동이 준비되는 중(2시간) · 관심: 지켜볼 동향 있음(3시간) · 평시: 평소 상태(정기 갱신 때마다). 커뮤니티(에브리타임) 보조 기준은 사실 기준에서 한 단계만 올릴 수 있고 최대 주의까지입니다. 24시간 새 동향이 없으면 한 단계 하향, 72시간이면 평시로 복귀합니다(예정 날짜가 남아 있으면 하향 보류).<br>정렬 기준: 주의 이상 사안을 먼저 두고, 각 묶음 안에서 가장 반응 큰 글의 공감+댓글 합계 순(동점이면 최신 글 순)으로 정렬합니다.</p>`;
  const note=`<p class="m et-caution">※ 익명 커뮤니티의 특성상 일부 게시글이 전체 학생의 의견을 대표하지 않으며, 사실관계는 별도 확인이 필요합니다.</p>`;
  const foot=`<p class="m et-foot">자료 출처: ${E(ET_SRC)} · 원문 본문·작성자·게시글 주소·캡처 이미지는 싣지 않습니다.</p>`;
  if(!T.length&&!B.length){
-  v.innerHTML=warn+hd+sub+fline+(err?`<p class="et-none">수집에 실패해 최신 동향을 표시하지 못했습니다. ${E(e.error_msg||'원인 미상')} — 원인이 확인되면 다음 점검에서 다시 반영합니다.</p>`:`<p class="et-none">현재까지 업무상 별도 확인이 필요한 주요 동향은 없습니다.</p>`)+crit+note+foot;
+  v.innerHTML=warn+hd+fline+(err?`<p class="et-none">수집에 실패해 최신 동향을 표시하지 못했습니다. ${E(e.error_msg||'원인 미상')} — 원인이 확인되면 다음 점검에서 다시 반영합니다.</p>`:`<p class="et-none">현재까지 업무상 별도 확인이 필요한 주요 동향은 없습니다.</p>`)+crit+note+foot;
   bindEt(v);return;
  }
  const card=t=>{
@@ -1348,7 +1349,7 @@ function everytime(){
  const body=L.length?`<div class="eth">${gh}</div>`+L.map(card).join(''):`<p class="et-none">이 기간에는 업무상 별도 확인이 필요한 주요 동향이 없습니다.</p>`;
  etCur={so,hm};
  const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top">${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}${stgDefHtml('평시')}<span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
- v.innerHTML=warn+hd+sub+fline+xs+etMini(L,so)+body+etc+crit+note+foot;
+ v.innerHTML=warn+hd+fline+xs+etMini(L,so)+body+etc+crit+note+foot;
  bindEt(v);etFitCums(v);etObserveCums(v);
 }
 /* 자료 출처: 인스타그램 계정 + meta.press의 언론·학내 매체·유튜브 채널을 자동 집계합니다. */
@@ -1459,7 +1460,7 @@ const prText=()=>{
 };
 function press(){
  const v=$('#v-press'),all=prItems(),L=prCat=='전체'?all:all.filter(x=>x.cat==prCat),ps=M.press||{};
- v.innerHTML=`<div class="prh tabh"><div class="thx"><h2 class="h">언론 보도</h2><span class="tref" data-tref="press">${trefHtml('press')}</span></div>${arBtn('press')}</div><p class="tsub" data-tsub="press">${tsubHtml('press')}</p>`+(ps.lead?`<p class="t m pr-lead">${E(ps.lead)}</p>`:'')+`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`+(all.length?(L.length?L.map(prCard).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>');
+ v.innerHTML=tabHead('press','언론 보도',arBtn('press'))+`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`+(all.length?(L.length?L.map(prCard).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>');
  v.querySelectorAll('#pr-f button').forEach(b=>b.onclick=()=>{prCat=b.dataset.pc;press()});
  observeNew();
 }
@@ -1746,7 +1747,7 @@ const toTop=()=>{try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 const goHome=()=>{const c=swCur();if(!c||c.id!='v-feed')go('feed');try{if(location.hash&&location.hash!='#feed')history.replaceState(null,'','#feed')}catch{}ssSet(LASTTAB,'feed');setPos('feed',0);toTop()};
 const homeEl=$('#homebtn');
 if(homeEl){homeEl.addEventListener('click',goHome)}
-const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt','#dtref']){const e=$(id);if(e)e.innerHTML=''}document.querySelectorAll('.tsub[data-tsub]').forEach(e=>{e.textContent=''});const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
+const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt']){const e=$(id);if(e)e.innerHTML=''}const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
 try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.posts)||!B.meta||typeof B.meta!=='object'||!Array.isArray(B.meta.accounts)){dataFail()}else{((p,m)=>{P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
  const legacy=!ENC&&((M.special&&M.special.topics)||B.everytime);
  if(legacy){const lm={};if(B.meta.updated_special)lm.updated_special=B.meta.updated_special;if(B.meta.updated_et)lm.updated_et=B.meta.updated_et;if(B.meta.source_status&&B.meta.source_status.everytime)lm.source_status={everytime:B.meta.source_status.everytime};applyStaff({v:1,meta:lm,special:B.meta.special,everytime:B.everytime||null,posts:{}});}

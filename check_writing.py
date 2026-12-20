@@ -3015,7 +3015,8 @@ if os.path.exists(H):
         ('const krHm=', '12시간제 시각 도우미(krHm: 오전/오후 H:MM)'),
         ('const dayLab=', '날짜 말 도우미(dayLab: 오늘·어제·M.D.(요일))'),
         ('const refLab=', '확인 시각 라벨(refLab: 오늘 <strong>오후 ○:○○</strong>)'),
-        ("const TREF_WORD={schedule:'확인한 일정',press:'확인한 보도',special:'정리한 보고',everytime:'확인한 내용'}", '탭별 말(확인한 일정·확인한 보도·정리한 보고·확인한 내용)'),
+        ("const TREF_WORD={schedule:'확인',press:'확인',special:'정리',everytime:'확인'}", '탭별 말(확인·정리)'),
+        ("const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 자치 소식·언론·업무 참고·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'}", '네 탭 설명 문구(TDESC)'),
         ('다음 ${nextLab(ns)}', '상단 머리말 다음 예정 시각(다음 오후 ○:○○)'),
         ("확인${nx?' · '+nx:''}", '상단 머리말 확인 시각 표기(오늘 오후 ○:○○ 확인)'),
         ('class="late">업데이트 지연', '예정 시각 30분 초과 시 업데이트 지연 표시'),
@@ -3079,10 +3080,10 @@ if os.path.exists(H):
         ('et-right', '오른쪽 버튼 묶음(et-right)'),
         ('et-range', '최근 7일 집계 범위 표시(et-range)'),
         ('모니터링 단계', '모니터링 단계 라벨(하단 기준 안내)'),
-        ('data-tref="everytime"', '업무 참고 탭 제목 옆 단계 딱지·다음 점검 시각(.tref) 표시'),
-        ('data-tsub="everytime"', '업무 참고 탭 제목 아래 단계 이유·점검 간격(.tsub) 표시'),
+        ('data-tref="${k}"', '탭 머리말 시각 줄(.tref) 표시'),
+        ('data-tdesc="${k}"', '탭 머리말 설명 줄(.tdesc) 표시'),
         ('summary_by_period', '기간별 핵심 요약(summary_by_period) 연동'),
-        ('<h2 class="h">에브리타임 동향</h2>', '업무 참고 탭 제목(에브리타임 동향)'),
+        ("tabHead('everytime','에브리타임 동향')", '업무 참고 탭 제목(에브리타임 동향)'),
         ('핵심 요약', '핵심 요약 제목'),
         ('업무상 확인사항', '업무상 확인사항 라벨'),
         ('주요 게시글 및 세부 확산 현황', '주요 게시글 및 세부 확산 현황 접이식'),
@@ -3249,10 +3250,10 @@ if os.path.exists(H):
         ("tipOn.focus()", 'Escape로 닫을 때 딱지로 초점 복귀'),
         ('Math.min(innerWidth-m-w,Math.round(cx-w/2))', '360px 화면에서 말풍선이 화면 밖으로 잘리지 않게 가로 위치 보정'),
         ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
-        ("if(k==='feed'||!t||!t.ref)return '';", '자치 소식 .tref는 비우고 단계 딱지·이유는 아래 설명 줄(.tsub) 맨 앞에 표시'),
-        ("return `${rf}에 ${TREF_WORD[k]||''}${nx?' · '+nx:''}`};", '탭 제목 옆 줄 형식(오늘 오후 ○:○○에 확인한 일정·보도·정리한 보고·확인한 내용 · 다음 ○:○○)'),
-        ("return `${b}${df?' '+df:''}${t.reason?` · ${E(t.reason)}`:''}`};", "설명 줄 맨 앞 단계 딱지 + 뜻 한 줄 + 이유(뒤 정기 갱신 때마다 확인 없음)"),
-        ("const lk=k==='everytime'&&ENC&&!M.everytime;", '업무 참고 잠김 판정(잠긴 동안 단계 딱지 설명 금지)'),
+        ("if(k==='feed'||!t||!t.ref)return '';", '자치 소식 .tref는 비움'),
+        ("return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};", '탭 시각 줄 형식(오늘 오후 ○:○○ 확인·정리 · 다음 ○:○○ · 지연 · 규정 확인 필요 ○건)'),
+        ("const rl=k==='special'?' · '+spRuleTxt():'';", '특별 보고 시각 줄 끝 규정 확인 필요 ○건 링크'),
+        ("const tabHead=(k,title,right='')=>", '네 탭 3줄 머리말 렌더러(tabHead)'),
         ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 사안 카드 단계 딱지 말풍선'),
         ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
     ]:
@@ -3260,9 +3261,8 @@ if os.path.exists(H):
             out.append(f'app.js: {_why} 없음 — {_need}')
     if 'tipBtn(c,spStatLabel(t),TIP_STAT[s])' not in _app:
         out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)과 공식 변동 문구(spStatLabel)를 쓰지 않음')
-    _tsub_line = next((_l for _l in _app.splitlines() if 'const tsubHtml=' in _l), '')
-    if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tsub_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tsub_line:
-        out.append('app.js: 업무 참고 잠김 화면의 설명 줄 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
+    if 'tsubHtml' in _app or 'data-tsub' in _app or 'data-tsub' in _idx or '.tsub' in _css:
+        out.append('app.js·index.html·styles.css: 옛 단계 설명 줄(.tsub·tsubHtml)이 남아 있음 — 탭 제목 주변 단계 딱지·설명 줄은 삭제(#11788)')
     if "if(t.level==='평시')return '';const tail=t.usage_saver?' (사용량 절약)':'';return `${t.reason?t.reason+' · ':''}${t.iv}${tail}`};" in _app:
         out.append('app.js: 공개 탭 설명 줄에 옛 점검 간격 꼬리(· 정기 갱신 때마다 확인)가 남아 있음 — 시간 줄과 겹치므로 삭제')
     if not re.search(r'\.lv-tip\{[^}]*max-width:min\(300px,calc\(100vw - 16px\)\)[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55', _css):
@@ -3470,10 +3470,10 @@ if os.path.exists(H):
         out.append('styles.css: 옛 관련 글 더 보기 접이식(.et-more) 스타일이 남아 있음 — 제거할 것')
     # 2026-12-19 09:06 지시: ① 안내 문구 ② 기타 동향 카드 ③ <details>는 관심·평시 더 보기 + 관련 글 보기 2종만 허용
     _subtxt = '단국대학교 죽전캠퍼스 에브리타임 자유게시판 및 HOT 게시글을 바탕으로 주요 관심사와 학생 반응, 이슈별 확산 추이를 정리합니다.'
-    if _subtxt not in _app:
-        out.append('app.js: 에브리타임 동향 제목 아래 안내 문구(p.et-sub)가 없음 — 지정 문구 그대로 넣을 것')
-    if 'const sub=`<p class="et-sub">' not in _app or '+hd+sub+fline' not in _app:
-        out.append('app.js: 안내 문구(.et-sub)가 에브리타임 동향 제목(.tabh) 바로 아래에 들어가지 않음')
+    if _subtxt in _app or 'et-sub' in _app or 'et-sub' in _css:
+        out.append('app.js/styles.css: 옛 긴 설명 문단(.et-sub)이 남아 있음 — 탭 설명 ②(TDESC.everytime)로 대체(#11788)')
+    if "const hd=tabHead('everytime','에브리타임 동향');" not in _app:
+        out.append("app.js: 에브리타임 동향 머리말이 3줄 머리말(tabHead)이 아님")
     _notetxt = '※ 익명 커뮤니티의 특성상 일부 게시글이 전체 학생의 의견을 대표하지 않으며, 사실관계는 별도 확인이 필요합니다.'
     if _notetxt not in _app:
         out.append('app.js: 업무 참고 하단 유의사항(.et-caution) 문구가 없음 — 지정 문구 그대로 넣을 것')
@@ -3487,9 +3487,6 @@ if os.path.exists(H):
     for _copytitle in ('[죽전 학생자치 브리핑 · 에브리타임 동향]', '[단국대 죽전 에브리타임 동향 보고]'):
         if _copytitle not in _app:
             out.append(f'app.js: 복사·보고 제목에 "{_copytitle}" 없음')
-    _subrule = next((m.group(1) for m in re.finditer(r'#v-everytime \.et-sub\{([^}]*)\}', _css)), '')
-    if 'font-size:var(--fs-sub)' not in _subrule or 'color:var(--mute)' not in _subrule or 'line-height:1.55' not in _subrule:
-        out.append('styles.css: 안내 문구(.et-sub) 글자 규칙(--fs-sub 14px·var(--mute)·line-height 1.55) 없음')
     for _etcneed in ('<section class="tp evs ettp et-etc" id="et-etc">',
                      "${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}${stgDefHtml(\'평시\')}<span class=\"et-tag\">기타 동향</span>",
                      '<h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3>',
@@ -3578,18 +3575,15 @@ if os.path.exists(H):
     if 'et-lk' in _app:
         out.append('app.js: 삭제한 잠그기 버튼(#et-lk) 연결 코드가 남아 있음 — 잠그기는 머리말 자물쇠(#lock)만 쓴다')
     for _need, _why in [
-        ('const trefHtml=', '탭 제목 옆 확인 시각·탭별 말·다음 시각 렌더러(trefHtml)'),
-        ('const tsubHtml=', '탭 제목 아래 단계 딱지·이유 렌더러(tsubHtml)'),
+        ('const trefHtml=', '탭 시각 줄 확인 시각·탭별 말·다음 시각 렌더러(trefHtml)'),
+        ('const tabHead=', '네 탭 3줄 머리말 렌더러(tabHead)'),
+        ('const spRuleTxt=', '특별 보고 규정 확인 필요 ○건 인라인 링크(spRuleTxt)'),
         ('const paintTrefs=', '탭 머리말 1분 주기 갱신(paintTrefs)'),
-        ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '설명 줄 맨 앞 단계 딱지(.tsub .lv) 렌더링(잠긴 업무 참고)'),
-        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인',t.reason)", '설명 줄 맨 앞 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
         ("'<span class=\"late\">업데이트 지연</span>'", '탭별 업데이트 지연 표시(.tref .late)'),
-        ('if(el._h!==s){el.innerHTML=s;el._h=s}', '설명 줄(.tsub) 딱지 버튼 innerHTML 갱신'),
         ('const nextEtAfter=', '에브리타임 다음 점검 시각 계산(정기 갱신 + 빠른 점검)'),
         ('QUICK_H=[1,3,7,9,11,13,15,17,19,21,23]', '빠른 점검 시각 목록(01·03·07·09·11·13·15·17·19·21·23시)'),
         ('Math.abs(m-x)<=30', '정기 갱신 ±30분 겹침 빠른 점검 스킵'),
         ('usage_saver', '사용량 절약 모드 플래그(usage_saver)'),
-        ('(사용량 절약)', '사용량 절약 표시 문구'),
         ('source_status', '출처별 단계(meta.source_status) 연동'),
         ('const vacOf=', '방학 시간표(meta.vacation) 기간 판정'),
         ('M.vacation', '방학 시간표(meta.vacation) 분기'),
@@ -3598,20 +3592,16 @@ if os.path.exists(H):
             out.append(f'app.js: {_why} 없음 — {_need}')
     if 'lateNext' in _app or 'const late=t.next' not in _app:
         out.append('app.js: 업무 참고 지연 판정은 "다음 ○○:○○"(t.next) + 30분 기준이어야 함 — lateNext 없이 t.next로 지연 표시')
-    if 'ref:S.everytime.collected_at||etRef' not in _app or '마지막 점검 ${hm}' not in _app or 'last_check' not in _app:
-        out.append('app.js: 업무 참고 기준 시각(.tref)은 collected_at, 마지막 점검 시각은 .tsub에 따로 표시해야 함')
+    if 'ref:S.everytime.collected_at||etRef' not in _app or 'last_check' not in _app:
+        out.append('app.js: 업무 참고 기준 시각(.tref)은 collected_at, 마지막 점검(last_check) 계산을 유지해야 함')
     for _need2, _why2 in [
-        ('확인한 글 ${t.checked_count}건', '확인한 글 수 표시(checked_count)'),
-        ('새 글 ${t.new_posts}건', '새 글 수 표시(new_posts)'),
-        ('새 관련 글 ${nr}건 추가', '새 관련 글 추가 표시(new_related_posts > 0)'),
-        ('새 관련 글 0건(변동 없음)', '새 관련 글 0건일 때만 변동 없음 표시'),
-        ('const nr=Number(t.new_related_posts)||0', '새 관련 글 수 해석'),
+        ('checked_count:(et.checked_count', '확인한 글 수 계산(checked_count) 유지'),
+        ('new_posts:(et.new_posts', '새 글 수 계산(new_posts) 유지'),
+        ('new_related_posts:(et.new_related_posts', '새 관련 글 수 계산(new_related_posts) 유지'),
+        ('last_check_note:String(et.last_check_note', '마지막 점검 메모 계산(last_check_note) 유지'),
     ]:
         if _need2 not in _app:
-            out.append(f'app.js: 업무 참고 회색 줄(.tsub)에 {_why2} 없음 — {_need2}')
-        if 'last_check_note)}`' in _app:
-            out.append('app.js: 마지막 점검 옆에 last_check_note를 괄호로 붙이던 옛 표시가 남아 있음 — 확인한 글·새 글·새 관련 글(0건일 때만 변동 없음)을 따로 표시할 것')
-            break
+            out.append(f'app.js: 업무 참고 점검 자료 계산 유지 — {_why2} 없음 — {_need2}')
     if '자치 소식 ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}' not in _app:
         out.append('app.js: 규정 확인 건수 옆 출처별 건수·중복 건수 표기 없음 (예: (자치 소식 4·특별 보고 3, 중복 1))')
     if 'dataFail' not in _app or '자료를 불러오지 못했습니다. 새로고침해 주세요' not in _app:
@@ -3621,29 +3611,39 @@ if os.path.exists(H):
     if 'hashwasm.argon2id' not in _app or 'ET_KDF' not in _app:
         out.append('app.js: Argon2id(hash-wasm) 잠금 해제 없음')
     for _need, _why in [
-        ('data-tref="schedule"', '일정 탭 제목 옆 .tref 속성'),
-        ('data-tref="special"', '특별 보고 탭 제목 옆 .tref 속성'),
-        ('data-tref="press"', '언론 보도 탭 제목 옆 .tref 속성'),
-        ('data-tref="feed"', '자치 소식 탭 제목 옆 .tref 속성'),
-        ('data-tsub="schedule"', '일정 탭 제목 아래 .tsub'),
-        ('data-tsub="special"', '특별 보고 탭 제목 아래 .tsub'),
-        ('data-tsub="press"', '언론 보도 탭 제목 아래 .tsub'),
-        ('data-tsub="feed"', '자치 소식 탭 제목 아래 .tsub'),
+        ("tabHead('schedule','일정'", '일정 탭 3줄 머리말(tabHead)'),
+        ("tabHead('special','특별 보고'", '특별 보고 탭 3줄 머리말(tabHead)'),
+        ("tabHead('press','언론 보도'", '언론 보도 탭 3줄 머리말(tabHead)'),
+        ("tabHead('everytime','업무 참고')", '업무 참고 잠김 3줄 머리말(tabHead)'),
+        ("tabHead('everytime','에브리타임 동향')", '에브리타임 동향 3줄 머리말(tabHead)'),
+        ('data-tref="${k}"', '③ 시각 줄 data-tref 속성'),
+        ('data-tdesc="${k}"', '② 설명 줄 data-tdesc 속성'),
     ]:
-        if _need not in _app and _need not in h:
-            out.append(f'app.js·index.html: {_why} 없음 — {_need}')
+        if _need not in _app:
+            out.append(f'app.js: {_why} 없음 — {_need}')
+    if 'tsubHtml' in _app or 'data-tsub' in _app or 'data-tsub' in _idx or '.tsub' in _css or 'tref-w' in _app or 'tref-w' in _idx:
+        out.append('app.js·index.html·styles.css: 옛 단계 설명 줄(.tsub)·자치 소식 tref(tref-w)가 남아 있음 — 탭 제목 주변 단계 딱지·설명 줄은 삭제(#11788)')
     # ② 7단계 폰트 변수 밖의 지정 없이 단계 딱지 색·이유 줄 스타일을 갖춘다.
-    if '.tsub{' not in _css or not re.search(r'\.tsub\{[^}]*font-size:var\(--fs-meta\)[^}]*line-height:1\.55[^}]*color:var\(--mute\)', _css):
-        out.append('styles.css: 제목 아래 회색 한 줄(.tsub: 12.5px --fs-meta·--mute·line-height 1.55) 스타일 없음')
+    if not re.search(r'\.tdesc\{[^}]*margin:4px 0 0[^}]*font-size:var\(--fs-sub\)[^}]*line-height:1\.55[^}]*color:#3a4150', _css):
+        out.append('styles.css: ② 설명 줄(.tdesc: 14px --fs-sub·#3a4150·line-height 1.55·위 4px) 스타일 없음')
+    if not re.search(r'\.tref\{[^}]*margin:3px 0 0[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)[^}]*line-height:1\.55', _css):
+        out.append('styles.css: ③ 시각 줄(.tref: 12.5px --fs-meta·--mute·line-height 1.55·위 3px) 스타일 없음')
+    if not re.search(r'\.tabh\{[^}]*margin:0 0 18px', _css):
+        out.append('styles.css: ③ 시각 줄 아래~본문 18px 간격(.tabh margin 0 0 18px) 스타일 없음')
+    if 'main > section:not(#v-feed){padding-top:12px}' not in _css:
+        out.append('styles.css: 메뉴 아래~탭 제목 12px 간격(main > section padding-top:12px) 없음')
+    if 'main > section:not(#v-feed){padding-top:0;margin-top:-2px}' not in _css:
+        out.append('styles.css: 모바일 메뉴 아래~탭 제목 12px 간격(padding-top:0·margin-top:-2px) 없음')
+    if not re.search(r'\.tref \.trule\{[^}]*color:#7a5200', _css):
+        out.append('styles.css: 특별 보고 ③ 규정 확인 필요 ○건 인라인 링크(.tref .trule) 갈색 #7a5200 스타일 없음')
+    if 'const tabHead=(k,title,right=\'\')=>`<div class="tabh"><div class="thid"><h2 class="h">${E(title)}</h2>${right}</div><p class="tdesc" data-tdesc="${k}">${E(TDESC[k]||\'\')}</p><p class="tref" data-tref="${k}">${trefHtml(k)}</p></div>`;' not in _app:
+        out.append('app.js: 네 탭 3줄 머리말(tabHead: 제목 → 설명 .tdesc → 시각 .tref) 구조가 아님')
     if not re.search(r'\.tref \.late\{[^}]*color:var\(--hot\)', _css):
         out.append('styles.css: 탭별 업데이트 지연(.tref .late) 빨간 스타일 없음')
     if not re.search(r'\.tref strong\{[^}]*color:#1d458f[^}]*font-weight:700', _css):
         out.append('styles.css: 탭 제목 옆 시각 강조(.tref strong: 남색 #1d458f 굵게) 스타일 없음')
     if not re.search(r'#upd strong\{[^}]*color:#1d458f', _css) or not re.search(r'body\.unlocked header #upd strong\{[^}]*color:#fff', _css):
         out.append('styles.css: 머리말 시각 강조(#upd strong 남색, 업무용 모드 흰색) 스타일 없음')
-    for _cl, _col in (('l0', '#b42318'), ('l1', '#1d458f'), ('l3', '#e7eefc'), ('l2', '#f3f4f6')):
-        if not re.search(r'\.tsub \.lv\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
-            out.append(f'styles.css: 설명 줄 맨 앞 단계 딱지(.tsub .lv.{_cl}) 색 {_col} 없음 — 업무 참고 딱지 색과 같게')
     for _cl, _col in (('s0', '#b42318'), ('s1', '#1d458f'), ('s3', '#e7eefc'), ('s2', '#f3f4f6')):
         if not re.search(r'\.stg\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
             out.append(f'styles.css: 단계 딱지(.stg.{_cl}) 색 {_col} 없음')
@@ -4714,7 +4714,8 @@ def check_special_section_ui():
         return errs
     # ── 2026-12-20 특별 보고 사안 카드 F안(남색 머리띠 + 3-5 띠는 제목만, 딱지는 아래로) ──
     for pat, why in [
-        (r'#v-special \.tabh\.tabh-sp\{[^}]*margin-bottom:18px', '카카오톡 보고 복사 버튼 아래 첫 카드 18px 간격(.tabh-sp margin-bottom:18px)'),
+        (r'\.tabh\{[^}]*margin:0 0 18px', '③ 시각 줄 아래~본문 18px 간격(.tabh margin 0 0 18px)'),
+        (r'#v-special \.tabh\{[^}]*margin-bottom:18px', '특별 보고 머리말 아래 첫 사안 카드 18px 간격'),
         (r'#v-special \.tp\{[^}]*padding:0!important[^}]*background:#fff;border:1px solid #e2e4e8;border-radius:12px', '사안 흰 카드(.tp: 흰 바탕·#e2e4e8 1px 테두리·12px 모서리)'),
         (r'#v-special \.tp\+\.tp\{[^}]*margin-top:24px', '카드끼리 24px 간격(.tp+.tp margin-top:24px)'),
         (r'#v-special \.tp \.tpband\{[^}]*background:#eef2f9;padding:12px 14px;border-radius:12px 12px 0 0', '옅은 남색 머리띠(.tpband: #eef2f9·안쪽 12px 14px·위 모서리 둥글게)'),
@@ -5221,6 +5222,30 @@ def check_staff_lock_ui():
             errs.append(f'app.js: {why} 없음 — {need}')
     if "'업무 참고 잠금 해제'" in app:
         errs.append("app.js: GoatCounter 옛 이벤트 이름 '업무 참고 잠금 해제'가 남아 있음 — '관계자 잠금 해제'로 바꿀 것")
+    # 2026-12-20 #11800: 특별 보고 제목 오른쪽 카카오톡 보고 복사 — 34px 말풍선 동그라미·알림 2초·접근성
+    for need, why in [
+        ('id="sp-kk"', '특별 보고 카카오톡 보고 말풍선 버튼(#sp-kk)'),
+        ('aria-label="카카오톡 보고 복사"', '말풍선 버튼 접근성 이름'),
+        ('title="카카오톡 보고 복사"', '말풍선 버튼 툴팁'),
+        ('M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 3v-4.2', '일반 말풍선 선 아이콘'),
+        ("copy(spKakao(),'카카오톡 보고를 복사했습니다 — 카톡 대화창에 붙여 넣으세요',2000)", '카카오톡 복사 알림 문구·2초 표시'),
+        ("copy=async(t,m,ms)=>", '알림 표시 시간 인자(copy(…, ms))'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    for need, why in [
+        ('.sp-kk{', '말풍선 버튼 스타일(.sp-kk)'),
+        ('width:34px;height:34px', '말풍선 버튼 34px 지름'),
+        ('border:1px solid #c9ced8', '말풍선 버튼 테두리 1px #c9ced8'),
+        ('background:#ffffff;color:#14284f', '말풍선 버튼 흰 바탕·남색 아이콘 #14284f'),
+        ('.sp-kk::after{content:"";position:absolute;inset:-5px', '말풍선 버튼 44px 터치 영역(::after -5px)'),
+        ('.sp-kk svg{display:block;width:18px;height:18px', '말풍선 아이콘 18px'),
+        ('.sp-kk:focus-visible{outline:2px solid var(--blue)', '말풍선 버튼 키보드 포커스 테두리'),
+    ]:
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need}')
+    if re.search(r'#fee500|#ffcd00|#ffe500|kakaotalk|카카오[^ ]*\s*로고', css + '\n' + app, re.I):
+        errs.append('styles.css·app.js: 카카오톡 공식 로고·노란색(#FEE500 등)을 쓰면 안 됨 — 일반 말풍선 선 아이콘·남색 #14284f')
     for need, why in [
         ('.ha #lock,.ha #sh{', '머리말 동그라미 아이콘 버튼 2개(자물쇠·공유) 공통 스타일'),
         ('width:34px;height:34px', '머리말 동그라미 버튼 시각 지름 34px'),
