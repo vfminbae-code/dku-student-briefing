@@ -28,6 +28,7 @@
   개최일·투표일 등)와 게시일은 사실표(facts)·일정(ev)·게시 시각(at)과 대조한다(2026-12-18 저녁 추가).
 - 업무 참고(everytime) 평문·et_enc를 검사한다(2026-12-19 9대 개편): 기간별 핵심 요약(summary_by_period: all·today·week)은 각 최대 3줄·170자 이내·숫자 금지·굵은 글씨(<strong>·<b>) 금지·게시글 제목 금지, 보고 문체(~함·~임·~됨, ~다. 종결 금지), 사안마다 핵심 제목(title)·현재 상황(situation: 확인된 사실·미확인 사항·커뮤니티 주장 항목 목록, 각 2줄 이내)·priority·from/to 필수, 주요 게시글(picks) 3개 초과 시 실패, 공감·댓글 0인 글 목록 제외, 업무상 확인사항(confirm) 최대 2개, 최근 7일 미니 꺾은선(spark7: 7일 합계 = 최근 7일 관련 글 수)·방향(direction: 확산·재점화·유지·진정 4기준 재계산 일치)·계단형 누적 꺾은선(cum: 끝 값 = 관련 글 수, 계기 시각 ≤ 첫 글 시각, 계기 시각 ≤ 종료일)·지표 줄 반응 변화(reaction)·옛 막대(bars) 금지 규칙, 최상위 spread 금지·사안 카드 topic.spread로 통합, 실명·비속어 제목 금지, 시각 뒤 마침표·축약 표기 금지, 옛 명칭(학내 여론 및 주요 이슈·주요 동향 요약·교내 커뮤니티 주요 동향·커뮤니티 동향·교내 커뮤니티·확인할 것·대표 글·기타 여론) 금지, 탭 제목 "에브리타임 동향"·제목 아래 설명 문구(p.et-sub)·하단 유의사항(p.et-caution, --fs-meta·var(--mute)·1.55)·자료 출처(ET_SRC)와 업데이트 시점 분리 확인. --et <파일>로 검사 대상을 지정할 수 있다.
 - 2026-12-19 17개 항목 점검: et_enc는 Argon2id(64MiB·3회·병렬1·salt16B, kdf:"argon2id")만 허용하고, 공개 파일·data.js et_enc 바깥 영역에 업무 참고 사안 이름이 새면 실패한다. 특별 보고 until은 last+단계별 기간(긴급30·주요14·참고10일)과 같아야 하며, 기간이 지난 게시물 요약에 현재형(접수 중·배부 중·모집 중 등)이 남아도 실패한다.
+- 2026-12-20 #11641 4단계 규칙 통일: 단계를 평시·관심·주의·긴급 4단계로만 쓴다(긴급·주요·참고 등급과 경계는 폐지). 단계 자리(meta.source_status · 특별 보고 topic.level · everytime topic.level·mode · app.js LV·SPLV·ETLV·SEVC·TIP_STAGE)에 주요·참고·경계가 있으면 exit 1. 출처·사안마다 stage_reason을 기록한다. 경고: ① 긴급인데 실제 행동·사고 사실이 자료에 없음 ② 커뮤니티 숫자만으로 두 단계 이상 올림 ③ 72시간 새 동향 없는데 평시가 아님(예정 날짜 남은 경우 제외).
 - 2026-12-20 특별 보고 1단계 '보고자료' 형식(C-4 '판단 / 근거' 표, #11404): 표시 사안마다 report{background, trend, trend_subject?, change, conclusion{next, school}, situation·opinion·rule, deadlines, todos}를 검사한다(판단 next `<strong>`·앞으로+학교는 110자, 3줄 각 60자·출처 딱지, 날짜 딱지 1~3개·기준일 이후·'정기 갱신' 금지, 학교가 할 일 2~3개). 첫 화면 순서는 머리띠 → 딱지 줄(.sphd·.spchg) → 개요(.spov) → 개요 아래 옅은 점선 1px 하나(.spc4) → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정 → 경과·근거·규정 자세히 보기. 다섯 줄은 한 표(.sp3)로 묶어 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px에 맞추고, 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. 카카오톡 보고는 사안 머리 `[번호. 사안명] (추이 · 공식 변동)` 뒤 개요:·앞으로:(조건+날짜)·학교는:(요지+할 일 번호)·상황·여론(잠금 해제 시만)·규정 순으로 검사한다(본문 1,400자·한 줄 160자).
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
@@ -107,8 +108,10 @@ if isinstance(STAFF_PAYLOAD, dict):
     _sm = STAFF_PAYLOAD.get('meta') if isinstance(STAFF_PAYLOAD.get('meta'), dict) else {}
     for _k in ('updated_special', 'updated_et'):
         if _k in _sm: o.setdefault('meta', {})[_k] = _sm[_k]
-    if isinstance(_sm.get('source_status'), dict) and 'everytime' in _sm['source_status']:
-        o.setdefault('meta', {}).setdefault('source_status', {})['everytime'] = _sm['source_status']['everytime']
+    if isinstance(_sm.get('source_status'), dict):
+        for _sk in ('everytime', 'special'):
+            if _sk in _sm['source_status']:
+                o.setdefault('meta', {}).setdefault('source_status', {})[_sk] = _sm['source_status'][_sk]
     if isinstance(STAFF_PAYLOAD.get('special'), dict):
         o.setdefault('meta', {})['special'] = STAFF_PAYLOAD['special']
     if isinstance(STAFF_PAYLOAD.get('everytime'), dict):
@@ -1541,8 +1544,8 @@ for _p in o.get('posts', []):
 # ── 특별보고 검사 ────────────────────────────────────────
 topics = o['meta'].get('special', {}).get('topics', [])
 # ── 특별 보고 게시 기간(until) = 마지막 관련 글 + 단계별 기간 (2026-12-19) ──
-# 긴급 30일 · 주요 14일 · 참고 10일. 게시 기간이 규칙과 다르면 실패.
-UNTIL_DAYS = {'긴급': 30, '주요': 14, '참고': 10}
+# 긴급 30일 · 주의 14일 · 관심 10일 · 평시 3일. 게시 기간이 규칙과 다르면 실패.
+UNTIL_DAYS = {'긴급': 30, '주의': 14, '관심': 10, '평시': 3}
 for _t in topics:
     _wu = '특별보고 ' + str(_t.get('title') or '')[:20]
     _lv = str(_t.get('level') or '')
@@ -1890,15 +1893,15 @@ _SS = o.get('meta', {}).get('source_status')
 if not isinstance(_SS, dict):
     out.append('meta.source_status 없음 — 출처별 단계(instagram·press·everytime)를 기록할 것')
 else:
-    for _src in ('instagram', 'press', 'everytime'):
+    for _src in ('instagram', 'press', 'everytime', 'special'):
         _x = _SS.get(_src)
         if not isinstance(_x, dict):
             out.append(f'meta.source_status.{_src} 없음')
             continue
         if _x.get('level') not in ('평시', '관심', '주의', '긴급'):
-            out.append(f'meta.source_status.{_src}.level "{_x.get("level")}" 값 오류 — 평시·관심·주의·긴급 가운데 하나')
-        if not isinstance(_x.get('reason', ''), str):
-            out.append(f'meta.source_status.{_src}.reason 문자열 아님')
+            out.append(f'meta.source_status.{_src}.level "{_x.get("level")}" 값 오류 — 평시·관심·주의·긴급 가운데 하나(주요·참고·경계 폐지)')
+        if not str(_x.get('stage_reason') or '').strip():
+            out.append(f'meta.source_status.{_src}.stage_reason 없음 — 단계 이유 한 줄을 기록할 것')
     _etss = _SS.get('everytime') or {}
     if not isinstance(_etss.get('new_posts'), int) or isinstance(_etss.get('new_posts'), bool) or _etss.get('new_posts') < 0:
         out.append('meta.source_status.everytime.new_posts 없음 — 이번 점검의 새 글 수(정수)를 기록할 것')
@@ -1999,11 +2002,11 @@ for t in topics:
     # 징계 조항(학생상벌 규정)은 실제 징계 검토 사안일 때만 — 시국선언 사안에는 넣지 않는다.
     if t.get('kind') in ('시국선언', '학생총회') and ('학생상벌' in blob or '징계' in blob):
         out.append(f'특별보고 {short}: 시국선언·학생총회 사안에 학생상벌 규정·징계 조항 인용 — 실제 징계 검토 사안일 때만 쓸 것')
-    # 참고 등급 사안은 인용 조문을 2개 이하로 핵심만 남긴다.
-    if t.get('level') == '참고':
+    # 관심·평시 사안은 인용 조문을 2개 이하로 핵심만 남긴다.
+    if t.get('level') in ('관심', '평시'):
         arts = sorted(set(ART_RE.findall(blob)), key=lambda x: int(x))
         if len(arts) > 2:
-            out.append(f'특별보고 {short}: 참고 등급인데 조문 {len(arts)}개 인용({", ".join("제" + a + "조" for a in arts)}) — 2개 이하로 줄일 것')
+            out.append(f'특별보고 {short}: 관심 등급인데 조문 {len(arts)}개 인용({", ".join("제" + a + "조" for a in arts)}) — 2개 이하로 줄일 것')
     # 인용한 대학 규정마다 '근거·출처'에 rule.dankook.ac.kr 현행 원문 링크를 붙인다.
     link_urls = ' '.join(str(l[1]) for sec in ((t.get('deep') or {}).get('sec') or [])
                          for l in (sec.get('link') or []) if isinstance(l, (list, tuple)) and len(l) > 1)
@@ -3248,10 +3251,10 @@ if os.path.exists(H):
         ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
         ("if(k==='feed'||!t||!t.ref)return '';", '자치 소식 .tref는 비우고 단계 딱지·이유는 아래 설명 줄(.tsub) 맨 앞에 표시'),
         ("return `${rf}에 ${TREF_WORD[k]||''}${nx?' · '+nx:''}`};", '탭 제목 옆 줄 형식(오늘 오후 ○:○○에 확인한 일정·보도·정리한 보고·확인한 내용 · 다음 ○:○○)'),
-        ("if(!t.reason)return b;return `${b} ${E(t.reason)}`};", "설명 줄 맨 앞 단계 딱지 + 이유(뒤 정기 갱신 때마다 확인 없음)"),
+        ("return `${b}${df?' '+df:''}${t.reason?` · ${E(t.reason)}`:''}`};", "설명 줄 맨 앞 단계 딱지 + 뜻 한 줄 + 이유(뒤 정기 갱신 때마다 확인 없음)"),
         ("const lk=k==='everytime'&&ENC&&!M.everytime;", '업무 참고 잠김 판정(잠긴 동안 단계 딱지 설명 금지)'),
-        ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 사안 카드 단계 딱지 말풍선'),
-        ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
+        ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 사안 카드 단계 딱지 말풍선'),
+        ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
     ]:
         if _need not in _app:
             out.append(f'app.js: {_why} 없음 — {_need}')
@@ -3344,11 +3347,11 @@ if os.path.exists(H):
         out.append('styles.css: 상단 사안별 미니 추이 목록(.et-mini-list·.et-mini-row) 스타일 없음')
     if not re.search(r'#v-everytime \.et-spark\{[^}]*width:\s*96px[^}]*height:\s*22px', _css):
         out.append('styles.css: 미니 꺾은선(.et-spark) 폭 96px·높이 22px 지정 없음')
-    for _dc, _col in (('up', '#b42a20'), ('flat', 'var(--mute)'), ('down', '#1d458f')):
+    for _dc, _col in (('up', '#b45309'), ('flat', 'var(--mute)'), ('down', '#1f6b60')):
         if not re.search(r'#v-everytime \.et-dir\.' + _dc + r'\{[^}]*color:' + re.escape(_col), _css):
-            out.append(f'styles.css: 방향 표시(.et-dir.{_dc}) 색 {_col} 없음')
-    if not re.search(r"ET_SPARK_C=\{[^}]*up:'#b42a20'[^}]*down:'#1d458f'[^}]*flat:'#8a909b'", _app):
-        out.append('app.js: 미니 꺾은선 방향별 색 매핑(확산·재점화 #b42a20 · 진정 #1d458f · 유지·잠잠 #8a909b) 없음')
+            out.append(f'styles.css: 방향 표시(.et-dir.{_dc}) 색 {_col} 없음 — 단계 색과 다른 색')
+    if not re.search(r"ET_SPARK_C=\{[^}]*up:'#b45309'[^}]*down:'#1f6b60'[^}]*flat:'#8a909b'", _app):
+        out.append('app.js: 미니 꺾은선 방향별 색 매핑(확산·재점화 #b45309 · 진정 #1f6b60 · 유지·잠잠 #8a909b) 없음 — 단계 색과 분리')
     _sparkfn = _app[_app.find('const etSpark='):_app.find('const etSpark=') + 1200] if 'const etSpark=' in _app else ''
     if 'etDirCls(' not in _sparkfn or 'stroke="${col}"' not in _sparkfn or 'fill="${col}"' not in _sparkfn:
         out.append('app.js: 미니 꺾은선(etSpark) 선·끝점 색이 방향(direction)에 따라 바뀌지 않음')
@@ -3488,7 +3491,7 @@ if os.path.exists(H):
     if 'font-size:var(--fs-sub)' not in _subrule or 'color:var(--mute)' not in _subrule or 'line-height:1.55' not in _subrule:
         out.append('styles.css: 안내 문구(.et-sub) 글자 규칙(--fs-sub 14px·var(--mute)·line-height 1.55) 없음')
     for _etcneed in ('<section class="tp evs ettp et-etc" id="et-etc">',
-                     "${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}<span class=\"et-tag\">기타 동향</span>",
+                     "${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}${stgDefHtml(\'평시\')}<span class=\"et-tag\">기타 동향</span>",
                      '<h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3>',
                      '<ul class="et-etc-list">'):
         if _etcneed not in _app:
@@ -3579,7 +3582,7 @@ if os.path.exists(H):
         ('const tsubHtml=', '탭 제목 아래 단계 딱지·이유 렌더러(tsubHtml)'),
         ('const paintTrefs=', '탭 머리말 1분 주기 갱신(paintTrefs)'),
         ("<span class=\"lv ${sev(t.level)}\">${E(t.level)}</span>", '설명 줄 맨 앞 단계 딱지(.tsub .lv) 렌더링(잠긴 업무 참고)'),
-        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인')", '설명 줄 맨 앞 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
+        ("stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인',t.reason)", '설명 줄 맨 앞 단계 딱지 말풍선 렌더링(업무 참고=단계별 간격, 공개 탭=정기 갱신)'),
         ("'<span class=\"late\">업데이트 지연</span>'", '탭별 업데이트 지연 표시(.tref .late)'),
         ('if(el._h!==s){el.innerHTML=s;el._h=s}', '설명 줄(.tsub) 딱지 버튼 innerHTML 갱신'),
         ('const nextEtAfter=', '에브리타임 다음 점검 시각 계산(정기 갱신 + 빠른 점검)'),
@@ -3705,8 +3708,9 @@ if os.path.exists(H):
     _sset2 = ((o_pub.get('meta', {}).get('source_status') or {}).get('everytime') or {})
     if str(_sset2.get('reason') or '').strip():
         out.append('data.js(staff_enc 바깥): source_status.everytime.reason이 평문에 남아 있음 — staff_enc 안으로 옮길 것')
-    if 'everytime' in (o_pub.get('meta', {}).get('source_status') or {}):
-        out.append('data.js(staff_enc 바깥): meta.source_status.everytime이 평문에 남아 있음 — staff_enc 안으로 옮길 것')
+    for _pk_ss in ('everytime', 'special'):
+        if _pk_ss in (o_pub.get('meta', {}).get('source_status') or {}):
+            out.append(f'data.js(staff_enc 바깥): meta.source_status.{_pk_ss}이 평문에 남아 있음 — staff_enc 안으로 옮길 것')
 
     # ── 2026-12-19 GoatCounter 방문 통계 연동 검사 ─────────────────────────────
     # 외부 CDN 없이 count.js를 app.js에 직접 번들하고, 정해진 경로(/web|/app + 5개 탭)와
@@ -3978,7 +3982,7 @@ def check_everytime(et):
     T = [t for t in (et.get('topics') or []) if isinstance(t, dict)]
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(et.get('report_date') or '')):
         errs.append('everytime: 기준일(report_date) 없음 — 오늘·최근 7일 집계 범위의 기준 날짜')
-    _mr = {'긴급': 0, '경계': 1, '주의': 2, '관심': 3, '평시': 4}
+    _mr = {'긴급': 0, '주의': 1, '관심': 2, '평시': 3}
     _lvls = [str(x.get('level') or '').strip() for x in T if str(x.get('level') or '').strip() in _mr]
     if _lvls:
         _exp_mode = sorted(_lvls, key=lambda v: _mr[v])[0]
@@ -4041,8 +4045,8 @@ def check_everytime(et):
             errs.append(f'{w}: 사안 고정 키(key) "{_tk}" 중복 — 사안마다 다른 key')
         else:
             _seen_topic_keys.append(_tk)
-        if lv not in ('긴급', '경계', '주의', '관심', '평시', '참고', '주목'):
-            errs.append(f'{w}: 모니터링 단계(level) 없음/오류 — 주의·관심·평시 등')
+        if lv not in ('긴급', '주의', '관심', '평시'):
+            errs.append(f'{w}: 모니터링 단계(level) 없음/오류("{lv}") — 평시·관심·주의·긴급 가운데 하나')
         ttl = str(t.get('title') or '').strip()
         sit = t.get('situation')
         if not ttl:
@@ -4176,7 +4180,7 @@ def check_everytime(et):
                 f'(최근 24시간 {sp7[-1]}건 vs 전 24시간 {sp7[-2]}건, 대표 글 공감 증가율 {et_likes_growth(t) * 100:.1f}%) — 기준대로 다시 판정할 것'
             )
         # ── 그래프 선택(2026-12-19 09:39 개정) ──
-        #  · 주의·경계·긴급 사안에만 그래프. 관심·평시 사안은 그래프 없이 지표 줄 숫자만.
+        #  · 주의·긴급 사안에만 그래프. 관심·평시 사안은 그래프 없이 지표 줄 숫자만.
         #  · 주의 이상 + 관련 글 3건 이상 → 계단형 누적 꺾은선(cum) 필수
         #  · 주의 이상 + 관련 글 1~2건 → 점검 시각별 공감 꺾은선(likesline) 필수(cum 금지)
         rx = t.get('reaction')
@@ -4186,7 +4190,7 @@ def check_everytime(et):
             errs.append(f'{w}: reaction에 "공감 76 → 77" 같은 변화 표기 없음 — "{rx[:30]}"')
         cum = t.get('cum')
         lk = t.get('likesline')
-        is_high = lv in ('긴급', '경계', '주의')
+        is_high = lv in ('긴급', '주의')
         if not is_high:
             if cum is not None or rx is not None or lk is not None:
                 errs.append(f'{w}: {lv} 사안은 그래프 없이 지표 줄 숫자만 쓸 것 — cum·reaction·likesline을 넣지 말 것')
@@ -5270,6 +5274,169 @@ def check_staff_theme():
     return errs
 
 
+# ── 2026-12-20 #11641 4단계(평시·관심·주의·긴급) 규칙 검사 ────────────────────
+STAGES4 = ('평시', '관심', '주의', '긴급')
+STAGE_RANK4 = {'평시': 0, '관심': 1, '주의': 2, '긴급': 3}
+STAGE_DEF4 = {'평시': '평소 상태', '관심': '지켜볼 동향 있음', '주의': '집단행동이 준비되는 중', '긴급': '실제 행동·사고 발생'}
+URGENT_FACT_RE = re.compile(r'점거|수업\s*거부|안전\s*사고|항의\s*방문|농성|천막|집회[^\n]{0,24}(?:실제|진행|개최|열림|열려|중)|실제\s*(?:행동|집회)')
+STAGE_FACT_RE = re.compile(r'시국선언|성명|언론|보도|집회|총회|총의조사|투표|서명|갈등|사고|점거|수업\s*거부|항의|요구|안전|공식\s*공지|학칙|학교')
+
+
+def _et_num_stage(t):
+    """커뮤니티 숫자(최근 24시간 새 글·최고 공감·HOT)만으로 볼 수 있는 단계."""
+    sp7 = t.get('spark7') if isinstance(t.get('spark7'), list) else []
+    today = 0
+    if sp7:
+        try:
+            today = int(sp7[-1] or 0)
+        except (TypeError, ValueError):
+            today = 0
+    m = t.get('metrics') if isinstance(t.get('metrics'), dict) else {}
+    likes = m.get('top_likes')
+    try:
+        likes = float(likes) if likes is not None else 0.0
+    except (TypeError, ValueError):
+        likes = 0.0
+    hot = str(m.get('hot') or '')
+    hot_on = bool(hot) and ('제외' not in hot) and (('면' in hot) or ('진입' in hot) or ('위' in hot))
+    if today >= 50 or hot_on:
+        return 2
+    if today >= 10 or likes >= 50:
+        return 1
+    return 0
+
+
+def check_stage_rules():
+    """4단계 규칙(WRITING-GUIDE 31장) 검사 — 오류는 out, 경고는 WARN으로 돌려준다."""
+    errs, warns = [], []
+    ss = (o.get('meta') or {}).get('source_status') or {}
+    # ① 출처별 단계 — 4단계 가운데 하나 + stage_reason
+    for src in ('instagram', 'press', 'everytime', 'special'):
+        x = ss.get(src) if isinstance(ss, dict) else None
+        if not isinstance(x, dict):
+            errs.append(f'meta.source_status.{src} 없음 — 출처별 단계와 stage_reason을 기록할 것')
+            continue
+        lv = x.get('level')
+        if lv not in STAGES4:
+            errs.append(f'meta.source_status.{src}.level "{lv}" — 4단계(평시·관심·주의·긴급) 가운데 하나만 쓸 것(주요·참고·경계 폐지)')
+        if not str(x.get('stage_reason') or '').strip():
+            errs.append(f'meta.source_status.{src}.stage_reason 없음 — 단계 이유 한 줄을 기록할 것')
+    # ② 특별 보고 사안 — level·stage_reason
+    sp_topics = (((o.get('meta') or {}).get('special') or {}).get('topics') or [])
+    sp_lv = []
+    for t in sp_topics:
+        if not isinstance(t, dict):
+            continue
+        k = str(t.get('key') or t.get('title') or '')[:24]
+        lv = t.get('level')
+        if lv not in STAGES4:
+            errs.append(f'특별보고 {k}: level "{lv}" — 4단계(평시·관심·주의·긴급) 가운데 하나만 쓸 것(주요·참고·경계 폐지)')
+        else:
+            sp_lv.append(lv)
+        if not str(t.get('stage_reason') or '').strip():
+            errs.append(f'특별보고 {k}: stage_reason 없음 — 단계를 바꾼 이유 한 줄을 기록할 것')
+    if sp_lv:
+        exp_sp = max(sp_lv, key=lambda v: STAGE_RANK4[v])
+        sssp = (ss.get('special') or {}).get('level') if isinstance(ss.get('special'), dict) else None
+        if sssp and sssp != exp_sp:
+            errs.append(f'meta.source_status.special.level "{sssp}" ≠ 특별 보고 사안 최고 단계 "{exp_sp}" — 사안 최고 단계로 맞출 것')
+    # ③ 업무 참고 사안 — level·stage_reason, 탭 단계 = 사안 최고 단계
+    if isinstance(ET, dict):
+        if str(ET.get('mode') or '') not in STAGES4:
+            errs.append(f'everytime.mode "{ET.get("mode")}" — 4단계(평시·관심·주의·긴급) 가운데 하나만 쓸 것')
+        et_lv = []
+        for t in (ET.get('topics') or []):
+            if not isinstance(t, dict):
+                continue
+            k = str(t.get('key') or t.get('title') or '')[:24]
+            lv = str(t.get('level') or '')
+            if lv not in STAGES4:
+                errs.append(f'everytime {k}: level "{lv}" — 4단계(평시·관심·주의·긴급) 가운데 하나만 쓸 것(경계·참고·주목 폐지)')
+            else:
+                et_lv.append(lv)
+            if not str(t.get('stage_reason') or '').strip():
+                errs.append(f'everytime {k}: stage_reason 없음 — 단계를 바꾼 이유 한 줄을 기록할 것')
+        if et_lv:
+            exp_et = max(et_lv, key=lambda v: STAGE_RANK4[v])
+            if str(ET.get('mode') or '') != exp_et:
+                errs.append(f'everytime.mode "{ET.get("mode")}" ≠ 사안 최고 단계 "{exp_et}" — 사안 최고 단계로 맞출 것(이미 check_everytime에서도 검사)')
+        # ⑤ 커뮤니티 숫자만으로 두 단계 이상 올렸으면 경고
+        for t in (ET.get('topics') or []):
+            if not isinstance(t, dict):
+                continue
+            lv = str(t.get('level') or '')
+            if lv not in STAGE_RANK4:
+                continue
+            key = str(t.get('key') or t.get('title') or '')[:24]
+            num_lv = _et_num_stage(t)
+            rs = str(t.get('stage_reason') or '')
+            if STAGE_RANK4[lv] - num_lv >= 2 and not STAGE_FACT_RE.search(rs):
+                warns.append(f'everytime 사안 {key} 단계 {lv} — 커뮤니티 숫자만으로 두 단계 이상 올림(숫자 기준 {STAGES4[num_lv]}, 이유에 사실 근거 없음)')
+            if lv == '긴급' and not STAGE_FACT_RE.search(rs):
+                warns.append(f'everytime 사안 {key} 단계 긴급 — 커뮤니티 숫자만으로는 긴급이 될 수 없음')
+            # ⑥ 72시간(3일) 새 동향 없는데 평시가 아니면 경고
+            to = str(t.get('to') or '')[:10]
+            try:
+                td = datetime.date.fromisoformat(to)
+            except ValueError:
+                td = None
+            if lv != '평시' and td and (REFD - td).days >= 3:
+                warns.append(f'everytime 사안 {key} 단계 {lv} — 마지막 글({to}) 뒤 72시간 새 동향 없음. 평시로 내릴 것(예정 날짜 남으면 보류)')
+    # ⑥ 특별 보고 사안: 72시간 새 동향 없는데 평시가 아니면 경고 (예정 날짜 남으면 제외)
+    for t in sp_topics:
+        if not isinstance(t, dict) or t.get('closed'):
+            continue
+        lv = t.get('level')
+        if lv not in STAGE_RANK4 or lv == '평시':
+            continue
+        last = str(t.get('last') or '')[:10]
+        try:
+            ld = datetime.date.fromisoformat(last)
+        except ValueError:
+            continue
+        if (REFD - ld).days < 3:
+            continue
+        R = t.get('report') if isinstance(t.get('report'), dict) else {}
+        future = False
+        for d in (R.get('deadlines') or []):
+            if isinstance(d, dict) and re.match(r'^\d{4}-\d{2}-\d{2}$', str(d.get('date') or '')):
+                try:
+                    if datetime.date.fromisoformat(str(d['date'])[:10]) >= REFD:
+                        future = True
+                except ValueError:
+                    pass
+        if not future:
+            warns.append(f"특별보고 {str(t.get('key') or '')[:24]} 단계 {lv} — 마지막 소식({last}) 뒤 72시간 새 동향 없고 예정 날짜도 없음. 평시로 내릴 것")
+    # ④ 4단계 외 이름(주요·참고·경계)을 단계 자리에 쓰면 오류 — app.js의 단계 목록 확인
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    for _var in ('LV', 'SPLV', 'ETLV', 'SEVC', 'TIP_STAGE'):
+        m = re.search(r'(?:const\s+|[,;]\s*)' + _var + r'=(\[[^\]]*\]|\{[^}]*\})', app)
+        if not m:
+            errs.append(f'app.js: 단계 목록 {_var} 없음 — 4단계(평시·관심·주의·긴급)만 쓸 것')
+            continue
+        _lit = m.group(1)
+        keys = re.findall(r"'([^']+)'", _lit) if _lit.startswith('[') else re.findall(r"'([^']+)'\s*:", _lit)
+        bad = [x for x in keys if x not in STAGES4]
+        if bad:
+            errs.append(f'app.js: {_var}에 4단계 밖 이름({", ".join(bad)})이 있음 — 주요·참고·경계 폐지')
+        missing = [x for x in STAGES4 if x not in keys]
+        if missing and _var in ('LV', 'SPLV', 'ETLV', 'SEVC', 'TIP_STAGE'):
+            errs.append(f'app.js: {_var}에 4단계 가운데 빠진 단계({", ".join(missing)}) — 평시·관심·주의·긴급을 모두 둘 것')
+    # ⑤ 긴급인데 [2]의 긴급 사실(집회·점거·수업 거부 진행, 안전사고, 항의 방문)이 자료에 없으면 경고
+    all_lv = []
+    for _src in ('instagram', 'press', 'everytime', 'special'):
+        if isinstance(ss.get(_src), dict) and ss[_src].get('level') in STAGES4:
+            all_lv.append(ss[_src]['level'])
+    all_lv += sp_lv
+    if isinstance(ET, dict):
+        all_lv += [str(t.get('level')) for t in (ET.get('topics') or []) if isinstance(t, dict) and t.get('level') in STAGES4]
+    if '긴급' in all_lv:
+        blob = json.dumps({'_sp': sp_topics, '_et': ET if isinstance(ET, dict) else {}}, ensure_ascii=False)
+        if not URGENT_FACT_RE.search(blob):
+            warns.append('긴급 단계 사안이 있으나 실제 행동·사고(집회·점거·수업 거부 진행, 안전사고, 학교 대상 공식 요구·항의 방문) 사실이 자료에 없음')
+    return errs, warns
+
+
 def check_about_split():
     """2026-12-20 이용 안내(#about) 공개판·업무용 안내 분리 검사."""
     errs = []
@@ -5959,6 +6126,9 @@ def _story_dom_check():
         except Exception: pass
     return errs
 
+_sr_e, _sr_w = check_stage_rules()
+out.extend(_sr_e)
+_WARNS.extend(_sr_w)
 out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())

@@ -528,7 +528,11 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .etl{padding-top:0}
 .etl form{margin-top:18px}
 .etl .q .b{width:auto;min-width:76px;padding:0 16px}}
-.lv.l3{background:#1d458f;color:#fff}
+/* 2026-12-20 #11641 단계 색 공통 규칙: 평시 #f3f4f6/#525968 · 관심 #e7eefc/#1d458f · 주의 #1d458f/#fff · 긴급 #b42318/#fff */
+.lv.l0{background:#b42318;color:#fff;border-color:#b42318}
+.lv.l1{background:#1d458f;color:#fff;border-color:#1d458f}
+.lv.l3{background:#e7eefc;color:#1d458f;border-color:#c7d5f5}
+.lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
 .etwarn{margin:0 0 18px;padding:12px 14px;border-radius:2px;background:#92400e;color:#fff;font-weight:600;font-size:var(--fs-body);line-height:1.55}
 .etx{margin-top:18px;padding:18px 20px 16px;border-radius:4px;background:var(--panel);color:#fff}
 .etx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -580,9 +584,10 @@ aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .wk{gap:18px 32px}}
 /* ── 심플·고시인성 버튼 리파인 (본문 강조 배지와 형태·색상 분리) ── */
 .lv{border-radius:4px;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;background:#edf2fa;color:#14284f;border:1px solid #d4dff2}
-.lv.l0,.lv.ln{background:#eaf0ff;color:#1e3a8a;border-color:#c7d5f5}
-.lv.l2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
-.lv.la{background:#fff;color:#1d458f;border-color:#1d458f;box-shadow:none}
+/* 단계 색 사용 금지 — 상태·건수 딱지 전용 중립색(2026-12-20 #11641) */
+.lv.sx{background:#e9edf4;color:#243047;border-color:#b9c2d3}
+.lv.sa{background:#fff;color:#243047;border-color:#8f99ab;box-shadow:none}
+.lv.sz{background:#eceef1;color:#5b6472;border-color:#d9dde4}
 /* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지 모양은 그대로 두고 button 기본 모양만 없앤 뒤, 누르면 #lv-tip 말풍선을 띄웁니다. */
 button.lv.lvtip{appearance:none;-webkit-appearance:none;font-family:inherit;letter-spacing:inherit;text-align:center;vertical-align:baseline;cursor:pointer}
 button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -590,6 +595,8 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .lv-tip{position:fixed;z-index:60;left:0;top:0;max-width:min(300px,calc(100vw - 16px));padding:6px 10px 7px;border-radius:8px;background:#14284f;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-meta);font-weight:500;line-height:1.55;letter-spacing:-.01em;text-align:left;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 6px 18px #0000002e}
 .lv-tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:9px;height:9px;background:#14284f;transform:translateX(-50%) rotate(45deg)}
 .lv-tip.below::after{bottom:auto;top:-5px}
+.stgdef{font-size:var(--fs-meta);font-weight:600;line-height:1.55;color:var(--mute);letter-spacing:-.01em}
+.spkind{font-size:var(--fs-meta);font-weight:600;line-height:1.55;color:var(--mute);letter-spacing:-.01em}
 .b{min-height:32px;padding:0 11px;border-radius:4px;border:1px solid #d5dbe6;background:none;color:var(--ink);font-size:var(--fs-sub);font-weight:500;letter-spacing:-.01em;box-shadow:none;transition:background-color .14s,border-color .14s,color .14s}
 .b:hover{background:var(--soft);border-color:#9aa3b2;box-shadow:none;filter:none}
 .b:active{transform:none}
@@ -633,7 +640,7 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .rj dt{font-size:var(--fs-meta);font-weight:700;color:var(--mute);line-height:1.55;letter-spacing:-.01em}
 .rj dd{margin:0;font-size:var(--fs-body);line-height:1.55;font-weight:400;word-break:keep-all}
 .rj .urg{display:inline-block;font-weight:700;font-size:var(--fs-badge);padding:1px 7px;border-radius:4px;border:1px solid #d5dbe6;background:#fff;color:var(--ink)}
-.rj .urg.u0{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.rj .urg.u0{background:#b45309;color:#fff;border-color:#b45309}
 .rj .urg.u1{background:#fff4c7;color:#6b4a00;border-color:#e3c35a}
 .rj .urg.u2{background:#f3f4f6;color:#525968;border-color:#dfe2e8}
 @media(max-width:699px){.rj>div{grid-template-columns:86px minmax(0,1fr);gap:8px}
@@ -667,7 +674,7 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* 2026-12-18: 메뉴별 신규 개수 배지·카드 신규 표시 (기존 레이아웃 위에 절대 배치) */
 nav button .nb{position:absolute;top:1px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#1d4ed8;color:#fff;font:700 10.5px/17px Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;text-align:center;box-sizing:border-box;box-shadow:0 0 0 1.5px var(--bg);display:none;pointer-events:none;font-variant-numeric:tabular-nums;z-index:1}
 nav button .nb.on{display:block}
-.newb{display:inline-block;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:var(--fs-badge);line-height:1.55;letter-spacing:.01em;padding:1px 7px;border-radius:3px;background:#1d4ed8;color:#fff;vertical-align:baseline;white-space:nowrap;flex:none}
+.newb{display:inline-block;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:var(--fs-badge);line-height:1.55;letter-spacing:.01em;padding:1px 7px;border-radius:3px;background:#334155;color:#fff;vertical-align:baseline;white-space:nowrap;flex:none}
 .p .newb{margin-inline-end:4px;vertical-align:middle}
 .e .newb{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:var(--fs-badge);line-height:1.55;color:#fff;margin-inline-end:6px;vertical-align:1px}
 .prc .k .newb,.tp .k .newb,.evs .k .newb,.spc .k .newb{margin-inline-end:2px}
@@ -810,6 +817,9 @@ header.compact nav{order:0;flex:1 0 100%}}
 .ab-dl>div:first-child{border-top:0;padding-top:0}
 .ab-dl dt{font-weight:600;color:var(--ink)}
 .ab-dl dd{margin:0;color:var(--mute)}
+.ab-stages>div{grid-template-columns:92px 1fr}
+.ab-stages .ab-stgdef{font-weight:600;color:var(--ink);font-size:var(--fs-meta)}
+.ab-stages .ab-stgre{font-size:var(--fs-meta);color:var(--mute)}
 .ab-ul{margin:0 0 14px;padding:0 0 0 18px;color:var(--mute);font-size:var(--fs-body);line-height:1.55;letter-spacing:-.01em}
 .ab-ul li+li{margin-top:4px}
 @media(max-width:480px){.ab-dl>div{grid-template-columns:1fr;gap:1px}}
@@ -857,8 +867,8 @@ header h1 .ko{font-size:11px}
 /* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식: 사안 머리·한 줄 결론 상자·핵심 3줄·다음 고비·학교가 할 일 ── */
 #v-special .tp .sphd>.k{margin:12px 0 0;gap:5px 6px}
 #v-special .tp .sptrend{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;white-space:nowrap;letter-spacing:-.01em}
-#v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
-#v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
+#v-special .tp .sptrend.up{color:#b45309;border-color:#ecc98a;background:#fdf4e3}
+#v-special .tp .sptrend.down{color:#1f6b60;border-color:#a9d0c8;background:#e8f3f0}
 #v-special .tp .spchg{margin:5px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:normal;word-break:keep-all}
 /* 2026-12-20 사안 카드 '판단 / 근거' 표(C-4): 개요 아래 옅은 점선 1px 하나 → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정.
    다섯 줄 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px. 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. */
@@ -1027,9 +1037,9 @@ header h1 .ko{font-size:11px}
 #v-everytime .et-mini-name{min-width:0;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-everytime .et-spark{display:block;width:96px;height:22px;flex:none;stroke:none;stroke-width:0}
 #v-everytime .et-dir{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.013em}
-#v-everytime .et-dir.up{color:#b42a20}
+#v-everytime .et-dir.up{color:#b45309}
 #v-everytime .et-dir.flat{color:var(--mute)}
-#v-everytime .et-dir.down{color:#1d458f}
+#v-everytime .et-dir.down{color:#1f6b60}
 #v-everytime .et-cw{margin-top:6px}
 #v-everytime .et-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;margin-bottom:4px;flex-wrap:wrap}
 #v-everytime .et-ct{font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.013em;font-weight:600;color:var(--mute)}

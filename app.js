@@ -298,7 +298,7 @@ try{
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),safe=u=>/^https:\/\//.test(u)?E(u):'#';
 let P=[],M={accounts:[]},A={},cat='전체',hit=null,hitUrl='',day='',sel='',mon=null,shown=[];
 let ST_=[];/* 2026-12-20 스토리·하이라이트 시험 운영: 공개 data.js stories[](요약 글·게시 시각·계정만) */
-let T_=[];let etP='all';let prCat='전체';let selSp='',selPost=null,deOpen=false;const LV=['긴급','주요','참고'],news=p=>(p.news||[]).length?`<div class="nl"><b>관련 언론 보도</b>${p.news.map(n=>`<a href="${safe(n.u)}" target="_blank" rel="noopener">${E(n.t)}<span>${E([n.s,n.d].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>`:'';
+let T_=[];let etP='all';let prCat='전체';let selSp='',selPost=null,deOpen=false;const LV=['긴급','주의','관심','평시'],news=p=>(p.news||[]).length?`<div class="nl"><b>관련 언론 보도</b>${p.news.map(n=>`<a href="${safe(n.u)}" target="_blank" rel="noopener">${E(n.t)}<span>${E([n.s,n.d].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>`:'';
 
 /* ── GoatCounter 방문 통계(2026-12-19) ────────────────────────────────────────
    - 보내는 페이지 경로는 환경 접두어(웹 github.io=/web, 피클 미니앱 등 그 밖=/app)와
@@ -329,7 +329,7 @@ function gcRaw(path,event){
  try{const g=window.goatcounter;if(!g||typeof g.count!=='function')return;g.count(event?{path:path,title:GC_TITLE,event:true}:{path:path,title:GC_TITLE})}catch(e){}
 }
 const gcPage=tab=>{const p=gcPath(tab);if(p)gcRaw(p,false)};
-const gcEvent=name=>{if(Object.values(GC_EVENTS).includes(name))gcRaw(name,true)};const C={'행사':'#1d458f','공간·생활':'#1f6b60','모집':'#69408f','회계·의결':'#545c6d','학사':'#8a4b12','시국선언':'#a8281f'},tc=c=>C[c]||'var(--mute)',EC={'학업·시험':'#8a4b12','캠퍼스 생활':'#1f6b60','학교 위상':'#1d458f','학생회·회비':'#69408f','시설·서비스':'#545c6d','정치·사회':'#a8281f','시설·학사행정':'#545c6d','대외·집단행동':'#a8281f'},EL=['화제','주목','참고'],SEVC={'긴급':'l0','경계':'l0','화제':'l0','주의':'l1','주목':'l1','관심':'l3','평시':'l2','참고':'l2'},sev=t=>SEVC[t]||'l2',modeLabel=m=>m||'평시',etc=t=>EC[t]||'var(--mute)',ar=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,L_='m15 5-7 7 7 7',R_='m9 5 7 7-7 7',X_='M6 6l12 12M18 6 6 18',dd=k=>{const n=Math.round((dt(k)-dt(today()))/864e5);return n==0?'오늘':n==1?'내일':'D-'+n};
+const gcEvent=name=>{if(Object.values(GC_EVENTS).includes(name))gcRaw(name,true)};const C={'행사':'#1d458f','공간·생활':'#1f6b60','모집':'#69408f','회계·의결':'#545c6d','학사':'#8a4b12','시국선언':'#a8281f'},tc=c=>C[c]||'var(--mute)',EC={'학업·시험':'#8a4b12','캠퍼스 생활':'#1f6b60','학교 위상':'#1d458f','학생회·회비':'#69408f','시설·서비스':'#545c6d','정치·사회':'#a8281f','시설·학사행정':'#545c6d','대외·집단행동':'#a8281f'},SEVC={'긴급':'l0','주의':'l1','관심':'l3','평시':'l2'},sev=t=>SEVC[t]||'l2',modeLabel=m=>m||'평시',etc=t=>EC[t]||'var(--mute)',ar=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,L_='m15 5-7 7 7 7',R_='m9 5 7 7-7 7',X_='M6 6l12 12M18 6 6 18',dd=k=>{const n=Math.round((dt(k)-dt(today()))/864e5);return n==0?'오늘':n==1?'내일':'D-'+n};
 /* ── 행정 보고 문체 자동 정리 ── 기준은 WRITING-GUIDE.md. 새 글이 옛 문체(…습니다, 4.3천, 지켜보면 됨)로 들어와도 화면과 복사 문구는 여기서 개조식으로 맞춥니다. */
 const ADM_V=[[/(24시간|야간과 주말에|주말에|강의실을) 엽니다/g,'$1 개방함'],[/엽니다/g,'개최함'],[/(?:나눠 줍니다|나눠 줬습니다|나눕니다|나눴습니다|배부합니다)/g,'배부함'],[/뒤풀이합니다|뒷풀이합니다/g,'뒤풀이 진행함'],[/뽑습니다/g,'선발함'],[/찍습니다/g,'촬영함'],[/폼으로 받습니다/g,'폼으로 접수함'],[/링크로 신청받습니다/g,'링크로 신청 접수함']];
 const ADM_P=[[/(?:만)?\s*(?:지켜보면|확인하면)\s*(?:됨|된다|됩니다)/g,' 추가 확인'],[/(?:만)?\s*참고하면\s*(?:됨|된다|됩니다)/g,' 참고 필요'],[/(?:학교(?:가|에서| 차원의| 차원에서)?\s*)?(?:직접\s*)?대응(?:할|해야 할)?\s*사안은\s*아님/g,'학교 차원의 별도 대응 필요성은 현 단계에서 낮은 것으로 판단됨'],[/사과대/g,'사회과학대학'],[/미커학부/g,'미디어커뮤니케이션학부'],[/공감이 확산됨/g,'게시물 반응 다수 확인'],[/(\d+(?:\.\d+)?)천(?=[)\s·,.]|$)/g,(m,n)=>'약 '+Math.round(+n*1000).toLocaleString('ko-KR')+'건'],[/뒷풀이/g,'뒤풀이'],[/타단과대학생/g,'타 단과대학 학생']];
@@ -360,12 +360,13 @@ const copy=async(t,m)=>{
 /* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지(버튼)를 누르면 한 줄 설명을 작은 말풍선(#lv-tip)으로 띄웁니다.
    단계 정의는 출처와 관계없이 같게 두고 확인 주기 꼬리는 그 화면의 실제 점검 간격에 맞춥니다(업무 참고=3·2·1시간, 공개 탭=정기 갱신 때마다).
    업무 참고처럼 잠긴 탭의 단계 딱지는 잠금을 푼 화면에서만 버튼(말풍선)으로 바꿉니다. */
-const TIP_STAGE={'평시':'평상 상태','관심':'시국선언·주요 성명·주요 언론 보도','주의':'집회 예고·집단행동 추진·학내 갈등 확산','긴급':'중대 사고·긴급 집회·대학의 중대 위기'};
+const TIP_STAGE={'평시':'평소 상태','관심':'지켜볼 동향 있음','주의':'집단행동이 준비되는 중','긴급':'실제 행동·사고 발생'};
 const TIP_STAGE_IV={'평시':'정기 갱신 때마다 확인','관심':'3시간마다 확인','주의':'2시간마다 확인','긴급':'1시간마다 확인'};
 const TIP_STAT={'신규':'직전 보고에 없던 새 사안','추가 동향':'직전 보고 이후 새 게시물·보도·수치 변화가 있음','변동 없음':'직전 보고 이후 새 소식이나 변동 없음','종결':'마무리된 사안으로 곧 목록에서 내려감'};
-const stageTip=(lv,iv)=>TIP_STAGE[lv]?`${TIP_STAGE[lv]} 단계, ${iv||TIP_STAGE_IV[lv]}`:'';
-const tipBtn=(cls,label,tip)=>tip?`<button type="button" class="lv ${cls} lvtip" aria-expanded="false" aria-controls="lv-tip" data-tip="${E(tip)}">${E(label)}</button>`:`<span class="lv ${cls}">${E(label)}</span>`;
-const stgBadgeHtml=(lv,iv)=>stageTip(lv,iv)?tipBtn(sev(lv),lv,stageTip(lv,iv)):`<span class="lv ${sev(lv)}">${E(lv)}</span>`;
+const stageTip=(lv,iv,reason)=>{if(!TIP_STAGE[lv])return '';return `${lv}(${TIP_STAGE[lv]})${iv?` · ${iv}`:''}${reason?` — ${reason}`:''}`};
+const tipBtn=(cls,label,tip)=>tip?`<button type="button" class="lv ${cls} lvtip" aria-expanded="false" aria-controls="lv-tip" data-tip="${E(tip)}" title="${E(tip)}">${E(label)}</button>`:`<span class="lv ${cls}">${E(label)}</span>`;
+const stgBadgeHtml=(lv,iv,reason)=>stageTip(lv,iv,reason)?tipBtn(sev(lv),lv,stageTip(lv,iv,reason)):`<span class="lv ${sev(lv)}">${E(lv)}</span>`;
+const stgDefHtml=lv=>TIP_STAGE[lv]?`<span class="stgdef">${E(TIP_STAGE[lv])}</span>`:'';
 let tipOn=null;
 const tipBox=()=>$('#lv-tip');
 const tipPlace=(b,t)=>{const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,m=8,cx=r.left+r.width/2;let left=Math.max(m,Math.min(innerWidth-m-w,Math.round(cx-w/2)));let top=Math.round(r.top-h-8),below=false;if(top<m){top=Math.round(r.bottom+8);below=true}if(top+h>innerHeight-m)top=Math.max(m,innerHeight-m-h);t.style.left=left+'px';t.style.top=top+'px';t.style.setProperty('--ax',Math.max(9,Math.min(w-9,Math.round(cx-left)))+'px');t.classList.toggle('below',below)};
@@ -380,7 +381,7 @@ const terms=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 /* 검색은 소식뿐 아니라 특별보고(사안 요약·심층 분석)까지 찾습니다(2026-12-18). */
 const spHay=t=>[t.title,t.short,t.gist,t.spread,t.impact,t.area,t.kind,(t.brief||[]).join(' '),
  (t.deep?.sec||[]).flatMap(s=>[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>r.join(' ')),...(s.link||[]).map(l=>l[0])])].join(' ').toLowerCase();
-const spCard=t=>`<a class="spc" href="#${spAnchor(t)}"${NEW.special.has(spKey(t))?` data-nid="${E(NBK.special(spKey(t)))}"`:''}><span class="k">${NEW.special.has(spKey(t))?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${E(t.area||'')}</span><b>${E(t.title)}</b><span class="s">${jd(t.gist||'')}</span></a>`;
+const spCard=t=>`<a class="spc" href="#${spAnchor(t)}"${NEW.special.has(spKey(t))?` data-nid="${E(NBK.special(spKey(t)))}"`:''}><span class="k">${NEW.special.has(spKey(t))?NEWB:''}<span class="lv ${sev(t.level)}" title="${E(stageTip(t.level,'정기 갱신 때마다 확인',t.stage_reason))}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${stgDefHtml(t.level)}${E(t.area||'')}</span><b>${E(t.title)}</b><span class="s">${jd(t.gist||'')}</span></a>`;
 const hay=p=>[p.title,p.sum,p.img,p.cat,org(p),p.acc.join(' '),...(p.facts||[]).flat()].join(' ').toLowerCase();
 const JDK={'이상 없음':'jd-ok','확인 필요':'jd-warn','기한 초과 의심':'jd-bad'},JDRE=/\[(이상 없음|확인 필요|기한 초과 의심)\]/g;
 const jdParts=s=>{const k=[],x=String(s??'').replace(JDRE,(m,v)=>{k.push(v);return '\u0004'+(k.length-1)+'\u0004'});return[k,x]};
@@ -416,8 +417,8 @@ const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
 const evKey=e=>[e.p.id,e._i].join('#');
 const evSig=e=>String(e.s||'')+'~'+String(e.e||'');
 const spKey=t=>String(t.key||t.short||t.title);
-/* 특별 보고 버전: 마지막 관련 게시물·보도 날짜(last)만. change_detail·조회수·문구 수정은 신규가 아닙니다. 단계(참고→주요→긴급) 상승도 신규로 봅니다. */
-const SPLV={'참고':0,'주요':1,'긴급':2};
+/* 특별 보고 버전: 마지막 관련 게시물·보도 날짜(last)만. change_detail·조회수·문구 수정은 신규가 아닙니다. 단계(평시→관심→주의→긴급) 상승도 신규로 봅니다. */
+const SPLV={'평시':0,'관심':1,'주의':2,'긴급':3};
 const spLvRank=t=>Object.prototype.hasOwnProperty.call(SPLV,String((t&&t.level)||''))?SPLV[String(t.level)]:0;
 const spVer=t=>String(t.last||'');
 const spVNew=t=>{const k=spKey(t);if(!SEEN||!has(SEEN.sp,k)||t.closed)return false;if(has(SEEN.spv,k)&&String(SEEN.spv[k]||'')!==spVer(t))return true;const prev=has(SEEN.spl,k)?SEEN.spl[k]:spLvRank(t);return spLvRank(t)>prev};
@@ -427,7 +428,7 @@ const prKey=x=>{const us=(x.links||[]).map(l=>l&&l.url).filter(Boolean).map(prNo
 const etTopics=()=>((M.everytime&&Array.isArray(M.everytime.topics))?M.everytime.topics:[]).filter(Boolean);
 /* 업무 참고: 자료 안에 넣은 사안별 고정 key로 비교합니다(제목 아님). */
 const etKey=t=>String((t&&(t.key||t.title||t.judgment))||'');
-const ETLV={'평시':0,'관심':1,'주의':2,'경계':3,'긴급':4};
+const ETLV={'평시':0,'관심':1,'주의':2,'긴급':3};
 const etLvRank=v=>Object.prototype.hasOwnProperty.call(ETLV,String(v||''))?ETLV[String(v||'')]:0;
 const etTopicLv=t=>etLvRank(t&&t.level?t.level:(M.everytime&&M.everytime.mode));
 const etSeenOf=t=>{const k=etKey(t);return (SEEN&&SEEN.et&&SEEN.et.t&&typeof SEEN.et.t==='object'&&has(SEEN.et.t,k))?SEEN.et.t[k]:null};
@@ -440,7 +441,7 @@ const parseKst=v=>{const s=String(v||'');if(!s)return NaN;if(/^\d{4}-\d{2}-\d{2}
 const oldContent=v=>{const t=parseKst(v);return !isNaN(t)&&Date.now()-t>EXPIRE_MS};
 const nwOld=nid=>{const t=SEEN&&SEEN.nw&&has(SEEN.nw,nid)?SEEN.nw[nid]:0;return !!t&&Date.now()-t>EXPIRE_MS};
 function baselineSeen(){
- const now=Date.now(),o={v:3,feed:{},ev:{},sp:{},spv:{},spl:{},pr:{},et:{s:String(M.updated_et||''),t:{}},nw:{}};
+ const now=Date.now(),o={v:4,feed:{},ev:{},sp:{},spv:{},spl:{},pr:{},et:{s:String(M.updated_et||''),t:{}},nw:{}};
  P.forEach(p=>o.feed[p.id]=now);
  ev().forEach(e=>{o.ev[evKey(e)]={t:now,d:evSig(e)}});
  T_.forEach(t=>{const k=spKey(t);o.sp[k]=now;o.spv[k]=spVer(t);o.spl[k]=spLvRank(t)});
@@ -448,7 +449,7 @@ function baselineSeen(){
  if(M.everytime){const o2={};etTopics().forEach(t=>{o2[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t)}});o.et.t=o2}
  return o;
 }
-function validSeen(s){return !!(s&&typeof s==='object'&&s.v===3&&s.feed&&s.ev&&s.sp&&s.spv&&s.spl&&s.pr&&s.et&&typeof s.et==='object'&&s.et.t&&typeof s.et.t==='object'&&s.nw)}
+function validSeen(s){return !!(s&&typeof s==='object'&&s.v===4&&s.feed&&s.ev&&s.sp&&s.spv&&s.spl&&s.pr&&s.et&&typeof s.et==='object'&&s.et.t&&typeof s.et.t==='object'&&s.nw)}
 function lsSeenSet(v){try{localStorage.setItem(SEENK,JSON.stringify(v));return true}catch{return false}}
 /* 키 체계를 바꾼 첫 배포 마이그레이션: 기존 기준(v2 이전)을 이어 쓰지 않고 지금 올라와 있는 모든 항목을 '본 것'으로 다시 잡습니다. */
 function migrateSeen(){return baselineSeen()}
@@ -685,7 +686,7 @@ const spStat=t=>t.closed?'종결':(t.status_change||spNew(t));
 /* 화면·복사 문구의 공식 변동 딱지는 '공식 변동 없음'·'공식 추가 동향'으로 적어 여론 추이와 구분합니다(2026-12-20). */
 const SPSTAT_LABEL={'변동 없음':'공식 변동 없음','추가 동향':'공식 추가 동향'};
 const spStatLabel=t=>SPSTAT_LABEL[spStat(t)]||spStat(t);
-const spBadge=t=>{const s=spStat(t),c=s=='신규'?'ln':s=='추가 동향'?'la':'l2';return tipBtn(c,spStatLabel(t),TIP_STAT[s])};
+const spBadge=t=>{const s=spStat(t),c=s=='신규'?'sx':s=='추가 동향'?'sa':'sz';return tipBtn(c,spStatLabel(t),TIP_STAT[s])};
 const spOf=p=>T_.filter(t=>(t.posts||[]).includes(p.id));
 const spAnchor=t=>'sp-'+encodeURIComponent(t.key||t.short||t.title);
 const buildTopics=()=>((M.special&&Array.isArray(M.special.topics))?M.special.topics:[]).filter(t=>(!t.from||today()>=t.from)&&(!t.until||today()<=t.until)).map(t=>({...t,L:(t.posts||[]).map(id=>P.find(p=>p.id==id)).filter(Boolean),PL:prHit(t.press)})).filter(t=>t.L.length||t.PL.length).sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level));
@@ -743,7 +744,7 @@ const STG_R={'평시':0,'관심':1,'주의':2,'긴급':3};
 const stgLv=v=>Object.prototype.hasOwnProperty.call(STG_R,String(v))?String(v):'평시';
 const IV_LV={'긴급':'1시간 간격','주의':'2시간 간격','관심':'3시간 간격'};
 const ivWord=lv=>IV_LV[lv]||'정기 갱신 때마다';
-const stgInfo=()=>{const s=M.source_status||{},e=M.everytime||{},ig=s.instagram||{},pr=s.press||{},et=s.everytime||{};return{instagram:{level:stgLv(ig.level),reason:String(ig.reason||'')},press:{level:stgLv(pr.level),reason:String(pr.reason||'')},everytime:{level:stgLv(et.level||(e&&e.mode)||'평시'),reason:String((e&&typeof e.reason==='string'?e.reason:'')||''),new_posts:(et.new_posts!=null?et.new_posts:(e&&e.new_posts)),usage_saver:!!et.usage_saver,collected_at:String((e&&e.collected_at)||et.collected_at||''),last_check:String(et.last_check||M.updated_et||''),last_check_note:String(et.last_check_note||''),checked_count:(et.checked_count!=null?et.checked_count:(e&&e.checked_count!=null?e.checked_count:null)),new_related_posts:(et.new_related_posts!=null?et.new_related_posts:(e&&e.new_related_posts!=null?e.new_related_posts:null))}}};
+const stgInfo=()=>{const s=M.source_status||{},e=M.everytime||{},ig=s.instagram||{},pr=s.press||{},et=s.everytime||{};return{instagram:{level:stgLv(ig.level),reason:String(ig.stage_reason||ig.reason||'')},press:{level:stgLv(pr.level),reason:String(pr.stage_reason||pr.reason||'')},everytime:{level:stgLv(et.level||(e&&e.mode)||'평시'),reason:String(et.stage_reason||et.reason||(e&&typeof e.stage_reason==='string'?e.stage_reason:'')||(e&&typeof e.reason==='string'?e.reason:'')||''),new_posts:(et.new_posts!=null?et.new_posts:(e&&e.new_posts)),usage_saver:!!et.usage_saver,collected_at:String((e&&e.collected_at)||et.collected_at||''),last_check:String(et.last_check||M.updated_et||''),last_check_note:String(et.last_check_note||''),checked_count:(et.checked_count!=null?et.checked_count:(e&&e.checked_count!=null?e.checked_count:null)),new_related_posts:(et.new_related_posts!=null?et.new_related_posts:(e&&e.new_related_posts!=null?e.new_related_posts:null))}}};
 /* 특별 보고 공개 단계는 공개 출처(인스타그램·언론 보도)만 본다 — 비밀번호로 잠긴 업무 참고(에브리타임)의 단계·다음 시각·이유는 공개 탭에 드러내지 않는다(2026-12-19 11:03). */
 const spStage=()=>{const S=stgInfo(),src=[{key:'instagram',...S.instagram,next:nextRegAfter(M.updated_ig||M.updated)},{key:'press',...S.press,next:nextRegAfter(M.updated_press||M.updated)}];let top=src[0];src.forEach(x=>{const a=STG_R[x.level],b=STG_R[top.level];if(a>b||(a===b&&x.next&&(!top.next||x.next.ms<top.next.ms)))top=x});return{...top,iv:'정기 갱신 때마다 확인'}};
 const tabState=()=>{const S=stgInfo(),igRef=M.updated_ig||M.updated,prRef=M.updated_press||M.updated,spRef=M.updated_special||M.updated,etRef=M.updated_et||M.updated;
@@ -754,9 +755,9 @@ const tabState=()=>{const S=stgInfo(),igRef=M.updated_ig||M.updated,prRef=M.upda
 };
 const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?`<strong>${krHm(n.t)}</strong>`:`${fd(n.k)} <strong>${krHm(n.t)}</strong>`};
 const trefHtml=k=>{const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';return `${rf}에 ${TREF_WORD[k]||''}${nx?' · '+nx:''}`};
-const tsubHtml=k=>{const t=tabState()[k];if(!t)return '';const lk=k==='everytime'&&ENC&&!M.everytime;const b=lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`:stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인');
- if(k==='everytime'){const hm=String(t.last_check||'').slice(11,16)||'-',parts=[`마지막 점검 ${hm}`];if(t.checked_count!=null&&t.checked_count!=='')parts.push(`확인한 글 ${t.checked_count}건`);if(t.new_posts!=null&&t.new_posts!=='')parts.push(`새 글 ${t.new_posts}건`);if(t.new_related_posts!=null&&t.new_related_posts!==''){const nr=Number(t.new_related_posts)||0;parts.push(nr>0?`새 관련 글 ${nr}건 추가`:'새 관련 글 0건(변동 없음)')}else if(t.last_check_note){parts.push(t.last_check_note)}if(t.level!=='평시'){parts.push(t.iv+(t.usage_saver?' (사용량 절약)':''));if(t.reason)parts.push(t.reason)}return `${b} ${E(parts.join(' · '))}`}
- if(!t.reason)return b;return `${b} ${E(t.reason)}`};
+const tsubHtml=k=>{const t=tabState()[k];if(!t)return '';const lk=k==='everytime'&&ENC&&!M.everytime;const b=lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`:stgBadgeHtml(t.level,k==='everytime'?TIP_STAGE_IV[t.level]:'정기 갱신 때마다 확인',t.reason),df=lk?'':stgDefHtml(t.level);
+ if(k==='everytime'){const hm=String(t.last_check||'').slice(11,16)||'-',parts=[`마지막 점검 ${hm}`];if(t.checked_count!=null&&t.checked_count!=='')parts.push(`확인한 글 ${t.checked_count}건`);if(t.new_posts!=null&&t.new_posts!=='')parts.push(`새 글 ${t.new_posts}건`);if(t.new_related_posts!=null&&t.new_related_posts!==''){const nr=Number(t.new_related_posts)||0;parts.push(nr>0?`새 관련 글 ${nr}건 추가`:'새 관련 글 0건(변동 없음)')}else if(t.last_check_note){parts.push(t.last_check_note)}if(t.level!=='평시'){parts.push(t.iv+(t.usage_saver?' (사용량 절약)':''));if(t.reason)parts.push(t.reason)}return `${b}${df?' '+df:''} ${E(parts.join(' · '))}`}
+ return `${b}${df?' '+df:''}${t.reason?` · ${E(t.reason)}`:''}`};
 /* 탭 제목 옆 `.tref`(날짜·시각에 확인한 일정·보도·정리한 보고·확인한 내용 · 다음 시각/지연)와 제목 아래 `.tsub`(맨 앞 단계 딱지 · 단계 이유)를 1분마다 다시 그립니다(2026-12-20 #11621). */
 const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});document.querySelectorAll('[data-tsub]').forEach(el=>{const s=tsubHtml(el.getAttribute('data-tsub'));if(el._h!==s){el.innerHTML=s;el._h=s}});if(tipOn&&!tipOn.isConnected)tipClose()};
 /* 상단 부제: 700px 이상 `학생팀 · 인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`, 휴대폰 `인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`. 어제면 '어제', 그 전이면 `12.19.(토)`. 다음 예정 시각이 다른 날이면 날짜를 붙이고, 예정 시각을 30분 넘겨도 확인 시각이 갱신되지 않았으면 빨간 '업데이트 지연'(2026-12-20 #11621 말투 정리). */
@@ -871,14 +872,14 @@ const spBody=(t,used)=>{
 /* 상세 보고 전체 복사: 사안마다 번호를 붙이고, 같은 주소는 한 번만 넣습니다. */
 const spText=()=>{
  const out=['[단국대 죽전 학생자치 특별보고]',`ㅇ 보고서 작성: ${rdateKo(M.report_date||M.updated)}`,...srcTimes().map(([k,v])=>`ㅇ ${k} 자료 기준: ${rdate(v)}`)],used=new Set();
- T_.forEach((t,i)=>{out.push('',`${i+1}. [${rpt(t.level)||'참고'}] ${rpt(t.title)}`);out.push(`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`);out.push(...spBody(t,used))});
+ T_.forEach((t,i)=>{out.push('',`${i+1}. [${rpt(t.level)||'평시'}] ${rpt(t.title)}`);out.push(`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`);out.push(...spBody(t,used))});
  out.push(...ruleFooter());
  return out.join('\n')+'\n';
 };
 /* 이 사안 상세 복사: 고른 사안 한 건만 담습니다. */
 const spTextOne=t=>{
  const used=new Set();
- return ['[단국대 죽전 학생자치 특별보고]',`ㅇ 보고서 작성: ${rdateKo(M.report_date||M.updated)}`,...srcTimes().map(([k,v])=>`ㅇ ${k} 자료 기준: ${rdate(v)}`),'',`[${rpt(t.level)||'참고'}] ${rpt(t.title)}`,`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`,...spBody(t,used),...ruleFooter(t.key||t.short||t.title)].join('\n')+'\n';
+ return ['[단국대 죽전 학생자치 특별보고]',`ㅇ 보고서 작성: ${rdateKo(M.report_date||M.updated)}`,...srcTimes().map(([k,v])=>`ㅇ ${k} 자료 기준: ${rdate(v)}`),'',`[${rpt(t.level)||'평시'}] ${rpt(t.title)}`,`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`,...spBody(t,used),...ruleFooter(t.key||t.short||t.title)].join('\n')+'\n';
 };
 /* 법적 분쟁 참고자료: meta.special.topics 항목에 legal이 있을 때만 사안 하단에 참고자료를 붙입니다. */
 const legalBox=l=>{if(!l||!(l.basis||l.issues||l.response))return '';return `<div class="spl"><div class="sh"><b>법적 분쟁 참고자료</b><span>실무 참고 · 공식 법률 자문 아님</span></div><dl>${l.basis?`<div><dt>관련 법령</dt><dd>${E(l.basis)}</dd></div>`:''}${l.issues?`<div><dt>법적 쟁점</dt><dd>${E(l.issues)}</dd></div>`:''}${l.response?`<div><dt>대응·해결 방향</dt><dd>${E(l.response)}</dd></div>`:''}</dl>${l.note?`<p class="fn">${E(l.note)}</p>`:''}</div>`};
@@ -1032,11 +1033,11 @@ function special(){
  const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';return}
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
- v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'ln':'l2'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${tsubHtml('special')}</p></div>`+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
+ v.innerHTML=`<div class="tabh tabh-sp"><div class="thx"><h2 class="h">특별 보고</h2><span class="tref" data-tref="special">${trefHtml('special')}</span><span class="lv ${rc?'sx':'sz'}" id="sp-rc">규정 확인 필요 ${rc}건</span></div><div class="sp-b">${arBtn('special')}<button type="button" class="b go" id="sp-kk">카카오톡 보고 복사</button></div><p class="tsub" data-tsub="special">${tsubHtml('special')}</p></div>`+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
   const ov=sprOv(t);
   const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
   const ovb=ov?`<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>`:'';
-  const badges=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}<span class="lv l${LV.indexOf(t.level)}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
+  const badges=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
   return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('')+$('#crit').innerHTML;
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고 문구를 복사했습니다.')};
  v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
@@ -1132,7 +1133,7 @@ function lockDialog(target){
  STAFF_PENDING=target||'';
  const d=$('#lockdlg');if(!d)return;
  const ttl=target==='special'?'특별 보고':target==='everytime'?'업무 참고':'업무용 확인';
- d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
+ d.innerHTML=`<section class="etl etl-dlg"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><h2 id="lockh">${ttl}</h2><p class="t">${target?'이 화면은 업무용입니다. ':'업무용 화면은 '}비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="lock-f" autocomplete="off"><input type="password" id="lock-pw" placeholder="업무용 비밀번호" aria-label="업무용 비밀번호" aria-describedby="lock-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="lock-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="lock-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다.${ET_CAN_KEEP?" '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.":" 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다."}</p><div class="ac"><button type="button" class="b" id="lock-x">닫기</button></div></section>`;
  if(!d.open)d.showModal();
  const f=$('#lock-f'),x=$('#lock-x');if(x)x.onclick=()=>d.close();
  if(!f)return;
@@ -1171,8 +1172,8 @@ function etRestoreSession(repaint){
 }
 function etLockView(){
  const v=$('#v-everytime');
- if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
- v.innerHTML=`<section class="etl"><p class="k"><span class="lv l2">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
+ if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
+ v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p><div class="tabh"><div class="thx"><h2 class="h">업무 참고</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p><p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="off"><input type="password" id="et-pw" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="off"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
  const f=$('#et-lock');if(!f)return;
  f.onsubmit=async evt=>{
   evt.preventDefault();
@@ -1183,14 +1184,14 @@ function etLockView(){
   catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
  };
 }
-const etChips=t=>{const m=(t&&t.metrics)||{},p=[];if(m.related!==undefined&&m.related!==null&&m.related!=='')p.push(`<span class="et-chip">관련 글 ${E(String(m.related))}</span>`);if(m.top_likes!==undefined&&m.top_likes!==null&&m.top_likes!==''&&+m.top_likes>0){const d=String(m.delta==null?'':m.delta).trim();let up='';if(d&&d!=='0'&&d!=='변동 없음'&&/^\+/.test(d))up=` <span class="et-up">▲${E(d.replace(/^\+/,''))}</span>`;else if(d&&d!=='0'&&d!=='변동 없음'&&/^-/.test(d))up=` <span class="et-dn">▼${E(d.replace(/^-/,''))}</span>`;p.push(`<span class="et-chip"${m.delta_label&&d&&d!=='0'?` title="${E(m.delta_label)} ${E(d)}"`:''}>최고 공감 ${E(String(m.top_likes))}${up}</span>`)}if(m.hot)p.push(`<span class="et-chip">HOT ${E(String(m.hot))}</span>`);const rx=(['긴급','경계','주의'].includes(String((t&&t.level)||'평시')))?String((t&&t.reaction)||''):'';if(rx){const seg=rx.split('·').map(x=>x.trim()).filter(Boolean),per=seg.find(x=>!/(공감|댓글)\s*\d+\s*→/.test(x))||'';seg.forEach(x=>{const mm=/(공감|댓글)\s*(\d+)\s*→\s*(\d+)/.exec(x);if(mm)p.push(`<span class="et-chip et-rx"${per?` title="${E(per)}"`:''}>${mm[1]} <b>${mm[2]} → ${mm[3]}</b></span>`)})}return p.length?`<span class="et-chips">${p.join('')}</span>`:''};
+const etChips=t=>{const m=(t&&t.metrics)||{},p=[];if(m.related!==undefined&&m.related!==null&&m.related!=='')p.push(`<span class="et-chip">관련 글 ${E(String(m.related))}</span>`);if(m.top_likes!==undefined&&m.top_likes!==null&&m.top_likes!==''&&+m.top_likes>0){const d=String(m.delta==null?'':m.delta).trim();let up='';if(d&&d!=='0'&&d!=='변동 없음'&&/^\+/.test(d))up=` <span class="et-up">▲${E(d.replace(/^\+/,''))}</span>`;else if(d&&d!=='0'&&d!=='변동 없음'&&/^-/.test(d))up=` <span class="et-dn">▼${E(d.replace(/^-/,''))}</span>`;p.push(`<span class="et-chip"${m.delta_label&&d&&d!=='0'?` title="${E(m.delta_label)} ${E(d)}"`:''}>최고 공감 ${E(String(m.top_likes))}${up}</span>`)}if(m.hot)p.push(`<span class="et-chip">HOT ${E(String(m.hot))}</span>`);const rx=(['긴급','주의'].includes(String((t&&t.level)||'평시')))?String((t&&t.reaction)||''):'';if(rx){const seg=rx.split('·').map(x=>x.trim()).filter(Boolean),per=seg.find(x=>!/(공감|댓글)\s*\d+\s*→/.test(x))||'';seg.forEach(x=>{const mm=/(공감|댓글)\s*(\d+)\s*→\s*(\d+)/.exec(x);if(mm)p.push(`<span class="et-chip et-rx"${per?` title="${E(per)}"`:''}>${mm[1]} <b>${mm[2]} → ${mm[3]}</b></span>`)})}return p.length?`<span class="et-chips">${p.join('')}</span>`:''};
 const ET_DIRS={'확산':'up','재점화':'up','유지':'flat','진정':'down','잠잠':'flat'};
 const etDirCls=d=>ET_DIRS[String(d||'').replace(/^[↑→↓—]\s*/,'')]||'flat';
-const ET_SPARK_C={up:'#b42a20',down:'#1d458f',flat:'#8a909b'};
+const ET_SPARK_C={up:'#b45309',down:'#1f6b60',flat:'#8a909b'};
 const etSpark=t=>{const a=t&&t.spark7;if(!Array.isArray(a)||a.length!==7)return '';const s=a.map(x=>Math.max(0,+x||0)),mx=Math.max(1,...s),W=96,dc=etDirCls(t&&t.direction),col=ET_SPARK_C[dc]||ET_SPARK_C.flat;
  const px=i=>4+i*((W-8)/6),py=v=>19-(v/mx)*15,pts=s.map((v,i)=>px(i).toFixed(1)+','+py(v).toFixed(1)).join(' ');
  return `<svg class="et-spark ${dc}" viewBox="0 0 96 22" width="96" height="22" role="img" aria-label="최근 7일 새 글 수 ${s.join(', ')}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${px(6).toFixed(1)}" cy="${py(s[6]).toFixed(1)}" r="2.4" fill="${col}"/></svg>`};
-const etMini=(L,so)=>{if(!L.length)return '';const isHi=t=>{const lv=String(t.level||'평시');return lv==='긴급'||lv==='경계'||lv==='주의'};const hi=L.filter(isHi),lo=L.filter(t=>!isHi(t));const row=t=>{const i=so.indexOf(t),d=String(t.direction||''),lv=String(t.level||'평시');return `<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}<button type="button" class="et-mini-row" data-et-go="et-card-${i}"><span class="et-mini-name">${E(t.short||t.title||t.judgment||'')}</span>${etSpark(t)}<span class="et-dir ${etDirCls(d)}">${E(d)}</span></button></li>`};const list=(a,al)=>`<ul class="et-mini-list"${al?` aria-label="${al}"`:''}>`+a.map(row).join('')+`</ul>`;let h=hi.length?list(hi,'사안별 최근 7일 추이'):'';if(lo.length)h+=`<details class="et-mini-more"><summary data-lbl="관심·평시 ${lo.length}건 더 보기" data-lbl-open="관심·평시 ${lo.length}건 접기">관심·평시 ${lo.length}건 더 보기</summary>`+list(lo,'관심·평시 사안별 최근 7일 추이')+`</details>`;return h};
+const etMini=(L,so)=>{if(!L.length)return '';const isHi=t=>etHiLv(String(t.level||'평시'));const hi=L.filter(isHi),lo=L.filter(t=>!isHi(t));const row=t=>{const i=so.indexOf(t),d=String(t.direction||''),lv=String(t.level||'평시');return `<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}<button type="button" class="et-mini-row" data-et-go="et-card-${i}"><span class="et-mini-name">${E(t.short||t.title||t.judgment||'')}</span>${etSpark(t)}<span class="et-dir ${etDirCls(d)}">${E(d)}</span></button></li>`};const list=(a,al)=>`<ul class="et-mini-list"${al?` aria-label="${al}"`:''}>`+a.map(row).join('')+`</ul>`;let h=hi.length?list(hi,'사안별 최근 7일 추이'):'';if(lo.length)h+=`<details class="et-mini-more"><summary data-lbl="관심·평시 ${lo.length}건 더 보기" data-lbl-open="관심·평시 ${lo.length}건 접기">관심·평시 ${lo.length}건 더 보기</summary>`+list(lo,'관심·평시 사안별 최근 7일 추이')+`</details>`;return h};
 let etCur={so:[],hm:''};
 const etTicks=n=>{if(n<=3)return Array.from({length:n+1},(_,i)=>i);if(n%3===0)return [0,n/3,n*2/3,n];if(n%2===0)return [0,n/2,n];return [0,Math.round(n/3),Math.round(n*2/3),n]};
 const etPts=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(s||''));return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])):null};
@@ -1241,7 +1242,7 @@ addEventListener('resize',()=>{const v=$('#v-everytime');if(v&&!v.hidden)etFitCu
 const etPost=(p,withTime)=>`<li><span class="et-l">${withTime&&p.t?`<span class="et-tm">${E(p.t)}</span>`:''}<span class="et-ttl">${E(p.title)}</span></span><span class="et-num">공감 ${+p.likes||0} · 댓글 ${+p.comments||0}</span></li>`;
 const etRich=s=>E(s).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
 const etSitPlain=t=>Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text).map(x=>x.label+': '+x.text).join(' / '):String(t.situation||'');
-const etHiLv=lv=>lv==='긴급'||lv==='경계'||lv==='주의';
+const etHiLv=lv=>lv==='긴급'||lv==='주의';
 const etPostMs=(p,t)=>{const ts=String((p&&p.t)||'').trim(),f=String((t&&t.from)||''),to=String((t&&t.to)||''),base=(to||f||'2026-12-19').slice(0,10),y=+base.slice(0,4);let m;
  if(m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(ts))return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])).getTime();
  if(m=/^(\d{1,2})\.(\d{1,2})\s+(\d{2}):(\d{2})$/.exec(ts))return new Date(Date.UTC(y,+m[1]-1,+m[2],+m[3],+m[4])).getTime();
@@ -1278,7 +1279,7 @@ const etExecText=()=>{
  out.push('','2. 주요 사안별 동향');
  const NM=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'],S=[...T].sort(etSort);
  if(S.length)S.forEach((t,i)=>{
-  out.push('',`${NM[i]||(i+1)+'.'} [${rpt(t.level)||'참고'}] ${rpt(t.title||t.judgment||'')}`+(t.tag?` (${rpt(t.tag)})`:''));
+  out.push('',`${NM[i]||(i+1)+'.'} [${rpt(t.level)||'평시'}] ${rpt(t.title||t.judgment||'')}`+(t.tag?` (${rpt(t.tag)})`:''));
   {const st=etSitPlain(t);if(st)out.push('     - '+rpt(st))}
   const mt=etMetric(t);if(mt)out.push('     - 지표: '+rpt(mt));
   (t.picks||[]).forEach(x=>out.push(`     - 주요 게시글: ${rpt(x.title)} — 공감 ${+x.likes||0} · 댓글 ${+x.comments||0}`));
@@ -1315,7 +1316,7 @@ function everytime(){
  const fline=`<div class="et-line"><div class="et-fl" role="group" aria-label="기간 선택"><button type="button" data-ep="all" aria-pressed="${etP=='all'}">전체 <b>${cnt.all}</b></button><button type="button" data-ep="today" aria-pressed="${etP=='today'}" title="${md(base)} 기준">오늘 <b>${cnt.today}</b></button><button type="button" data-ep="week" aria-pressed="${etP=='week'}" title="${md(wk0)}~${md(base)}">최근 7일<span class="et-range">(${md(wk0)}~${md(base)})</span> <b>${cnt.week}</b></button></div><div class="et-right"><div class="et-btns">${arBtn('everytime')}</div></div></div>`;
  const hd=`<div class="et-h tabh"><div class="thx"><h2 class="h">에브리타임 동향</h2><span class="tref" data-tref="everytime">${trefHtml('everytime')}</span></div></div><p class="tsub" data-tsub="everytime">${tsubHtml('everytime')}</p>`;
  const sub=`<p class="et-sub">단국대학교 죽전캠퍼스 에브리타임 자유게시판 및 HOT 게시글을 바탕으로 주요 관심사와 학생 반응, 이슈별 확산 추이를 정리합니다.</p>`;
- const crit=`<p class="m et-crit">모니터링 단계 기준 — 긴급: 중대 사고·긴급 집회·대학의 중대 위기(1시간 간격) · 주의: 집회 예고·집단행동 추진·학내 갈등 확산(2시간) · 관심: 시국선언·주요 성명·주요 언론 보도(3시간) · 평시: 정기 업데이트만. 24시간 추가 동향이 없으면 하향을 검토하고 72시간이면 평시로 복귀합니다.<br>정렬 기준: 주의 이상 사안을 먼저 두고, 각 묶음 안에서 가장 반응 큰 글의 공감+댓글 합계 순(동점이면 최신 글 순)으로 정렬합니다.</p>`;
+ const crit=`<p class="m et-crit">모니터링 단계 기준 — 긴급: 실제 행동·사고 발생(1시간 간격) · 주의: 집단행동이 준비되는 중(2시간) · 관심: 지켜볼 동향 있음(3시간) · 평시: 평소 상태(정기 갱신 때마다). 커뮤니티(에브리타임) 보조 기준은 사실 기준에서 한 단계만 올릴 수 있고 최대 주의까지입니다. 24시간 새 동향이 없으면 한 단계 하향, 72시간이면 평시로 복귀합니다(예정 날짜가 남아 있으면 하향 보류).<br>정렬 기준: 주의 이상 사안을 먼저 두고, 각 묶음 안에서 가장 반응 큰 글의 공감+댓글 합계 순(동점이면 최신 글 순)으로 정렬합니다.</p>`;
  const note=`<p class="m et-caution">※ 익명 커뮤니티의 특성상 일부 게시글이 전체 학생의 의견을 대표하지 않으며, 사실관계는 별도 확인이 필요합니다.</p>`;
  const foot=`<p class="m et-foot">자료 출처: ${E(ET_SRC)} · 원문 본문·작성자·게시글 주소·캡처 이미지는 싣지 않습니다.</p>`;
  if(!T.length&&!B.length){
@@ -1329,7 +1330,7 @@ function everytime(){
   const pk=(t.picks||[]).filter(p=>p&&((+p.likes||0)+(+p.comments||0)>0)).slice(0,3),
         cf=(t.confirm||[]).filter(Boolean).slice(0,2),mr=(t.more||[]).filter(p=>p&&((+p.likes||0)+(+p.comments||0)>0)),
         en=isNewEt(t),enid=en?` data-nid="${E(NBK.everytime(etKey(t)))}"`:'';
-  const top=`<div class="et-top"${enid}>${en?NEWB:''}${stgBadgeHtml(lv,TIP_STAGE_IV[lv])}${t.tag?`<span class="et-tag">${E(t.tag)}</span>`:''}${ch}</div>`;
+  const top=`<div class="et-top"${enid}>${en?NEWB:''}${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}${stgDefHtml(lv)}${t.tag?`<span class="et-tag">${E(t.tag)}</span>`:''}${ch}</div>`;
   const ttl=`<h3 class="et-judge et-title">${E(t.title||t.judgment||'')}</h3>`;
   const sitL=Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text):null;
   const sit=sitL&&sitL.length?`<dl class="et-sit" aria-label="사실·미확인·커뮤니티 주장">${sitL.map(x=>{const k=x.label==='확인된 사실'?'fact':x.label==='미확인 사항'?'unknown':x.label==='커뮤니티 주장'?'claim':'';const po=x.post_id?P.find(q=>q.id===String(x.post_id)):null;const tx=po?`<a class="et-sit-link" href="#${slug(po)}">${E(x.text)}</a>`:E(x.text);return `<div><dt${k?` data-k="${k}"`:''}>${E(x.label)}</dt><dd>${tx}</dd></div>`}).join('')}</dl>`:(t.situation||t.judgment)?`<p class="et-sit">${E(typeof t.situation==='string'?t.situation:(t.judgment||''))}</p>`:'';
@@ -1346,7 +1347,7 @@ function everytime(){
  const gh=etP==='all'?`<b>전체 주요 동향</b><span>${cnt.all}건</span>${shint}`:etP==='today'?`<b>오늘 주요 동향</b><span>${md(base)} 기준 · ${cnt.today}건</span>${shint}`:`<b>최근 7일 주요 동향</b><span>${md(wk0)}~${md(base)} · ${cnt.week}건</span>${shint}`;
  const body=L.length?`<div class="eth">${gh}</div>`+L.map(card).join(''):`<p class="et-none">이 기간에는 업무상 별도 확인이 필요한 주요 동향이 없습니다.</p>`;
  etCur={so,hm};
- const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top">${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}<span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
+ const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top">${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}${stgDefHtml('평시')}<span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
  v.innerHTML=warn+hd+sub+fline+xs+etMini(L,so)+body+etc+crit+note+foot;
  bindEt(v);etFitCums(v);etObserveCums(v);
 }
@@ -1406,7 +1407,9 @@ function accounts(){
 /* 잠금 해제 안내: 잠금을 풀면 staff_enc 안 STAFF.about의 제목·본문·표를 #about 맨 아래에 그립니다.
    문구 데이터는 암호화 페이로드에만 있고 여기에는 렌더러만 둡니다. 잠그면 즉시 지웁니다. */
 const abTimeOf=k=>({ig:M.updated_ig||M.updated,press:M.updated_press,special:M.updated_special,et:M.updated_et}[k]||'');
+const abStagesHtml=()=>{const S=stgInfo(),sp=spStage(),rows=[['자치 소식',S.instagram.level,S.instagram.reason],['일정',S.instagram.level,S.instagram.reason],['언론 보도',S.press.level,S.press.reason],['특별 보고',sp.level,sp.reason],['업무 참고',S.everytime.level,S.everytime.reason]];return `<dl class="ab-dl ab-stages">`+rows.map(([k,lv,rs])=>`<div><dt>${E(k)}</dt><dd><span class="lv ${sev(lv)}">${E(lv)}</span> <span class="ab-stgdef">${E(TIP_STAGE[lv]||'')}</span>${rs?`<span class="ab-stgre"> — ${E(rs)}</span>`:''}</dd></div>`).join('')+`</dl>`};
 const abBlockHtml=b=>{if(!b||typeof b!=='object')return '';const t=String(b.type||'');
+ if(t==='stages')return abStagesHtml();
  if(t==='h')return `<h4 class="abt-t">${E(b.text||'')}</h4>`;
  if(t==='p')return `<p>${E(b.text||'')}</p>`;
  if(t==='ul')return `<ul class="ab-ul">${(b.items||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
