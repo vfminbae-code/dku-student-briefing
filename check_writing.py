@@ -28,7 +28,7 @@
   개최일·투표일 등)와 게시일은 사실표(facts)·일정(ev)·게시 시각(at)과 대조한다(2026-12-18 저녁 추가).
 - 업무 참고(everytime) 평문·et_enc를 검사한다(2026-12-19 9대 개편): 기간별 핵심 요약(summary_by_period: all·today·week)은 각 최대 3줄·170자 이내·숫자 금지·굵은 글씨(<strong>·<b>) 금지·게시글 제목 금지, 보고 문체(~함·~임·~됨, ~다. 종결 금지), 사안마다 핵심 제목(title)·현재 상황(situation: 확인된 사실·미확인 사항·커뮤니티 주장 항목 목록, 각 2줄 이내)·priority·from/to 필수, 주요 게시글(picks) 3개 초과 시 실패, 공감·댓글 0인 글 목록 제외, 업무상 확인사항(confirm) 최대 2개, 최근 7일 미니 꺾은선(spark7: 7일 합계 = 최근 7일 관련 글 수)·방향(direction: 확산·재점화·유지·진정 4기준 재계산 일치)·계단형 누적 꺾은선(cum: 끝 값 = 관련 글 수, 계기 시각 ≤ 첫 글 시각, 계기 시각 ≤ 종료일)·지표 줄 반응 변화(reaction)·옛 막대(bars) 금지 규칙, 최상위 spread 금지·사안 카드 topic.spread로 통합, 실명·비속어 제목 금지, 시각 뒤 마침표·축약 표기 금지, 옛 명칭(학내 여론 및 주요 이슈·주요 동향 요약·교내 커뮤니티 주요 동향·커뮤니티 동향·교내 커뮤니티·확인할 것·대표 글·기타 여론) 금지, 탭 제목 "에브리타임 동향"·제목 아래 설명 문구(p.et-sub)·하단 유의사항(p.et-caution, --fs-meta·var(--mute)·1.55)·자료 출처(ET_SRC)와 업데이트 시점 분리 확인. --et <파일>로 검사 대상을 지정할 수 있다.
 - 2026-12-19 17개 항목 점검: et_enc는 Argon2id(64MiB·3회·병렬1·salt16B, kdf:"argon2id")만 허용하고, 공개 파일·data.js et_enc 바깥 영역에 업무 참고 사안 이름이 새면 실패한다. 특별 보고 until은 last+단계별 기간(긴급30·주요14·참고10일)과 같아야 하며, 기간이 지난 게시물 요약에 현재형(접수 중·배부 중·모집 중 등)이 남아도 실패한다.
-- 2026-12-20 특별 보고 1단계 '보고자료' 형식: 표시 사안마다 report{background, trend, change, conclusion, situation·opinion·rule, deadlines, todos}를 검사한다(한 줄 결론 →·<strong>·110자, 3줄 각 60자·출처 딱지, 다음 고비 1~3개·기준일 이후, 학교가 할 일 2~3개). 첫 화면에서 옛 칸(vdBlock·spEtBlock·g3·spTop)을 없애고 새 CSS·렌더러를 확인하며, 카카오톡 보고는 사안당 6줄·본문 1,100자·한 줄 160자로 검사한다.
+- 2026-12-20 특별 보고 1단계 '보고자료' 형식: 표시 사안마다 report{background, trend, trend_subject?, change, conclusion, situation·opinion·rule, deadlines, todos}를 검사한다(한 줄 결론 →·<strong>·110자, 3줄 각 60자·출처 딱지, 다음 고비 1~3개·기준일 이후·'정기 갱신' 금지, 학교가 할 일 2~3개). 첫 화면에서 옛 칸(vdBlock·spEtBlock·g3·spTop)을 없애고 새 CSS·렌더러를 확인하며, 카카오톡 보고는 사안 머리 `[번호. 사안명] (추이 · 공식 변동)`(추이 `↑ 여론 확산`·`→ 언론 유지`·`↓ 여론 진정`, 변동 `공식 변동 없음`·`공식 추가 동향`) 뒤 결론·상황·여론(잠금 해제 시만)·규정·다음 고비·학교가 할 일 6줄, 본문 1,100자·한 줄 160자로 검사한다. '전일 대비: …' 줄은 사안 머리가 아니라 한 줄 결론 상자(.spone) 아래 회색 작은 글씨(.spchg)로 둔다.
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
@@ -489,9 +489,31 @@ def sp_new(t):
     up = max([t.get('last') or ''] + [x.get('date') or '' for x in pr_hit(t)] + [first])
     return '신규' if first >= b else ('추가 동향' if up >= b else '변동 없음')
 
+def sp_status_label(t):
+    """화면·복사 문구의 공식 변동 딱지(app.js spStatLabel과 같은 규칙, 2026-12-20): '공식 변동 없음'·'공식 추가 동향'."""
+    st = '종결' if t.get('closed') else sp_new(t)
+    return {'변동 없음': '공식 변동 없음', '추가 동향': '공식 추가 동향'}.get(st, st)
+
 SPR_SRC_OK = {'자치 소식', '언론', '업무 참고', '규정'}
-SPR_TREND_OK = {'up': '↑ 확산', 'flat': '→ 유지', 'down': '↓ 진정'}
+SPR_TREND_OK = {'up': '↑ 여론 확산', 'flat': '→ 여론 유지', 'down': '↓ 여론 진정'}
+SPR_TREND_AR = {'up': '↑', 'flat': '→', 'down': '↓'}
+SPR_TREND_WORD = {'up': '확산', 'flat': '유지', 'down': '진정'}
+SPR_TREND_SUBJ_OK = ('여론', '언론')
 SPR_LABELS = (('situation', '상황'), ('opinion', '여론'), ('rule', '규정'))
+
+def sp_trend_label(t):
+    """추이 딱지(app.js sprTrend와 같은 규칙): '↑ 여론 확산'·'→ 언론 유지'·'↓ 여론 진정'. 전일 대비 정기 갱신은 빼고 실제 일정만."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    tr = R.get('trend')
+    if tr not in SPR_TREND_WORD:
+        return ''
+    sub = str(R.get('trend_subject') or '여론').strip() or '여론'
+    return f'{SPR_TREND_AR[tr]} {sub} {SPR_TREND_WORD[tr]}'
+
+def sp_deadlines(t):
+    """다음 고비: '정기 갱신' 같은 안내 일정은 넣지 않고 실제 일정만(app.js sprDeadlines와 같은 규칙)."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    return [x for x in (R.get('deadlines') or []) if isinstance(x, dict) and not re.search(r'정기\s*갱신', str(x.get('event') or ''))]
 
 def sp_judge_label(t):
     """특별 보고 규정 판정 라벨: verdict.judgment 맨 앞 [이상 없음|확인 필요|기한 초과 의심]."""
@@ -537,7 +559,7 @@ def kakao_body_lines(t):
     v = R.get('rule') or {}
     if isinstance(v, dict) and v.get('text'):
         out.append('- 규정: ' + (f'[{j}] ' if j else '') + str(v['text']) + ((' ' + sp_src_txt(v.get('src'))) if v.get('src') else ''))
-    D = (R.get('deadlines') or [])[:3]
+    D = sp_deadlines(t)[:3]
     if D:
         out.append('- 다음 고비: ' + ' · '.join(sp_deadline_txt(x) for x in D))
     A = (R.get('todos') or [])[:3]
@@ -554,7 +576,8 @@ def kakao(topics):
         lines = kakao_body_lines(t)
         counts.append(len(lines))
         res.append('')
-        res.append(f"{i + 1}. [{t.get('short') or t.get('title')}] ({'종결' if t.get('closed') else sp_new(t)})")
+        _head = ' · '.join(x for x in (sp_trend_label(t), sp_status_label(t)) if x)
+        res.append(f"[{i + 1}. {t.get('short') or t.get('title')}] ({_head})")
         res += lines
     res += ['', '※ 세부 내용', HOME + '#special']
     return '\n'.join(res) + '\n', counts
@@ -1162,6 +1185,11 @@ for t in topics:
                     out.append(f'{w}: report.background {len(bg)}자(60자 이내 — 한 줄)')
             if R.get('trend') not in SPR_TREND_OK:
                 out.append(f'{w}: report.trend는 up·flat·down 가운데 하나 — {R.get("trend")!r}')
+            _sj = R.get('trend_subject')
+            if _sj is not None and str(_sj).strip() not in SPR_TREND_SUBJ_OK:
+                out.append(f'{w}: report.trend_subject는 여론·언론 가운데 하나 — {_sj!r}')
+            if str(R.get('trend_subject') or '여론').strip() == '언론' and any(str(((R.get(k) or {}) if isinstance(R.get(k), dict) else {}).get('src') or []) == ['업무 참고'] for k in ('situation', 'opinion', 'rule')):
+                out.append(f'{w}: report.trend_subject가 언론인데 출처가 업무 참고만임 — 데이터 성격에 맞게 여론으로 둘 것')
             cc = str(R.get('conclusion') or '').strip()
             if not cc:
                 out.append(f'{w}: report.conclusion(한 줄 결론) 없음')
@@ -1209,6 +1237,8 @@ for t in topics:
                     if not ev:
                         out.append(f'{w}: 다음 고비 {ds} 무슨 일(event) 없음')
                     else:
+                        if re.search(r'정기\s*갱신', ev):
+                            out.append(f'{w}: 다음 고비에 "정기 갱신"이 들어감 — 마감·개최·게시 종료 같은 실제 일정만 남길 것 ("{ev}")')
                         look(w + ' 다음 고비', ev); private(w + ' 다음 고비', ev); person(w + ' 다음 고비', ev)
             A = R.get('todos')
             if not isinstance(A, list) or not (2 <= len(A) <= 3):
@@ -1259,9 +1289,15 @@ if len(text) > KAKAO_MAX:
 for i, n in enumerate(counts):
     if not (5 <= n <= 6):
         out.append(f'카카오톡 보고 {i + 1}번 사안 {n}줄(결론·상황·여론·규정·다음 고비·학교가 할 일 6줄)')
+KAKAO_TITLE_RE = re.compile(r'^\[(\d+)\. .+\] \((?:(?:↑|→|↓) [^·()]+ · )?(?:공식 변동 없음|공식 추가 동향|신규|종결|확인 보류|최초 확인)\)$')
 for _ln in text.split('\n'):
     if _ln.startswith('- ') and len(_ln) > KAKAO_LINE_MAX:
         out.append(f'카카오톡 보고 줄 {len(_ln)}자(한 줄 {KAKAO_LINE_MAX}자 이내) — {_ln[:30]}…')
+    if _ln.startswith('[') and not _ln.startswith('[학생자치기구'):
+        if not KAKAO_TITLE_RE.match(_ln):
+            out.append(f'카카오톡 보고 사안 머리 형식 오류("[번호. 사안명] (추이 · 공식 변동)") — {_ln[:60]}')
+    if _ln.startswith('- 다음 고비:') and re.search(r'정기\s*갱신', _ln):
+        out.append(f'카카오톡 보고 다음 고비에 "정기 갱신"이 들어감 — 실제 일정만 — {_ln[:50]}')
 # 보고 문안 끝 '규정 확인 ○건' 블록: `- [판정] 사안명: 문제 요지 → 확인할 곳` 형식, 100자 이내, [기한 초과 의심] 먼저
 RULE_ITEMS = rule_issues()
 for g in RULE_ITEMS:
@@ -1498,8 +1534,8 @@ for t in topics:
     if distinct_uses > 1:
         out.append(f'특별보고 {short}: "학생회칙과 별개인 학칙" 구분 표현 {distinct_uses}회 — 사안당 처음 한 번만 쓰고 이후에는 "학칙 제○조"로 축약')
     # 징계 조항(학생상벌 규정)은 실제 징계 검토 사안일 때만 — 시국선언 사안에는 넣지 않는다.
-    if t.get('kind') == '시국선언' and ('학생상벌' in blob or '징계' in blob):
-        out.append(f'특별보고 {short}: 시국선언 사안에 학생상벌 규정·징계 조항 인용 — 실제 징계 검토 사안일 때만 쓸 것')
+    if t.get('kind') in ('시국선언', '학생총회') and ('학생상벌' in blob or '징계' in blob):
+        out.append(f'특별보고 {short}: 시국선언·학생총회 사안에 학생상벌 규정·징계 조항 인용 — 실제 징계 검토 사안일 때만 쓸 것')
     # 참고 등급 사안은 인용 조문을 2개 이하로 핵심만 남긴다.
     if t.get('level') == '참고':
         arts = sorted(set(ART_RE.findall(blob)), key=lambda x: int(x))
@@ -1515,8 +1551,8 @@ for t in topics:
     note = (t.get('deep') or {}).get('note') or ''
     if '확인 범위 밖' in note and ('회칙' in note or '회의록' in note):
         out.append(f'특별보고 {short}: deep.note에 "회칙은 확인 범위 밖" 문구 — 회칙 조문으로 절차 요건을 확인해 기재할 것')
-    if t.get('kind') == '시국선언' and '학생회칙' not in blob:
-        out.append(f'특별보고 {short}: 시국선언 사안에 학생회칙상 절차 요건(연합 발의·결의, 회의록 공시 등) 기재 없음')
+    if t.get('kind') in ('시국선언', '학생총회') and '학생회칙' not in blob:
+        out.append(f'특별보고 {short}: 시국선언·학생총회 사안에 학생회칙상 절차 요건(연합 발의·결의, 회의록 공시 등) 기재 없음')
 
 # ── 규정 판정 라벨·확인처·2문장 이내 점검 (2026-12-18 저녁 추가) ──
 JUDGE_LABELS = ('이상 없음', '확인 필요', '기한 초과 의심')
@@ -2550,8 +2586,8 @@ if os.path.exists(H):
     ]:
         if _need not in _app:
             out.append(f'app.js: {_why} 없음 — {_need}')
-    if 'tipBtn(c,s,TIP_STAT[s])' not in _app:
-        out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)을 쓰지 않음')
+    if 'tipBtn(c,spStatLabel(t),TIP_STAT[s])' not in _app:
+        out.append('app.js: 특별 보고 상태 딱지(spBadge)가 말풍선 버튼(tipBtn)과 공식 변동 문구(spStatLabel)를 쓰지 않음')
     _tref_line = next((_l for _l in _app.splitlines() if 'const trefHtml=' in _l), '')
     if 'const lk=k===\'everytime\'&&ENC&&!M.everytime;' not in _tref_line or 'lk?`<span class="lv ${sev(t.level)}">${E(t.level)}</span>`' not in _tref_line:
         out.append('app.js: 업무 참고 잠김 화면의 .tref 단계 딱지가 평범한 span(설명 버튼 아님)으로 막혀 있지 않음 — 잠금을 푼 화면에서만 설명이 보여야 함')
@@ -3937,14 +3973,29 @@ def check_special_section_ui():
         errs.append('app.js: 첫 화면 특별 보고 목록(.spl3) 사안 이름 앞 번호(.spn) 없음')
     if 'T_.slice(0,3).map((t,i)=>' not in app:
         errs.append('app.js: 첫 화면 목록 번호가 T_ 순서(i)와 다름')
-    if "T_.forEach((t,i)=>{const R=t.report||{}" not in app or "out.push('',`${i+1}. [${rpt(t.short||t.title)}] (${spStat(t)})`" not in app:
-        errs.append('app.js: 카카오톡 보고 사안 번호(i+1.)·[사안명] 머리가 T_ 순서와 다름')
+    if "T_.forEach((t,i)=>{const R=t.report||{}" not in app or "out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`)" not in app:
+        errs.append('app.js: 카카오톡 보고 사안 머리([번호. 사안명] (추이 · 공식 변동))가 T_ 순서·새 형식과 다름')
+    for need, why in [
+        ('unlocked=!LOCKED&&!!STAFF;', '카카오톡 여론 줄 잠금 해제 상태에서만 포함(!LOCKED)'),
+        ("if(unlocked&&R.opinion&&R.opinion.text)out.push('- 여론: '", '카카오톡 여론 줄(잠금 해제 시만)'),
+        ("spBrief(t).slice(0,3).forEach(x=>out.push('- '+rpt(x)))", 'report가 없을 때 빈 문구 대신 brief로 채우는 안전장치'),
+        ("const SPR_TR={up:'확산',flat:'유지',down:'진정'}", '추이 딱지 단어(확산·유지·진정)'),
+        ("const sprTrend=t=>", '추이 딱지 렌더러(무엇의 추이인지: ↑ 여론 확산·→ 언론 유지)'),
+        ("const sprDeadlines=t=>", '다음 고비에서 정기 갱신 제외(sprDeadlines)'),
+        ("const SPSTAT_LABEL={'변동 없음':'공식 변동 없음','추가 동향':'공식 추가 동향'};", '공식 변동 딱지 문구(공식 변동 없음·공식 추가 동향)'),
+        ("const spStatLabel=t=>", '공식 변동 딱지 라벨 함수(spStatLabel)'),
+        ("const tr=sprTrend(t),st=spStatLabel(t);", '카카오톡 사안 머리 추이·공식 변동 라벨 조합'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    if re.search(r'out\.push\([^\n]*spStat\(t\)', app.split('const spKakao=')[1].split('const RULE_JUDGE_RE')[0] if 'const spKakao=' in app else ''):
+        errs.append('app.js: 카카오톡 보고 문구에 옛 상태 라벨(spStat)이 남아 있음 — spStatLabel(공식 변동 없음·공식 추가 동향)을 쓸 것')
     # ── 2026-12-20 특별 보고 1단계 '보고자료' 형식 첫 화면 검사 ──
     for need, why in [
         ('class="sphd"', '사안 머리(.sphd)'),
         ('배경: ${E(R.background)}', '회색 배경 한 줄("배경: …")'),
         ('전일 대비: ${E(R.change)}', '전일 대비 한 줄(R.change)'),
-        ('class="sptrend ${E(R.trend||\'\')}"', '추이 딱지(↑ 확산·→ 유지·↓ 진정)'),
+        ('class="sptrend ${E(R.trend||\'\')}"', '추이 딱지(↑ 여론 확산·→ 언론 유지·↓ 여론 진정)'),
         ('class="spone"', '한 줄 결론 상자(.spone)'),
         ('${sprRich(R.conclusion)}', '한 줄 결론 굵게(sprRich)'),
         ('${sprLines(t)}', '핵심 3줄(상황·여론·규정) 렌더링'),
@@ -3962,6 +4013,15 @@ def check_special_section_ui():
     ]:
         if need not in app:
             errs.append(f'app.js: 보고자료 형식 요소 없음 — {why} ({need})')
+    # 2026-12-20 보완: '전일 대비: …' 줄은 사안 머리(.sphd) 아래에서 빼고 한 줄 결론 상자(.spone) 아래 회색 작은 글씨 한 줄로 둔다.
+    _spone_i = app.find('<p class="spone">')
+    _spchg_i = app.find('<p class="spchg"')
+    if _spone_i < 0 or _spchg_i < 0 or _spchg_i < _spone_i:
+        errs.append('app.js: 전일 대비 한 줄(.spchg)이 한 줄 결론 상자(.spone) 아래가 아님')
+    _hi = app.find('const head=`')
+    _hln = app[_hi:app.find('\n', _hi)] if _hi >= 0 else ''
+    if 'spchg' in _hln:
+        errs.append('app.js: 전일 대비 줄(.spchg)이 사안 머리(.sphd) 안에 남아 있음 — 결론 상자 아래로 옮길 것')
     _spa = app.find('function special(){'); _spb = app.find('\n}\n', _spa) if _spa >= 0 else -1
     _spfn = app[_spa:_spb] if _spa >= 0 and _spb > _spa else ''
     for gone, why in [('vdBlock(t)', '판단·조치·다음 확인일 표'), ('spEtBlock(t)', '학생 여론(업무 참고) 칸'),
@@ -3980,6 +4040,7 @@ def check_special_section_ui():
         (r'#v-special \.tp \.spdt\{[^}]*font-weight:700', '다음 고비 날짜·시각 굵게(.spdt)'),
         (r'#v-special \.tp \.spev\{[^}]*color:var\(--mute\)', '다음 고비 무슨 일 회색(.spev)'),
         (r'#v-special \.tp \.spfn\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '학교가 할 일 회색 작은 각주(.spfn)'),
+        (r'#v-special \.tp \.spchg\{[^}]*margin:5px 2px 0[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '전일 대비 줄(결론 상자 아래 회색 작은 글씨 .spchg)'),
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: {why} 없음')

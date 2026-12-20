@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201330") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201340") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -838,7 +838,7 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sptrend.up{color:#b42a20;border-color:#f1bdb8;background:#fdf0ef}
 #v-special .tp .sptrend.down{color:#1d458f;border-color:#c7d5f5;background:#edf2fa}
 #v-special .tp .spbg{margin:3px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
-#v-special .tp .spchg{margin:0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-special .tp .spchg{margin:5px 2px 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-special .tp .spone{margin:9px 0 0;padding:10px 13px;border-radius:6px;background:var(--panel);color:#fff;font-size:var(--fs-body);font-weight:500;line-height:1.55;letter-spacing:-.01em;word-break:keep-all}
 #v-special .tp .spone strong{font-weight:700;color:#fff}
 #v-special .tp .sp3{margin:8px 0 0;padding:0;border:0}
