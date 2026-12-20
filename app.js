@@ -1050,6 +1050,7 @@ function paintLockBtn(){
  b.setAttribute('aria-label',LOCKED?'업무용 잠금 해제':'잠그기');
  b.setAttribute('title',LOCKED?'업무용':'잠그기');
  b.classList.toggle('on',!LOCKED);
+ document.body.classList.toggle('unlocked',!LOCKED);
 }
 function paintTabs(){
  const spb=navb('special'),etTab=navb('everytime');
@@ -1505,7 +1506,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?
  else if(b.dataset.c){cat=b.dataset.c;hit=null;saveFilt();cats();feed()}
  else if(b.dataset.org){const d=$('#about');if(d.open)d.close();reset();$('#org').value=b.dataset.org;feed();go('feed');try{history.replaceState(null,'','#feed')}catch{}}
  else if(b.id=='rs'||b.id=='hx')reset()});
-const V=['feed','schedule','special','press','everytime'];
+const V=['feed','schedule','press','special','everytime'];
 /* 탭 전환 애니메이션과 스와이프 터치 피드백. 화면·디자인은 그대로 두고 transform·opacity만 잠깐 씁니다. */
 const SW_MS=240,SW_EASE='cubic-bezier(0.22, 1, 0.36, 1)';
 let swAnim=null,swAnimEl=null,swTimer=0,swSeq=0,swInit=false;

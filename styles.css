@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201650") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201715") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -1092,3 +1092,28 @@ a.stc{color:inherit;text-decoration:none}
 #v-special .tp .spsrc-story{color:#b4316b}
 #v-special .tp .spsref{display:block;margin-top:3px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);word-break:keep-all}
 #v-special .tp a.spsref{color:#1d458f;text-decoration:underline}
+
+/* 2026-12-20 17:15: 업무용 잠금 해제 상태('업무용 모드 색' 안 G 보완) — body.unlocked일 때만 머리말 전체를 남색(#14284b)으로 바꾼다. 잠긴 상태(흰 머리말)는 그대로 둔다.
+   - 'D:briefing'·한글 제목·구분선 #fff / 기준 시각 줄·이용 안내 #c9d3ea / 메뉴 글자 #aebbe0, 선택된 메뉴(aria-current) #fff 굵게
+   - 자물쇠(#lock.on) 흰 바탕·남색 열린 자물쇠 / 공유(#sh) 투명 바탕·흰 아이콘·#5b6f9c 테두리 / 메뉴 줄 아래 옅은 흰 선 rgba(255,255,255,.14) 1px
+   - 선택 밑줄(nav button[aria-current] .ntx::after) 흰색 1.5px·border-radius 2px·메뉴 줄 맨 아래에서 6px 위(데스크톱·모바일 공통)
+   - 자치 소식(#v-feed) 남색 첫 화면 상자 위 14px 흰 틈을 없애고 안쪽 여백을 14px 늘려 내용 위치는 그대로 둔다(699px 이하) */
+body.unlocked header{background:#14284b;border-bottom-color:rgba(255,255,255,.14)}
+body.unlocked header h1 .en,body.unlocked header h1 .ko,body.unlocked header h1 .bsep{color:#fff}
+body.unlocked header #upd{color:#c9d3ea}
+body.unlocked header #upd .late{color:#ffb4a8}
+body.unlocked header .ha .abh{color:#c9d3ea}
+body.unlocked header .ha .abh:hover{background:#ffffff1f;border-color:transparent;color:#fff}
+body.unlocked header nav button{color:#aebbe0}
+body.unlocked header nav button:hover{color:#fff}
+body.unlocked header nav button[aria-current]{color:#fff;font-weight:700}
+body.unlocked header nav button .nb{box-shadow:0 0 0 1.5px #14284b}
+body.unlocked .ha #lock.on{background:#fff;border-color:#fff;color:#14284b}
+body.unlocked .ha #lock.on:hover{background:#eef1f7;border-color:#eef1f7;color:#14284b}
+body.unlocked .ha #sh{background:transparent;border-color:#5b6f9c;color:#fff}
+body.unlocked .ha #sh:hover{background:#ffffff1f;border-color:#7f93bb;color:#fff}
+body.unlocked header .ttl :focus-visible,body.unlocked header nav :focus-visible,body.unlocked header .ha :focus-visible{outline-color:#fff}
+body.unlocked header nav button .ntx{position:relative;display:inline-flex;align-items:center;align-self:stretch;min-height:44px}
+body.unlocked header nav button[aria-current]::after{display:none}
+body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}
+@media(max-width:699px){body.unlocked #v-feed aside{margin-top:-14px;padding-top:42px}}

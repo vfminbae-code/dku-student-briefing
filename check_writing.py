@@ -4855,6 +4855,42 @@ def check_staff_lock_ui():
             errs.append(f'styles.css: {why} 없음 — {need}')
     return errs
 
+def check_staff_theme():
+    """2026-12-20 업무용 모드 색(남색 머리말)·탭 순서·자치 소식 흰 틈 제거 검사(#10889)."""
+    errs = []
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read()
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
+    m = re.search(r'<nav[^>]*>(.*?)</nav>', idx, re.S)
+    order = re.findall(r'data-tab="(\w+)"', m.group(1)) if m else []
+    if order != ['feed', 'schedule', 'press', 'special', 'everytime']:
+        errs.append('index.html: 메뉴 탭 순서가 자치 소식·일정·언론 보도·특별 보고·업무 참고가 아님 — ' + ', '.join(order or ['없음']))
+    if "const V=['feed','schedule','press','special','everytime'];" not in app:
+        errs.append('app.js: 탭 순서 V가 자치 소식·일정·언론 보도·특별 보고·업무 참고가 아님')
+    if "document.body.classList.toggle('unlocked',!LOCKED)" not in app:
+        errs.append("app.js: 잠금 해제 상태 body.unlocked 클래스 전환 없음 — paintLockBtn에서 document.body.classList.toggle('unlocked',!LOCKED)")
+    for need, why in [
+        ('body.unlocked header{background:#14284b;border-bottom-color:rgba(255,255,255,.14)}', '업무용 모드 머리말 남색(#14284b)·옅은 흰 선(rgba(255,255,255,.14))'),
+        ('body.unlocked header h1 .en,body.unlocked header h1 .ko,body.unlocked header h1 .bsep{color:#fff}', '업무용 모드 D:briefing·한글 제목·구분선 흰색'),
+        ('body.unlocked header #upd{color:#c9d3ea}', '업무용 모드 기준 시각 줄 연한 남회색(#c9d3ea)'),
+        ('body.unlocked header .ha .abh{color:#c9d3ea}', '업무용 모드 이용 안내 연한 남회색(#c9d3ea)'),
+        ('body.unlocked header nav button{color:#aebbe0}', '업무용 모드 메뉴 글자 연한 남회색(#aebbe0)'),
+        ('body.unlocked header nav button[aria-current]{color:#fff;font-weight:700}', '업무용 모드 선택 메뉴 흰색 굵게'),
+        ('body.unlocked .ha #lock.on{background:#fff;border-color:#fff;color:#14284b}', '업무용 모드 자물쇠 동그라미 흰 바탕·남색 열린 자물쇠'),
+        ('body.unlocked .ha #sh{background:transparent;border-color:#5b6f9c;color:#fff}', '업무용 모드 공유 동그라미 투명 바탕·흰 아이콘·#5b6f9c 테두리'),
+        ('body.unlocked header nav button[aria-current]::after{display:none}', '업무용 모드 데스크톱 버튼 밑줄 숨김(.ntx::after로 일원화)'),
+        ('body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}', '업무용 모드 선택 밑줄 흰색 1.5px·2px 둥글게·메뉴 줄 맨 아래 6px 위'),
+        ('body.unlocked #v-feed aside{margin-top:-14px;padding-top:42px}', '업무용 모드 자치 소식 남색 상자 위 흰 틈 제거(안쪽 여백 유지)'),
+        ('body.unlocked header nav button .ntx{position:relative;display:inline-flex;align-items:center;align-self:stretch;min-height:44px}', '업무용 모드 .ntx 기준 위치(모바일·데스크톱 공통)'),
+        ('header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel)}', '잠긴 상태 모바일 선택 밑줄(남색 2px·그대로)'),
+        ('nav button[aria-current]::after{content:"";position:absolute;inset:auto 14px -1px;height:2px;background:var(--panel)}', '잠긴 상태 데스크톱 선택 밑줄(남색 2px·그대로)'),
+        ('header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}', '잠긴 상태 흰 머리말 기본 스타일(그대로)'),
+    ]:
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need[:70]}')
+    return errs
+
+
 def check_about_split():
     """2026-12-20 이용 안내(#about) 공개판·업무용 안내 분리 검사."""
     errs = []
@@ -5289,6 +5325,7 @@ def _story_dom_check():
 out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
+out.extend(check_staff_theme())
 
 out.extend(check_special_section_ui())
 
