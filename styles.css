@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201340") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612201405") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
 :root[data-theme]{color-scheme:only light}
@@ -867,6 +867,53 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spdlg{margin-top:16px;padding-top:4px;border-top:1px dashed var(--line)}
 #v-special .tp .spdlg>h4{margin:0 0 2px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink)}
 #v-special .tp .spdlg .sg{margin-top:6px}
+/* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편: 통합 경과·규정 쟁점 표·규정 상세·경우별 대응·원문·세부 자료·출처 범례 ── */
+#v-special .tp .spv2w{margin:6px 0 2px}
+#v-special .tp .spv2{margin-top:16px}
+#v-special .tp .spv2-tl{margin-top:4px}
+#v-special .tp .spv2-h{margin:0 0 6px;display:flex;align-items:center;gap:6px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
+#v-special .tp .spv2-h::before{content:"";width:3px;height:13px;border-radius:1px;background:var(--panel);flex:0 0 auto}
+#v-special .tp .sptl2{list-style:none;margin:0;padding:0}
+#v-special .tp .sptl-i{position:relative;padding:6px 0 6px 14px;border-top:1px dashed var(--line)}
+#v-special .tp .sptl-i:first-child{border-top:0}
+#v-special .tp .sptl-i::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:#c9d1e3}
+#v-special .tp .sptl-i.hot::before{left:0;top:11px;width:8px;height:8px;background:var(--hot);box-shadow:0 0 0 3px rgba(180,42,32,.14)}
+#v-special .tp .sptl-d{display:inline-block;margin-right:6px;font-size:var(--fs-meta);font-weight:700;line-height:1.55;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#v-special .tp .sptl-i.hot .sptl-d{color:var(--hot)}
+#v-special .tp .sptl-x{font-size:var(--fs-body);line-height:1.55;color:var(--ink);word-break:keep-all}
+#v-special .tp .sptl-x .spsrc{margin-inline-start:4px}
+#v-special .tp .sprtw{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+#v-special .tp .sprt2{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--fs-meta);line-height:1.45}
+#v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 4px;text-align:start;vertical-align:top;border-top:1px solid var(--line);word-break:keep-all;overflow-wrap:anywhere}
+#v-special .tp .sprt2 thead th{border-top:0;background:var(--soft);font-size:var(--fs-badge);font-weight:700;color:var(--mute);letter-spacing:-.02em;white-space:nowrap}
+#v-special .tp .sprt2 thead th:nth-child(1){width:16%}
+#v-special .tp .sprt2 thead th:nth-child(2){width:33%}
+#v-special .tp .sprt2 thead th:nth-child(3){width:29%}
+#v-special .tp .sprt2 thead th:nth-child(4){width:22%}
+#v-special .tp .sprt2 tbody th{font-weight:700;color:var(--ink)}
+#v-special .tp .sprt2 td.sp-b{color:#333a48}
+#v-special .tp .spd .spd2,#v-special .tp .spd .spd3{margin-top:10px;border-top:1px dashed var(--line)}
+#v-special .tp .spd .spd2>summary,#v-special .tp .spd .spd3>summary{min-height:44px;padding:10px 0;font-size:var(--fs-sub);font-weight:700;color:var(--ink)}
+#v-special .tp .spd .spd2>summary::after,#v-special .tp .spd .spd3>summary::after{content:none}
+#v-special .tp .spru{padding:2px 0 14px;border-top:1px dashed var(--line)}
+#v-special .tp .spru:first-child{border-top:0}
+#v-special .tp .spru-t{margin:0 0 6px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
+#v-special .tp .spbr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}
+#v-special .tp .spbc{border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:9px 11px 10px}
+#v-special .tp .spbc-c{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);font-weight:700;line-height:1.45;color:var(--ink);letter-spacing:-.01em}
+#v-special .tp .spbc-n{flex:0 0 auto;display:inline-grid;place-items:center;width:17px;height:17px;margin-top:2px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1}
+#v-special .tp .spbc-t{margin:5px 0 0;font-size:var(--fs-body);line-height:1.55;color:var(--ink);word-break:keep-all}
+#v-special .tp .spbc-a{color:var(--blue);font-weight:700;margin-right:4px}
+#v-special .tp .spbc-x{margin:5px 0 0;padding-top:5px;border-top:1px dashed var(--line);font-size:var(--fs-sub);line-height:1.55;color:#3a4150;word-break:keep-all}
+#v-special .tp .spbc-x b{font-size:var(--fs-badge);font-weight:700;color:var(--mute);margin-right:4px}
+#v-special .tp .spleg{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin:16px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-badge);line-height:1.55;color:var(--mute);letter-spacing:-.02em}
+#v-special .tp .spleg-t{font-weight:600;letter-spacing:-.055em}
+#v-special .tp .spleg-l{display:inline-flex;align-items:center;gap:2px}
+#v-special .tp .spleg .spsrc{margin:0;padding:0 3px;font-size:var(--fs-badge);letter-spacing:-.03em}
+@media(min-width:390px){#v-special .tp .spleg{flex-wrap:nowrap;white-space:nowrap}}
+@media(max-width:699px){#v-special .tp .sprt2 thead th{padding:6px 3px}
+#v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 3px}}
+@media(max-width:380px){#v-special .tp .sprt2 td .jd{padding:1px 4px}}
 /* ── 업무 참고(에브리타임 동향) 통합 규칙 — 2026-12-19 중복 제거·병합 ── */
 #v-everytime .et-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
 #v-everytime .et-h .thx .h{font-size:var(--fs-tab)}

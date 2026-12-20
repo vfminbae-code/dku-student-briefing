@@ -872,13 +872,50 @@ const sprDue=t=>{const D=sprDeadlines(t);if(!D.length)return '';
  return `<div class="spdue"><h3>다음 고비</h3><ol class="spdl">`+D.slice(0,3).map(x=>`<li><span class="spdd">${sprDday(x.date)}</span><b class="spdt">${sprDay(x.date)}${x.time?' '+E(x.time):''}</b><span class="spev">${E(x.event||'')}</span></li>`).join('')+`</ol></div>`};
 const sprTodo=t=>{const A=(t.report&&t.report.todos)||[];if(!A.length)return '';
  return `<div class="sptodo"><h3>학교가 할 일</h3><ol class="sptl">`+A.slice(0,3).map(x=>`<li>${E(x)}</li>`).join('')+`</ol><p class="spfn">학교가 할 일은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></div>`};
-/* 접힘 상세: 경과·근거·규정(심층 분석·개별 게시물/선언문·언론 보도·법적 참고)을 2단계 전까지 그대로 둡니다. */
-const spDetail=t=>{const din=dpInner(t),L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
+/* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편 ──
+   펼치면 ① 통합 경과(날짜순 한 줄 타임라인·줄 끝 출처 딱지·최근 핵심 사건 빨간 점)
+   ② 규정 쟁점 표(쟁점·근거(조문)·현재 상태·판정) + 접힌 '규정 상세'(근거·소관·검토 의견)
+   ③ 경우별 대응 카드 ④ 접힌 '원문·세부 자료' ⑤ 출처 딱지 범례 순서입니다.
+   업무 참고 줄은 잠금 해제 상태(!LOCKED && STAFF)에서만 그립니다(자료는 staff_enc 안에만 있음). */
+const SPR_LEG=['자치 소식','언론','업무 참고','규정'];
+const sprUnlocked=()=>!LOCKED&&!!STAFF;
+const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
+const sprTags=v=>(v.src||[]).filter(sprSrcVis).map(sprTag).join(' ');
+const sprTLD=x=>{const s=String(x.date||'');const d=/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(5,7)+'.'+s.slice(8,10)+'.':E(s);return d+(x.time?' '+E(x.time):'')};
+const spRuleLead=x=>/^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]/.test(String(x??'').trim());
+/* 규정 상세: 심층 분석의 규정 판단 항목에 붙던 규정 상자(근거·소관·검토 의견)만 모읍니다. */
+const spRuleBoxes=t=>{const RD=Array.isArray(t.rule_detail)?t.rule_detail:[];let ri=0;const out=[];
+ dpSec(t).forEach(s=>{const xs=[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')];
+  xs.forEach(x=>{if(!spRuleLead(x))return;const d=RD[ri++];out.push(`<div class="spru"><p class="spru-t">${jd(x)}</p>${rjHtml(d)}</div>`)})});
+ return out.join('')};
+/* 원문·세부 자료: 심층 분석에서 규정 판단 항목(→ 규정 상세)과 옛 '주요 경과'(→ 통합 경과)를 뺀 나머지. */
+const dpInnerRaw=t=>{const S=dpSec(t).map(s=>({t:s.t,p:(s.p||[]).filter(x=>!spRuleLead(x)),li:(s.li||[]).filter(x=>!spRuleLead(x)),tl:(s.tl||[]).filter(r=>!(Array.isArray(r)&&spRuleLead(r[1]))),link:s.link})).filter(s=>s.t!=='주요 경과'&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));
+ if(!S.length)return '';
+ return S.map(s=>`<div class="dps"><h4>${E(s.t)}</h4>`+
+  (s.p||[]).map(x=>`<p>${jd(x)}</p>`).join('')+
+  (s.li&&s.li.length?`<ul>${s.li.map(x=>`<li>${jd(x)}</li>`).join('')}</ul>`:'')+
+  (s.tl&&s.tl.length?`<table><tbody>${s.tl.map(r=>`<tr><td>${E(r[0])}</td><td>${jd(r[1])}</td></tr>`).join('')}</tbody></table>`:'')+
+  (s.link&&s.link.length?`<ul class="lk">${s.link.map(l=>`<li><a href="${prSafe(l[1])}" target="_blank" rel="noopener">${E(l[0])}</a></li>`).join('')}</ul>`:'')+
+  `</div>`).join('')+(t.deep&&t.deep.note?`<p class="dpn">${E(t.deep.note)}</p>`:'')};
+/* 접힘 상세(2단계): 통합 경과 → 규정 쟁점 표·규정 상세 → 경우별 대응 → 원문·세부 자료 → 출처 범례. */
+const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
+ const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
+ const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(x.text)} ${sprTags(x)}</span></li>`).join('')+`</ol></section>`:'';
+ const RT=(D.ruleTable||[]);
+ const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div></section>`:'';
+ const rb=spRuleBoxes(t);
+ const rdet=rb?`<details class="dp spd2"><summary data-lbl="규정 상세" data-lbl-open="규정 상세 접기">규정 상세</summary><div class="dpb">${rb}</div></details>`:'';
+ const BR=(D.branches||[]);
+ const br=BR.length?`<section class="spv2 spv2-br"><h4 class="spv2-h">경우별 대응</h4><div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(b.then)} ${sprTags(b)}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(b.act)}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></section>`:'';
+ const din=dpInnerRaw(t);
  const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><span class="m">${E(org(p))} · ${fd(p.at)}</span><h3>${E(p.title)}</h3><p>${jd(p.sum)}</p><div class="bar"><span>좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</span>${L.length>1?`<div><i style="width:${(p.likes||0)/mx*100}%"></i></div>`:''}</div><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
  const sgl=/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물';
- const body=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4>${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
- if(!body)return '';
+ const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4>${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
+ const rawd=raw?`<details class="dp spd3"><summary data-lbl="원문·세부 자료" data-lbl-open="원문·세부 자료 접기">원문·세부 자료</summary><div class="dpb">${raw}</div></details>`:'';
+ const legend=`<p class="spleg"><span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span><span class="spleg-l">${SPR_LEG.map(x=>sprTag(x)).join('')}</span></p>`;
+ if(!raw&&!tl&&!rt&&!br)return '';
+ const body=(tl||rt||br?`<div class="spv2w">${tl}${rt}${rdet}${br}</div>`:'')+rawd+legend;
  return `<details class="dp spd"><summary data-lbl="경과·근거·규정 자세히 보기" data-lbl-open="경과·근거·규정 접기">경과·근거·규정 자세히 보기</summary><div class="dpb">${body}</div></details>`};
 /* 특별 보고 중 [확인 필요]·[기한 초과 의심] 판정 항목이 있는 사안 수(첫 화면 상단 표시) */
 const spRuleNeedN=()=>T_.filter(t=>((t.deep&&t.deep.sec)||[]).some(s=>[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')].some(x=>/^\s*\[(확인 필요|기한 초과 의심)\]/.test(String(x))))).length;

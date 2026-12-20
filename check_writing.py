@@ -545,6 +545,240 @@ def sp_deadline_txt(x):
         ds = d
     return (ds + ((' ' + str(x.get('time'))) if x.get('time') else '') + ' ' + str(x.get('event') or '')).strip()
 
+SPR_JUDGE_OK = ('이상 없음', '확인 필요', '기한 초과 의심')
+SPR_DETAIL_PUBLIC = ('자치 소식', '언론')
+SPR_DETAIL_ART = re.compile(r'제\s*(\d+)\s*조(?:\s*(?:제\s*)?(\d+)\s*호|\s*([①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]))?')
+
+
+def _rule_facts_mini():
+    """report.detail.ruleTable 근거(조문) 대조용 조문표(rule_facts.json)."""
+    try:
+        rf = json.load(open(os.path.join(HERE, 'rule_facts.json'), encoding='utf8'))
+    except Exception:
+        return [], []
+    ents = [e for e in (rf.get('entries') or []) if isinstance(e, dict)]
+    names = sorted({str(r.get('name')) for r in (rf.get('rules') or []) if isinstance(r, dict) and r.get('name')}, key=len, reverse=True)
+    return ents, names
+
+
+def _detail_rule_refs(basis):
+    """근거(조문) 문자열에서 규정명·조문을 뽑아 rule_facts.json에 실제 있는 조문인지 대조한다."""
+    ents, names = _rule_facts_mini()
+    s = str(basis or '')
+    refs, errs = [], []
+    for m in SPR_DETAIL_ART.finditer(s):
+        no = int(m.group(1))
+        sub = f'{m.group(2)}호' if m.group(2) else (m.group(3) if m.group(3) else None)
+        cited = re.sub(r'\s+', '', m.group(0))
+        prefix = s[:m.start()]
+        rule = None
+        pos = -1
+        for nm in names:
+            i = prefix.rfind(nm)
+            if i > pos:
+                pos, rule = i, nm
+        if not rule:
+            errs.append(f'조문 "{cited}" 앞에 규정명이 없음')
+            continue
+        cands = [e for e in ents if e.get('rule') == rule and e.get('article_no') == no]
+        if sub is None:
+            ok = bool(cands)
+        else:
+            ok = any(sub in (e.get('subs') or []) or str(e.get('article')) == f'제{no}조{sub}' for e in cands)
+        if not ok:
+            known = ', '.join(sorted(str(e.get('article')) for e in ents if e.get('rule') == rule)) or '없음'
+            errs.append(f'조문표(rule_facts.json)에 없는 조문 — {rule} {cited} (등록된 조문: {known})')
+        refs.append((rule, cited))
+    return refs, errs
+
+
+def _rep_num_tokens(s):
+    """보고자료 글에서 같은 사실을 가리키는 숫자 토큰(명·건·회·곳·개·% 또는 100 이상 수)을 뽑는다.
+    날짜(12.19.)·시각(16:00)·조문(제13조②)·% 와 함께 쓰인 단위는 토큰으로 만들고, 일수·개월 같은 기간 표기는 뺀다."""
+    x = re.sub(r'</?\s*strong\s*>', '', str(s or ''))
+    x = re.sub(r'제\s*\d+\s*조(?:[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]|\d+\s*호)*', ' ', x)
+    x = re.sub(r'(?:20\d{2}\.)?\d{1,2}\.\s?\d{1,2}\.?', ' ', x)
+    x = re.sub(r'\d{1,2}:\d{2}', ' ', x)
+    toks = []
+    for m in re.finditer(r'(\d[\d,]*(?:\.\d+)?)\s*(명|건|회|곳|개|%|퍼센트)', x):
+        toks.append(m.group(1).replace(',', '') + m.group(2).replace('퍼센트', '%'))
+    rest = re.sub(r'\d[\d,]*(?:\.\d+)?\s*(?:명|건|회|곳|개|%|퍼센트)', ' ', x)
+    for m in re.finditer(r'(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{3,})(?![\d.,])', rest):
+        toks.append(m.group(1).replace(',', ''))
+    return toks
+
+
+def _report_prose_fields(R, DET):
+    """보고자료 1단계 + 2단계의 산문 칸. (경우별 대응 조건 cond는 1단계 결론의 기준을 가리키므로 숫자 검사에서 빼고 문장 검사에만 넣는다.)"""
+    F = [('배경', R.get('background')), ('전일 대비', R.get('change')),
+         ('한 줄 결론', re.sub(r'</?\s*strong\s*>', '', str(R.get('conclusion') or '')))]
+    for key, lab in SPR_LABELS:
+        v = R.get(key) or {}
+        if isinstance(v, dict):
+            F.append((f'{lab} 줄', v.get('text')))
+    for i, x in enumerate(R.get('todos') or []):
+        F.append((f'학교가 할 일 {i + 1}', x))
+    for i, x in enumerate(DET.get('timeline') or []):
+        if isinstance(x, dict):
+            F.append((f'통합 경과 {i + 1}', x.get('text')))
+    for i, x in enumerate(DET.get('ruleTable') or []):
+        if isinstance(x, dict):
+            F += [(f'규정 쟁점 {i + 1} 쟁점', x.get('issue')), (f'규정 쟁점 {i + 1} 근거', x.get('basis')),
+                  (f'규정 쟁점 {i + 1} 상태', x.get('status'))]
+    for i, x in enumerate(DET.get('branches') or []):
+        if isinstance(x, dict):
+            F += [(f'경우별 대응 {i + 1} 결과', x.get('then')), (f'경우별 대응 {i + 1} 대응', x.get('act'))]
+    return [(k, str(v or '')) for k, v in F if str(v or '').strip()]
+
+
+def _detail_dup_check(w, R, DET):
+    """같은 사안 보고자료(1단계+2단계) 안에서 같은 문장·같은 숫자 사실이 두 번 나오면 실패."""
+    F = _report_prose_fields(R, DET)
+    S = list(F) + [(f'경우별 대응 {i + 1} 조건', (b or {}).get('cond')) for i, b in enumerate(DET.get('branches') or []) if isinstance(b, dict)]
+    seen = {}
+    for where, s in S:
+        for x in sents(s):
+            n = norm(x)
+            if len(n) < 15:
+                continue
+            hit = None
+            for pn, pw in seen.items():
+                if n == pn or (len(n) >= 20 and (n in pn or pn in n)):
+                    hit = pw
+                    break
+            if hit:
+                out.append(f'{w}: 보고자료 {hit}·{where}에 같은 문장 반복 — "{x[:26]}…"')
+            else:
+                seen[n] = where
+    num = {}
+    for where, s in F:
+        for tok in _rep_num_tokens(s):
+            L = num.setdefault(tok, [])
+            if where not in [x for x in L]:
+                L.append(where)
+    for tok, L in num.items():
+        if len(L) > 1:
+            out.append(f'{w}: 보고자료에 같은 숫자 "{tok}" 반복({", ".join(L)}) — 같은 사실은 한 번만 쓸 것')
+
+
+def check_report_detail(t, w):
+    """2026-12-20 특별 보고 2단계 '자세히 보기' 검사: 1단계 필수 요소·통합 경과·규정 쟁점 표·경우별 대응·중복 금지."""
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    if not R:
+        return
+    # 1단계 필수: 한 줄 결론·핵심 3줄·다음 고비
+    if not str(R.get('conclusion') or '').strip():
+        out.append(f'{w}: 1단계 한 줄 결론(report.conclusion) 없음')
+    for key, lab in SPR_LABELS:
+        v = R.get(key)
+        if not isinstance(v, dict) or not str(v.get('text') or '').strip():
+            out.append(f'{w}: 1단계 핵심 3줄 가운데 {lab} 줄(report.{key}) 없음')
+        else:
+            src = v.get('src')
+            if not isinstance(src, list) or not src or any(x not in SPR_SRC_OK for x in src):
+                out.append(f'{w}: report.{key}.src 출처 딱지 없음 — 핵심 3줄 각 줄에 출처 딱지(자치 소식·언론·업무 참고·규정)가 필요하다')
+    if not sp_deadlines(t):
+        out.append(f'{w}: 다음 고비(report.deadlines) 없음')
+    # 2단계(report.detail)
+    DET = R.get('detail')
+    if not isinstance(DET, dict) or not DET:
+        out.append(f'{w}: 2단계 자세히 보기(report.detail) 없음 — 통합 경과·규정 쟁점 표·경우별 대응')
+        return
+    TL = DET.get('timeline')
+    if not isinstance(TL, list) or len(TL) < 3:
+        out.append(f'{w}: report.detail.timeline(통합 경과)은 3줄 이상 — {len(TL) if isinstance(TL, list) else 0}줄')
+    else:
+        prev_date = ''
+        prev_hhmm = ''
+        hot_idx = []
+        pub_last = -1
+        for i, x in enumerate(TL):
+            if not isinstance(x, dict):
+                out.append(f'{w}: 통합 경과 {i + 1}번째 항목은 객체여야 함')
+                continue
+            ds = str(x.get('date') or '')
+            try:
+                dd_ = datetime.date.fromisoformat(ds[:10])
+            except ValueError:
+                out.append(f'{w}: 통합 경과 {i + 1} 날짜 형식 오류 "{ds}"')
+                continue
+            if dd_ > REFD:
+                out.append(f'{w}: 통합 경과 {i + 1} 날짜 {ds}가 기준일 {REF}보다 뒤 — 지난 경과만 적을 것')
+            tm = str(x.get('time') or '')
+            if tm and not re.match(r'^([01]?\d|2[0-3]):[0-5]\d$|^(오전|오후|밤|낮|새벽|아침|저녁)$', tm):
+                out.append(f'{w}: 통합 경과 {i + 1} 시각 형식 오류 "{tm}"')
+            hhmm = bool(re.match(r'^([01]?\d|2[0-3]):[0-5]\d$', tm))
+            if prev_date and ds[:10] < prev_date:
+                out.append(f'{w}: 통합 경과가 날짜순이 아님 — {i + 1}번째({ds[:10]})가 앞 항목({prev_date})보다 앞')
+            elif ds[:10] == prev_date and hhmm and prev_hhmm and tm < prev_hhmm:
+                out.append(f'{w}: 통합 경과 같은 날 시각 순서 오류 — {i + 1}번째 {tm}이 앞 항목 {prev_hhmm}보다 앞')
+            prev_date = ds[:10]
+            prev_hhmm = tm if hhmm else ''
+            tx = str(x.get('text') or '').strip()
+            if not tx:
+                out.append(f'{w}: 통합 경과 {i + 1} 내용 없음')
+            else:
+                look(w + ' 통합 경과', tx); private(w + ' 통합 경과', tx); person(w + ' 통합 경과', tx)
+                if len(tx) > 80:
+                    out.append(f'{w}: 통합 경과 {i + 1} {len(tx)}자(한 줄 80자 이내)')
+            src = x.get('src')
+            if not isinstance(src, list) or not src or any(s_ not in SPR_SRC_OK for s_ in src):
+                out.append(f'{w}: 통합 경과 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정 가운데 하나 이상')
+            elif any(s_ in SPR_DETAIL_PUBLIC for s_ in src):
+                pub_last = i
+            if x.get('hot'):
+                hot_idx.append(i)
+        if len(hot_idx) != 1:
+            out.append(f'{w}: 통합 경과 최근 핵심 사건 빨간 점(hot)은 1개여야 함 — {len(hot_idx)}개')
+        elif hot_idx[0] != pub_last:
+            out.append(f'{w}: 통합 경과 빨간 점(hot)이 가장 최근 핵심 사건이 아님 — 마지막 공개 출처(자치 소식·언론) 항목({pub_last + 1}번째)에 둘 것')
+    RT = DET.get('ruleTable')
+    if not isinstance(RT, list) or not RT:
+        out.append(f'{w}: report.detail.ruleTable(규정 쟁점 표) 없음')
+    else:
+        for i, r in enumerate(RT):
+            if not isinstance(r, dict):
+                out.append(f'{w}: 규정 쟁점 {i + 1}행은 객체여야 함')
+                continue
+            for k, lab in (('issue', '쟁점'), ('basis', '근거(조문)'), ('status', '현재 상태'), ('judge', '판정')):
+                if not str(r.get(k) or '').strip():
+                    out.append(f'{w}: 규정 쟁점 {i + 1} {lab} 없음')
+            j = str(r.get('judge') or '').strip()
+            if j and j not in SPR_JUDGE_OK:
+                out.append(f'{w}: 규정 쟁점 {i + 1} 판정은 이상 없음·확인 필요·기한 초과 의심 가운데 하나 — "{j}"')
+            bs = str(r.get('basis') or '').strip()
+            if bs:
+                refs, rerrs = _detail_rule_refs(bs)
+                for e in rerrs:
+                    out.append(f'{w}: 규정 쟁점 {i + 1} 근거(조문) — {e}')
+                if not refs:
+                    out.append(f'{w}: 규정 쟁점 {i + 1} 근거(조문)에 조문 번호(제N조) 없음 — "{bs}"')
+            for k in ('issue', 'basis', 'status'):
+                tx = str(r.get(k) or '').strip()
+                if tx:
+                    look(f'{w} 규정 쟁점', tx); private(f'{w} 규정 쟁점', tx); person(f'{w} 규정 쟁점', tx)
+    BR = DET.get('branches')
+    if not isinstance(BR, list) or not (2 <= len(BR) <= 3):
+        out.append(f'{w}: report.detail.branches(경우별 대응)는 2~3개 — {len(BR) if isinstance(BR, list) else 0}개')
+    else:
+        for i, b in enumerate(BR):
+            if not isinstance(b, dict):
+                out.append(f'{w}: 경우별 대응 {i + 1}은 객체여야 함')
+                continue
+            for k, lab, cap in (('cond', '조건', 30), ('then', '결과', 50), ('act', '대응', 70)):
+                tx = str(b.get(k) or '').strip()
+                if not tx:
+                    out.append(f'{w}: 경우별 대응 {i + 1} {lab} 없음')
+                    continue
+                look(f'{w} 경우별 대응', tx); private(f'{w} 경우별 대응', tx); person(f'{w} 경우별 대응', tx)
+                if len(tx) > cap:
+                    out.append(f'{w}: 경우별 대응 {i + 1} {lab} {len(tx)}자({cap}자 이내)')
+            src = b.get('src')
+            if not isinstance(src, list) or not src or any(s_ not in SPR_SRC_OK for s_ in src):
+                out.append(f'{w}: 경우별 대응 {i + 1} 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정 가운데 하나 이상')
+    _detail_dup_check(w, R, DET)
+
+
 def kakao_body_lines(t):
     """카카오톡 보고 사안별 줄(app.js spKakao와 같은 규칙): 결론·상황·여론·규정·다음 고비·학교가 할 일."""
     R = t.get('report') or {}
@@ -1248,6 +1482,7 @@ for t in topics:
                     look(w + ' 학교가 할 일', str(x)); private(w + ' 학교가 할 일', str(x)); person(w + ' 학교가 할 일', str(x))
                     if len(str(x)) > 70:
                         out.append(f'{w}: report.todos 항목 {len(str(x))}자(70자 이내)')
+        check_report_detail(t, w)
     deep_check(t, w)
     dup_sentences(t, w)
     dup_links(t, w)
@@ -2289,6 +2524,8 @@ def cn_strip(path, s):
     if CN_TOPIC_RE.match(path) and CN_TAG_RE.match(s):
         return CN_TAG_RE.sub('', s, count=1)
     if CN_RD_LABEL_RE.match(path) and CN_RD_LABEL_ONLY_RE.match(s):
+        return ''
+    if re.match(r'^\.meta\.special\.topics\[\d+\]\.report\.detail\.ruleTable\[\d+\]\.judge$', path) and CN_RD_LABEL_ONLY_RE.match(s):
         return ''
     m = re.match(r'^\.posts\[(\d+)\]\.sum$', path)
     if m:
@@ -4044,6 +4281,37 @@ def check_special_section_ui():
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: {why} 없음')
+    # ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편 검사 ──
+    for need, why in [
+        ('const SPR_LEG=', '출처 딱지 범례 목록(SPR_LEG)'),
+        ("const sprUnlocked=()=>!LOCKED&&!!STAFF", '잠금 해제 판정(sprUnlocked: !LOCKED && STAFF)'),
+        ("const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked()", '업무 참고 줄 잠금 해제 상태에서만 표시(sprSrcVis)'),
+        ('class="spv2-h">통합 경과', '2단계 통합 경과 제목'),
+        ("sptl-i${x.hot?' hot':''}", '통합 경과 항목(hot 빨간 점)'),
+        ('>규정 쟁점</h4>', '2단계 규정 쟁점 표 제목'),
+        ('<th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th>', '규정 쟁점 표 컬럼(쟁점·근거(조문)·현재 상태·판정)'),
+        ("data-lbl=\"규정 상세\" data-lbl-open=\"규정 상세 접기\"", '접힌 규정 상세(details) 제목'),
+        ('class="spv2-h">경우별 대응', '2단계 경우별 대응 제목'),
+        ('class="spbc"', '경우별 대응 카드(.spbc)'),
+        ("data-lbl=\"원문·세부 자료\" data-lbl-open=\"원문·세부 자료 접기\"", '접힌 원문·세부 자료(details) 제목'),
+        ('<span class="spleg-t">출처 색 구분 · 같은 사실은 한 번만</span>', '출처 딱지 범례 문구'),
+        ('const dpInnerRaw=t=>', '원문·세부 자료 렌더러(dpInnerRaw: 규정 판단·주요 경과 제외)'),
+        ('const spRuleBoxes=t=>', '규정 상세 렌더러(spRuleBoxes)'),
+        ('details class="dp spd2"', '접힌 규정 상세 상자'),
+        ('details class="dp spd3"', '접힌 원문·세부 자료 상자'),
+    ]:
+        if need not in app:
+            errs.append(f'app.js: 2단계 자세히 보기 요소 없음 — {why} ({need})')
+    for pat, why in [
+        (r'#v-special \.tp \.sptl-i\.hot::before\{[^}]*background:var\(--hot\)', '통합 경과 최근 핵심 사건 빨간 점(.sptl-i.hot::before --hot)'),
+        (r'#v-special \.tp \.sptl-x \.spsrc\{', '타임라인 줄 끝 출처 딱지(.sptl-x .spsrc)'),
+        (r'#v-special \.tp \.sprt2\{[^}]*table-layout:fixed', '규정 쟁점 표(.sprt2: table-layout fixed)'),
+        (r'#v-special \.tp \.sprt2 th,#v-special \.tp \.sprt2 td\{[^}]*overflow-wrap:anywhere', '규정 쟁점 표 칸 글자 줄바꿈'),
+        (r'#v-special \.tp \.spbr\{[^}]*grid-template-columns', '경우별 대응 카드 배치(.spbr)'),
+        (r'#v-special \.tp \.spleg\{[^}]*display:flex', '출처 딱지 범례 한 줄(.spleg)'),
+    ]:
+        if not re.search(pat, css):
+            errs.append(f'styles.css: 2단계 자세히 보기 스타일 없음 — {why}')
     return errs
 
 
@@ -4183,6 +4451,10 @@ def check_staff_lock_ui():
         ('function lockNow(', '즉시 잠그기(lockNow)'),
         ('const sprLines=', '보고자료 핵심 3줄(상황·여론·규정) 렌더러(sprLines)'),
         ('const spDetail=', '보고자료 접힘 상세(경과·근거·규정) 렌더러(spDetail)'),
+        ('const spRuleBoxes=t=>', '규정 상세(근거·소관·검토 의견) 렌더러(spRuleBoxes)'),
+        ('const dpInnerRaw=t=>', '원문·세부 자료 렌더러(dpInnerRaw)'),
+        ('원문·세부 자료', '2단계 접힘 상세 원문·세부 자료'),
+        ('출처 색 구분 · 같은 사실은 한 번만', '출처 딱지 범례 문구'),
         ('report.todos', '보고자료 학교가 할 일(todos) 렌더링'),
         ('report.deadlines', '보고자료 다음 고비(deadlines) 렌더링'),
         ('업무 참고', '여론 줄 업무 참고 출처 딱지(잠금 해제 뒤 report.opinion.src로만 표시)'),
