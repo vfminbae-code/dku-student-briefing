@@ -5103,6 +5103,18 @@ def check_story_trial():
         ('${sprStoryRefs(x)}', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x))'),
         ('srf=sprStoryRefs(v)', '핵심 3줄의 스토리 출처 줄(sprStoryRefs(v))'),
         ("R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t)", '카카오톡 보고 (공식 변동: 무엇) 표시(report.change_note)'),
+        # 2026-12-20 점선 카드 가로 넘기기 개편
+        ('건 · 옆으로 넘겨 보기', '스토리 묶음 제목(스토리 ○건 · 옆으로 넘겨 보기)'),
+        ('<div class="stlist', '스토리 가로 넘기기 목록(.stlist)'),
+        ('const stOrg=s=>', '스토리 기구명 표시(stOrg)'),
+        ('개 기구', "여러 기구 '○개 기구' 표시"),
+        ('const stLeftTxt=s=>', '스토리 남은 시간 계산(stLeftTxt)'),
+        ("'곧 사라짐'", "스토리 1시간 미만 '곧 사라짐' 표시"),
+        ('aria-label="${E(aria)}"', '스토리 카드 화면 읽기용 aria-label'),
+        ('스토리 ${n||1}건 중 ${i+1}번째', "스토리 '○건 중 ○번째' 화면 읽기 표시"),
+        ('tabindex="0"', '만료 스토리 카드 키보드 접근(tabindex="0")'),
+        ('class="sts"', '스토리 요약 클래스(.sts)'),
+        ('class="stf"', '스토리 하단 남은 시간 줄(.stf)'),
     ]:
         if need not in app:
             errs.append(f'app.js: 스토리 시험 운영 요소 없음 — {why} ({need})')
@@ -5110,11 +5122,38 @@ def check_story_trial():
     mref = re.search(r'const sprStoryRef=s=>\{([^\n]*)\};', app)
     if not mref or '<a class="spsref"' not in mref.group(1) or 'e||!s.url' not in mref.group(1):
         errs.append('app.js: sprStoryRef가 만료(또는 url 없음)일 때 <span>만, 24시간 이내일 때만 <a> 링크를 쓰는 분기로 되어 있지 않음')
-    mcard = re.search(r'const stCard=\(s,T=\[\]\)=>\{([^\n]*)\};', app)
-    if not mcard or 'const exp=stExpired(s)' not in mcard.group(1) or 'lk=!exp&&s.url' not in mcard.group(1):
+    mcard = re.search(r'const stCard=\(([^)]*)\)=>\{([^\n]*)\};', app)
+    if not mcard or 'const exp=stExpired(s)' not in mcard.group(2) or 'lk=!exp&&s.url' not in mcard.group(2):
         errs.append('app.js: stCard가 만료된 스토리에는 링크(<a>)를 걸지 않는 분기(!exp && url)로 되어 있지 않음')
-    if '#v-special .tp .spsrc-story{' not in css:
-        errs.append('styles.css: 스토리 출처 딱지 색(#v-special .tp .spsrc-story) 없음')
+    # CSS: 점선 카드(#cdb1bd)·가로 넘기기·색 통일(#8a4a64)·높이/하단 정렬
+    for need, why in [
+        ('.stlist{display:flex', '스토리 가로 넘기기 목록(.stlist display:flex)'),
+        ('overflow-x:auto', '스토리 가로 스크롤(overflow-x:auto)'),
+        ('scroll-snap-type:x mandatory', '스토리 가로 스크롤 스냅(scroll-snap-type:x mandatory)'),
+        ('scrollbar-width:none', '스토리 스크롤 막대 숨김(scrollbar-width:none)'),
+        ('.stlist::-webkit-scrollbar{display:none}', '스토리 스크롤 막대 숨김(::-webkit-scrollbar)'),
+        ('flex:0 0 78%', '스토리 카드 폭 78%(flex:0 0 78%)'),
+        ('scroll-snap-align:start', '스토리 카드 스냅 정렬(scroll-snap-align:start)'),
+        ('.stlist.n1 .stc{flex:0 0 100%}', '스토리 1건일 때 꽉 찬 폭(100%)'),
+        ('@media(min-width:761px){', '넓은 화면 3열 전환(@media(min-width:761px))'),
+        ('grid-template-columns:repeat(3,minmax(0,1fr))', '넓은 화면 한 줄 3개(grid 3열)'),
+        ('border:1.5px dashed #cdb1bd', '스토리 점선 카드 테두리(1.5px dashed #cdb1bd)'),
+        ('border-radius:12px', '스토리 카드 모서리(border-radius:12px)'),
+        ('background:#fff', '스토리 카드 흰 바탕(#fff)'),
+        ('.sttag{color:#8a4a64', "스토리 딱지 색(#8a4a64)"),
+        ('.str{color:#8a4a64', '남은 시간 글자 색(#8a4a64)'),
+        ('-webkit-line-clamp:2', '스토리 제목 2줄 제한(-webkit-line-clamp:2)'),
+        ('-webkit-line-clamp:3', '스토리 요약 3줄 제한(-webkit-line-clamp:3)'),
+        ('margin-top:auto', '스토리 하단 정렬(margin-top:auto)'),
+        ('align-items:stretch', '스토리 카드 높이 통일(align-items:stretch)'),
+        ('flex-direction:column', '스토리 카드 세로 배치(flex-direction:column)'),
+    ]:
+        if need not in css:
+            errs.append(f'styles.css: 스토리 점선 카드 개편 요소 없음 — {why} ({need})')
+    if '#v-special .tp .spsrc-story{color:#8a4a64}' not in css:
+        errs.append('styles.css: 스토리 출처 딱지 색(#v-special .tp .spsrc-story → #8a4a64) 없음')
+    if '#b4316b' in app or '#b4316b' in css:
+        errs.append('스토리 색 통일 위반: 옛 스토리 색(#b4316b)이 app.js 또는 styles.css에 남아 있음 — #8a4a64로 통일')
     _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
     _gd = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
     for _gs in STORY_GUIDE_RULES:
@@ -5224,6 +5263,7 @@ def _story_dom_check():
                 base['staff_enc'] = _story_dom_enc(pay)
                 sp_test = True
         body = 'window.BRIEFING_DATA = ' + json.dumps(base, ensure_ascii=False, separators=(',', ':')) + ';'
+        payload = {'body': body}
         res = {}
         with sync_playwright() as p:
             kw = {}
@@ -5243,24 +5283,61 @@ def _story_dom_check():
                 br = p.chromium.launch(**kw, args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process'])
                 ctx = br.new_context(viewport={'width': 1280, 'height': 900})
                 pg = ctx.new_page()
-            pg.route('**/data.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=body, headers={'Cache-Control': 'no-store'}))
+            pg.route('**/data.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=payload['body'], headers={'Cache-Control': 'no-store'}))
             pg.route('**/assets/**', lambda r: r.abort())
             pg.goto(_url + '?st=1', wait_until='domcontentloaded', timeout=20000)
             pg.wait_for_timeout(400)
             res = pg.evaluate("""() => {
-              const out = {n: 0, live: null, exp: null, old: null, notice: 0};
+              const out = {n: 0, live: null, exp: null, old: null, notice: 0, head: '', cards: [], desk: null};
               const cs = document.querySelectorAll('#v-feed .stc');
               out.n = cs.length;
+              out.head = ((document.querySelector('#v-feed .stsec h2') || {}).textContent || '').replace(/\\s+/g, ' ').trim();
+              out.cards = [...cs].map(c => ({tag: c.tagName, aria: c.getAttribute('aria-label') || '', tabindex: c.getAttribute('tabindex') || ''}));
               for (const c of cs) {
                 const t = c.querySelector('b') ? c.querySelector('b').textContent : '';
-                const o = {tag: c.tagName, href: (c.getAttribute && c.getAttribute('href')) || '', a: !!c.querySelector('a') || c.tagName === 'A', text: c.textContent || ''};
+                const o = {tag: c.tagName, href: (c.getAttribute && c.getAttribute('href')) || '', a: !!c.querySelector('a') || c.tagName === 'A', text: c.textContent || '', aria: c.getAttribute('aria-label') || '', tabindex: c.getAttribute('tabindex') || ''};
                 if (t.includes('만료 스토리')) out.exp = o;
                 else if (t.includes('24시간 경과')) out.old = o;
                 else if (t.includes('스토리 테스트')) out.live = o;
               }
               out.notice = [...document.querySelectorAll('#v-feed .stc .stn')].filter(e => (e.textContent || '').includes('원문은 게시 후 24시간 뒤 사라짐')).length;
+              const L = document.querySelector('#v-feed .stlist'), c0 = L ? L.querySelector('.stc') : null;
+              if (L && c0) {
+                const ls = getComputedStyle(L), cc = getComputedStyle(c0), b = c0.querySelector('b'), sts = c0.querySelector('.sts'), stf = c0.querySelector('.stf');
+                const sc = getComputedStyle(b), ss = getComputedStyle(sts), sf = getComputedStyle(stf);
+                const c0r = c0.getBoundingClientRect();
+                out.desk = {display: ls.display, cols: ls.gridTemplateColumns.split(' ').filter(Boolean).length,
+                  heights: [...L.querySelectorAll('.stc')].map(c => Math.round(c.getBoundingClientRect().height)),
+                  tops: [...L.querySelectorAll('.stc')].map(c => Math.round(c.getBoundingClientRect().top)),
+                  footGap: [...L.querySelectorAll('.stc')].map(c => Math.round(c.getBoundingClientRect().bottom - c.querySelector('.stf').getBoundingClientRect().bottom)),
+                  borderW: cc.borderTopWidth, borderS: cc.borderTopStyle, borderC: cc.borderTopColor, radius: cc.borderRadius, bg: cc.backgroundColor,
+                  tagColor: getComputedStyle(document.querySelector('#v-feed .sttag')).color, strColor: getComputedStyle(document.querySelector('#v-feed .str')).color,
+                  clampB: sc.webkitLineClamp, clampS: ss.webkitLineClamp, fwStr: getComputedStyle(document.querySelector('#v-feed .str')).fontWeight,
+                  dir: cc.flexDirection, mtAuto: sf.marginTop, footBottomOK: c0r.bottom - stf.getBoundingClientRect().bottom <= 22};
+              }
               return out;
             }""")
+            pg.set_viewport_size({'width': 344, 'height': 760})
+            pg.wait_for_timeout(300)
+            res['mobile'] = pg.evaluate("""() => {
+              const L = document.querySelector('#v-feed .stlist'), cs = L ? [...L.querySelectorAll('.stc')] : [], ls = L ? getComputedStyle(L) : {}, r = L ? L.getBoundingClientRect() : {left: 0, right: 0};
+              if (!L || !cs.length) return {};
+              const padL = parseFloat(ls.paddingLeft) || 0, padR = parseFloat(ls.paddingRight) || 0, cw = L.clientWidth - padL - padR;
+              const c0 = cs[0].getBoundingClientRect(), c1 = cs[1] ? cs[1].getBoundingClientRect() : null;
+              return {display: ls.display, overflowX: ls.overflowX, snap: ls.scrollSnapType, sbWidth: ls.scrollbarWidth,
+                align: getComputedStyle(cs[0]).scrollSnapAlign, ratio: +(c0.width / cw).toFixed(3),
+                scrollW: L.scrollWidth, clientW: L.clientWidth, peek: c1 ? Math.round(r.right - c1.left) : 0,
+                sbHeight: L.offsetHeight - L.clientHeight, hscroll: document.documentElement.scrollWidth - innerWidth};
+            }""")
+            pg.evaluate("""() => { const L = document.querySelector('#v-feed .stlist'); if (L && L.querySelector('.stc')) L.scrollLeft = Math.round(L.querySelector('.stc').getBoundingClientRect().width + 40); }""")
+            pg.wait_for_timeout(450)
+            res['mobileScroll'] = pg.evaluate("""() => {
+              const L = document.querySelector('#v-feed .stlist'), cs = L ? [...L.querySelectorAll('.stc')] : [], ls = L ? getComputedStyle(L) : {}, r = L ? L.getBoundingClientRect() : {left: 0};
+              if (!L || cs.length < 2) return {};
+              const c1 = cs[1].getBoundingClientRect();
+              return {scrollLeft: Math.round(L.scrollLeft), snapDiff: Math.round((c1.left - (r.left + (parseFloat(ls.paddingLeft) || 0))) * 10) / 10};
+            }""")
+            pg.set_viewport_size({'width': 1280, 'height': 900})
             if sp_test:
                 try:
                     pg.click('#lock')
@@ -5275,6 +5352,25 @@ def _story_dom_check():
                     }""")
                 except Exception as exc:  # noqa: BLE001
                     errs.append(f'스토리 화면 검증: 특별 보고 잠금 해제·스토리 출처 줄 확인 실패 — {str(exc)[:120]}')
+            # 1건일 때: 제목 '스토리 1건', 넘기기 없이 꽉 찬 폭(100%)
+            if isinstance(base.get('stories'), list) and base['stories']:
+                base1 = _copy.deepcopy(base); base1['stories'] = [base['stories'][0]]
+                payload['body'] = 'window.BRIEFING_DATA = ' + json.dumps(base1, ensure_ascii=False, separators=(',', ':')) + ';'
+                try:
+                    pg.set_viewport_size({'width': 344, 'height': 760})
+                    pg.goto(_url + '?st=one', wait_until='domcontentloaded', timeout=20000)
+                    pg.wait_for_timeout(350)
+                    res['one'] = pg.evaluate("""() => {
+                      const L = document.querySelector('#v-feed .stlist'), cs = L ? [...L.querySelectorAll('.stc')] : [];
+                      if (!L || !cs.length) return {n: 0};
+                      const ls = getComputedStyle(L), padL = parseFloat(ls.paddingLeft) || 0, padR = parseFloat(ls.paddingRight) || 0;
+                      const cw = L.clientWidth - padL - padR, c0 = cs[0].getBoundingClientRect();
+                      return {n: cs.length, head: ((document.querySelector('#v-feed .stsec h2') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+                        cls: L.className, ratio: +(c0.width / cw).toFixed(3), scrollW: L.scrollWidth, clientW: L.clientWidth,
+                        aria: cs[0].getAttribute('aria-label') || '', display: ls.display};
+                    }""")
+                except Exception as exc:  # noqa: BLE001
+                    errs.append(f'스토리 화면 검증: 1건 화면 확인 실패 — {str(exc)[:120]}')
             ctx.close(); br.close()
         if res.get('n') != 3:
             errs.append(f"스토리 화면 검증: 자치 소식 스토리 카드 {res.get('n')}개(기대 3개)")
@@ -5294,6 +5390,62 @@ def _story_dom_check():
                 errs.append(f'스토리 화면 검증: {lab} 카드에 "{must_txt}" 없음')
         if res.get('notice') != 3:
             errs.append(f"스토리 화면 검증: 안내 문구 카드 {res.get('notice')}개(기대 3개)")
+        if res.get('head') != '스토리 3건 · 옆으로 넘겨 보기':
+            errs.append(f"스토리 화면 검증: 묶음 제목이 '스토리 3건 · 옆으로 넘겨 보기'가 아님 — {res.get('head')!r}")
+        for idx, card in enumerate(res.get('cards') or [], 1):
+            if f'스토리 3건 중 {idx}번째' not in card.get('aria', ''):
+                errs.append(f"스토리 화면 검증: {idx}번째 카드 aria-label에 '스토리 3건 중 {idx}번째' 없음 — {card.get('aria','')[:60]!r}")
+        dk = res.get('desk') or {}
+        if dk:
+            if dk.get('display') != 'grid' or dk.get('cols') != 3:
+                errs.append(f"스토리 화면 검증: 넓은 화면(1280px) 한 줄 3열 그리드가 아님 — display={dk.get('display')}, cols={dk.get('cols')}")
+            hs = dk.get('heights') or []
+            if len(set(hs)) != 1 or not hs or hs[0] <= 0:
+                errs.append(f'스토리 화면 검증: 한 줄 카드 높이가 같지 않음 — {hs}')
+            if len(set(dk.get('tops') or [])) != 1:
+                errs.append(f"스토리 화면 검증: 카드 윗선이 한 줄로 맞지 않음 — {dk.get('tops')}")
+            if not all(g <= 22 for g in (dk.get('footGap') or [99])):
+                errs.append(f"스토리 화면 검증: 남은 시간 줄이 카드 맨 아래에 붙지 않음 — {dk.get('footGap')}")
+            if dk.get('borderW') not in ('1.5px', '1px') or dk.get('borderS') != 'dashed' or dk.get('borderC') != 'rgb(205, 177, 189)':
+                errs.append(f"스토리 화면 검증: 점선 테두리(1.5px dashed #cdb1bd) 아님 — {dk.get('borderW')} {dk.get('borderS')} {dk.get('borderC')}")
+            if dk.get('radius') != '12px' or dk.get('bg') != 'rgb(255, 255, 255)':
+                errs.append(f"스토리 화면 검증: 카드 모양(border-radius 12px·#fff) 아님 — {dk.get('radius')}, {dk.get('bg')}")
+            if dk.get('tagColor') != 'rgb(138, 74, 100)' or dk.get('strColor') != 'rgb(138, 74, 100)':
+                errs.append(f"스토리 화면 검증: 스토리·남은 시간 글자 색(#8a4a64) 아님 — {dk.get('tagColor')}, {dk.get('strColor')}")
+            if dk.get('clampB') != '2' or dk.get('clampS') != '3':
+                errs.append(f"스토리 화면 검증: 제목 2줄·요약 3줄 제한 아님 — b={dk.get('clampB')}, sum={dk.get('clampS')}")
+            if dk.get('dir') != 'column' or dk.get('fwStr') not in ('700', 'bold'):
+                errs.append(f"스토리 화면 검증: 카드 세로 배치·남은 시간 굵게 아님 — dir={dk.get('dir')}, fw={dk.get('fwStr')}")
+        mb = res.get('mobile') or {}
+        if mb:
+            if mb.get('display') != 'flex' or mb.get('overflowX') != 'auto' or mb.get('snap') != 'x mandatory':
+                errs.append(f"스토리 화면 검증: 모바일(344px) 가로 스크롤 스냅 아님 — {mb.get('display')}, {mb.get('overflowX')}, {mb.get('snap')}")
+            if mb.get('sbWidth') != 'none' or mb.get('sbHeight', 99) > 1:
+                errs.append(f"스토리 화면 검증: 모바일 스크롤 막대가 숨겨지지 않음 — {mb.get('sbWidth')}, {mb.get('sbHeight')}")
+            if mb.get('align') != 'start':
+                errs.append(f"스토리 화면 검증: 카드 scroll-snap-align이 start가 아님 — {mb.get('align')}")
+            if not (0.74 <= (mb.get('ratio') or 0) <= 0.81):
+                errs.append(f"스토리 화면 검증: 모바일 스토리 카드 폭이 약 78%가 아님 — {mb.get('ratio')}")
+            if (mb.get('peek') or 0) <= 0 or (mb.get('scrollW') or 0) <= (mb.get('clientW') or 0):
+                errs.append(f"스토리 화면 검증: 오른쪽 다음 카드 끝이 살짝 보이지 않거나 가로 스크롤 불가 — peek={mb.get('peek')}, {mb.get('scrollW')}/{mb.get('clientW')}")
+            if (mb.get('hscroll') or 0) > 0:
+                errs.append(f"스토리 화면 검증: 344px에서 페이지 가로 넘침 발생 — +{mb.get('hscroll')}px")
+        ms = res.get('mobileScroll') or {}
+        if ms:
+            if (ms.get('scrollLeft') or 0) <= 0 or abs(ms.get('snapDiff', 99)) > 2:
+                errs.append(f"스토리 화면 검증: 가로로 넘긴 뒤 두 번째 카드가 스냅 정렬되지 않음 — scrollLeft={ms.get('scrollLeft')}, diff={ms.get('snapDiff')}")
+        one = res.get('one') or {}
+        if one:
+            if one.get('n') != 1 or one.get('head') != '스토리 1건':
+                errs.append(f"스토리 화면 검증: 1건일 때 제목 '스토리 1건'·카드 1개가 아님 — n={one.get('n')}, head={one.get('head')!r}")
+            if 'n1' not in (one.get('cls') or '').split():
+                errs.append(f"스토리 화면 검증: 1건일 때 .stlist.n1 클래스 없음 — {one.get('cls')!r}")
+            if not (0.97 <= (one.get('ratio') or 0) <= 1.01):
+                errs.append(f"스토리 화면 검증: 1건일 때 카드가 꽉 찬 폭(100%)이 아님 — {one.get('ratio')}")
+            if (one.get('scrollW') or 0) - (one.get('clientW') or 0) > 1:
+                errs.append(f"스토리 화면 검증: 1건일 때 가로 스크롤이 생김 — {one.get('scrollW')}/{one.get('clientW')}")
+            if '스토리 1건 중 1번째' not in one.get('aria', ''):
+                errs.append(f"스토리 화면 검증: 1건 카드 aria-label 오류 — {one.get('aria','')[:60]!r}")
         if sp_test and 'sp' in res:
             sp = res.get('sp') or {}
             spr = sp.get('spr') or []

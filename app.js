@@ -609,7 +609,7 @@ function feed(){
  const rc=B.filter(ruleNeed).length;
  const rnb=$('#rnb');if(rnb){if(!STAFF){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
  const F=ruleOnly?B.filter(ruleNeed):B;
- const SS=hit?[]:ST_.filter(s=>!ruleOnly&&cat=='전체'&&(!o||(s.acc||[]).includes(o)||(o[0]=='@'&&(s.acc||[]).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
+ const SS=hit?[]:ST_.filter(s=>!ruleOnly&&cat=='전체'&&(!o||stAccList(s).includes(o)||(o[0]=='@'&&stAccList(s).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
  if(hit){const L=hit.map(h=>h.p);s.innerHTML=`<img alt="찾는 이미지" src="${hitUrl}"><span>${hit[0]?.s>.9?'가장 비슷한 게시물입니다.':'똑같은 이미지는 없습니다. 비슷한 순서로 보여 드립니다.'}</span><button class="b" id="hx">지우기</button>`;$('#list').innerHTML='<div class="c" style="margin-top:14px">'+L.map(p=>card(p)).join('')+'</div>';observeNew();return}
  const on=T.length||cat!='전체'||o||n||ruleOnly;
@@ -627,7 +627,7 @@ function feed(){
  if(!F.length&&!PM.length&&!SPM.length&&!SS.length){$('#list').innerHTML='<p style="padding:40px 0">조건에 맞는 게시물이 없습니다. 검색어를 줄이거나 기간을 넓혀 보세요.</p>';return}
  let html='';
  if(SPM.length)html+=`<section class="sps"><h2>특별 보고<span>${SPM.length}건</span></h2><div class="spl">${SPM.map(spCard).join('')}</div></section>`;
- if(SS.length)html+=`<section class="stsec"><h2>스토리<span>${SS.length}건</span></h2><div class="c ${SS.length<=1?'c1':SS.length==2?'c2':SS.length>=5?'c5':'c34'}">${SS.map(s=>stCard(s,T)).join('')}</div></section>`;
+ if(SS.length)html+=`<section class="stsec"><h2>스토리 <span class="stcnt">${SS.length>1?`${SS.length}건 · 옆으로 넘겨 보기`:`${SS.length}건`}</span></h2><div class="stlist${SS.length<=1?' n1':''}">${SS.map((s,i)=>stCard(s,T,i,SS.length)).join('')}</div></section>`;
  if(snacks.length)html+=`<section class="snk"><button type="button" class="snkt" id="snk" aria-expanded="${snkOpen}" aria-controls="snkl"><span class="snkh">간식·야식 행사 묶음<span class="n">${snacks.length}건</span></span><span class="m">기말고사 기간 기구별 간식·야식 배부 소식 ${snkOpen?'· 접기':'· 펼쳐 보기'}</span>${ar(snkOpen?CH_U:CH_D)}</button><div class="snkl" id="snkl"${snkOpen?'':' hidden'}>${snacks.map(p=>`<button type="button" class="e" data-id="${E(p.id)}"${NEW.feed.has(p.id)?` data-nid="${E(NBK.feed(p.id))}"`:''}>${NEW.feed.has(p.id)?NEWB:''}<b>${E(p.title)}</b><span>${fd(p.at)} · ${E(org(p))}</span></button>`).join('')}</div></section>`;
  const G={};rest.forEach(p=>(G[p.at.slice(0,10)]??=[]).push(p));
  html+=Object.entries(G).map(([k,v])=>`<section><h2>${fd(k)}<span class="${k==today()?'n':''}">${k==today()?'오늘 ':''}${v.length}건</span></h2><div class="c ${v.length<=1?'c1':v.length==2?'c2':v.length>=5?'c5':'c34'}">${v.map(p=>`<div class="pw">${card(p,T)}${spJ(p)}</div>`).join('')}</div></section>`).join('');
@@ -635,9 +635,9 @@ function feed(){
  if(PM.length)html+=`<section><h2>언론 보도<span>${PM.length}건</span></h2>${PM.map(prCard).join('')}</section>`;
  $('#list').innerHTML=html;observeNew();
 }
-const stHay=s=>[s.title,s.sum,s.kind,org(s),...(s.acc||[])].join(' ').toLowerCase();
-/* 스토리 카드: '스토리' 딱지 + '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과)면 <a> 없이 글만 보여줍니다. */
-const stCard=(s,T=[])=>{const exp=stExpired(s),lk=!exp&&s.url&&/^https?:\/\//.test(String(s.url)),inner=`<span class="x"><span class="k"><span class="tag sttag" style="--t:#b4316b">스토리</span>${E(org(s))}${s.kind&&s.kind!=='스토리'?` <span class="m">${E(s.kind)}</span>`:''}</span><b>${hl(s.title||oneL(s.sum||'',70),T)}</b><span class="s">${hl(s.sum||'',T)}</span><span class="stn">원문은 게시 후 24시간 뒤 사라짐${exp?' · 원문 만료':''}</span></span>`;return lk?`<a class="p stc" href="${prSafe(s.url)}" target="_blank" rel="noopener">${inner}</a>`:`<article class="p stc">${inner}</article>`};
+const stHay=s=>[s.title,s.sum,s.kind,stOrg(s),...stAccList(s)].join(' ').toLowerCase();
+/* 스토리 점선 카드(2026-12-20 개편): '스토리' 딱지+기구명 / 제목 2줄 / 요약 3줄 / 남은 시간 · '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과)면 <a> 없이 <article tabindex="0">로 보여 주고, 살아 있는 카드는 <a href>입니다. */
+const stCard=(s,T=[],i=0,n=0)=>{const exp=stExpired(s),lk=!exp&&s.url&&/^https?:\/\//.test(String(s.url)),ttl=s.title||oneL(s.sum||'',70),left=stLeftTxt(s),aria=`스토리 ${n||1}건 중 ${i+1}번째${ttl?' · '+rpt(ttl):''}${left?' · '+left:''}`,inner=`<span class="stk"><span class="tag sttag">스토리</span><span class="sto">${E(stOrg(s))}</span>${s.kind&&s.kind!=='스토리'?`<span class="m">${E(s.kind)}</span>`:''}</span><b>${hl(ttl,T)}</b><span class="sts">${hl(s.sum||'',T)}</span><span class="stf">${left?`<strong class="str${exp?' exp':''}">${E(left)}</strong>`:''}<span class="stn">${left?'· ':''}원문은 게시 후 24시간 뒤 사라짐</span></span>`;return lk?`<a class="stc" href="${prSafe(s.url)}" target="_blank" rel="noopener" aria-label="${E(aria)}">${inner}</a>`:`<article class="stc" tabindex="0" aria-label="${E(aria)}">${inner}</article>`};
 const spJ=p=>{const L=spOf(p);return L.length?`<a class="spj" href="#${spAnchor(L[0])}">특별 보고 보기</a>`:''};
 const evTitle=e=>e.end?e.t+' 종료':e.t;
 const row=(e,a='')=>{const k=evKey(e),isN=NEW.schedule.has(k),isC=!isN&&NEW.schedChg.has(k),tag=isN?NEWB:isC?CHGB:'';return `<button class="e" data-id="${E(e.p.id)}"${isN||isC?` data-nid="${E(NBK.schedule(k))}"`:''}>${tag}<b>${E(evTitle(e))}</b><span>${E([a,e.e>e.s&&!a&&!e.end?fd(e.e)+'까지':'',e.time,org(e.p)].filter(Boolean).join(' · '))}</span></button>`};
@@ -682,6 +682,12 @@ const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.sli
 const ST_EXP_MS=24*3600*1000;
 const stMs=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v||''));return m?new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`).getTime():NaN};
 const stExpired=s=>!!s&&(s.expired===true||(isFinite(stMs(s.at))&&Date.now()-stMs(s.at)>ST_EXP_MS));
+/* 스토리 기구 표시: acc가 배열(여러 핸들)이거나 '총학 외 6곳'·쉼표 구분 문자열이면 '○개 기구'로 셉니다. */
+const stAccList=s=>{const v=s&&s.acc;if(Array.isArray(v))return v.map(x=>String(x).trim()).filter(Boolean);const t=String(v||'').trim();if(!t)return [];const m=/^(.*?)\s*외\s*(\d+)\s*(?:곳|개)(?:$|\s)/.exec(t);if(m)return [m[1],...Array.from({length:+m[2]},(_,k)=>'+'+(k+1))];return t.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean)};
+const stOrg=s=>{const L=stAccList(s);if(L.length>1)return `${L.length}개 기구`;if(!L.length)return '';return A[L[0]]?A[L[0]].n:L[0]};
+const stLeftMs=s=>{const t=stMs(s&&s.at);return isFinite(t)?t+ST_EXP_MS-Date.now():NaN};
+/* 남은 시간: 게시 후 24시간 기준. 1시간 미만은 '곧 사라짐', 만료는 '원문 만료'. */
+const stLeftTxt=s=>{if(stExpired(s))return '원문 만료';const ms=stLeftMs(s);if(!isFinite(ms))return '';if(ms<3600*1000)return '곧 사라짐';return `${Math.min(24,Math.floor(ms/3600000))}시간 남음`};
 const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
 const stRefTxt=s=>`스토리 · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
 const sprStoryRef=s=>{const e=stExpired(s);return (e||!s.url||!/^https?:\/\//.test(String(s.url)))?`<span class="spsref${e?' exp':''}">${E(stRefTxt(s))}</span>`:`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`};
