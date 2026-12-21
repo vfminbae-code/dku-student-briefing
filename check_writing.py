@@ -29,7 +29,7 @@
 - 업무 참고(everytime) 평문·et_enc를 검사한다(2026-12-19 9대 개편): 기간별 핵심 요약(summary_by_period: all·today·week)은 각 최대 3줄·170자 이내·숫자 금지·굵은 글씨(<strong>·<b>) 금지·게시글 제목 금지, 보고 문체(~함·~임·~됨, ~다. 종결 금지), 사안마다 핵심 제목(title)·현재 상황(situation: 확인된 사실·미확인 사항·커뮤니티 주장 항목 목록, 각 2줄 이내)·priority·from/to 필수, 주요 게시글(picks) 3개 초과 시 실패, 공감·댓글 0인 글 목록 제외, 업무상 확인사항(confirm) 최대 2개, 최근 7일 미니 꺾은선(spark7: 7일 합계 = 최근 7일 관련 글 수)·방향(direction: 확산·재점화·유지·진정 4기준 재계산 일치)·계단형 누적 꺾은선(cum: 끝 값 = 관련 글 수, 계기 시각 ≤ 첫 글 시각, 계기 시각 ≤ 종료일)·지표 줄 반응 변화(reaction)·옛 막대(bars) 금지 규칙, 최상위 spread 금지·사안 카드 topic.spread로 통합, 실명·비속어 제목 금지, 시각 뒤 마침표·축약 표기 금지, 옛 명칭(학내 여론 및 주요 이슈·주요 동향 요약·교내 커뮤니티 주요 동향·커뮤니티 동향·교내 커뮤니티·확인할 것·대표 글·기타 여론) 금지, 탭 제목 "에브리타임 동향"·제목 아래 설명 문구(p.et-sub)·하단 유의사항(p.et-caution, --fs-meta·var(--mute)·1.55)·자료 출처(ET_SRC)와 업데이트 시점 분리 확인. --et <파일>로 검사 대상을 지정할 수 있다.
 - 2026-12-19 17개 항목 점검: et_enc는 Argon2id(64MiB·3회·병렬1·salt16B, kdf:"argon2id")만 허용하고, 공개 파일·data.js et_enc 바깥 영역에 업무 참고 사안 이름이 새면 실패한다. 특별 보고 until은 last+단계별 기간(긴급30·주요14·참고10일)과 같아야 하며, 기간이 지난 게시물 요약에 현재형(접수 중·배부 중·모집 중 등)이 남아도 실패한다.
 - 2026-12-20 #11641 4단계 규칙 통일: 단계를 평시·관심·주의·긴급 4단계로만 쓴다(긴급·주요·참고 등급과 경계는 폐지). 단계 자리(meta.source_status · 특별 보고 topic.level · everytime topic.level·mode · app.js LV·SPLV·ETLV·SEVC·TIP_STAGE)에 주요·참고·경계가 있으면 exit 1. 출처·사안마다 stage_reason을 기록한다. 경고: ① 긴급인데 실제 행동·사고 사실이 자료에 없음 ② 커뮤니티 숫자만으로 두 단계 이상 올림 ③ 72시간 새 동향 없는데 평시가 아님(예정 날짜 남은 경우 제외).
-- 2026-12-20 특별 보고 1단계 '보고자료' 형식(C-4 '판단 / 근거' 표, #11404): 표시 사안마다 report{background, trend, trend_subject?, change, conclusion{next, school}, situation·opinion·rule, deadlines, todos}를 검사한다(판단 next `<strong>`·앞으로+학교는 110자, 3줄 각 60자·출처 딱지, 날짜 딱지 1~3개·기준일 이후·'정기 갱신' 금지, 학교가 할 일 2~3개). 첫 화면 순서는 머리띠 → 딱지 줄(.sphd·.spchg) → 개요(.spov) → 개요 아래 옅은 점선 1px 하나(.spc4) → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정 → 경과·근거·규정 자세히 보기. 다섯 줄은 한 표(.sp3)로 묶어 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px에 맞추고, 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. 카카오톡 보고는 사안 머리 `[번호. 사안명] (추이 · 공식 변동)` 뒤 개요:·앞으로:(조건+날짜)·학교는:(요지+할 일 번호)·상황·여론(잠금 해제 시만)·규정 순으로 검사한다(본문 1,400자·한 줄 160자).
+- 2026-12-20 특별 보고 1단계 '보고자료' 형식(C-4 '판단 / 근거' 표, #11404): 표시 사안마다 report{background, trend, trend_subject?, change, conclusion{next, school}, situation·opinion·rule, deadlines, todos}를 검사한다(판단 next `<strong>`·앞으로+학교는 110자, 3줄 각 60자·출처 딱지, 날짜 딱지 1~3개·기준일 이후·'정기 갱신' 금지, 학교가 할 일 2~3개). 첫 화면 순서는 머리띠 → 딱지 줄(.sphd·.spchg) → 개요(.spov) → 개요 아래 옅은 점선 1px 하나(.spc4) → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정 → 4개 독립 펼침(① 경과·② 규정·③ 경우별 대응·④ 참고 자료). 다섯 줄은 한 표(.sp3)로 묶어 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px에 맞추고, 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. 카카오톡 보고는 사안 머리 `[번호. 사안명] (추이 · 공식 변동)` 뒤 개요:·앞으로:(조건+날짜)·학교는:(요지+할 일 번호)·상황·여론(잠금 해제 시만)·규정 순으로 검사한다(본문 1,400자·한 줄 160자).
 - '확인 필요'는 규정 판정 딱지([확인 필요])에만 쓴다(2026-12-18 밤 14차). data.js의 특별 보고 verdict.judgment·
   deep.sec 판정 라벨, 게시물 '회칙 준수' 사실표·요약 끝 한 줄의 맨 앞 판정 딱지 토큰 밖에 '확인 필요'가
   나오면 실패한다. 게시물 간·본문-이미지 내용 차이 메모에 '확인 필요:'가 쓰이면 실패하고 '내용 불일치:'를 쓰도록 안내한다.
@@ -850,7 +850,7 @@ def _detail_dup_check(w, R, DET):
 
 
 def check_report_detail(t, w):
-    """2026-12-20 특별 보고 2단계 '자세히 보기' 검사: 1단계 필수 요소·통합 경과·규정 쟁점 표·경우별 대응·중복 금지."""
+    """2026-12-20 특별 보고 2단계 상세 검사(2026-12-21 4개 독립 펼침): 1단계 필수 요소·통합 경과·규정 쟁점 표·경우별 대응·중복 금지."""
     R = t.get('report') if isinstance(t.get('report'), dict) else {}
     if not R:
         return
@@ -873,7 +873,7 @@ def check_report_detail(t, w):
     # 2단계(report.detail)
     DET = R.get('detail')
     if not isinstance(DET, dict) or not DET:
-        out.append(f'{w}: 2단계 자세히 보기(report.detail) 없음 — 통합 경과·규정 쟁점 표·경우별 대응')
+        out.append(f'{w}: 2단계 상세(report.detail) 없음 — 통합 경과·규정 쟁점 표·경우별 대응')
         return
     TL = DET.get('timeline')
     if not isinstance(TL, list) or len(TL) < 3:
@@ -2957,9 +2957,14 @@ if os.path.exists(H):
     if not os.path.exists(_robots) or 'Disallow: /' not in open(_robots, encoding='utf8').read():
         out.append('robots.txt 없음 — 검색 엔진 크롤링 차단(User-agent: * / Disallow: /) 파일이 필요하다')
     need = [
-        ('경과·근거·규정 자세히 보기', '보고자료 접힘 상세 제목'),
-        ('경과·근거·규정 접기', '펼침 상태의 접기 문구'),
-        ('spDetail(', '보고자료 접힘 상세 표시 함수(spDetail)'),
+        ('spDetail(', '보고자료 상세 4개 독립 펼침 표시 함수(spDetail)'),
+        ('class="dp spx-i spx-tl"', '① 경과 독립 펼침(details.dp.spx-i.spx-tl)'),
+        ('class="dp spx-i spx-rl"', '② 규정 독립 펼침(details.dp.spx-i.spx-rl)'),
+        ('class="dp spx-i spx-br"', '③ 경우별 대응 독립 펼침(details.dp.spx-i.spx-br)'),
+        ('class="dp spx-i spx-ref"', '④ 참고 자료(원문·출처) 독립 펼침(details.dp.spx-i.spx-ref)'),
+        ('data-lbl-open="경과 접기"', "① 경과 열림 문구('경과 접기')"),
+        ('data-lbl-open="규정 접기"', "② 규정 열림 문구('규정 접기')"),
+        ('data-lbl-open="경우별 대응 접기"', "③ 경우별 대응 열림 문구('경우별 대응 접기')"),
         ('if(put(l[1]))', '복사문 중복 링크 제거'),
         ('collection_status', '자료 출처 계정별 수집 상태 표시'),
         ('status_change', '전일 대비 변동(status_change) 표시'),
@@ -3055,6 +3060,10 @@ if os.path.exists(H):
     for s, what in need:
         if s not in h:
             out.append(f'index.html: {what} 없음')
+    # 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 옛 통합 펼침 문구가 남으면 실패.
+    for _oldp in ('경과·근거·규정 자세히 보기', '경과·근거·규정 접기'):
+        if _oldp in h:
+            out.append(f'app.js·styles.css·index.html: 옛 통합 펼침 문구 "{_oldp}"가 남아 있음 — 경과·규정·경우별 대응·참고 자료 4개 독립 펼침으로 바꿀 것')
     # 2026-12-18 밤: 업무 참고(잠금 해제 화면) 요약 중심 압축 개편을 렌더링하는지 확인한다.
     _appp = os.path.join(HERE, 'app.js')
     _app = open(_appp, encoding='utf8').read() if os.path.exists(_appp) else ''
@@ -4763,7 +4772,7 @@ def check_special_section_ui():
         ('<div class="tps"><button type="button" class="tps-b"', '따라오는 제목줄 버튼(.tps > button.tps-b) 렌더링'),
         ('<span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span>', "따라오는 제목줄 '사안 1' 이름표 + 제목"),
         ('<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>', '남색 머리띠 세 줄: 사안 이름표·제목·배경'),
-        ('${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>', '머리띠(.tpband) 아래 본문(.tpbody) 순서: 딱지 줄(.sphd) → 개요(.spov) → 판단·근거 표(sprLines) → 자세히 보기(spDetail)'),
+        ('${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>', '머리띠(.tpband) 아래 본문(.tpbody) 순서: 딱지 줄(.sphd) → 개요(.spov) → 판단·근거 표(sprLines) → 4개 독립 펼침(spDetail)'),
         ('const spSticky=()=>', '따라오는 제목줄 표시 판정(spSticky)'),
         ("--sticky-top", '헤더/메뉴 높이 CSS 변수(--sticky-top)'),
         ("bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)", '제목(h2)이 헤더 아래로 나갈 때만 따라오는 제목줄 표시'),
@@ -4821,8 +4830,12 @@ def check_special_section_ui():
         ('<p class="spgrp spgrp-b">근거</p>', "작은 묶음 제목 '근거'(.spgrp.spgrp-b · 위 옅은 실선 1px)"),
         ('<div class="spc4">', "'판단 / 근거' 한 표(.spc4 · 위 옅은 점선 1px)"),
         ('${sprLines(t)}', '판단·근거 표(앞으로·학교는·상황·여론·규정) 렌더링'),
-        ('${spDetail(t)}', '접힘 상세(경과·근거·규정) 렌더링'),
-        ('경과·근거·규정 자세히 보기', '접힘 상세 제목'),
+        ('${spDetail(t)}', '보고자료 상세 4개 독립 펼침(spDetail) 렌더링'),
+        ('<div class="spx">${tlD}${rlD}${brD}${refD}</div>', '네 펼침 형제 묶음(.spx) — 빈 펼침은 생략'),
+        ('class="dp spx-i spx-tl"', '① 경과 독립 펼침'),
+        ('class="dp spx-i spx-rl"', '② 규정 독립 펼침'),
+        ('class="dp spx-i spx-br"', '③ 경우별 대응 독립 펼침'),
+        ('class="dp spx-i spx-ref"', '④ 참고 자료(원문·출처) 독립 펼침'),
         ('학교가 할 일은 검토 의견이며, 확인 결과에 따라 달라질 수 있음', '검토 의견 각주(12px 회색)'),
         ("row('상황',R.situation)", "'근거' 상황 줄"),
         ("row('여론',R.opinion)", "'근거' 여론 줄"),
@@ -4927,21 +4940,41 @@ def check_special_section_ui():
     for need, why in [
         ("const sprUnlocked=()=>!LOCKED&&!!STAFF", '잠금 해제 판정(sprUnlocked: !LOCKED && STAFF)'),
         ("const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked()", '업무 참고 줄 잠금 해제 상태에서만 표시(sprSrcVis)'),
-        ('class="spv2-h">통합 경과', '2단계 통합 경과 제목'),
+        ('<ol class="sptl2">', '2단계 통합 경과 목록(ol.sptl2 — ① 경과 펼침 안)'),
         ("sptl-i${x.hot?' hot':''}", '통합 경과 항목(hot 빨간 점)'),
-        ('>규정 쟁점</h4>', '2단계 규정 쟁점 표 제목'),
+        ('<table class="sprt2">', '2단계 규정 쟁점 표(table.sprt2 — ② 규정 펼침 안)'),
         ('<th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th>', '규정 쟁점 표 컬럼(쟁점·근거(조문)·현재 상태·판정)'),
-        ("data-lbl=\"규정 상세\" data-lbl-open=\"규정 상세 접기\"", '접힌 규정 상세(details) 제목'),
-        ('class="spv2-h">경우별 대응', '2단계 경우별 대응 제목'),
+        ("enrRuleRef(t)?`<p class=\"spfn\">${E(enrRuleRef(t))}</p>`", '재학생 기준 실제 수치 각주(enrRuleRef, 표 아래)'),
+        ('<div class="spbr">', '2단계 경우별 대응 카드 묶음(.spbr — ③ 경우별 대응 펼침 안)'),
         ('class="spbc"', '경우별 대응 카드(.spbc)'),
-        ("data-lbl=\"참고 자료(원문·출처)\" data-lbl-open=\"참고 자료(원문·출처) 접기\"", '접힌 참고 자료(원문·출처)(details) 제목'),
+        ("data-lbl=\"참고 자료(원문·출처)\" data-lbl-open=\"참고 자료(원문·출처) 접기\"", '참고 자료(원문·출처)(details) 제목'),
         ('const dpInnerRaw=t=>', '참고 자료(원문·출처) 렌더러(dpInnerRaw: 규정 판정·주요 경과 제외)'),
         ('const spRuleBoxes=t=>', '규정 상세 렌더러(spRuleBoxes)'),
-        ('details class="dp spd2"', '접힌 규정 상세 상자'),
-        ('details class="dp spd3"', '접힌 참고 자료(원문·출처) 상자'),
+        ('class="dp spx-i spx-rl"', '② 규정 독립 펼침 상자(details.dp.spx-i.spx-rl)'),
+        ('class="dp spx-i spx-ref"', '④ 참고 자료(원문·출처) 독립 펼침 상자(details.dp.spx-i.spx-ref)'),
+        ('<div class="spruw">${rb}</div>', '규정 상세(spRuleBoxes)를 표 바로 아래 펼친 채로 둠(이중 펼침 없음)'),
+        ('data-lbl-open="경과 접기"', "① 경과 열림 문구('경과 접기')"),
+        ('data-lbl-open="규정 접기"', "② 규정 열림 문구('규정 접기')"),
+        ('data-lbl-open="경우별 대응 접기"', "③ 경우별 대응 열림 문구('경우별 대응 접기')"),
+        ('class="spjump" data-spjump="tl"', "근거 '상황' 줄 끝 '경과 ›' 버튼"),
+        ('class="spjump" data-spjump="rl"', "근거 '규정' 줄 끝 '규정 ›' 버튼"),
+        ('const spReveal=(sec,sel)=>', '항목 펼침 열고 따라오는 제목줄 높이만큼 띄워 부드럽게 스크롤(spReveal)'),
+        ('data-sp-rule="${E(r.key)}"', "PC 3단 요약 칸 '규정 확인 필요' 항목 버튼(data-sp-rule)"),
+        ('spPrintAll', '인쇄(@media print)에서 네 펼침 모두 열기(spPrintAll)'),
+        ("const tlSum=`경과${TL.length?' '+TL.length+'건':''}`,rlSum=need?`규정 · 확인 필요 ${need}건`:'규정',brSum=`경우별 대응 ${BR.length}가지`;", "①②③ 펼침 summary 문구('경과 ○건'·'규정 · 확인 필요 ○건'(0건이면 '규정')·'경우별 대응 ○가지')"),
+        ('brSum=`경우별 대응 ${BR.length}가지`', "③ 경우별 대응 summary 문구('경우별 대응 ○가지')"),
     ]:
         if need not in app:
-            errs.append(f'app.js: 2단계 자세히 보기 요소 없음 — {why} ({need})')
+            errs.append(f'app.js: 2단계 상세 펼침 요소 없음 — {why} ({need})')
+    # 2026-12-21 4개 독립 펼침(#12664): 옛 통합 펼침·옛 접힌 규정 상세/참고 자료 상자가 남지 않았는지
+    for _gone, _gw in [('<details class="dp spd">', '옛 통합 펼침(details.dp.spd)'), ('details class="dp spd2"', '옛 접힌 규정 상세 상자(.spd2)'),
+                       ('details class="dp spd3"', '옛 접힌 참고 자료(원문·출처) 상자(.spd3)'), ('경과·근거·규정 자세히 보기', '옛 통합 펼침 제목 문구'),
+                       ('경과·근거·규정 접기', '옛 통합 펼침 접기 문구')]:
+        if _gone in app:
+            errs.append(f'app.js: 4개 독립 펼침 개편(#12664)에서 없앤 {_gw}가 남아 있음 — {_gone}')
+    # ② 규정: 규정 상세를 따로 접지 않고 표 바로 아래 펼친 채로 둔다(이중 펼침 없음)
+    if '규정 상세</summary>' in app or 'data-lbl="규정 상세"' in app:
+        errs.append('app.js: 규정 상세를 따로 접는 details가 남아 있음 — 규정 쟁점 표 바로 아래 펼친 채로 둘 것(이중 펼침 없음)')
     if '원문·세부 자료' in app:
         errs.append('app.js: 옛 이름 "원문·세부 자료"가 남아 있음 — "참고 자료(원문·출처)"로 바꿀 것')
     # ── 2026-12-20 참고 자료(원문·출처) 양식 통일 검사(#10471) ──
@@ -4974,9 +5007,9 @@ def check_special_section_ui():
     for pat, why in [
         (r'\.dps p\{[^}]*font-size:var\(--fs-body\)[^}]*line-height:1\.55', '참고 자료 본문 15px·행간 1.55(.dps p)'),
         (r'\.dps ol\.sptl\{[^}]*margin', '참고 자료 글머리 목록(.dps ol.sptl)'),
-        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl\{[^}]*display:grid', '근거·출처 촘촘한 목록(.sprl: grid, 구분선 없음)'),
-        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl a\{[^}]*font-size:var\(--fs-sub\)[^}]*line-height:1\.55', '근거·출처 한 줄 14px(.sprl a)'),
-        (r'#v-special \.tp \.spd3 \.dps>ul\.sprl \.spref-m\{color:var\(--mute\)', '근거·출처 매체·날짜 회색(.spref-m)'),
+        (r'#v-special \.tp \.spx-ref \.dps>ul\.sprl\{[^}]*display:grid', '근거·출처 촘촘한 목록(.sprl: grid, 구분선 없음)'),
+        (r'#v-special \.tp \.spx-ref \.dps>ul\.sprl a\{[^}]*font-size:var\(--fs-sub\)[^}]*line-height:1\.55', '근거·출처 한 줄 14px(.sprl a)'),
+        (r'#v-special \.tp \.spx-ref \.dps>ul\.sprl \.spref-m\{color:var\(--mute\)', '근거·출처 매체·날짜 회색(.spref-m)'),
         (r'#v-special \.tp \.spdlg \.sg h3\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:700', '개별 게시물 제목 고딕 15px 굵게(.spdlg .sg h3)'),
         (r'#v-special \.tp \.spdlg \.sg \.sgm\{[^}]*font-size:var\(--fs-meta\)[^}]*color:var\(--mute\)', '개별 게시물 기구·날짜·좋아요 12.5px 회색 한 줄(.sgm)'),
     ]:
@@ -4998,9 +5031,16 @@ def check_special_section_ui():
         (r'#v-special \.tp \.sprt2\{[^}]*table-layout:fixed', '규정 쟁점 표(.sprt2: table-layout fixed)'),
         (r'#v-special \.tp \.sprt2 th,#v-special \.tp \.sprt2 td\{[^}]*overflow-wrap:anywhere', '규정 쟁점 표 칸 글자 줄바꿈'),
         (r'#v-special \.tp \.spbr\{[^}]*grid-template-columns', '경우별 대응 카드 배치(.spbr)'),
+        (r'#v-special \.tp \.spx\{[^}]*flex-direction:column;gap:6px', '네 독립 펼침 묶음(.spx: 세로 배치·줄 사이 간격 6px)'),
+        (r'#v-special \.tp \.spx-i\+\.spx-i::before\{[^}]*border-top:1px solid var\(--line\)', '펼침 줄 사이 옅은 구분선(.spx-i+.spx-i::before)'),
+        (r'#v-special \.tp \.spx-i>summary\{[^}]*min-height:44px', '펼침 줄 높이 44px 이상(.spx-i>summary min-height:44px)'),
+        (r'#v-special \.tp \.spx-i>summary::after\{content:none\}', '펼침 줄 요약 끝 문구 없음(.spx-i>summary::after)'),
+        (r'#v-special \.tp \.spjump\{[^}]*font-size:11\.5px', "근거 줄 끝 '경과 ›'·'규정 ›' 작은 글씨(.spjump 11.5px)"),
+        (r'@media print\{[\s\S]*?#v-special \.tp \.spx>details>summary\{display:flex!important\}', '인쇄에서 네 펼침 모두 펼침(@media print .spx>details)'),
+        (r'@media print\{[\s\S]*?#v-special \.tp \.spx details>\*:not\(summary\)\{display:block!important\}', '인쇄에서 닫힌 펼침 내용까지 표시(@media print .spx details)'),
     ]:
         if not re.search(pat, css):
-            errs.append(f'styles.css: 2단계 자세히 보기 스타일 없음 — {why}')
+            errs.append(f'styles.css: 2단계 상세 펼침 스타일 없음 — {why}')
     # ── 2026-12-20 규정 상세 1:1 개편 검사(#10581) ──
     for need, why in [
         ('const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];', '규정 상세가 규정 쟁점 표(ruleTable)와 1:1로 rule_detail을 읽음'),
@@ -5032,7 +5072,7 @@ def check_special_section_ui():
         (r'#v-special \.tp \.spov\{[^}]*margin:12px 0 0', '개요 블록(.spov: 머리띠 아래 흰 바탕 첫머리)'),
         (r'#v-special \.tp \.spov \.spov-k\{[^}]*font-size:12px;[^}]*font-weight:700;[^}]*color:#1d458f', '개요 이름표(.spov-k: 12px·굵게 700·#1d458f)'),
         (r'#v-special \.tp \.spov \.spov-p\{[^}]*font-size:14\.5px;[^}]*font-weight:400;[^}]*line-height:1\.7;[^}]*color:#2b3140', '개요 문단(.spov-p: 14.5px·줄 간격 1.7·#2b3140)'),
-        (r'#v-special \.tp \.spd \.spovd\{[^}]*border-top:1px dashed', '이전 개요 접힌 칸(.spovd: details)'),
+        (r'#v-special \.tp \.spx-tl \.spovd\{[^}]*border-top:1px dashed', '이전 개요 접힌 칸(.spx-tl .spovd: details)'),
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: 개요 문단(#11332) 스타일 없음 — {why}')
@@ -5043,7 +5083,7 @@ def check_special_section_ui():
         ('<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>', '개요 블록 렌더링(.spov: 개요 이름표 + 문단)'),
         ('${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:\'\'}', '개요가 있으면 머리띠 배경 줄(.spbg) 숨김'),
         ('${band}<div class="tpbody">${badges}${ovb}', '딱지 줄(.sphd) → 개요(.spov) → 판단·근거 표 순서'),
-        ('details class="dp spovd"', "경과·근거·규정 자세히 보기 안 '이전 개요' 접힌 칸(details.spovd)"),
+        ('details class="dp spovd"', "① 경과 펼침 안 '이전 개요' 접힌 칸(details.spovd)"),
         ('`이전 개요${pv.when?`(${pv.when})`:\'\'}`', "이전 개요 제목('이전 개요(갱신 시각)')"),
         ("out.push('개요: '+(ovss.length===1?ovss[0]:ovss[0]+' '+ovss[ovss.length-1]))", '카카오톡 보고 개요 줄(첫 문장 + 마지막 문장)'),
     ]:
@@ -5202,7 +5242,7 @@ def check_staff_lock_ui():
         ('function lockDialog(', '비밀번호 입력 창 열기(lockDialog)'),
         ('function lockNow(', '즉시 잠그기(lockNow)'),
         ('const sprLines=', '보고자료 핵심 3줄(상황·여론·규정) 렌더러(sprLines)'),
-        ('const spDetail=', '보고자료 접힘 상세(경과·근거·규정) 렌더러(spDetail)'),
+        ('const spDetail=', '보고자료 상세 4개 독립 펼침 렌더러(spDetail)'),
         ('const spRuleBoxes=t=>', '규정 상세(근거·소관·검토 의견) 렌더러(spRuleBoxes)'),
         ('const dpInnerRaw=t=>', '참고 자료(원문·출처) 렌더러(dpInnerRaw)'),
         ('참고 자료(원문·출처)', '2단계 접힘 상세 참고 자료(원문·출처)'),

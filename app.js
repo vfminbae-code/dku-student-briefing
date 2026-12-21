@@ -985,7 +985,7 @@ const spNo=t=>T_.indexOf(t)+1;
 const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;
 /* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식 ──
    사안 첫 화면: 사안 머리(단계·추이·전일 대비 딱지 + 번호·제목 + 배경 한 줄) → 한 줄 결론 상자(남색) →
-   핵심 3줄(상황·여론·규정, 줄 끝 출처 딱지) → 다음 고비(D-day 카드) → 학교가 할 일(번호 목록) → 접힘 상세(경과·근거·규정). */
+   핵심 3줄(상황·여론·규정, 줄 끝 출처 딱지) → 다음 고비(D-day 카드) → 학교가 할 일(번호 목록) → 4개 독립 펼침 상세(경과·규정·경우별 대응·참고 자료). */
 const SPR_TR={up:'확산',flat:'유지',down:'진정'},SPR_TR_AR={up:'↑',flat:'→',down:'↓'};
 /* 추이 딱지: 무엇의 추이인지 밝힘(↑ 여론 확산·→ 언론 유지·↓ 여론 진정). report.trend_subject 없으면 '여론'(2026-12-20). */
 const sprTrend=t=>{const R=(t&&t.report)||{},w=SPR_TR[R.trend];if(!w)return '';return `${SPR_TR_AR[R.trend]} ${rpt(R.trend_subject||'여론')} ${w}`};
@@ -1017,9 +1017,15 @@ const sprChips=t=>{const D=sprDeadlines(t).slice(0,3);if(!D.length)return '';
 /* 핵심 3줄: 상황·여론·규정. 규정 줄에는 판정 딱지(노란 확인 필요 등)를, 각 줄 끝에는 출처 딱지를 붙입니다. */
 /* 2026-12-20: 출처 글자와 '· 원문 ○건 ›'를 한 덩어리(.sprmeta·inline-block·nowrap)로 묶어 같은 줄에 붙이고, 줄이 넘칠 때는 출처째 함께 다음 줄로 내립니다. */
 const sprMeta=(src,srf)=>(src||srf)?` <span class="sprmeta">${[src,srf].filter(Boolean).join(' ')}</span>`:'';
+/* 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 펼침 내용 유무 판정 도우미. */
+const spDetOf=t=>(t&&t.report&&t.report.detail&&typeof t.report.detail==='object')?t.report.detail:{};
+const spTimelineOf=t=>(spDetOf(t).timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
+const spHasTl=t=>spTimelineOf(t).length>0||!!sprPrevOv(t);
+const spHasRl=t=>{const D=spDetOf(t);return (D.ruleTable||[]).length>0||!!spRuleBoxes(t)};
 const sprLines=t=>{const R=t.report||{},j=sprJudge(t),C=sprConcl(t),A=(R.todos||[]).slice(0,3);
  const row=(k,v)=>{if(!v||!v.text)return '';const jb=k==='규정'&&j?`<span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span> `:'';const src=sprTags(v),srf=sprStoryRefs(v);
-  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(enrEnsure(v.text))}${sprMeta(src,srf)}</dd></div>`};
+  const jp=k==='상황'&&spHasTl(t)?` <button type="button" class="spjump" data-spjump="tl" aria-label="경과 펼침 열기">경과 ›</button>`:k==='규정'&&spHasRl(t)?` <button type="button" class="spjump" data-spjump="rl" aria-label="규정 펼침 열기">규정 ›</button>`:'';
+  return `<div class="spr"><dt>${E(k)}</dt><dd>${jb}${E(enrEnsure(v.text))}${sprMeta(src,srf)}${jp}</dd></div>`};
  const nxt=C.next?`<div class="spr"><dt>앞으로</dt><dd><span class="spv">${sprRich(enrEnsure(C.next))}</span>${sprChips(t)}</dd></div>`:'';
  const sch=(C.school||A.length)?`<div class="spr"><dt>학교는</dt><dd>${C.school?`<span class="spv">${sprRich(enrEnsure(C.school))}</span>`:''}${A.length?`<ol class="sptl">`+A.map(x=>`<li>${E(enrEnsure(x))}</li>`).join('')+`</ol><p class="spfn">학교가 할 일은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p>`:''}</dd></div>`:'';
  const judge=(nxt||sch)?`<p class="spgrp">판단</p><dl class="sp3">${nxt}${sch}</dl>`:'';
@@ -1072,28 +1078,35 @@ const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec
   (s.li&&s.li.length?`<ol class="sptl">${s.li.map(x=>`<li>${jd(x)}</li>`).join('')}</ol>`:'')+
   (s.tl&&s.tl.length?`<table><tbody>${s.tl.map(r=>`<tr><td>${E(r[0])}</td><td>${jd(r[1])}</td></tr>`).join('')}</tbody></table>`:'')+
   (s.link&&s.link.length?sprRefList(s.link):'')+pn+`</div>`}).join('')+(note&&!noteDone?`<p class="dpn">${E(note)}</p>`:'')};
-/* 접힘 상세(2단계): 통합 경과 → 규정 쟁점 표·규정 상세 → 경우별 대응 → 참고 자료(원문·출처) → 출처 범례. */
-const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...t.L].sort((a,b)=>(b.likes||0)-(a.likes||0)),mx=Math.max(1,...L.map(p=>p.likes||0));
+/* 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 바깥 통합 details.dp.spd('자세히 보기' 통합 펼침)를 없애고
+   ① 경과(.spx-tl) ② 규정(.spx-rl) ③ 경우별 대응(.spx-br) ④ 참고 자료(원문·출처)(.spx-ref) 네 형제 펼침을 나란히 둔다.
+   처음에는 모두 닫힘, 내용이 없는 펼침은 그리지 않는다. 규정 상세(spRuleBoxes)는 표 바로 아래 펼친 채로 둔다(이중 펼침 없음).
+   summary 문구는 data-lbl(닫힘)/data-lbl-open(열림)으로 syncDetails가 바꾼다. */
+const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...(t.L||[])].sort((a,b)=>(b.likes||0)-(a.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
- const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
- const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(enrEnsure(x.text))}${sprMeta(sprTags(x),sprStoryRefs(x))}</span></li>`).join('')+`</ol></section>`:'';
+ const TL=spTimelineOf(t);
+ const tl=TL.length?`<ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(enrEnsure(x.text))}${sprMeta(sprTags(x),sprStoryRefs(x))}</span></li>`).join('')+`</ol>`:'';
  const RT=(D.ruleTable||[]);
- const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div>`+(enrRuleRef(t)?`<p class="spfn">${E(enrRuleRef(t))}</p>`:'')+`</section>`:'';
+ const rt=RT.length?`<div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div>`+(enrRuleRef(t)?`<p class="spfn">${E(enrRuleRef(t))}</p>`:''):'';
  const rb=spRuleBoxes(t);
- const rdet=rb?`<details class="dp spd2"><summary data-lbl="규정 상세" data-lbl-open="규정 상세 접기">규정 상세</summary><div class="dpb">${rb}</div></details>`:'';
+ const rlIn=(rt||rb)?(rt+(rb?`<div class="spruw">${rb}</div>`:'')):'';
  const BR=(D.branches||[]);
- const br=BR.length?`<section class="spv2 spv2-br"><h4 class="spv2-h">경우별 대응</h4><div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(enrEnsure(b.then))}${sprTags(b)?' '+sprTags(b):''}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(enrEnsure(b.act))}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p></section>`:'';
+ const br=BR.length?`<div class="spbr">`+BR.map((b,i)=>`<article class="spbc"><p class="spbc-c"><span class="spbc-n" aria-hidden="true">${i+1}</span>${E(b.cond)}</p><p class="spbc-t"><span class="spbc-a" aria-hidden="true">→</span>${E(enrEnsure(b.then))}${sprTags(b)?' '+sprTags(b):''}</p>${b.act?`<p class="spbc-x"><b>대응</b>${E(enrEnsure(b.act))}</p>`:''}</article>`).join('')+`</div><p class="spfn">경우별 대응은 검토 의견이며, 확인 결과에 따라 달라질 수 있음</p>`:'';
  const din=dpInnerRaw(t);
  const sg=L.length?`<div class="sg ${L.length==1?'one':''}">`+L.map(p=>`<article><h3>${E(p.title)}</h3><p class="sgm">${E(org(p))} · ${fd(p.at)} · 좋아요 ${num(p.likes??0)}${df(p,'likes')} · 댓글 ${num(p.comments??0)}${df(p,'comments')}</p><p>${jd(p.sum)}</p><div class="go2"><button class="b" data-id="${E(p.id)}">자세히</button><a class="b" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a></div></article>`).join('')+'</div>':'';
  const sgl=/시국선언|선언문/.test((t.short||'')+(t.title||''))?'개별 선언문':'개별 게시물';
  const raw=(din?`<div class="spdi">${din}</div>`:'')+(sg?`<div class="spdlg"><h4 class="spv2-h">${sgl} ${L.length}건</h4>${sg}</div>`:'')+prBlock(t.PL)+(t.legal?legalBox(t.legal):'');
- const rawd=raw?`<details class="dp spd3"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
- const legend=`<p class="spleg">출처는 문장 끝 회색 글자</p>`;
  const pv=sprPrevOv(t),pvl=pv?`이전 개요${pv.when?`(${pv.when})`:''}`:'';
  const pvd=pv?`<details class="dp spovd"><summary data-lbl="${E(pvl)}" data-lbl-open="${E(pvl)} 접기">${E(pvl)}</summary><div class="dpb"><p class="spovp-t">${E(pv.text)}</p></div></details>`:'';
- if(!raw&&!tl&&!rt&&!br&&!pvd)return '';
- const body=((pvd||tl||rt||br)?`<div class="spv2w">${pvd}${tl}${rt}${rdet}${br}</div>`:'')+rawd+legend;
- return `<details class="dp spd"><summary data-lbl="경과·근거·규정 자세히 보기" data-lbl-open="경과·근거·규정 접기">경과·근거·규정 자세히 보기</summary><div class="dpb">${body}</div></details>`};
+ const legend=`<p class="spleg">출처는 문장 끝 회색 글자</p>`;
+ const need=spRuleItems(t).length;
+ const tlSum=`경과${TL.length?' '+TL.length+'건':''}`,rlSum=need?`규정 · 확인 필요 ${need}건`:'규정',brSum=`경우별 대응 ${BR.length}가지`;
+ const tlD=(pvd||tl)?`<details class="dp spx-i spx-tl"><summary data-lbl="${E(tlSum)}" data-lbl-open="경과 접기">${E(tlSum)}</summary><div class="dpb">${pvd}${tl}${tl?legend:''}</div></details>`:'';
+ const rlD=rlIn?`<details class="dp spx-i spx-rl"><summary data-lbl="${E(rlSum)}" data-lbl-open="규정 접기">${E(rlSum)}</summary><div class="dpb">${rlIn}</div></details>`:'';
+ const brD=br?`<details class="dp spx-i spx-br"><summary data-lbl="${E(brSum)}" data-lbl-open="경우별 대응 접기">${E(brSum)}</summary><div class="dpb">${br}</div></details>`:'';
+ const refD=raw?`<details class="dp spx-i spx-ref"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
+ if(!tlD&&!rlD&&!brD&&!refD)return '';
+ return `<div class="spx">${tlD}${rlD}${brD}${refD}</div>`};
 /* 특별 보고 중 [확인 필요]·[기한 초과 의심] 판정 항목이 있는 사안 수(첫 화면 상단 표시) */
 const spRuleNeedN=()=>T_.filter(t=>spRuleItems(t).length>0).length;
 /* 2026-12-19 15:49 특별 보고 따라오는 제목줄(S2): 헤더/메뉴 높이를 --sticky-top으로 두고, 사안 제목(h2)이 헤더 아래로 지나가면 각 사안 안에서 sticky 제목줄을 보여 줍니다. */
@@ -1107,6 +1120,19 @@ const spGoTop=sec=>{if(!sec)return;const go=()=>{const y=Math.max(0,sec.getBound
 };
 addEventListener('scroll',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)},{passive:true});
 addEventListener('resize',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});
+/* 2026-12-21 특별 보고 상세 펼침으로 이동: 해당 펼침을 열고 따라오는 제목줄(머리말 높이 + 사안 제목줄 높이)만큼 위를 띄워 부드럽게 스크롤합니다. */
+let spJumpT=0;
+const spReveal=(sec,sel)=>{if(!sec)return;const d=sec.querySelector(sel);if(!d)return;if(!d.open)d.open=true;
+ const offNow=()=>spHeadH()+(()=>{const bar=sec.querySelector('.tps-b');return bar?Math.round(bar.getBoundingClientRect().height):0})()+8;
+ const go=()=>{const y=Math.max(0,d.getBoundingClientRect().top+(window.scrollY||0)-offNow());try{window.scrollTo({top:y,behavior:swReduce()?'auto':'smooth'})}catch{window.scrollTo(0,y)}};
+ go();clearTimeout(spJumpT);spJumpT=setTimeout(()=>{const dy=d.getBoundingClientRect().top-offNow();if(dy<-2)window.scrollTo(0,Math.max(0,(window.scrollY||0)+dy));spSticky()},520);
+};
+/* 인쇄 화면(@media print)에서는 네 펼침(과 이전 개요)을 모두 펼쳐서 찍히게 합니다 — 인쇄 매체 전환·beforeprint 모두 처리. */
+let spPrintPrev=null;
+const spPrintAll=on=>{const ds=document.querySelectorAll('#v-special .spx details');if(on){if(spPrintPrev===null){spPrintPrev=[...ds].map(x=>x.open);ds.forEach(x=>{x.open=true})}}else if(spPrintPrev!==null){ds.forEach((x,i)=>{if(i<spPrintPrev.length)x.open=!!spPrintPrev[i]});spPrintPrev=null;spSticky()}};
+try{const pm=matchMedia('print');if(pm.addEventListener)pm.addEventListener('change',()=>spPrintAll(pm.matches));else if(pm.addListener)pm.addListener(()=>spPrintAll(pm.matches))}catch(e){}
+addEventListener('beforeprint',()=>spPrintAll(true));
+addEventListener('afterprint',()=>spPrintAll(false));
 /* ── 2026-12-21 PC 1200px 이상 3단(목차|본문|요약): sticky 높이(--pc-top = 머리말 높이+12px)·목차 현재 사안 표시(IntersectionObserver) ── */
 const pcTopSync=()=>{const H=spHeadH();document.documentElement.style.setProperty('--pc-top',(H+12)+'px');return H};
 const pcMq=matchMedia('(min-width:1200px)');
@@ -1123,11 +1149,11 @@ if(pcMq.addEventListener)pcMq.addEventListener('change',()=>{pcTopSync();const v
 /* 특별 보고 요약 칸: ① 다음 고비(앞으로 줄의 D-날짜 일정, 지난 일정 제외, 날짜순 최대 5개) ② 규정 확인 필요(근거의 규정 줄에 '확인 필요' 딱지가 붙은 사안만). 자료가 없으면 그 상자를 그리지 않는다. */
 const spSumHtml=()=>{const tk=today(),dues=[],rules=[];
  T_.forEach((t,i)=>{sprDeadlines(t).forEach(x=>{const d=String((x&&x.date)||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<tk)return;dues.push({date:d,time:String((x&&x.time)||'').trim(),event:String((x&&x.event)||'').trim()})});
-  if(sprJudge(t)!=='확인 필요')return;const R=t.report||{},tx=String((R.rule&&R.rule.text)||'').trim();if(!tx)return;rules.push({no:i+1,name:t.short||t.title,text:tx})});
+  if(sprJudge(t)!=='확인 필요')return;const R=t.report||{},tx=String((R.rule&&R.rule.text)||'').trim();if(!tx)return;rules.push({no:i+1,name:t.short||t.title,text:tx,key:spAnchor(t)})});
  dues.sort((a,b)=>(a.date+' '+(a.time||'99:99')).localeCompare(b.date+' '+(b.time||'99:99')));
  const D=dues.slice(0,5);let out='';
  if(D.length)out+=`<section class="pc-sec"><p class="pc-h">다음 고비</p><ul class="pc-dl">`+D.map(x=>{const dd=sprDday(x.date);return `<li class="pc-dl-i"><span class="pc-dd${dd==='D-DAY'?' pc-dday':''}">${E(dd)}</span><span class="pc-dl-x"><b class="pc-dl-d">${E(sprDay(x.date)+(x.time?' '+x.time:''))}</b><span class="pc-dl-e">${E(x.event)}</span></span></li>`}).join('')+`</ul></section>`;
- if(rules.length)out+=`<section class="pc-sec"><p class="pc-h">규정 확인 필요</p><ul class="pc-rl">`+rules.map(r=>`<li class="pc-rl-i"><b class="pc-rl-n">사안 ${r.no}. ${E(r.name)}</b><p class="pc-rl-t">${E(r.text)}</p></li>`).join('')+`</ul></section>`;
+ if(rules.length)out+=`<section class="pc-sec"><p class="pc-h">규정 확인 필요</p><ul class="pc-rl">`+rules.map(r=>`<li class="pc-rl-i"><button type="button" class="pc-rl-b" data-sp-rule="${E(r.key)}" aria-label="사안 ${r.no}. ${E(r.name)} 규정 펼침 열기"><b class="pc-rl-n">사안 ${r.no}. ${E(r.name)}</b><p class="pc-rl-t">${E(r.text)}</p></button></li>`).join('')+`</ul></section>`;
  return `<div class="pc-sum" aria-label="특별 보고 요약">${out}${enrRefHtml()}</div>`;
 };
 function special(){
@@ -1146,6 +1172,8 @@ function special(){
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고를 복사했습니다 — 카톡 대화창에 붙여 넣으세요',2000)};
  v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
  v.querySelectorAll('.pc-toc [data-pc-go]').forEach(b=>{b.onclick=()=>{const sec=pcEl(v,b.dataset.pcGo);if(!sec)return;pcSetActive(pcTocItems(v),b.dataset.pcGo);spGoTop(sec)}});
+ v.querySelectorAll('.tp .spjump').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(!sec)return;spReveal(sec,b.dataset.spjump==='tl'?'.spx-tl':'.spx-rl')}});
+ v.querySelectorAll('.pc-sum [data-sp-rule]').forEach(b=>{b.onclick=()=>{const sec=pcEl(v,b.dataset.spRule);if(!sec)return;spReveal(sec,'.spx-rl')}});
  v.querySelectorAll('.tp .sprmore').forEach(b=>{b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}});
  if(window.ResizeObserver&&!spStickyRO){const hd=document.querySelector('header');if(hd){spStickyRO=new ResizeObserver(()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});spStickyRO.observe(hd)}}
  pcTopSync();spSticky();
@@ -1877,7 +1905,7 @@ function swSnap(el){
 }
 /* 접기·펼치기 문구: 열림/닫힘에 따라 '접기'/'펼쳐 보기'로 바뀝니다. */
 const syncDetails=()=>{document.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary');if(!sm)return;if(sm.hasAttribute('data-fixed'))return;if(!sm.dataset.base&&!sm.dataset.lbl){sm.dataset.base=sm.textContent.trim()}
- if(sm.dataset.lbl){const a=sm.dataset.lbl,o=sm.dataset.lblOpen||a.replace('펼쳐 보기','접기').replace('펼치기','접기');sm.textContent=d.open?o:a}
+ if(sm.dataset.lbl){const a=sm.dataset.lbl,o=sm.dataset.lblOpen||a.replace('펼쳐 보기','접기').replace('펼치기','접기');sm.textContent=(d.open&&!(spPrintPrev!==null&&d.closest('#v-special .spx')))?o:a}
  else if(sm.dataset.base){sm.textContent=sm.dataset.base+(d.open?' · 접기':' · 펼쳐 보기')}})};
 document.addEventListener('toggle',e=>{if(e.target&&e.target.tagName=='DETAILS')syncDetails()},true);
 /* 탭·스크롤 위치 기억: 새로고침해도 보던 화면(탭·위치) 그대로 */
