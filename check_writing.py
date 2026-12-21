@@ -453,9 +453,9 @@ def sp_overview_warnings(topics):
 REF_OLD_NAME = '관련 근거 및 자료 출처'
 _JUDGE_LEAD_RE = re.compile(r'^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]')
 DEEP_BAD = ['확률', '가능성이 높', '것으로 전망', '전망된다', '것으로 보인다', '에브리타임']
-SUMMARY_MAX = 300
-KAKAO_MAX = 1400
-KAKAO_LINE_MAX = 160
+SUMMARY_MAX = 340   # 2026-12-21 #12266 인원 비율 표기로 300 → 340
+KAKAO_MAX = 1500   # 2026-12-21 #12266 인원 비율 표기로 1400 → 1500
+KAKAO_LINE_MAX = 190   # 2026-12-21 #12266 인원 비율 표기로 160 → 190
 BRIEF_LINE_MAX = 90
 FOOT_LINE_MAX = 100
 
@@ -1664,8 +1664,8 @@ for t in topics:
                     out.append(f'{w}: report.conclusion.school에 <strong> 밖의 HTML 태그 — 굵게만 허용')
                 plain = re.sub(r'</?strong>', '', (_cn + ' ' + _cs).strip())
                 look(w + ' 판단', plain); private(w + ' 판단', plain); weekday_check(w + ' 판단', plain); person(w + ' 판단', plain)
-                if len(plain) > 110:
-                    out.append(f'{w}: report.conclusion(앞으로·학교는) {len(plain)}자(110자 이내 — 390px 첫 화면)')
+                if len(plain) > 130:
+                    out.append(f'{w}: report.conclusion(앞으로·학교는) {len(plain)}자(130자 이내 — 390px 첫 화면, 인원 비율 포함)')
             for key, lab in SPR_LABELS:
                 v = R.get(key)
                 if not isinstance(v, dict) or not str(v.get('text') or '').strip():
@@ -1673,8 +1673,8 @@ for t in topics:
                     continue
                 tx = str(v.get('text')).strip()
                 look(f'{w} {lab}', tx); private(f'{w} {lab}', tx); weekday_check(f'{w} {lab}', tx); person(f'{w} {lab}', tx)
-                if len(tx) > 60:
-                    out.append(f'{w}: report.{key} {len(tx)}자(60자 이내 — 390px 첫 화면 두 줄)')
+                if len(tx) > 85:
+                    out.append(f'{w}: report.{key} {len(tx)}자(85자 이내 — 390px 첫 화면, 인원 비율 포함)')
                 src = v.get('src')
                 if not isinstance(src, list) or not src or any(x not in SPR_SRC_OK for x in src):
                     out.append(f'{w}: report.{key}.src 출처 딱지 없음/오류 — 자치 소식·언론·업무 참고·규정·스토리')
@@ -3752,8 +3752,9 @@ if os.path.exists(H):
             out.append(f'app.js: GoatCounter 이벤트 호출({_why}) 없음')
     if 'delete d.q' not in _app or 'delete d.r' not in _app:
         out.append('app.js: GoatCounter 전송에서 쿼리(q)·이전 주소(r) 삭제 없음')
+    _idx_ns = _idx.replace('고등교육통계', '')   # 2026-12-21 #12266 이용 안내 '고등교육통계 기준'은 방문 통계가 아님
     for _w in ('GoatCounter', 'goatcounter', '방문 통계', '방문자', '통계'):
-        if _w in _idx:
+        if _w in _idx_ns:
             out.append(f'index.html: 화면·이용 안내에 통계 관련 문구("{_w}")가 들어감 — UI 문구 금지')
 
 
@@ -6432,10 +6433,239 @@ def check_pc3_layout():
         pass
     return errs
 
+# ── 2026-12-21 #12266 재학생 수 기준값(enrollment)과 인원 비율 검사 ──────────────
+# 기준값은 rule_facts.json 과 data.js 공개 meta.enrollment에 같은 값으로 둔다.
+# 오류(exit 1): 기준값 구조·양쪽 불일치·app.js 연동/하드코딩·이용 안내 기준 줄·PC 요약 기준 줄·지침 누락.
+# 경고(WARNING, exit 0): 특별 보고·카카오톡 보고의 참여·서명·참석·투표·응답 맥락 'N명'에 비율(%)이 없거나,
+#   비율 값이 기준값 계산(소수점 첫째 자리)과 다르면 경고.
+ENR_BASIS_LABEL = {'jukjeon': '죽전 학부 재학생', 'cheonan': '천안 학부 재학생', 'total': '학부 재학생',
+                   'gjukjeon': '죽전 대학원 재학생', 'gcheonan': '천안 대학원 재학생'}
+ENR_CTX = re.compile(r'(참여|참석|서명|투표|응답|참가|동의|희망|총의조사|수요조사|설문|개회\s*기준)')
+ENR_SKIP = re.compile(r'(학칙|규정|제\s*\d+\s*조|집회\s*시)')
+ENR_GUIDE_RULES = (
+    '재학생 수 기준값(enrollment)과 인원 비율 표시 (2026-12-21 추가 — 사용자 요청 #12266)',
+    '980명(죽전 학부 재학생의 약 8.4%)',
+    '에브리타임 글 수·댓글·공감 수는 같은 사람이 여러 번 쓸 수 있으므로 재학생 대비 비율을 계산하지 않는다',
+    '정족수·성원은 학생회칙이나 공식 공고 기준을 우선한다',
+    '언론이 다른 숫자를 쓰면 원문 숫자는 그대로 두고, 비율은 우리 기준값으로만 계산한다',
+    '인원 비율은 단국대 홈페이지 대학현황의 학부 재학생 수(고등교육통계 기준)로 계산',
+    'check_enrollment_ratio',
+)
+
+
+def _enr_meta(obj):
+    """data.js meta.enrollment 구조 검증 — (enr, errs)."""
+    errs = []
+    enr = ((obj.get('meta') or {}).get('enrollment')) if isinstance(obj, dict) else None
+    if not isinstance(enr, dict):
+        return None, ['data.js meta.enrollment 없음 — 재학생 수 기준값을 meta.enrollment에 저장할 것(WRITING-GUIDE 32장)']
+    u, g = enr.get('undergrad'), enr.get('grad')
+    if not isinstance(u, dict) or not isinstance(g, dict):
+        return enr, ['meta.enrollment: undergrad·grad 객체 필요']
+    for sec, keys in (('undergrad', ('jukjeon', 'cheonan', 'total')), ('grad', ('jukjeon', 'cheonan'))):
+        for k in keys:
+            v = (enr.get(sec) or {}).get(k)
+            if not isinstance(v, int) or v <= 0:
+                errs.append(f'meta.enrollment.{sec}.{k} 없음/정수 아님 — {v!r}')
+    try:
+        if int(u.get('total', 0)) != int(u.get('jukjeon', 0)) + int(u.get('cheonan', 0)):
+            errs.append('meta.enrollment.undergrad.total이 jukjeon+cheonan 합과 다름')
+    except (TypeError, ValueError):
+        pass
+    for k in ('as_of', 'checked_at'):
+        if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(enr.get(k) or '')):
+            errs.append(f'meta.enrollment.{k}는 YYYY-MM-DD 날짜여야 함 — {enr.get(k)!r}')
+    if not re.match(r'^https://cms\.dankook\.ac\.kr/web/kor/750/?$', str(enr.get('source') or '')):
+        errs.append('meta.enrollment.source는 대학현황 주소(https://cms.dankook.ac.kr/web/kor/750)여야 함')
+    return enr, errs
+
+
+def _enr_basis_of(txt, default='jukjeon'):
+    t = str(txt or '')
+    if '대학원' in t:
+        return 'gcheonan' if '천안' in t else 'gjukjeon'
+    if '천안' in t and '죽전' not in t:
+        return 'cheonan'
+    if re.search(r'(두|양)\s*캠퍼스|양캠|학부\s*합계|전체\s*학부', t):
+        return 'total'
+    return default
+
+
+def _enr_pct(n, enr, basis='jukjeon'):
+    u = enr.get('undergrad') or {}
+    g = enr.get('grad') or {}
+    d = {'jukjeon': u.get('jukjeon'), 'cheonan': u.get('cheonan'),
+         'total': u.get('total') or ((u.get('jukjeon') or 0) + (u.get('cheonan') or 0)),
+         'gjukjeon': g.get('jukjeon'), 'gcheonan': g.get('cheonan')}.get(basis) or 0
+    try:
+        v = float(str(n).replace(',', ''))
+    except ValueError:
+        return ''
+    return f'{v / d * 100:.1f}' if d and v > 0 else ''
+
+
+def _enr_scan_text(label, text, enr, default='jukjeon', seen=None):
+    warns = []
+    t = str(text or '')
+    for m in re.finditer(r'(\d[\d,]*)\s*명', t):
+        b4 = t[max(0, m.start() - 18):m.start()]
+        af = t[m.end():m.end() + 46]
+        if not (ENR_CTX.search(b4) or ENR_CTX.search(af[:30])):
+            continue
+        if ENR_SKIP.search(b4):
+            continue
+        key = f'{m.group(0)}|{b4[-12:]}|{af[:14]}'
+        par = re.match(r'^\s*\(([^()]*)\)', af)
+        seg = par.group(1) if par else af.split('(')[0]
+        if '%' not in seg:
+            if seen is not None:
+                if key in seen:
+                    continue
+                seen.add(key)
+            exp = _enr_pct(m.group(1), enr, default)
+            ex = f'{m.group(0)}({ENR_BASIS_LABEL[default]}의 약 {exp}%)' if exp else m.group(0)
+            warns.append(f'{label}: "{m.group(0)}" 참여·인원 비율(%) 없음 — 예: {ex} (WRITING-GUIDE 32장)')
+            continue
+        rm = re.search(r'약\s*(\d+(?:\.\d+)?)\s*%', seg) or re.search(r'(\d+(?:\.\d+)?)\s*%', seg)
+        if rm:
+            basis = _enr_basis_of(seg, _enr_basis_of(b4, default))
+            exp = _enr_pct(m.group(1), enr, basis)
+            try:
+                okv = (not exp) or abs(float(exp) - float(rm.group(1))) <= 0.051
+            except ValueError:
+                okv = True
+            if not okv:
+                if seen is not None:
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                warns.append(f'{label}: "{m.group(0)}" 비율 {rm.group(1)}% — 기준값({ENR_BASIS_LABEL[basis]}) 계산 {exp}%와 다름 (WRITING-GUIDE 32장)')
+    return warns
+
+
+def _enr_topic_fields(t):
+    """특별 보고 사안에서 인원 비율 규칙을 적용하는 글 칸(규정 조문 인용·30자 조건 cond는 제외)."""
+    L = []
+
+    def add(k, v):
+        if isinstance(v, str) and v.strip():
+            L.append((k, v))
+
+    add('개요', sp_overview_text(t))
+    add('상단 요약', t.get('gist'))
+    add('판단', (t.get('verdict') or {}).get('judgment'))
+    for j, b in enumerate(t.get('brief') or []):
+        add(f'brief {j + 1}', b)
+    add('stage_reason', t.get('stage_reason'))
+    add('change_detail', t.get('change_detail'))
+    add('change_note', t.get('change_note'))
+    R = t.get('report') if isinstance(t.get('report'), dict) else {}
+    add('배경', R.get('background'))
+    add('전일 대비', R.get('change'))
+    c = R.get('conclusion')
+    if isinstance(c, dict):
+        add('앞으로', c.get('next'))
+        add('학교는', c.get('school'))
+    else:
+        add('판단', c)
+    for k, lab in SPR_LABELS:
+        v = R.get(k) or {}
+        add(f'{lab} 줄', v.get('text') if isinstance(v, dict) else '')
+    for j, x in enumerate(R.get('todos') or []):
+        add(f'학교가 할 일 {j + 1}', x)
+    for j, x in enumerate(R.get('deadlines') or []):
+        if isinstance(x, dict):
+            add(f'다음 고비 {j + 1}', x.get('event'))
+    D = R.get('detail') if isinstance(R.get('detail'), dict) else {}
+    for j, x in enumerate(D.get('timeline') or []):
+        if isinstance(x, dict):
+            add(f'통합 경과 {j + 1}', x.get('text'))
+    for j, x in enumerate(D.get('ruleTable') or []):
+        if isinstance(x, dict):
+            add(f'규정 쟁점 {j + 1} 쟁점', x.get('issue'))
+            add(f'규정 쟁점 {j + 1} 상태', x.get('status'))
+    for j, x in enumerate(D.get('branches') or []):
+        if isinstance(x, dict):
+            # cond(조건)는 30자 압축 문구라 비율 생략 — 같은 기준이 '앞으로' 줄에 비율과 함께 있다
+            add(f'경우별 대응 {j + 1} 결과', x.get('then'))
+            add(f'경우별 대응 {j + 1} 대응', x.get('act'))
+    return L
+
+
+def check_enrollment_ratio():
+    """2026-12-21 #12266 재학생 수 기준값(enrollment) — 구조·연동 오류(errs)와 비율 누락·불일치 경고(warns)."""
+    errs, warns = [], []
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'index.html')) else ''
+    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    enr, e0 = _enr_meta(o_pub)
+    errs += e0
+    # rule_facts.json 과 양쪽 연동
+    try:
+        rf = json.load(open(os.path.join(HERE, 'rule_facts.json'), encoding='utf8'))
+        r_enr = rf.get('enrollment')
+        if not isinstance(r_enr, dict):
+            errs.append('rule_facts.json: enrollment 없음 — data.js meta.enrollment와 같은 기준값을 둘 것')
+        elif enr and json.dumps(r_enr, sort_keys=True) != json.dumps(enr, sort_keys=True):
+            errs.append('rule_facts.json: enrollment가 data.js meta.enrollment와 다름 — 두 곳을 같은 값으로 맞출 것')
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'rule_facts.json 읽기 실패: {e}')
+    # app.js — meta.enrollment에서 불러 쓰는 유틸(숫자를 코드에 박지 않는다)
+    for need, why in (
+        ('M.enrollment', 'meta.enrollment 참조(enr())'),
+        ('const enr=()=>', '기준값 읽기 유틸(enr)'),
+        ('const enrCap=', '비율 문구 생성 유틸(enrCap)'),
+        ('const enrEnsure=', '본문 비율 보완 유틸(enrEnsure)'),
+        ('const enrBaseLine=', 'PC 3단 요약 칸 기준 줄 유틸(enrBaseLine)'),
+        ('enrEnsure(', '개요·판단·상황·카톡 문안에 enrEnsure 적용'),
+        ('enrRefHtml()', 'PC 3단 요약 칸 기준 줄 렌더링(enrRefHtml())'),
+        ('class="enr-ref"', 'PC 3단 요약 칸 기준 줄(.enr-ref)'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: 재학생 기준값 연동 없음 — {why} ({need})')
+    for hard in ('11,649', '11649', '10,584', '10584', '22,233', '22233'):
+        if hard in app:
+            errs.append(f'app.js: 재학생 수 {hard}를 코드에 직접 씀 — meta.enrollment에서 불러 쓸 것')
+        if hard in idx:
+            errs.append(f'index.html: 재학생 수 {hard}를 직접 씀 — meta.enrollment에서 불러 쓸 것')
+    # 이용 안내 한 줄(공개판)
+    ab_line = '인원 비율은 단국대 홈페이지 대학현황의 학부 재학생 수(고등교육통계 기준)로 계산'
+    if ab_line not in idx:
+        errs.append(f'index.html: 이용 안내에 인원 비율 기준 한 줄 없음 — "{ab_line}"')
+    # 지침
+    for g_ in ENR_GUIDE_RULES:
+        if g_ not in gd:
+            errs.append(f'WRITING-GUIDE.md: 재학생 수 기준값·비율 규칙 없음 — "{g_}"')
+    # 특별 보고·카카오톡 보고 경고
+    if enr:
+        seen = set()
+        for i, t in enumerate(active_topics()):
+            if not isinstance(t, dict):
+                continue
+            name = t.get('short') or t.get('title') or f'사안 {i + 1}'
+            for k, v in _enr_topic_fields(t):
+                warns += _enr_scan_text(f'특별 보고 "{name}" {k}', v, enr, seen=seen)
+        ssrc = (o.get('meta') or {}).get('source_status') or {}
+        for src in ('instagram', 'press', 'special'):
+            v = ssrc.get(src) or {}
+            if isinstance(v, dict) and v.get('stage_reason'):
+                warns += _enr_scan_text(f'meta.source_status.{src}.stage_reason', v['stage_reason'], enr, seen=seen)
+        try:
+            ktxt, _kc = kakao_report(active_topics())
+            for ln in ktxt.split('\n'):
+                if ln.strip():
+                    warns += _enr_scan_text('카카오톡 보고', ln, enr, seen=seen)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'카카오톡 보고 문구 비율 검사 실패: {e}')
+    return errs, warns
+
 
 _sr_e, _sr_w = check_stage_rules()
 out.extend(_sr_e)
 _WARNS.extend(_sr_w)
+_enr_e, _enr_w = check_enrollment_ratio()
+out.extend(_enr_e)
+_WARNS.extend(_enr_w)
 out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())

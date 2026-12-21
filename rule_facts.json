@@ -1,8 +1,15 @@
 {
   "schema": "rule-facts-v1",
   "title": "죽전 학생자치 브리핑 조문표",
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "note": "data.js가 인용하는 규정 조문과 핵심 수치의 대조표. 원문은 work/dku/ 저장본에서 2026-12-18 직접 확인했다. 조문을 새로 인용하거나 핵심 수치를 바꾸면 이 파일을 먼저 갱신한다. numeric_checks.pattern은 해당 조문이 인용된 문장에서 핵심 수치를 뽑아 expect와 비교하는 정규식이다.",
+  "enrollment": {
+    "undergrad": {"jukjeon": 11649, "cheonan": 10584, "total": 22233},
+    "grad": {"jukjeon": 3097, "cheonan": 1002},
+    "as_of": "2026-04-01",
+    "source": "https://cms.dankook.ac.kr/web/kor/750",
+    "checked_at": "2026-12-21"
+  },
   "rules": [
     {
       "name": "학생회칙",
