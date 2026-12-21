@@ -1026,7 +1026,7 @@ const spRuleNeedN=()=>T_.filter(t=>spRuleItems(t).length>0).length;
 /* 2026-12-19 15:49 특별 보고 따라오는 제목줄(S2): 헤더/메뉴 높이를 --sticky-top으로 두고, 사안 제목(h2)이 헤더 아래로 지나가면 각 사안 안에서 sticky 제목줄을 보여 줍니다. */
 let stRaf=0,stGoT=0,spStickyRO=null;
 const spHeadH=()=>{const hd=document.querySelector('header');return hd?Math.round(hd.getBoundingClientRect().height):0};
-const spSticky=()=>{stRaf=0;const v=$('#v-special');if(!v||v.hidden)return;const H=spHeadH();document.documentElement.style.setProperty('--sticky-top',H+'px');
+const spSticky=()=>{stRaf=0;const H=pcTopSync();const v=$('#v-special');if(!v||v.hidden)return;document.documentElement.style.setProperty('--sticky-top',H+'px');
  v.querySelectorAll('.tp').forEach(sec=>{const h=sec.querySelector('h2'),bar=sec.querySelector('.tps');if(!h||!bar)return;const r=h.getBoundingClientRect();bar.classList.toggle('on',r.bottom<=H+1&&sec.getBoundingClientRect().bottom>H)});
 };
 const spGoTop=sec=>{if(!sec)return;const go=()=>{const y=Math.max(0,sec.getBoundingClientRect().top+(window.scrollY||0)-spHeadH()-8);try{window.scrollTo({top:y,behavior:swReduce()?'auto':'smooth'})}catch{window.scrollTo(0,y)}};
@@ -1034,21 +1034,49 @@ const spGoTop=sec=>{if(!sec)return;const go=()=>{const y=Math.max(0,sec.getBound
 };
 addEventListener('scroll',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)},{passive:true});
 addEventListener('resize',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});
+/* ── 2026-12-21 PC 1200px 이상 3단(목차|본문|요약): sticky 높이(--pc-top = 머리말 높이+12px)·목차 현재 사안 표시(IntersectionObserver) ── */
+const pcTopSync=()=>{const H=spHeadH();document.documentElement.style.setProperty('--pc-top',(H+12)+'px');return H};
+const pcMq=matchMedia('(min-width:1200px)');
+let pcObs=null,pcObsV=null,pcVis=new Set(),pcTRaf=0;
+const pcTocItems=v=>v?[...v.querySelectorAll('.pc-toc [data-pc-go]')]:[];
+const pcEl=(v,id)=>{if(!v||!id)return null;const el=document.getElementById(id);return el&&v.contains(el)?el:null};
+const pcSetActive=(items,id)=>{items.forEach(b=>{const on=b.dataset.pcGo===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})};
+const pcGeoPick=(v,items)=>{const H=spHeadH()+18;let cur=items[0]?items[0].dataset.pcGo:'';for(const b of items){const el=pcEl(v,b.dataset.pcGo);if(!el)continue;const r=el.getBoundingClientRect();if(r.top<=H)cur=b.dataset.pcGo;else break}return cur};
+const pcVisPick=(v,items)=>{const H=spHeadH()+18;let best='',bt=-1e9,first='';for(const b of items){if(!pcVis.has(b.dataset.pcGo))continue;if(!first)first=b.dataset.pcGo;const el=pcEl(v,b.dataset.pcGo);if(!el)continue;const t=el.getBoundingClientRect().top;if(t<=H&&t>bt){bt=t;best=b.dataset.pcGo}}return best||first};
+const pcTick=()=>{pcTRaf=0;const v=pcObsV||$('#v-special.pc3,#v-press.pc3,#v-everytime.pc3');if(!v||v.hidden||!pcMq.matches)return;const items=pcTocItems(v);if(!items.length)return;const de=document.documentElement;let id;if(de.scrollHeight-(window.scrollY+innerHeight)<2)id=items[items.length-1].dataset.pcGo;else if(pcObsV===v&&pcVis.size)id=pcVisPick(v,items)||pcGeoPick(v,items);else id=pcGeoPick(v,items);pcSetActive(items,id)};
+const pcObserve=v=>{if(pcObs){pcObs.disconnect();pcObs=null}pcObsV=v||null;pcVis=new Set();if(!v||!pcMq.matches)return;const items=pcTocItems(v);if(!items.length)return;if('IntersectionObserver' in window){const H=spHeadH();pcObs=new IntersectionObserver(es=>{if(pcObsV!==v)return;es.forEach(e=>{if(e.isIntersecting)pcVis.add(e.target.id);else pcVis.delete(e.target.id)});pcTick()},{rootMargin:`-${H}px 0px -55% 0px`,threshold:0});items.forEach(b=>{const el=pcEl(v,b.dataset.pcGo);if(el)pcObs.observe(el)})}pcTick()};
+addEventListener('scroll',()=>{if(!pcTRaf)pcTRaf=requestAnimationFrame(pcTick)},{passive:true});
+if(pcMq.addEventListener)pcMq.addEventListener('change',()=>{pcTopSync();const v=pcObsV||$('#v-special.pc3,#v-press.pc3,#v-everytime.pc3');if(pcMq.matches){if(v&&!v.hidden)pcObserve(v)}else if(pcObs){pcObs.disconnect();pcObs=null;pcVis=new Set()}});
+/* 특별 보고 요약 칸: ① 다음 고비(앞으로 줄의 D-날짜 일정, 지난 일정 제외, 날짜순 최대 5개) ② 규정 확인 필요(근거의 규정 줄에 '확인 필요' 딱지가 붙은 사안만). 자료가 없으면 그 상자를 그리지 않는다. */
+const spSumHtml=()=>{const tk=today(),dues=[],rules=[];
+ T_.forEach((t,i)=>{sprDeadlines(t).forEach(x=>{const d=String((x&&x.date)||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<tk)return;dues.push({date:d,time:String((x&&x.time)||'').trim(),event:String((x&&x.event)||'').trim()})});
+  if(sprJudge(t)!=='확인 필요')return;const R=t.report||{},tx=String((R.rule&&R.rule.text)||'').trim();if(!tx)return;rules.push({no:i+1,name:t.short||t.title,text:tx})});
+ dues.sort((a,b)=>(a.date+' '+(a.time||'99:99')).localeCompare(b.date+' '+(b.time||'99:99')));
+ const D=dues.slice(0,5);let out='';
+ if(D.length)out+=`<section class="pc-sec"><p class="pc-h">다음 고비</p><ul class="pc-dl">`+D.map(x=>{const dd=sprDday(x.date);return `<li class="pc-dl-i"><span class="pc-dd${dd==='D-DAY'?' pc-dday':''}">${E(dd)}</span><span class="pc-dl-x"><b class="pc-dl-d">${E(sprDay(x.date)+(x.time?' '+x.time:''))}</b><span class="pc-dl-e">${E(x.event)}</span></span></li>`}).join('')+`</ul></section>`;
+ if(rules.length)out+=`<section class="pc-sec"><p class="pc-h">규정 확인 필요</p><ul class="pc-rl">`+rules.map(r=>`<li class="pc-rl-i"><b class="pc-rl-n">사안 ${r.no}. ${E(r.name)}</b><p class="pc-rl-t">${E(r.text)}</p></li>`).join('')+`</ul></section>`;
+ return out?`<div class="pc-sum" aria-label="특별 보고 요약">${out}</div>`:'';
+};
 function special(){
- const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';return}
+ const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';v.classList.remove('pc3');if(!v.hidden)pcObserve(v);return}
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
- v.innerHTML=tabHead('special','특별 보고',`<span class="sp-act">${arBtn('special')}${spKkBtn}</span>`)+T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
+ const cards=T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
   const ov=sprOv(t);
   const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
   const ovb=ov?`<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>`:'';
   const badges=`<div class="sphd"${snid}><p class="k">${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
-  return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('')+$('#crit').innerHTML;
+  return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('');
+ const toc=`<nav class="pc-toc" aria-label="특별 보고 사안 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+T_.map((t,i)=>`<li><button type="button" class="pc-toc-a" data-pc-go="${E(spAnchor(t))}"><span class="pc-toc-top"><span class="pc-toc-n">사안 ${i+1}</span><span class="lv ${sev(t.level)}">${E(t.level||'평시')}</span></span><span class="pc-toc-t">${E(t.title)}</span></button></li>`).join('')+`</ol></nav>`;
+ v.innerHTML=tabHead('special','특별 보고',`<span class="sp-act">${arBtn('special')}${spKkBtn}</span>`)+`<div class="pc3w">`+toc+`<div class="pc-main">`+cards+$('#crit').innerHTML+`</div>`+spSumHtml()+`</div>`;
+ v.classList.add('pc3');
  v.querySelector('#sp-kk').onclick=()=>{gcEvent(GC_EVENTS.kakao);copy(spKakao(),'카카오톡 보고를 복사했습니다 — 카톡 대화창에 붙여 넣으세요',2000)};
  v.querySelectorAll('.tp .tps-b').forEach(b=>{b.onclick=()=>{const sec=b.closest('.tp');if(sec)spGoTop(sec)}});
+ v.querySelectorAll('.pc-toc [data-pc-go]').forEach(b=>{b.onclick=()=>{const sec=pcEl(v,b.dataset.pcGo);if(!sec)return;pcSetActive(pcTocItems(v),b.dataset.pcGo);spGoTop(sec)}});
  v.querySelectorAll('.tp .sprmore').forEach(b=>{b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}});
  if(window.ResizeObserver&&!spStickyRO){const hd=document.querySelector('header');if(hd){spStickyRO=new ResizeObserver(()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});spStickyRO.observe(hd)}}
- spSticky();
+ pcTopSync();spSticky();
+ if(!v.hidden)pcObserve(v);
  observeNew();
 }
 /* 업무용 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
@@ -1119,7 +1147,7 @@ function paintTabs(){
  const spb=navb('special'),etTab=navb('everytime');
  if(spb)spb.hidden=LOCKED||!T_.length;
  if(etTab)etTab.hidden=LOCKED;
- if(LOCKED){const p=$('#v-special');if(p)p.innerHTML='';const e=$('#v-everytime');if(e)e.innerHTML='';const sp=$('#sp');if(sp){sp.hidden=true;sp.innerHTML=''}}
+ if(LOCKED){const p=$('#v-special');if(p){p.innerHTML='';p.classList.remove('pc3')}const e=$('#v-everytime');if(e){e.innerHTML='';e.classList.remove('pc3')}const sp=$('#sp');if(sp){sp.hidden=true;sp.innerHTML=''}if(pcObs){pcObs.disconnect();pcObs=null;pcObsV=null;pcVis=new Set()}}
  const q=$('#q');if(q){const ph=LOCKED?'게시물 검색':'게시물·특별 보고 검색';if(q.placeholder!==ph){q.placeholder=ph;q.setAttribute('aria-label',ph)}}
 }
 function staffSeenSync(){if(SEEN_OK&&SEEN){etNormalize();spNormalize();const R=collect(false);NEW.special=R.special;NEW.etNew=R.everytime}}
@@ -1312,6 +1340,7 @@ async function fpTryUnlock(target){
 }
 function etLockView(){
  const v=$('#v-everytime');
+ v.classList.remove('pc3');
  if(ENC&&!etKdfOK()){v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="m et-err" role="alert">업무 참고 자료의 암호화 형식이 지원되지 않아 이 화면에서는 열 수 없습니다. 새로고침해 주세요.</p></section>`;return}
  v.innerHTML=`<section class="etl"><p class="k"><span class="lv sz">잠김</span> 비밀번호 필요</p>${tabHead('everytime','업무 참고')}<p class="t">업무 참고 자료는 비밀번호를 입력해야 열람할 수 있습니다.</p>`+(etCan()?`<form class="q" id="et-lock" autocomplete="on"><input type="text" class="lu" id="et-user" name="username" autocomplete="username" value="dku-briefing" readonly tabindex="-1" aria-hidden="true"><input type="password" id="et-pw" name="password" placeholder="업무 참고 비밀번호" aria-label="업무 참고 비밀번호" aria-describedby="et-err" autocomplete="current-password"><button type="submit" class="b go">확인</button></form>`+(ET_CAN_KEEP?`<label class="et-rm"><input type="checkbox" id="et-keep"><span>이 기기에서 기억하기</span></label>`:'')+`<p class="m et-err" id="et-err" role="alert" hidden>비밀번호가 맞지 않습니다.</p>`:`<p class="m et-err" role="alert">이 화면에서는 잠금을 풀 수 없습니다. https로 열리는 주소나 피클 앱에서 열어 주세요.</p>`)+`<p class="m et-note">${ET_CAN_KEEP?`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. '이 기기에서 기억하기'를 체크하고 확인하면 비밀번호를 이 브라우저에 저장해, 다음에 열 때도 묻지 않습니다. '잠그기'를 누르면 저장한 비밀번호도 함께 지웁니다.`:`자치 소식·일정·언론 보도는 그대로 볼 수 있고, 특별 보고·업무 참고는 비밀번호를 입력해야 열람할 수 있습니다. 한 번 풀면 이 창을 닫을 때까지 다시 묻지 않고, 새로고침해도 유지됩니다. 이 화면에서는 비밀번호를 저장하지 않으므로, 다시 열면 새로 입력하셔야 합니다.`}</p></section>`;
  const f=$('#et-lock');if(!f)return;
@@ -1432,6 +1461,7 @@ const etExecText=()=>{
 function bindEt(v){
  v.querySelectorAll('.et-fl button').forEach(b=>b.onclick=()=>{etP=b.dataset.ep;everytime()});
  v.querySelectorAll('.et-mini-row').forEach(b=>b.onclick=()=>{const el=v.querySelector('#'+b.dataset.etGo);if(!el)return;const hd=document.querySelector('header');el.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+12)+'px';try{el.scrollIntoView({block:'start',behavior:swReduce()?'auto':'smooth'})}catch{el.scrollIntoView()};el.classList.remove('et-hl');void el.offsetWidth;el.classList.add('et-hl');clearTimeout(bindEt._hl);bindEt._hl=setTimeout(()=>el.classList.remove('et-hl'),1500)});
+ v.querySelectorAll('.pc-toc [data-pc-go]').forEach(b=>b.onclick=()=>{const el=pcEl(v,b.dataset.pcGo);if(!el)return;const hd=document.querySelector('header');el.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+14)+'px';try{el.scrollIntoView({block:'start',behavior:swReduce()?'auto':'smooth'})}catch{el.scrollIntoView()};el.classList.remove('et-hl');void el.offsetWidth;el.classList.add('et-hl');clearTimeout(bindEt._hl);bindEt._hl=setTimeout(()=>el.classList.remove('et-hl'),1500);pcSetActive(pcTocItems(v),b.dataset.pcGo)});
  v.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>etFitCums(v)));
  if(typeof syncDetails==='function')syncDetails();
  observeNew();
@@ -1459,8 +1489,9 @@ function everytime(){
  const note=`<p class="m et-caution">※ 익명 커뮤니티의 특성상 일부 게시글이 전체 학생의 의견을 대표하지 않으며, 사실관계는 별도 확인이 필요합니다.</p>`;
  const foot=`<p class="m et-foot">자료 출처: ${E(ET_SRC)} · 원문 본문·작성자·게시글 주소·캡처 이미지는 싣지 않습니다.</p>`;
  if(!T.length&&!B.length){
+  v.classList.remove('pc3');
   v.innerHTML=warn+hd+fline+(err?`<p class="et-none">수집에 실패해 최신 동향을 표시하지 못했습니다. ${E(e.error_msg||'원인 미상')} — 원인이 확인되면 다음 점검에서 다시 반영합니다.</p>`:`<p class="et-none">현재까지 업무상 별도 확인이 필요한 주요 동향은 없습니다.</p>`)+crit+note+foot;
-  bindEt(v);return;
+  bindEt(v);if(!v.hidden)pcObserve(v);return;
  }
  const card=t=>{
   const lv=String(t.level||'평시');
@@ -1487,8 +1518,12 @@ function everytime(){
  const body=L.length?`<div class="eth">${gh}</div>`+L.map(card).join(''):`<p class="et-none">이 기간에는 업무상 별도 확인이 필요한 주요 동향이 없습니다.</p>`;
  etCur={so,hm};
  const etc=B.length?`<section class="tp evs ettp et-etc" id="et-etc"><div class="et-top">${stgBadgeHtml('평시',TIP_STAGE_IV['평시'])}${stgDefHtml('평시')}<span class="et-tag">기타 동향</span></div><h3 class="et-judge et-title">그 밖의 게시판 흐름 ${B.length}건</h3><ul class="et-etc-list">${B.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:'';
- v.innerHTML=warn+hd+fline+xs+etMini(L,so)+body+etc+crit+note+foot;
- bindEt(v);etFitCums(v);etObserveCums(v);
+ const mini=etMini(L,so);
+ const tocL=L.length?`<nav class="pc-toc" aria-label="업무 참고 사안 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+L.map((t,k)=>{const i=so.indexOf(t),lv=String(t.level||'평시');return `<li><button type="button" class="pc-toc-a" data-pc-go="et-card-${i}"><span class="pc-toc-top"><span class="pc-toc-n">사안 ${k+1}</span><span class="lv ${sev(lv)}">${E(lv)}</span></span><span class="pc-toc-t">${E(t.title||t.judgment||'')}</span></button></li>`}).join('')+`</ol></nav>`:'';
+ const psum=(xs?`<section class="pc-sec">${xs}</section>`:'')+(mini?`<section class="pc-sec"><p class="pc-h">사안별 흐름</p><div class="et-minis">${mini}</div></section>`:'');
+ v.classList.add('pc3');
+ v.innerHTML=warn+hd+fline+`<div class="pc3w">`+tocL+`<div class="pc-main">`+body+etc+crit+note+foot+`</div>`+(psum?`<div class="pc-sum" aria-label="업무 참고 요약">${psum}</div>`:'')+`</div>`;
+ bindEt(v);etFitCums(v);etObserveCums(v);pcTopSync();if(!v.hidden)pcObserve(v);
 }
 /* 자료 출처: 인스타그램 계정 + meta.press의 언론·학내 매체·유튜브 채널을 자동 집계합니다. */
 const HOMEPR=new Set(['단국대학교 뉴스','The Dankook Herald','DKBS']);
@@ -1583,7 +1618,7 @@ const prHit=keys=>{
 };
 const prSafe=u=>/^https?:\/\//.test(u)?E(u):'#';
 const prHay=x=>[x.title,x.summary,x.outlet,x.cat,x.date,...(x.points||[])].join(' ').toLowerCase();
-const prCard=x=>{const pn=NEW.press.has(prKey(x)),pni=pn?` data-nid="${E(NBK.press(prKey(x)))}"`:'';return `<article class="prc"${pni}><div${pni}><p class="k">${pn?NEWB:''}<span class="tag" style="--t:${prc(x.cat)}">${E(x.cat)}</span><span>${E(fd(x.date))}</span><span>${E(x.outlet)}</span></p><h2>${E(x.title)}</h2></div>${x.summary?`<p class="t">${E(x.summary)}</p>`:''}${(x.points||[]).length?`<ul class="ev-pt">${x.points.map(p=>`<li>${E(p)}</li>`).join('')}</ul>`:''}${x.legal?legalBox(x.legal):''}${(x.links||[]).length?`<div class="prl">${x.links.map(l=>`<a class="b" href="${prSafe(l.url)}" target="_blank" rel="noopener">${E(l.label||'원문')}</a>`).join('')}</div>`:''}</article>`};
+const prCard=(x,idx)=>{const pn=NEW.press.has(prKey(x)),pni=pn?` data-nid="${E(NBK.press(prKey(x)))}"`:'';return `<article class="prc"${idx!=null?` id="prc-${idx}"`:''}${pni}><div${pni}><p class="k">${pn?NEWB:''}<span class="tag" style="--t:${prc(x.cat)}">${E(x.cat)}</span><span>${E(fd(x.date))}</span><span>${E(x.outlet)}</span></p><h2>${E(x.title)}</h2></div>${x.summary?`<p class="t">${E(x.summary)}</p>`:''}${(x.points||[]).length?`<ul class="ev-pt">${x.points.map(p=>`<li>${E(p)}</li>`).join('')}</ul>`:''}${x.legal?legalBox(x.legal):''}${(x.links||[]).length?`<div class="prl">${x.links.map(l=>`<a class="b" href="${prSafe(l.url)}" target="_blank" rel="noopener">${E(l.label||'원문')}</a>`).join('')}</div>`:''}</article>`};
 const prText=()=>{
  const out=['[단국대 죽전 학생·자치기구 언론 보도]',`ㅇ 기준: ${rdate(M.updated_press||M.updated)}`];
  prItems().forEach((x,i)=>{
@@ -1598,11 +1633,30 @@ const prText=()=>{
  });
  return out.join('\n')+'\n';
 };
+/* 언론 보도 요약 칸: ① 분류별 건수(실제 목록에서 센 숫자·지금 적용된 필터 기준 표시) ② 최근 매체(최근 순·중복 없이 최대 10개) */
+const prSumHtml=L=>{
+ if(!L||!L.length)return '';
+ const all=prItems(),cnt={},order=[];
+ all.forEach(x=>{const c=String(x.cat||'');if(!order.includes(c))order.push(c)});
+ L.forEach(x=>{const c=String(x.cat||'');cnt[c]=(cnt[c]||0)+1});
+ const base=PCATS.slice(1),cats=[...base.filter(c=>all.some(x=>x.cat===c)),...order.filter(c=>!base.includes(c))];
+ const media=[],seen=new Set();
+ L.forEach(x=>{String(x.outlet||'').split('·').forEach(raw=>{const nm=raw.trim().replace(/\s*외\s*$/,'').trim();if(!nm||seen.has(nm))return;seen.add(nm);media.push(nm)})});
+ const MM=media.slice(0,10),note=prCat==='전체'?'전체 보도 기준':`필터 ${prCat} 기준`;
+ let out=`<section class="pc-sec"><p class="pc-h">분류별 건수 <span class="pc-hn">${E(note)}</span></p><ul class="pc-kv">`+cats.map(c=>`<li><span class="pc-kv-k">${E(c)}</span><b class="pc-kv-v">${cnt[c]||0}건</b></li>`).join('')+`</ul></section>`;
+ if(MM.length)out+=`<section class="pc-sec"><p class="pc-h">최근 매체</p><ul class="pc-ml">`+MM.map(nm=>`<li>${E(nm)}</li>`).join('')+`</ul></section>`;
+ return `<div class="pc-sum" aria-label="언론 보도 요약">${out}</div>`;
+};
 function press(){
  const v=$('#v-press'),all=prItems(),L=prCat=='전체'?all:all.filter(x=>x.cat==prCat),ps=M.press||{};
- v.innerHTML=tabHead('press','언론 보도',arBtn('press'))+`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`+(all.length?(L.length?L.map(prCard).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>');
+ const fl=`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`;
+ const listHtml=all.length?(L.length?L.map((x,i)=>prCard(x,i)).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>';
+ const tocL=L.length?`<nav class="pc-toc" aria-label="언론 보도 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+L.map((x,i)=>`<li><button type="button" class="pc-toc-a" data-pc-go="prc-${i}"><span class="pc-toc-top"><span class="pc-toc-n">보도 ${i+1}</span></span><span class="pc-toc-t pc-toc-2l">${E(x.title)}</span></button></li>`).join('')+`</ol></nav>`:'';
+ v.classList.toggle('pc3',all.length>0);
+ v.innerHTML=tabHead('press','언론 보도',arBtn('press'))+fl+(all.length?`<div class="pc3w">`+tocL+`<div class="pc-main">`+listHtml+`</div>`+prSumHtml(L)+`</div>`:listHtml);
  v.querySelectorAll('#pr-f button').forEach(b=>b.onclick=()=>{prCat=b.dataset.pc;press()});
- observeNew();
+ v.querySelectorAll('.pc-toc [data-pc-go]').forEach(b=>b.onclick=()=>{const el=pcEl(v,b.dataset.pcGo);if(!el)return;const hd=document.querySelector('header');el.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+14)+'px';try{el.scrollIntoView({block:'start',behavior:swReduce()?'auto':'smooth'})}catch{el.scrollIntoView()};pcSetActive(pcTocItems(v),b.dataset.pcGo)});
+ observeNew();pcTopSync();if(!v.hidden)pcObserve(v);
 }
 const link=p=>p?ig(p):location.href.split('#')[0];
 function open(p,fromHist){
@@ -1789,6 +1843,7 @@ function go(h){
  if(v=='everytime'&&ENC&&!M.everytime&&!etAutoDone)everytime();
  scrollTo(0,0);
  if(v=='special'&&!stRaf)stRaf=requestAnimationFrame(spSticky);
+ pcObserve(v=='special'||v=='press'||v=='everytime'?$('#v-'+v):null);
  keepTab(v);
  observeNew();
  const first=!swInit;swInit=true;

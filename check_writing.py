@@ -6374,6 +6374,65 @@ def check_webauthn_prf():
     return errs
 
 
+# ── 2026-12-21 PC 1200px 이상 3단(목차|본문|요약) 배치 검사(#12228) ────────────
+def check_pc3_layout():
+    errs = []
+    css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read()
+    # ① 1200px 이상에서만 3단 격자(보이는 탭에만 :not([hidden]))·칸 너비·간격
+    for need, why in (
+        ('#v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;column-gap:22px;align-items:start}', '1200~1279px 3단 격자(200px|1fr|280px·gap 22px·보이는 탭 :not([hidden]))'),
+        ('#v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{grid-template-columns:230px minmax(0,1fr) 320px}', '1280px 이상 3단 격자(230px|1fr|320px)'),
+        ('#v-special.pc3>*,#v-press.pc3>*,#v-everytime.pc3>*{max-width:none;margin-inline:0}', '1200px 이상에서 760px 제한·가운데 정렬 풀기'),
+        ('#v-special>*,#v-press>*,#v-everytime>*,#list .sps .spl,#list .prc{max-width:760px}', '1199px 이하 760px 제한 유지'),
+        ('@media(max-width:1199px){', '1199px 이하 전용 규칙 블록'),
+    ):
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need[:70]}')
+    if not re.search(r'#v-special\.pc3 \.pc-toc,[^{]*\{[^}]*position:sticky;top:var\(--pc-top,96px\)[^}]*max-height:calc\(100vh - var\(--pc-top,96px\) - 16px\)[^}]*overflow-y:auto[^}]*background:#fff;border:1px solid #e2e4e8;border-radius:12px;padding:12px 14px\}', css):
+        errs.append('styles.css: 목차·요약 칸 sticky(top var(--pc-top))·max-height·overflow-y:auto·흰 상자(#e2e4e8·12px·12px 14px) 규칙 없음')
+    if not re.search(r'\.pc-h\{[^}]*font-size:var\(--fs-meta\)[^}]*color:#5d6472', css):
+        errs.append('styles.css: 칸 안 소제목(.pc-h) 12.5px 회색(#5d6472) 규칙 없음')
+    if '#eef0f3' not in css:
+        errs.append('styles.css: 항목 사이 옅은 줄(#eef0f3) 없음')
+    if not re.search(r'@media print\{[^}]*#v-special\.pc3,#v-press\.pc3,#v-everytime\.pc3\{display:block!important\}', css):
+        errs.append('styles.css: 인쇄(@media print) 1단 유지 규칙 없음')
+    # ② app.js — 3단 틀·목차/요약 내용·IntersectionObserver·sticky 높이
+    for need, why in (
+        ('class="pc-toc"', '왼쪽 목차 칸(.pc-toc)'), ('class="pc-main"', '가운데 본문 칸(.pc-main)'), ('class="pc-sum"', '오른쪽 요약 칸(.pc-sum)'),
+        ('class="pc3w"', '3단 묶음(.pc3w)'), ("v.classList.add('pc3')", '3단 적용 표시(pc3)'),
+        ("v.classList.remove('pc3')", '잠금·빈 화면에서 pc3 표시 제거'),
+        ('data-pc-go="', '목차 항목 클릭 대상(data-pc-go)'),
+        ('pcObserve', '목차 현재 위치 관찰(pcObserve)'), ('IntersectionObserver', 'IntersectionObserver 현재 사안 표시'),
+        ('pcTopSync', '머리말 높이+12px(--pc-top) 동기화'), ("'--pc-top'", 'CSS 변수 --pc-top'),
+        ('spSumHtml', '특별 보고 요약(다음 고비·규정 확인 필요)'), ('다음 고비', '특별 요약 ① 다음 고비'),
+        ('규정 확인 필요', '특별 요약 ② 규정 확인 필요'), ('pc-dd', '다음 고비 D-날짜 딱지'),
+        ('prSumHtml', '언론 보도 요약(분류별 건수·최근 매체)'), ('분류별 건수', '언론 요약 ① 분류별 건수'),
+        ('최근 매체', '언론 요약 ② 최근 매체'), ('사안별 흐름', '업무 참고 요약 ② 사안별 흐름'),
+        ('etMini(L,so)', '업무 참고 요약 ② 미니 그래프 목록'), ('pc-hn', '분류별 건수 현재 필터 기준 표시'),
+        ('et-minis', '업무 참고 요약 미니 목록 묶음'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    if not re.search(r'spSumHtml=\(\)=>\{.*?sprJudge\(t\)!==\'확인 필요\'', app, re.S):
+        errs.append("app.js: 특별 보고 규정 확인 필요가 '확인 필요' 딱지가 붙은 사안만 거르지 않음")
+    if not re.search(r'dues\.slice\(0,5\)', app):
+        errs.append('app.js: 다음 고비 최대 5개 제한(dues.slice(0,5)) 없음')
+    if 'd<tk' not in app:
+        errs.append('app.js: 다음 고비 지난 일정 제외(d<tk) 없음')
+    if not re.search(r'media\.slice\(0,10\)', app):
+        errs.append('app.js: 최근 매체 최대 10개(media.slice(0,10)) 없음')
+    if "prCat==='전체'?'전체 보도 기준':`필터 ${prCat} 기준`" not in app:
+        errs.append('app.js: 분류별 건수 소제목 옆 현재 필터 기준 표시 없음')
+    # ③ 지침
+    if 'PC 1200px 이상 3단' not in gd:
+        errs.append("WRITING-GUIDE.md: 'PC 1200px 이상 3단' 화면 배치 규칙 없음")
+    if 'check_pc3_layout' not in gd and False:
+        pass
+    return errs
+
+
 _sr_e, _sr_w = check_stage_rules()
 out.extend(_sr_e)
 _WARNS.extend(_sr_w)
@@ -6382,6 +6441,7 @@ out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
 out.extend(check_staff_theme())
 out.extend(check_webauthn_prf())
+out.extend(check_pc3_layout())
 
 out.extend(check_special_section_ui())
 
