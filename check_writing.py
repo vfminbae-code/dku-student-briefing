@@ -3145,16 +3145,16 @@ if os.path.exists(H):
     # 업무용 안내의 제목·본문·표·시각은 staff_enc 페이로드(STAFF_PAYLOAD['about'])에만 둔다.
     _AB_BAN = ('특별 보고', '특별보고', '업무 참고', '업무참고', '에브리타임', '평시', '관심', '주의', '긴급',
                '검토 의견', '검토의견', '규정 판정', '규정판정', '비밀번호', '업무용', '단계')
-    _AB_OLD_STORY = ('스토리는 포함하지', '24시간 뒤 사라지는 스토리', '스토리, 학생 개인 계정은 포함하지', '스토리, 개인 계정은 포함하지')
+    _AB_OLD_STORY = ('스토리는 포함하지', '24시간 뒤 사라지는 스토리', '스토리, 학생 개인 계정은 포함하지', '스토리, 개인 계정은 포함하지',
+                     '24시간 뒤 사라지므로', '카드에 남은 시간을 표시하고', '만료되면 원문 링크 없이 요약만')
     _AB_STORY_NEED = (
         ('스토리와 하이라이트', '스토리·하이라이트 안내(주요 13개 공식 계정)'),
         ('주요 13개 공식 계정', '스토리 확인 대상(주요 13개 공식 계정)'),
         ('공지성 내용에 한해', '공지성 내용에 한해 요약 안내'),
         ('원문 문구와 사진은 옮기지 않고', '원문 문구·사진 미전송 안내'),
         ('요약·게시 시각·계정만', '요약·게시 시각·계정만 표시 안내'),
-        ('24시간 뒤 사라지므로', '스토리 24시간 만료 안내'),
-        ('남은 시간', '카드 남은 시간 표시 안내'),
-        ('만료되면 원문 링크 없이 요약만', '만료 후 원문 링크 없이 요약만 남김 안내'),
+        ('스토리는 게시 후 24시간 동안만 자치 소식에 보이고', '스토리 24시간 동안만 자치 소식 표시 안내'),
+        ('이후에는 사라집니다', '스토리 만료 뒤 사라짐 안내'),
         ('비공개 계정과 학생 개인 계정은 포함하지 않습니다', '비공개·학생 개인 계정 제외 안내'),
     )
     _ab_a = _idx.find('<dialog id="about"')
@@ -4916,8 +4916,8 @@ def check_special_section_ui():
         ('const sprMeta=(src,srf)=>', '출처 글자 + 원문 접힘 버튼 한 덩어리 래퍼(sprMeta)'),
         ('const sprMeta=(src,srf)=>(src||srf)?` <span class="sprmeta">${[src,srf].filter(Boolean).join(\' \')}</span>`:\'\';', '출처·원문 한 덩어리(inline-block) 마크업(.sprmeta)'),
         ('${sprMeta(src,srf)}', '핵심 3줄 줄 끝 출처·원문 한 덩어리 적용(sprMeta(src,srf))'),
-        ('class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button>', "'· 원문 ○건 ›' 한 줄 접힘 버튼"),
-        ('<span class="spsref exp">· 원문 만료</span>', "만료 스토리는 링크 없이 '· 원문 만료'"),
+        ('class="sprmore" aria-expanded="false" data-n="${live.length}">· 원문 ${live.length}건 ›</button>', "'· 원문 ○건 ›' 한 줄 접힘 버튼"),
+        ("if(!live.length)return '';", "모두 만료된 스토리 근거 줄은 아무것도 표시하지 않음(sprStoryRefs)"),
         ("b.onclick=()=>{const n=b.nextElementSibling;if(!n)return;const hid=n.hidden;n.hidden=!hid;b.setAttribute('aria-expanded',String(hid));b.textContent=hid?'· 원문 접기 ‹':`· 원문 ${b.dataset.n}건 ›`}", '원문 ○건 버튼 클릭 시 원문 목록 펼침/접기'),
         ('<p class="spleg">출처는 문장 끝 회색 글자</p>', '출처 안내 한 줄(.spleg)'),
     ]:
@@ -5497,9 +5497,9 @@ def check_about_split():
             errs.append(f'staff_enc about: {_why} 없음 — {_kw}')
     _spitem = next((x for x in items if '특별 보고' in str(x.get('title') or '')), None)
     _sptxt = json.dumps(_spitem, ensure_ascii=False) if isinstance(_spitem, dict) else ''
-    for _stkw in ('특별 보고에 쓰인 인스타그램 스토리 내용은 원문이 사라져도 보고에 그대로 남고', '내용이 바뀌면 함께 고칩니다'):
+    for _stkw in ('스토리는 게시 후 24시간 동안만 자치 소식에 보이고, 이후에는 사라집니다.', '중요한 내용은 특별 보고 경과에 요약으로 남습니다', '내용이 바뀌면 함께 고칩니다'):
         if _stkw not in _sptxt:
-            errs.append(f'staff_enc about(특별 보고): 스토리 내용 유지·변동 반영 안내 없음 — {_stkw}')
+            errs.append(f'staff_enc about(특별 보고): 스토리 숨김·요약 유지 안내 없음 — {_stkw}')
     if not [b for b in blocks if b.get('type') == 'table' and '평시' in json.dumps(b, ensure_ascii=False)]:
         errs.append('staff_enc about: 단계 기준표(table: 평시·관심·주의·긴급) 없음')
     tb = [b for b in blocks if b.get('type') == 'times']
@@ -5559,9 +5559,12 @@ STORY_CHANGE_RE = re.compile(r'^\s*\d{1,2}\.\d{1,2}\.\s*(?:스토리|자치 소�
 STORY_GUIDE_RULES = (
     '인스타그램 스토리·하이라이트 시험 운영 규칙(1~15번)',
     '원문은 게시 후 24시간 뒤 사라짐',
-    '만료된 스토리에는 링크를 걸지 않는다',
+    '출처 표시·만료 스토리 숨김',
+    '아예 그리지 않는다',
     '○○.○○. 스토리(또는 자치 소식) — 무엇이 어떻게 바뀜',
     '공개 data.js에는 스토리 원문 문구(story_quote)를 넣지 않는다',
+    '스토리는 게시 후 24시간 동안만 자치 소식에 보이고, 이후에는 사라집니다.',
+    '중요한 내용은 특별 보고 경과에 요약으로 남습니다',
 )
 
 
@@ -5676,11 +5679,20 @@ def check_story_trial():
         ('class="tag sttag"', "스토리 카드 '스토리' 딱지(.sttag)"),
         ('const stExpired=s=>', '스토리 만료 판정(stExpired)'),
         ('const sprStoryRef=s=>', '특별 보고 스토리 출처 줄 렌더러(sprStoryRef)'),
-        ("${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}", "스토리 출처 표시 '인스타그램 스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 만료' 형식(srcLabel('스토리'))"),
+        ("const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · 원문 보기`;", "스토리 출처 표시 '인스타그램 스토리 · 게시 ○○.○○. ○○:○○ 확인 · 원문 보기' 형식(srcLabel('스토리'))"),
         ('const sprStoryRefs=v=>', '특별 보고 story_refs 렌더러(sprStoryRefs)'),
         ('const sprStoryLive=s=>', '스토리 원문 생존 판정(sprStoryLive: 만료·주소 없음 제외)'),
-        ('class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button>', "특별 보고 스토리 원문 '· 원문 ○건 ›' 한 줄 접힘 버튼"),
-        ('<span class="spsref exp">· 원문 만료</span>', "만료 스토리는 링크 없이 '· 원문 만료'"),
+        ('class="sprmore" aria-expanded="false" data-n="${live.length}">· 원문 ${live.length}건 ›</button>', "특별 보고 스토리 원문 '· 원문 ○건 ›' 한 줄 접힘 버튼"),
+        ("const live=L.filter(sprStoryLive);\n if(!live.length)return '';", "모두 만료된 스토리 근거 줄은 아무것도 표시하지 않음(sprStoryRefs: !live.length → '')"),
+        ("s=>!stExpired(s)&&!ruleOnly&&cat=='전체'", "자치 소식 스토리 목록에서 만료 스토리 제외(SS filter !stExpired(s))"),
+        ("const stHay=s=>stExpired(s)?'':", "스토리 검색(stHay)에서 만료 스토리 제외"),
+        ('const stNextExp=', '가장 먼저 만료되는 스토리 시각 계산(stNextExp)'),
+        ('2147483647', '32비트 setTimeout 상한(2147483647ms) 절단'),
+        ('ST_TMR=setTimeout(stCheck,d)', '가장 먼저 만료되는 시각에 다시 그리는 타이머(stArm → setTimeout(stCheck))'),
+        ('const stRefresh=()=>', '만료 확인 뒤 다시 그리기(stRefresh)'),
+        ('const stVis=()=>{if(!document.hidden)stRefresh()};', '탭이 다시 보일 때 만료 확인(visibilitychange → stVis)'),
+        ("document.addEventListener('visibilitychange',()=>{if(!document.hidden){stale();stVis()}});", "visibilitychange 핸들러에서 stVis 호출"),
+        ('ST_LIVEK=stLiveKey();stArm();', 'feed()에서 살아 있는 스토리 기준·타이머 갱신(ST_LIVEK·stArm)'),
         ('sprMeta(sprTags(x),sprStoryRefs(x))', '통합 경과 항목의 스토리 출처 줄(sprStoryRefs(x), 한 덩어리 .sprmeta)'),
         ('srf=sprStoryRefs(v)', '핵심 3줄의 스토리 출처 줄(sprStoryRefs(v))'),
         ("R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t)", '카카오톡 보고 (공식 변동: 무엇) 표시(report.change_note)'),
@@ -5690,22 +5702,33 @@ def check_story_trial():
         ('const stOrg=s=>', '스토리 기구명 표시(stOrg)'),
         ('개 기구', "여러 기구 '○개 기구' 표시"),
         ('const stLeftTxt=s=>', '스토리 남은 시간 계산(stLeftTxt)'),
-        ("'곧 사라짐'", "스토리 1시간 미만 '곧 사라짐' 표시"),
+        ("return '곧 사라짐';", "스토리 1시간 미만 '곧 사라짐' 표시"),
         ('aria-label="${E(aria)}"', '스토리 카드 화면 읽기용 aria-label'),
         ('스토리 ${n||1}건 중 ${i+1}번째', "스토리 '○건 중 ○번째' 화면 읽기 표시"),
-        ('tabindex="0"', '만료 스토리 카드 키보드 접근(tabindex="0")'),
+        ('<article class="stc" tabindex="0"', 'url 없는 스토리 카드 키보드 접근(article tabindex="0")'),
         ('class="sts"', '스토리 요약 클래스(.sts)'),
         ('class="stf"', '스토리 하단 남은 시간 줄(.stf)'),
     ]:
         if need not in app:
             errs.append(f'app.js: 스토리 시험 운영 요소 없음 — {why} ({need})')
-    # 만료 스토리 링크 금지(정적): 만료 판정이 링크 분기보다 먼저이고 만료 시 <span>만 돌려줌
-    mref = re.search(r'const sprStoryRef=s=>\{([^\n]*)\};', app)
-    if not mref or '<a class="spsref"' not in mref.group(1) or 'e||!s.url' not in mref.group(1):
-        errs.append('app.js: sprStoryRef가 만료(또는 url 없음)일 때 <span>만, 24시간 이내일 때만 <a> 링크를 쓰는 분기로 되어 있지 않음')
+    # 만료 스토리 숨김(정적): 자치 소식 목록은 !stExpired(s)로 거르고, 근거 줄은 살아 있는 스토리만 센다(모두 만료면 '').
+    mref = re.search(r'const sprStoryRef=s=>([^\n]*);', app)
+    if not mref or '<a class="spsref"' not in mref.group(1):
+        errs.append('app.js: sprStoryRef가 살아 있는 스토리 원문 링크(<a class="spsref">)를 렌더링하지 않음')
+    mrefs = re.search(r'const sprStoryRefs=v=>\{([^\n]*\n[^\n]*\n[^\n]*\n[^\n]*)\};', app)
+    if not mrefs or 'L.filter(sprStoryLive)' not in mrefs.group(1) or "if(!live.length)return '';" not in mrefs.group(1) or 'live.map(sprStoryRef)' not in mrefs.group(1):
+        errs.append("app.js: sprStoryRefs가 살아 있는 스토리만 세고 모두 만료되면 아무것도 표시하지 않는 분기(live=L.filter(sprStoryLive); if(!live.length)return '';)로 되어 있지 않음")
+    if '원문 만료' in app:
+        errs.append("app.js: 화면·카카오톡 보고에 '원문 만료' 문구가 남아 있음 — 만료 스토리는 자치 소식에서 숨기고 근거 줄·카톡에는 쓰지 않음")
+    if isinstance(STAFF_PAYLOAD, dict) and '원문 만료' in json.dumps(STAFF_PAYLOAD, ensure_ascii=False):
+        errs.append("staff_enc(특별 보고·업무 참고 자료): '원문 만료' 문구가 남아 있음 — 카카오톡·상세 보고에 그대로 나옴")
+    if '원문 만료' in json.dumps(o_pub.get('stories') or [], ensure_ascii=False):
+        errs.append("data.js stories[]: '원문 만료' 문구가 남아 있음")
     mcard = re.search(r'const stCard=\(([^)]*)\)=>\{([^\n]*)\};', app)
     if not mcard or 'const exp=stExpired(s)' not in mcard.group(2) or 'lk=!exp&&s.url' not in mcard.group(2):
         errs.append('app.js: stCard가 만료된 스토리에는 링크(<a>)를 걸지 않는 분기(!exp && url)로 되어 있지 않음')
+    if 'visibilitychange' not in app or 'stVis' not in app:
+        errs.append('app.js: 탭이 다시 보일 때 만료 스토리를 다시 그리는 visibilitychange 처리가 없음')
     # CSS: 옅은 회색 바탕 카드(var(--soft)·border:0·10px·hover #eeeff1·15.5px/14px/12.5px)·가로 넘기기·색 통일(#8a4a64)·높이/하단 정렬
     for need, why in [
         ('.stlist{display:flex', '스토리 가로 넘기기 목록(.stlist display:flex)'),
@@ -5828,17 +5851,22 @@ def _story_dom_check():
         now = datetime.datetime.now(kst)
         now_s = now.strftime('%Y-%m-%dT%H:%M')
         live_at = (now - datetime.timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M')
+        live2_at = (now - datetime.timedelta(hours=3)).strftime('%Y-%m-%dT%H:%M')
+        live3_at = (now - datetime.timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M')
         old_at = (now - datetime.timedelta(days=3)).strftime('%Y-%m-%dT%H:%M')
         old30_at = (now - datetime.timedelta(hours=30)).strftime('%Y-%m-%dT%H:%M')
         acc0 = (o_pub.get('meta') or {}).get('accounts') or [{'h': 'dku_loud'}]
         h0 = acc0[0].get('h') if isinstance(acc0[0], dict) else 'dku_loud'
         h0 = str(h0)
+        # 살아 있는 스토리 3건 + 만료 스토리 2건(expired:true 1건, 플래그 없이 30시간 경과 1건)
         base['stories'] = [
             {'id': '_st_live', 'acc': [h0], 'at': live_at, 'checked_at': now_s, 'kind': '스토리', 'title': '스토리 테스트(공지)', 'sum': '테스트용 공지성 스토리 요약', 'url': 'https://www.instagram.com/stories/' + h0 + '/1/'},
-            {'id': '_st_exp', 'acc': [h0], 'at': old_at, 'checked_at': now_s, 'kind': '스토리', 'title': '만료 스토리 테스트', 'sum': '만료된 스토리는 링크를 걸지 않음', 'url': 'https://www.instagram.com/stories/' + h0 + '/2/', 'expired': True},
+            {'id': '_st_live2', 'acc': [h0], 'at': live2_at, 'checked_at': now_s, 'kind': '스토리', 'title': '스토리 테스트 두 번째', 'sum': '살아 있는 스토리 두 번째 요약', 'url': 'https://www.instagram.com/stories/' + h0 + '/4/'},
+            {'id': '_st_live3', 'acc': [h0], 'at': live3_at, 'checked_at': now_s, 'kind': '스토리', 'title': '스토리 테스트 세 번째', 'sum': '살아 있는 스토리 세 번째 요약', 'url': 'https://www.instagram.com/stories/' + h0 + '/5/'},
+            {'id': '_st_exp', 'acc': [h0], 'at': old_at, 'checked_at': now_s, 'kind': '스토리', 'title': '만료 스토리 테스트', 'sum': '만료된 스토리는 자치 소식에 그리지 않음', 'url': 'https://www.instagram.com/stories/' + h0 + '/2/', 'expired': True},
             {'id': '_st_old', 'acc': [h0], 'at': old30_at, 'checked_at': now_s, 'kind': '하이라이트', 'title': '24시간 경과 스토리 테스트', 'sum': '플래그 없이 24시간이 지난 스토리', 'url': 'https://www.instagram.com/stories/' + h0 + '/3/'},
         ]
-        # 특별 보고 스토리 출처 줄(생존·만료) 검증: staff 페이로드 사본에 story_refs를 넣어 같은 비밀번호로 다시 잠근다.
+        # 특별 보고 스토리 출처 줄 검증: staff 페이로드 사본에 story_refs(살아 있는 것+만료 / 통합 경과는 만료만)를 넣어 같은 비밀번호로 다시 잠근다.
         sp_test = False
         if isinstance(STAFF_PAYLOAD, dict) and _pw:
             pay = _copy.deepcopy(STAFF_PAYLOAD)
@@ -5888,20 +5916,26 @@ def _story_dom_check():
                 pg = ctx.new_page()
             pg.route('**/data.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=payload['body'], headers={'Cache-Control': 'no-store'}))
             pg.route('**/assets/**', lambda r: r.abort())
+            # 가장 먼저 만료되는 스토리 시각에 거는 긴 setTimeout을 잡아 두는 시험용 감시(1시간 초과만 기록)
+            pg.add_init_script("(() => { const oST = window.setTimeout; window.__STLONG = []; window.setTimeout = function(fn, ms) { if (ms > 3600000 && typeof fn === 'function') window.__STLONG.push({fn: fn, ms: ms}); return oST.apply(window, arguments); }; })();")
             pg.goto(_url + '?st=1', wait_until='domcontentloaded', timeout=20000)
             pg.wait_for_timeout(400)
             res = pg.evaluate("""() => {
-              const out = {n: 0, live: null, exp: null, old: null, notice: 0, head: '', cards: [], desk: null};
+              const out = {n: 0, lives: [], exp: false, old: false, notice: 0, head: '', cards: [], desk: null, secExists: false, stText: '', expWord: false, tmrMs: []};
               const cs = document.querySelectorAll('#v-feed .stc');
               out.n = cs.length;
+              out.secExists = !!document.querySelector('#v-feed .stsec');
               out.head = ((document.querySelector('#v-feed .stsec h2') || {}).textContent || '').replace(/\\s+/g, ' ').trim();
+              out.stText = ((document.querySelector('#st') || {}).textContent || '').replace(/\\s+/g, ' ').trim();
+              out.expWord = document.body.textContent.includes('원문 만료');
+              out.tmrMs = (window.__STLONG || []).filter(x => x.ms > 19 * 3600 * 1000 && x.ms <= 24 * 3600 * 1000 + 5000).map(x => x.ms);
               out.cards = [...cs].map(c => ({tag: c.tagName, aria: c.getAttribute('aria-label') || '', tabindex: c.getAttribute('tabindex') || ''}));
               for (const c of cs) {
                 const t = c.querySelector('b') ? c.querySelector('b').textContent : '';
                 const o = {tag: c.tagName, href: (c.getAttribute && c.getAttribute('href')) || '', a: !!c.querySelector('a') || c.tagName === 'A', text: c.textContent || '', aria: c.getAttribute('aria-label') || '', tabindex: c.getAttribute('tabindex') || ''};
-                if (t.includes('만료 스토리')) out.exp = o;
-                else if (t.includes('24시간 경과')) out.old = o;
-                else if (t.includes('스토리 테스트')) out.live = o;
+                if (t.includes('만료 스토리')) out.exp = true;
+                else if (t.includes('24시간 경과')) out.old = true;
+                else if (t.includes('스토리 테스트')) out.lives.push(o);
               }
               out.notice = [...document.querySelectorAll('#v-feed .stc .stn')].filter(e => (e.textContent || '').includes('원문은 게시 후 24시간 뒤 사라짐')).length;
               const L = document.querySelector('#v-feed .stlist'), c0 = L ? L.querySelector('.stc') : null;
@@ -5966,27 +6000,44 @@ def _story_dom_check():
                       const box = sit ? sit.querySelector('.sprefs') : null;
                       const src = sit ? sit.querySelector('.spsrc') : null;
                       const meta = sit ? sit.querySelector('.sprmeta') : null;
-                      const leg = document.querySelector('#v-special .spleg');
                       let metaBox = null;
                       if (meta && src && more) {
                         const ms = getComputedStyle(meta), mr = meta.getBoundingClientRect(), sr = src.getBoundingClientRect(), br = more.getBoundingClientRect(), dd = sit.querySelector('dd'), dr = dd.getBoundingClientRect();
                         metaBox = {display: ms.display, ws: ms.whiteSpace, w: mr.width, ddW: dd.clientWidth, left: mr.left, right: mr.right, ddLeft: dr.left, ddRight: dr.right,
                           srcTop: sr.top, moreTop: br.top, srcRight: sr.right, moreLeft: br.left, inDd: dd.contains(meta)};
                       }
-                      return {spr: q('#v-special .spr .spsref'), tl: q('#v-special .sptl-x .spsref'),
+                      const leg = document.querySelector('#v-special .spleg');
+                      const tlItems = [...document.querySelectorAll('#v-special .sptl-x')].map(e => (e.textContent || '').trim());
+                      const tlSrc = [...document.querySelectorAll('#v-special .sptl-x .spsrc')].map(e => (e.textContent || '').trim());
+                      return {spr: q('#v-special .spr .spsref'),
                         src: src ? (src.textContent || '').trim() : '', srcCls: src ? src.className : '',
                         more: more ? {tag: more.tagName, label: (more.textContent || '').trim(), expanded: more.getAttribute('aria-expanded'), ws: getComputedStyle(more).whiteSpace} : null,
                         meta: metaBox,
+                        boxN: box ? box.querySelectorAll('.spsref').length : 0,
+                        boxText: box ? (box.textContent || '').trim() : '',
                         refsHidden: box ? box.hidden : null,
                         moreCount: document.querySelectorAll('#v-special .sprmore').length,
+                        tlItems: tlItems, tlSrc: tlSrc,
+                        tlMore: document.querySelectorAll('#v-special .sptl-x .sprmore').length,
+                        tlRefs: document.querySelectorAll('#v-special .sptl-x .spsref').length,
+                        spWord: (document.querySelector('#v-special').textContent || '').includes('원문 만료'),
+                        bodyWord: document.body.textContent.includes('원문 만료'),
                         leg: leg ? (leg.textContent || '').trim() : ''};
                     }""")
+                    # 카카오톡 보고 복사(#sp-kk)를 눌러 실제로 만들어지는 문안을 가로채 '원문 만료'가 없는지 확인한다
+                    try:
+                        pg.evaluate("() => { window.__CLIP = null; try { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.__CLIP = String(t); }}}); } catch (e) { window.__CLIPERR = String(e); } }")
+                        pg.evaluate("() => { const b = document.querySelector('#sp-kk'); if (b) b.click(); }")
+                        pg.wait_for_function("() => window.__CLIP !== null", timeout=5000)
+                        res['kk'] = pg.evaluate("() => ({len: (window.__CLIP || '').length, word: (window.__CLIP || '').includes('원문 만료'), src: (window.__CLIP || '').includes('인스타그램 스토리')})")
+                    except Exception as exc:  # noqa: BLE001
+                        res['kk'] = {'len': 0, 'word': False, 'src': False, 'err': str(exc)[:100]}
                     res['spMore'] = pg.evaluate("""() => {
                       const srow = [...document.querySelectorAll('#v-special .spr')].find(r => ((r.querySelector('dt') || {}).textContent || '').trim() === '상황');
-                      const b = srow ? srow.querySelector('.sprmore') : null, row = b ? b.closest('.spr') : null, box = row ? row.querySelector('.sprefs') : null;
+                      const b = srow ? srow.querySelector('.sprmore') : null, box = srow ? srow.querySelector('.sprefs') : null;
                       if (!b || !box) return null;
                       const before = box.hidden; b.click();
-                      return {before, after: box.hidden, expanded: b.getAttribute('aria-expanded'), label: (b.textContent || '').trim()};
+                      return {before, after: box.hidden, expanded: b.getAttribute('aria-expanded'), label: (b.textContent || '').trim(), n: box.querySelectorAll('.spsref').length};
                     }""")
                 except Exception as exc:  # noqa: BLE001
                     errs.append(f'스토리 화면 검증: 특별 보고 잠금 해제·스토리 출처 줄 확인 실패 — {str(exc)[:120]}')
@@ -6009,30 +6060,105 @@ def _story_dom_check():
                     }""")
                 except Exception as exc:  # noqa: BLE001
                     errs.append(f'스토리 화면 검증: 1건 화면 확인 실패 — {str(exc)[:120]}')
+            # 0건(살아 있는 스토리 없음): 스토리 묶음 전체(제목 포함)를 그리지 않는다
+            try:
+                base0 = _copy.deepcopy(base); base0['stories'] = [x for x in base['stories'] if x.get('id') in ('_st_exp', '_st_old')]
+                payload['body'] = 'window.BRIEFING_DATA = ' + json.dumps(base0, ensure_ascii=False, separators=(',', ':')) + ';'
+                pg.set_viewport_size({'width': 1280, 'height': 900})
+                pg.goto(_url + '?st=zero', wait_until='domcontentloaded', timeout=20000)
+                pg.wait_for_timeout(350)
+                res['zero'] = pg.evaluate("""() => ({
+                  n: document.querySelectorAll('#v-feed .stc').length,
+                  sec: !!document.querySelector('#v-feed .stsec'),
+                  stText: ((document.querySelector('#st') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+                  hasExp: document.body.textContent.includes('만료 스토리 테스트'),
+                  hasOld: document.body.textContent.includes('24시간 경과 스토리 테스트'),
+                  expWord: document.body.textContent.includes('원문 만료')
+                })""")
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f'스토리 화면 검증: 0건 화면 확인 실패 — {str(exc)[:120]}')
+            # 화면을 켜 둔 채 25시간이 지난 상황: 가장 먼저 만료되는 시각에 걸어 둔 setTimeout 콜백이 다시 그린다
+            try:
+                payload['body'] = body
+                pg.goto(_url + '?st=tmrcb', wait_until='domcontentloaded', timeout=20000)
+                pg.wait_for_timeout(350)
+                res['tmrBefore'] = pg.evaluate("() => document.querySelectorAll('#v-feed .stc').length")
+                res['tmrCall'] = pg.evaluate("() => { window.__rDN = Date.now; Date.now = () => window.__rDN() + 25 * 3600 * 1000; const L = (window.__STLONG || []).filter(x => x.ms > 19 * 3600 * 1000 && x.ms <= 24 * 3600 * 1000 + 5000); if (!L.length) return false; L[L.length - 1].fn(); return true; }")
+                pg.wait_for_timeout(350)
+                res['tmr'] = pg.evaluate("""() => ({
+                  n: document.querySelectorAll('#v-feed .stc').length,
+                  sec: !!document.querySelector('#v-feed .stsec'),
+                  stText: ((document.querySelector('#st') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+                  expWord: document.body.textContent.includes('원문 만료')
+                })""")
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f'스토리 화면 검증: setTimeout 재그림 확인 실패 — {str(exc)[:120]}')
+            # 화면을 켜 둔 채 25시간이 지난 뒤 탭이 다시 보일 때(visibilitychange): 만료된 스토리가 있으면 다시 그린다
+            try:
+                pg.goto(_url + '?st=vis', wait_until='domcontentloaded', timeout=20000)
+                pg.wait_for_timeout(350)
+                res['visBefore'] = pg.evaluate("() => document.querySelectorAll('#v-feed .stc').length")
+                pg.evaluate("() => { window.__rDN = Date.now; Date.now = () => window.__rDN() + 25 * 3600 * 1000; document.dispatchEvent(new Event('visibilitychange')); }")
+                pg.wait_for_timeout(350)
+                res['vis'] = pg.evaluate("""() => ({
+                  n: document.querySelectorAll('#v-feed .stc').length,
+                  sec: !!document.querySelector('#v-feed .stsec'),
+                  stText: ((document.querySelector('#st') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+                  expWord: document.body.textContent.includes('원문 만료')
+                })""")
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f'스토리 화면 검증: visibilitychange 재그림 확인 실패 — {str(exc)[:120]}')
+            # 시각을 25시간 뒤로 돌려 페이지를 열면(체크 ①) 만료 스토리 카드가 하나도 그려지지 않는다
+            try:
+                pg.add_init_script("(() => { const _n = Date.now(); Date.now = () => _n + 25 * 3600 * 1000; })();")
+                pg.set_viewport_size({'width': 1280, 'height': 900})
+                pg.goto(_url + '?st=25h', wait_until='domcontentloaded', timeout=20000)
+                pg.wait_for_timeout(400)
+                res['clock25'] = pg.evaluate("""() => ({
+                  n: document.querySelectorAll('#v-feed .stc').length,
+                  sec: !!document.querySelector('#v-feed .stsec'),
+                  stText: ((document.querySelector('#st') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
+                  expWord: document.body.textContent.includes('원문 만료')
+                })""")
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f'스토리 화면 검증: 25시간 뒤 시각 화면 확인 실패 — {str(exc)[:120]}')
             ctx.close(); br.close()
+        # ── 자치 소식: 살아 있는 스토리 2건만, 만료 2건은 그리지 않는다 ──
         if res.get('n') != 3:
-            errs.append(f"스토리 화면 검증: 자치 소식 스토리 카드 {res.get('n')}개(기대 3개)")
-        for key, lab, must_link, must_txt in (('live', '24시간 이내 스토리', True, ''), ('exp', '만료(expired:true) 스토리', False, '원문 만료'), ('old', '24시간 경과 스토리', False, '원문 만료')):
-            card = res.get(key)
-            if not card:
-                errs.append(f'스토리 화면 검증: {lab} 카드 없음'); continue
+            errs.append(f"스토리 화면 검증: 자치 소식 스토리 카드 {res.get('n')}개(기대 3개 — 살아 있는 것만, 만료 2건 숨김)")
+        if res.get('exp') or res.get('old'):
+            errs.append('스토리 화면 검증: 만료 스토리 카드가 자치 소식에 그려짐 — 만료(expired:true 또는 24시간 경과) 스토리는 그리지 않아야 함')
+        if not res.get('secExists') or len(res.get('lives') or []) != 3:
+            errs.append(f"스토리 화면 검증: 살아 있는 스토리 카드 3건·스토리 묶음이 없음 — sec={res.get('secExists')}, lives={len(res.get('lives') or [])}")
+        for i, card in enumerate(res.get('lives') or [], 1):
+            lab = f'24시간 이내 스토리 {i}'
             if STORY_NOTICE not in card.get('text', ''):
                 errs.append(f"스토리 화면 검증: {lab} 카드에 안내 문구 '{STORY_NOTICE}' 없음")
             if '스토리' not in card.get('text', ''):
                 errs.append(f'스토리 화면 검증: {lab} 카드에 "스토리" 딱지 없음')
-            if must_link and not card.get('a'):
+            if not card.get('a'):
                 errs.append(f'스토리 화면 검증: {lab} 카드에 링크(<a>) 없음')
-            if not must_link and card.get('a'):
-                errs.append(f'스토리 화면 검증: {lab} 카드에 링크(<a>)가 걸림 — 만료된 스토리에는 링크 금지')
-            if must_txt and must_txt not in card.get('text', ''):
-                errs.append(f'스토리 화면 검증: {lab} 카드에 "{must_txt}" 없음')
         if res.get('notice') != 3:
-            errs.append(f"스토리 화면 검증: 안내 문구 카드 {res.get('notice')}개(기대 3개)")
+            errs.append(f"스토리 화면 검증: 안내 문구 카드 {res.get('notice')}개(기대 3개 — 살아 있는 스토리만)")
         if res.get('head') != '스토리 3건 · 옆으로 넘겨 보기':
             errs.append(f"스토리 화면 검증: 묶음 제목이 '스토리 3건 · 옆으로 넘겨 보기'가 아님 — {res.get('head')!r}")
+        if '스토리 3건' not in (res.get('stText') or ''):
+            errs.append(f"스토리 화면 검증: 자치 소식 요약 줄의 스토리 건수가 살아 있는 스토리 3건이 아님 — {res.get('stText')!r}")
         for idx, card in enumerate(res.get('cards') or [], 1):
             if f'스토리 3건 중 {idx}번째' not in card.get('aria', ''):
                 errs.append(f"스토리 화면 검증: {idx}번째 카드 aria-label에 '스토리 3건 중 {idx}번째' 없음 — {card.get('aria','')[:60]!r}")
+        if res.get('expWord'):
+            errs.append("스토리 화면 검증: 화면에 '원문 만료' 문구가 남아 있음")
+        if not (res.get('tmrMs') or []):
+            errs.append('스토리 화면 검증: 가장 먼저 만료되는 스토리 시각에 다시 그리는 긴 setTimeout이 걸리지 않음')
+        else:
+            try:
+                _tms = min(res['tmrMs'])
+                _exp_left = (now.replace(second=0, microsecond=0) + datetime.timedelta(hours=20) - now).total_seconds() * 1000
+                if not (_tms > 19 * 3600 * 1000 and _tms <= 24 * 3600 * 1000 + 5000):
+                    errs.append(f'스토리 화면 검증: 다시 그리는 타이머 지연이 가장 먼저 만료되는 스토리(약 20시간 뒤) 시각이 아님 — {_tms}ms')
+            except Exception:
+                pass
         dk = res.get('desk') or {}
         if dk:
             if dk.get('display') != 'grid' or dk.get('cols') != 3:
@@ -6098,25 +6224,70 @@ def _story_dom_check():
                 errs.append(f"스토리 화면 검증: 1건일 때 가로 스크롤이 생김 — {one.get('scrollW')}/{one.get('clientW')}")
             if '스토리 1건 중 1번째' not in one.get('aria', ''):
                 errs.append(f"스토리 화면 검증: 1건 카드 aria-label 오류 — {one.get('aria','')[:60]!r}")
+        # 0건(모두 만료): 스토리 묶음 전체를 그리지 않는다
+        z = res.get('zero') or {}
+        if z.get('n') != 0 or z.get('sec'):
+            errs.append(f"스토리 화면 검증: 살아 있는 스토리가 0건인데 스토리 묶음/카드가 그려짐 — n={z.get('n')}, sec={z.get('sec')}")
+        if '스토리' in (z.get('stText') or ''):
+            errs.append(f"스토리 화면 검증: 스토리 0건인데 자치 소식 요약 줄에 스토리 건수가 남음 — {z.get('stText')!r}")
+        if z.get('hasExp') or z.get('hasOld') or z.get('expWord'):
+            errs.append(f'스토리 화면 검증: 0건 화면에 만료 스토리 흔적이 남음 — {z}')
+        # setTimeout 콜백(가장 먼저 만료되는 시각) 뒤 만료된 스토리가 사라짐
+        if res.get('tmrBefore') != 3:
+            errs.append(f"스토리 화면 검증: 타이머 시험 전 살아 있는 스토리 카드가 3개가 아님 — {res.get('tmrBefore')}")
+        if res.get('tmrCall') is not True:
+            errs.append(f"스토리 화면 검증: 만료 시각 타이머 콜백을 찾지 못함 — tmrCall={res.get('tmrCall')}")
+        tm = res.get('tmr') or {}
+        if tm.get('n') != 0 or tm.get('sec') or '스토리' in (tm.get('stText') or ''):
+            errs.append(f"스토리 화면 검증: 만료 시각 setTimeout 콜백 뒤에도 만료 스토리가 사라지지 않음 — {tm}")
+        if tm.get('expWord'):
+            errs.append("스토리 화면 검증: 만료 시각 콜백 뒤 화면에 '원문 만료' 문구가 남음")
+        # visibilitychange 뒤 만료된 스토리가 사라짐
+        if res.get('visBefore') != 3:
+            errs.append(f"스토리 화면 검증: visibilitychange 시험 전 살아 있는 스토리 카드가 3개가 아님 — {res.get('visBefore')}")
+        v = res.get('vis') or {}
+        if v.get('n') != 0 or v.get('sec') or '스토리' in (v.get('stText') or ''):
+            errs.append(f"스토리 화면 검증: 25시간 뒤 visibilitychange 뒤에도 만료 스토리가 사라지지 않음 — {v}")
+        if v.get('expWord'):
+            errs.append("스토리 화면 검증: 만료 뒤 화면에 '원문 만료' 문구가 남음")
+        # 시각을 25시간 뒤로 돌려 열었을 때(체크 ①) 만료 스토리 카드가 그려지면 실패
+        c25 = res.get('clock25') or {}
+        if c25.get('n') != 0 or c25.get('sec') or '스토리' in (c25.get('stText') or ''):
+            errs.append(f"스토리 화면 검증: 시각을 25시간 뒤로 돌려 열었을 때 만료 스토리가 그려짐 — {c25}")
+        if c25.get('expWord'):
+            errs.append("스토리 화면 검증: 25시간 뒤 화면에 '원문 만료' 문구가 남음")
         if sp_test and 'sp' in res:
             sp = res.get('sp') or {}
             spr = sp.get('spr') or []
-            tl = sp.get('tl') or []
-            live_ref = [x for x in spr if '원문 보기' in x.get('text', '')]
-            exp_ref = [x for x in spr if '원문 만료' in x.get('text', '')]
-            if len(spr) < 2 or not live_ref or not exp_ref:
-                errs.append(f'스토리 화면 검증: 핵심 3줄 스토리 원문 목록이 생존·만료 2개로 렌더링되지 않음 — {spr[:3]}')
+            tl = sp.get('tlItems') or []
+            if len(spr) != 1:
+                errs.append(f'스토리 화면 검증: 핵심 3줄 스토리 원문 목록이 살아 있는 1건만 렌더링되지 않음 — {spr[:3]}')
             else:
-                if live_ref[0].get('tag') != 'A' or 'instagram.com' not in str(live_ref[0].get('href')):
-                    errs.append(f"스토리 화면 검증: 24시간 이내 스토리 출처 줄에 원문 링크(<a>) 없음 — {live_ref[0]}")
-                if exp_ref[0].get('tag') == 'A':
-                    errs.append(f"스토리 화면 검증: 만료 스토리 출처 줄에 링크(<a>)가 걸림 — {exp_ref[0]}")
-                for x in spr:
-                    if '인스타그램 스토리 · 게시 ' not in x.get('text', '') or ' 확인 · ' not in x.get('text', ''):
-                        errs.append(f"스토리 화면 검증: 스토리 출처 줄 형식 오류 — {x.get('text', '')[:60]}")
-                        break
-            if not tl or any(x.get('tag') == 'A' for x in tl) or not any('원문 만료' in x.get('text', '') for x in tl):
-                errs.append(f'스토리 화면 검증: 통합 경과의 만료 스토리 출처 줄이 링크 없이 "원문 만료"로 렌더링되지 않음 — {tl[:2]}')
+                if spr[0].get('tag') != 'A' or 'instagram.com' not in str(spr[0].get('href')):
+                    errs.append(f"스토리 화면 검증: 24시간 이내 스토리 출처 줄에 원문 링크(<a>) 없음 — {spr[0]}")
+                if '원문 만료' in spr[0].get('text', ''):
+                    errs.append(f"스토리 화면 검증: 스토리 출처 줄에 '원문 만료'가 남음 — {spr[0].get('text','')[:60]}")
+                if '인스타그램 스토리 · 게시 ' not in spr[0].get('text', '') or ' 확인 · ' not in spr[0].get('text', ''):
+                    errs.append(f"스토리 화면 검증: 스토리 출처 줄 형식 오류 — {spr[0].get('text','')[:60]}")
+            if sp.get('boxN') != 1:
+                errs.append(f"스토리 화면 검증: 펼친 원문 목록이 살아 있는 1건만이 아님 — {sp.get('boxN')}")
+            if '원문 만료' in (sp.get('boxText') or ''):
+                errs.append("스토리 화면 검증: 펼친 원문 목록에 '원문 만료'가 남음")
+            if sp.get('tlRefs') != 0 or sp.get('tlMore') != 0:
+                errs.append(f"스토리 화면 검증: 통합 경과(모두 만료된 스토리)에 원문 꼬리(링크/버튼)가 남음 — refs={sp.get('tlRefs')}, more={sp.get('tlMore')}")
+            if not any('인스타그램 스토리' in t for t in (sp.get('tlSrc') or [])):
+                errs.append(f"스토리 화면 검증: 통합 경과 스토리 항목의 출처 '인스타그램 스토리'가 없음 — {sp.get('tlSrc')}")
+            if not tl or not any('인스타그램 스토리' in t for t in tl) or any('원문 만료' in t for t in tl):
+                errs.append(f"스토리 화면 검증: 통합 경과 스토리 항목이 출처만 남기고 '원문 만료' 없이 남지 않음 — {tl[:2]}")
+            if sp.get('spWord') or sp.get('bodyWord'):
+                errs.append("스토리 화면 검증: 특별 보고·화면에 '원문 만료' 문구가 남아 있음")
+            kk = res.get('kk') or {}
+            if not kk.get('len'):
+                errs.append(f"스토리 화면 검증: 카카오톡 보고 복사(#sp-kk) 문안을 얻지 못함 — {kk.get('err', '')}")
+            if kk.get('word'):
+                errs.append("스토리 화면 검증: 카카오톡 보고에 '원문 만료' 문구가 남아 있음")
+            if not kk.get('src'):
+                errs.append("스토리 화면 검증: 카카오톡 보고에 스토리 출처 '[인스타그램 스토리]'가 없음")
             # F안: 출처는 문장 끝 회색 글자로 이어 쓰고, 스토리 원문은 '· 원문 ○건 ›' 한 줄로 접는다
             if '인스타그램 스토리' not in sp.get('src', '') or '·' not in sp.get('src', '') or 'spsrc' not in sp.get('srcCls', '') or '자치 소식' in sp.get('src', '') or '업무 참고' in sp.get('src', '') or '에브리타임' in sp.get('src', ''):
                 errs.append(f"스토리 화면 검증: 상황 줄 출처가 실제 출처 이름('인스타그램·인스타그램 스토리')으로 이어 쓰이지 않음 — {sp.get('src')!r} ({sp.get('srcCls')!r})")
@@ -6180,7 +6351,7 @@ def check_special_source_labels():
         ("special:'학생자치 주요 사안을 인스타그램·언론·에브리타임·규정과 함께 정리한 보고'", '특별 보고 탭 설명 줄(TDESC.special 실명화)'),
         ("const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.map(srcLabel).join('·')):''};", '상황·여론·규정·통합 경과·경우별 대응 출처 글자에 srcLabel 적용(sprTags)'),
         ("${sprTag(srcLabel(k))}<span class=\"spref-x\">", '참고 자료 근거·출처 목록 출처 표시에 srcLabel 적용(sprRefRow)'),
-        ("const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;", '스토리 출처 줄 실명화(stRefTxt: 인스타그램 스토리 · 게시 …)'),
+        ("const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · 원문 보기`;", '스토리 출처 줄 실명화(stRefTxt: 인스타그램 스토리 · 게시 …)'),
         ("sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(srcLabel(x))}]`).join(' ');", '카카오톡 보고 출처 [ ] 표기에 srcLabel 적용(spKakao sg)'),
         ("${srcLabel('자치 소식')} ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov}", '보고 문안 규정 확인 블록 출처별 건수 실명화(ruleFooter)'),
         ("['에브리타임',M.updated_et]", '상세 보고 자료 기준 줄 실명화(srcTimes: 에브리타임)'),

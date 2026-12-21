@@ -668,13 +668,14 @@ document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.i img')&&
 const SNKW=/간식|야식|조식|밤샘|점심|밥차|라면·음료/,isSnack=p=>p.cat=='행사'&&SNKW.test(p.title),CH_D='m6 9 6 6 6-6',CH_U='m18 15-6-6-6 6';
 let recentOnly=true,snkOpen=false,ruleOnly=false;
 function feed(){
+ ST_LIVEK=stLiveKey();stArm();
  const T=terms(),o=$('#org').value,n=+$('#per').value,min=n?add(today(),1-n):'';
  /* 필터(기간·기구·분류·검색)를 먼저 적용한 목록(B)에서 규정 확인이 붙은 게시물 수를 세어 버튼 숫자로 씁니다(2026-12-18 밤). */
  const B=P.filter(p=>(cat=='전체'||p.cat==cat)&&(!o||p.acc.includes(o)||(o[0]=='@'&&p.acc.some(a=>A[a]?.lv==o.slice(1))))&&p.at.slice(0,10)>=min&&T.every(t=>hay(p).includes(t)));
  const rc=B.filter(ruleNeed).length;
  const rnb=$('#rnb');if(rnb){if(!STAFF){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
  const F=ruleOnly?B.filter(ruleNeed):B;
- const SS=hit?[]:ST_.filter(s=>!ruleOnly&&cat=='전체'&&(!o||stAccList(s).includes(o)||(o[0]=='@'&&stAccList(s).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
+ const SS=hit?[]:ST_.filter(s=>!stExpired(s)&&!ruleOnly&&cat=='전체'&&(!o||stAccList(s).includes(o)||(o[0]=='@'&&stAccList(s).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
  if(hit){const L=hit.map(h=>h.p);s.innerHTML=`<img alt="찾는 이미지" src="${hitUrl}"><span>${hit[0]?.s>.9?'가장 비슷한 게시물입니다.':'똑같은 이미지는 없습니다. 비슷한 순서로 보여 드립니다.'}</span><button class="b" id="hx">지우기</button>`;$('#list').innerHTML='<div class="c" style="margin-top:14px">'+L.map(p=>card(p)).join('')+'</div>';observeNew();return}
  const on=T.length||cat!='전체'||o||n||ruleOnly;
@@ -700,8 +701,8 @@ function feed(){
  if(PM.length)html+=`<section><h2>언론 보도<span>${PM.length}건</span></h2>${PM.map(prCard).join('')}</section>`;
  $('#list').innerHTML=html;observeNew();
 }
-const stHay=s=>[s.title,s.sum,s.kind,stOrg(s),...stAccList(s)].join(' ').toLowerCase();
-/* 스토리 점선 카드(2026-12-20 개편): '스토리' 딱지+기구명 / 제목 2줄 / 요약 3줄 / 남은 시간 · '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과)면 <a> 없이 <article tabindex="0">로 보여 주고, 살아 있는 카드는 <a href>입니다. */
+const stHay=s=>stExpired(s)?'':[s.title,s.sum,s.kind,stOrg(s),...stAccList(s)].join(' ').toLowerCase();
+/* 스토리 카드(2026-12-20 개편·2026-12-21 만료 숨김): '스토리' 딱지+기구명 / 제목 2줄 / 요약 3줄 / 남은 시간 · '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과) 스토리는 자치 소식에 그리지 않으므로(stExpired로 거름) 이 카드는 살아 있는 스토리에만 쓰이고, url이 없으면 <article tabindex="0">로 보여 줍니다. */
 const stCard=(s,T=[],i=0,n=0)=>{const exp=stExpired(s),lk=!exp&&s.url&&/^https?:\/\//.test(String(s.url)),rawSum=String(s.sum||''),ttl=s.title||oneL(rawSum,70),stx=s.title?rawSum:(ttl&&rawSum.length>ttl.length?rawSum.replace(ttl,'').replace(/^[\s.…—–-]+/,'').trim():''),left=stLeftTxt(s),aria=`스토리 ${n||1}건 중 ${i+1}번째${ttl?' · '+rpt(ttl):''}${left?' · '+left:''}`,inner=`<span class="stk"><span class="tag sttag">스토리</span><span class="sto">${E(stOrg(s))}</span>${s.kind&&s.kind!=='스토리'?`<span class="m">${E(s.kind)}</span>`:''}</span><b>${hl(ttl,T)}</b><span class="sts">${hl(stx,T)}</span><span class="stf">${left?`<strong class="str${exp?' exp':''}">${E(left)}</strong>`:''}<span class="stn">${left?'· ':''}원문은 게시 후 24시간 뒤 사라짐</span></span>`;return lk?`<a class="stc" href="${prSafe(s.url)}" target="_blank" rel="noopener" aria-label="${E(aria)}">${inner}</a>`:`<article class="stc" tabindex="0" aria-label="${E(aria)}">${inner}</article>`};
 const spJ=p=>{const L=spOf(p);return L.length?`<a class="spj" href="#${spAnchor(L[0])}">특별 보고 보기</a>`:''};
 const evTitle=e=>e.end?e.t+' 종료':e.t;
@@ -750,7 +751,7 @@ const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.sli
 /* 마지막 확인 시각: 계정별 확인 기록(collection_status.checked_at)과 인스타 확인 시각(updated_ig) 중 늦은 값. 자료를 고친 시각(updated)은 확인 시각이 아니므로 쓰지 않습니다. */
 /* ── 2026-12-20 인스타그램 스토리·하이라이트 시험 운영(WRITING-GUIDE.md 29장) ──
    공개 stories[]는 요약 글·게시 시각·계정만(스토리 원문 문구 없음). 원문은 게시 후 24시간 뒤 사라져
-   만료된 스토리(expired:true 또는 24시간 경과)에는 링크(<a>)를 걸지 않습니다. */
+   만료된 스토리(expired:true 또는 24시간 경과)는 자치 소식 화면에 그리지 않습니다(데이터는 7일 보관). */
 const ST_EXP_MS=24*3600*1000;
 const stMs=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v||''));return m?new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`).getTime():NaN};
 const stExpired=s=>!!s&&(s.expired===true||(isFinite(stMs(s.at))&&Date.now()-stMs(s.at)>ST_EXP_MS));
@@ -758,16 +759,28 @@ const stExpired=s=>!!s&&(s.expired===true||(isFinite(stMs(s.at))&&Date.now()-stM
 const stAccList=s=>{const v=s&&s.acc;if(Array.isArray(v))return v.map(x=>String(x).trim()).filter(Boolean);const t=String(v||'').trim();if(!t)return [];const m=/^(.*?)\s*외\s*(\d+)\s*(?:곳|개)(?:$|\s)/.exec(t);if(m)return [m[1],...Array.from({length:+m[2]},(_,k)=>'+'+(k+1))];return t.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean)};
 const stOrg=s=>{const L=stAccList(s);if(L.length>1)return `${L.length}개 기구`;if(!L.length)return '';return A[L[0]]?A[L[0]].n:L[0]};
 const stLeftMs=s=>{const t=stMs(s&&s.at);return isFinite(t)?t+ST_EXP_MS-Date.now():NaN};
-/* 남은 시간: 게시 후 24시간 기준. 1시간 미만은 '곧 사라짐', 만료는 '원문 만료'. */
-const stLeftTxt=s=>{if(stExpired(s))return '원문 만료';const ms=stLeftMs(s);if(!isFinite(ms))return '';if(ms<3600*1000)return '곧 사라짐';return `${Math.min(24,Math.floor(ms/3600000))}시간 남음`};
+/* 남은 시간: 게시 후 24시간 기준. 1시간 미만은 '곧 사라짐'. 만료 스토리는 자치 소식에 그리지 않으므로 만료 문구를 쓰지 않습니다. */
+const stLeftTxt=s=>{if(stExpired(s))return '';const ms=stLeftMs(s);if(!isFinite(ms))return '';if(ms<3600*1000)return '곧 사라짐';return `${Math.min(24,Math.floor(ms/3600000))}시간 남음`};
 const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
-const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · ${stExpired(s)?'원문 만료':'원문 보기'}`;
-const sprStoryRef=s=>{const e=stExpired(s);return (e||!s.url||!/^https?:\/\//.test(String(s.url)))?`<span class="spsref${e?' exp':''}">${E(stRefTxt(s))}</span>`:`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`};
+const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · 원문 보기`;
+const sprStoryRef=s=>`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`;
 const sprStoryLive=s=>{const e=stExpired(s);return !e&&!!s.url&&/^https?:\/\//.test(String(s.url))};
+/* 근거 줄 '원문 ○건 ›'은 살아 있는 스토리만 셉니다. 모두 만료되면 아무것도 표시하지 않습니다(통합 경과의 스토리 항목은 출처 '인스타그램 스토리'만 남김). */
 const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];if(!L.length)return '';
- const live=L.filter(sprStoryLive).length;
- if(!live)return '<span class="spsref exp">· 원문 만료</span>';
- return `<button type="button" class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button><span class="sprefs" hidden>${L.map(sprStoryRef).join('')}</span>`};
+ const live=L.filter(sprStoryLive);
+ if(!live.length)return '';
+ return `<button type="button" class="sprmore" aria-expanded="false" data-n="${live.length}">· 원문 ${live.length}건 ›</button><span class="sprefs" hidden>${live.map(sprStoryRef).join('')}</span>`};
+/* 자치 소식 스토리는 만료(expired:true 또는 게시 후 24시간 경과)되면 그리지 않습니다.
+   화면을 켜 둔 채 만료를 맞아도 사라지도록 가장 먼저 만료되는 스토리의 시각에 다시 그리고(setTimeout, 32비트 상한 2147483647ms로 자름),
+   탭이 다시 보일 때(visibilitychange)에도 만료된 스토리가 있으면 다시 그립니다. */
+let ST_TMR=null,ST_LIVEK='';
+const stLiveList=()=>ST_.filter(s=>!stExpired(s));
+const stLiveKey=()=>stLiveList().map(s=>String(s.id||s.at||'')).join('|');
+const stNextExp=()=>{let m=Infinity;for(const s of stLiveList()){const t=stMs(s&&s.at);if(isFinite(t)){const e=t+ST_EXP_MS;if(e>Date.now()&&e<m)m=e}}return m};
+const stArm=()=>{if(ST_TMR){clearTimeout(ST_TMR);ST_TMR=null}const e=stNextExp();if(!isFinite(e))return;const d=Math.max(500,Math.min(e-Date.now()+300,2147483647));ST_TMR=setTimeout(stCheck,d)};
+const stRefresh=()=>{const k=stLiveKey();if(k!==ST_LIVEK){ST_LIVEK=k;try{feed()}catch(e){}}stArm()};
+function stCheck(){ST_TMR=null;stRefresh()}
+const stVis=()=>{if(!document.hidden)stRefresh()};
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
 /* 인스타그램 확인 시각 후보: 계정별 확인 기록(collection_status.checked_at)·인스타 확인 시각(updated_ig)·출처 상태(source_status.instagram.last_check)·자료 갱신 시각(updated) 가운데 빠른 점검에서 갱신된 가장 늦은 값을 씁니다(2026-12-21). */
 const igStampList=()=>{const c=M.collection_status||{},ig=(M.source_status||{}).instagram||{};return [c.checked_at,M.updated_ig,ig.last_check,M.updated].map(v=>String(v||'')).filter(v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v))};
@@ -834,7 +847,7 @@ let leadTick=null,LEAD=null;
 const stale=()=>{const el=$('#stale');if(!el)return;const t=lastCheck();
  if(!t||Date.now()-t.getTime()<=STALE_MS){el.hidden=true;el.textContent=''}else{const kd=new Date(t.getTime()+9*36e5),s=`${kd.getUTCMonth()+1}월 ${kd.getUTCDate()}일 이후 갱신되지 않음`;if(el.textContent!=s)el.textContent=s;el.hidden=false}
  if(leadTick)leadTick()};
-stale();setInterval(stale,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)stale()});
+stale();setInterval(stale,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){stale();stVis()}});
 setInterval(()=>{paintUpd();paintTrefs()},60000);addEventListener('resize',()=>paintUpd());
 const spBrief=t=>(t.brief&&t.brief.length?t.brief:[oneL(t.gist||t.note,90),oneL(t.impact,90)]).map(x=>rpt(enrEnsure(x))).filter(Boolean).slice(0,4);
 const home=()=>location.href.split('#')[0];
@@ -1633,7 +1646,7 @@ const csBlock=()=>{const c=M.collection_status||{},total=c.total??M.accounts.len
 function accounts(){
  const un=M.accounts.reduce((s,a)=>s+(a.unread||0),0),SR=prSources();
  const row=a=>{const L=P.filter(p=>p.acc.includes(a.h)),d0=L[0]?L[0].at.slice(5,10).replace('-','.')+'':'';const st=[L[0]?'최근 '+d0+' · '+L.length+'건':'12월 이후 글 없음',a.unread?'미열람 '+a.unread+'건':'',a.err?E(a.err):''].filter(Boolean).join(' ');return `<li><b><button type="button" data-org="${E(a.h)}" title="${E(a.n)} 글 ${L.length}건 보기">${E(a.n)}</button></b><a href="https://www.instagram.com/${encodeURIComponent(a.h)}/" target="_blank" rel="noopener">@${E(a.h)}</a><span>${st}</span></li>`};
- $('#ab-lead').innerHTML=`죽전캠퍼스 학생자치기구의 공식 인스타그램 계정 ${M.accounts.length}곳과 언론사·학내 매체·유튜브 채널 ${SR.length}곳이 누구나 볼 수 있게 공개한 게시물·보도를 모읍니다. 주요 13개 공식 계정의 인스타그램 스토리와 하이라이트도 공지성 내용에 한해 요약해서 보여 줍니다. 원문 문구와 사진은 옮기지 않고 요약·게시 시각·계정만 싣습니다. 스토리 원문은 게시 후 24시간 뒤 사라지므로 카드에 남은 시간을 표시하고, 만료되면 원문 링크 없이 요약만 남깁니다. 비공개 계정과 학생 개인 계정은 포함하지 않습니다.${un?` 아직 내용을 읽지 않은 글이 ${un}건 있습니다.`:''} 기구명을 누르면 그 기구의 글만 모아 봅니다. 계정을 확인한 범위(전체/주요 계정)와 시각은 아래 수집 상태에 표시합니다.`;
+ $('#ab-lead').innerHTML=`죽전캠퍼스 학생자치기구의 공식 인스타그램 계정 ${M.accounts.length}곳과 언론사·학내 매체·유튜브 채널 ${SR.length}곳이 누구나 볼 수 있게 공개한 게시물·보도를 모읍니다. 주요 13개 공식 계정의 인스타그램 스토리와 하이라이트도 공지성 내용에 한해 요약해서 보여 줍니다. 원문 문구와 사진은 옮기지 않고 요약·게시 시각·계정만 싣습니다. 스토리는 게시 후 24시간 동안만 자치 소식에 보이고, 이후에는 사라집니다. 비공개 계정과 학생 개인 계정은 포함하지 않습니다.${un?` 아직 내용을 읽지 않은 글이 ${un}건 있습니다.`:''} 기구명을 누르면 그 기구의 글만 모아 봅니다. 계정을 확인한 범위(전체/주요 계정)와 시각은 아래 수집 상태에 표시합니다.`;
  $('#ab-list').innerHTML=csBlock()+['중앙','단과대학','학과','기타'].map(l=>{const G=M.accounts.filter(a=>a.lv==l);return G.length?`<p class="abg">${l} ${G.length}</p><ul class="abl">${G.map(row).join('')}</ul>`:''}).join('')+(SR.length?`<p class="abg">언론 보도 · 유튜브 ${SR.length}</p><p class="m">‘언론 보도’ 탭에 실린 기사·영상을 매체별로 묶었습니다. 보도가 늘면 여기에도 자동으로 함께 늘어납니다.</p><ul class="abl">${SR.map(o=>`<li><b>${E(o.name)}</b>${o.url?`<a href="${prSafe(o.url)}" target="_blank" rel="noopener">원문</a>`:''}<span>${E(o.kind)} · ${o.n}건 · 최근 ${fd(o.date)}</span></li>`).join('')}</ul>`:'');
  renderAboutStaff();
 }
