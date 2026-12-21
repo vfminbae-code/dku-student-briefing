@@ -313,12 +313,11 @@ const ENR_FULL=/^(?:(?:죽전|천안)\s+)?(?:학부|대학원)\s*(?:재학|재�
    - 비율이 없으면 계산해 붙이고, 이미 있으면 기준값이 바뀐 만큼 다시 계산합니다(전체형 '죽전 학부 재학생의 약 8.4%'·짧은형 '약 6.2%').
    - 다른 출처의 퍼센트(찬성률 등)는 그대로 둡니다. */
 const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;let last=basis||'jukjeon';
- return t.replace(/(\d[\d,]*)\s*명/g,(m,num,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+46);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const par=af.match(/^\s*\(([^()]*)\)/),b=enrBasis(b4,enrBasis(af.slice(0,30),last));
-  if(par){const seg=par[1].trim();if(seg.includes('%')){
-    if(ENR_FULL.test(seg)){const k=enrLabelBasis(seg)||b,capv=enrCap(num.replace(/,/g,''),k);last=k;return capv?m+str.slice(off+m.length,off+m.length+par[0].length).replace('('+par[1]+')','('+capv+')'):m}
-    if(ENR_SHORT.test(seg)){const p=enrPct(num.replace(/,/g,''),last||b);return p?m+str.slice(off+m.length,off+m.length+par[0].length).replace('('+par[1]+')','(약 '+p+'%)'):m}
-    return m}}
-  if(par)return m;
+ return t.replace(/(\d[\d,]*)\s*명(\s*\([^()]*\))?/g,(m,num,par,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+30);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const head=par?m.slice(0,m.length-par.length):m,b=enrBasis(b4,enrBasis(af.slice(0,30),last));
+  if(par){const seg=((par.match(/\(([^()]*)\)/)||['',''])[1]||'').trim();if(seg.includes('%')){
+    if(ENR_FULL.test(seg)){const k=enrLabelBasis(seg)||b,capv=enrCap(num.replace(/,/g,''),k);last=k;return capv?head+'('+capv+')':m}
+    if(ENR_SHORT.test(seg)){const p=enrPct(num.replace(/,/g,''),last||b);return p?head+'(약 '+p+'%)':m}
+    return m}return m}
   if(af.split('(')[0].includes('%'))return m;
   const c=enrCap(num.replace(/,/g,''),b);if(c)last=b;return c?m+'('+c+')':m})};
 /* PC 3단 요약 칸 맨 아래 기준 줄 — ① 있으면 '죽전 학부 재학생 N명 · 학생팀 확인(YYYY.MM.DD 기준)',
