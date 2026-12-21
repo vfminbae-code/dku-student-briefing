@@ -297,18 +297,60 @@ try{
 {
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),safe=u=>/^https:\/\//.test(u)?E(u):'#';
 
-/* 2026-12-21 #12266 재학생 수 기준값(meta.enrollment) — 인원 비율은 이 값에서 계산해 문장에 붙이고, 숫자를 코드·문장에 박지 않습니다. */
-const ENR_LABEL={jukjeon:'죽전 학부 재학생',cheonan:'천안 학부 재학생',total:'학부 재학생',gjukjeon:'죽전 대학원 재학생',gcheonan:'천안 대학원 재학생'};
-const enr=()=>{const e=(M&&M.enrollment&&typeof M.enrollment==='object')?M.enrollment:{},u=e.undergrad||{},g=e.grad||{},j=+u.jukjeon||0,c=+u.cheonan||0;return{jukjeon:j,cheonan:c,total:+u.total||j+c,gjukjeon:+g.jukjeon||0,gcheonan:+g.cheonan||0,as_of:String(e.as_of||''),checked_at:String(e.checked_at||''),source:String(e.source||'')}};
+/* 2026-12-21 #12455 재학생 수 기준값(meta.enrollment) — ① 학생팀 확인값(staff)이 있으면 항상 ①, 없으면 ② 공시값(public)을 씁니다.
+   숫자·비율은 이 값에서 계산하고 코드·문장에 박지 않습니다. */
+const enr=()=>{const e=(M&&M.enrollment&&typeof M.enrollment==='object')?M.enrollment:{},p=(e.public&&typeof e.public==='object')?e.public:{},s=(e.staff&&typeof e.staff==='object'&&e.staff.undergrad)?e.staff:null,pu=p.undergrad||{},pg=p.grad||{},su=s?(s.undergrad||{}):{},sg=(s&&s.grad)||{};
+ const pk=(sd,pd,k)=>(sd&&sd[k]!=null)?(+sd[k]||0):(+pd[k]||0),j=pk(su,pu,'jukjeon'),c=pk(su,pu,'cheonan'),kind=s?((s.kind==='재적')?'재적':'재학'):'재학';
+ return{jukjeon:j,cheonan:c,total:s?(j+c):(+pu.total||j+c),gjukjeon:pk(sg,pg,'jukjeon'),gcheonan:pk(sg,pg,'cheonan'),source_kind:s?'staff':'public',kind:kind,as_of:String(s?(s.as_of||s.given_at||''):(p.as_of||'')),given_at:String(s?(s.given_at||''):''),checked_at:String(p.checked_at||''),source:String(s?(s.source||'학생팀 확인(포털)'):(p.source||''))}};
+const enrLabel=(basis,e)=>{const a=e||enr(),k=a.kind==='재적'?'재적':'재학';return({jukjeon:`죽전 학부 ${k}생`,cheonan:`천안 학부 ${k}생`,total:`학부 ${k}생`,gjukjeon:'죽전 대학원 재학생',gcheonan:'천안 대학원 재학생'})[basis]||`죽전 학부 ${k}생`};
+const enrLabelBasis=seg=>{const t=String(seg||'');if(/대학원/.test(t))return /천안/.test(t)?'gcheonan':'gjukjeon';if(/천안/.test(t))return 'cheonan';if(/죽전/.test(t))return 'jukjeon';if(/학부/.test(t))return 'total';return ''};
 const enrBasis=(txt,def='jukjeon')=>{const t=String(txt||'');if(/대학원/.test(t))return /천안/.test(t)?'gcheonan':'gjukjeon';if(/천안/.test(t)&&!/죽전/.test(t))return 'cheonan';if(/(두|양)\s*캠퍼스|양캠|학부\s*합계|전체\s*학부/.test(t))return 'total';return def};
 const enrPct=(n,basis='jukjeon')=>{const d=enr()[basis]||0,v=Number(String(n).replace(/,/g,''));return d&&v>0?(v/d*100).toFixed(1):''};
-const enrCap=(n,basis='jukjeon')=>{const p=enrPct(n,basis);return p?`${ENR_LABEL[basis]||ENR_LABEL.jukjeon}의 약 ${p}%`:''};
+const enrCap=(n,basis='jukjeon')=>{const p=enrPct(n,basis);return p?`${enrLabel(basis)}의 약 ${p}%`:''};
 const ENR_CTX=/(참여|참석|서명|투표|응답|참가|동의|희망|총의조사|수요조사|설문|개회\s*기준)/,ENR_SKIP=/(학칙|규정|제\s*\d+\s*조|집회\s*시)/;
-/* 참여·서명·참석·투표·응답 인원 'N명'에 비율이 없으면 meta.enrollment로 계산해 붙입니다. 이미 있으면 그대로 둡니다. */
-const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;return t.replace(/(\d[\d,]*)\s*명/g,(m,num,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+46);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const par=af.match(/^\s*\([^()]*\)/);if((par&&par[0].includes('%'))||af.split('(')[0].includes('%'))return m;const k=enrBasis(b4,enrBasis(af.slice(0,30),basis||'jukjeon')),c=enrCap(num.replace(/,/g,''),k);return c?m+'('+c+')':m})};
-/* PC 3단 요약 칸 맨 아래 기준 줄 — '죽전 학부 재학생 ○○○명 · 2026.4.1 기준' (meta.enrollment에서 숫자·기준일을 읽음, 숫자를 코드에 박지 않음) */
-const enrBaseLine=()=>{const e=enr();if(!e.jukjeon)return '';const d=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.as_of);return `${ENR_LABEL.jukjeon} ${e.jukjeon.toLocaleString('en-US')}명${d?` · ${+d[1]}.${+d[2]}.${+d[3]} 기준`:''}`};
+const ENR_FULL=/^(?:(?:죽전|천안)\s+)?(?:학부|대학원)\s*(?:재학|재적)생의\s*약\s*\d+(?:\.\d+)?\s*%$/,ENR_SHORT=/^약\s*\d+(?:\.\d+)?\s*%$/;
+/* 참여·서명·참석·투표·응답 인원 'N명'의 비율을 meta.enrollment(활성 기준값)로 맞춥니다.
+   - 비율이 없으면 계산해 붙이고, 이미 있으면 기준값이 바뀐 만큼 다시 계산합니다(전체형 '죽전 학부 재학생의 약 8.4%'·짧은형 '약 6.2%').
+   - 다른 출처의 퍼센트(찬성률 등)는 그대로 둡니다. */
+const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;let last=basis||'jukjeon';
+ return t.replace(/(\d[\d,]*)\s*명/g,(m,num,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+46);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const par=af.match(/^\s*\(([^()]*)\)/),b=enrBasis(b4,enrBasis(af.slice(0,30),last));
+  if(par){const seg=par[1].trim();if(seg.includes('%')){
+    if(ENR_FULL.test(seg)){const k=enrLabelBasis(seg)||b,capv=enrCap(num.replace(/,/g,''),k);last=k;return capv?m+str.slice(off+m.length,off+m.length+par[0].length).replace('('+par[1]+')','('+capv+')'):m}
+    if(ENR_SHORT.test(seg)){const p=enrPct(num.replace(/,/g,''),last||b);return p?m+str.slice(off+m.length,off+m.length+par[0].length).replace('('+par[1]+')','(약 '+p+'%)'):m}
+    return m}}
+  if(par)return m;
+  if(af.split('(')[0].includes('%'))return m;
+  const c=enrCap(num.replace(/,/g,''),b);if(c)last=b;return c?m+'('+c+')':m})};
+/* PC 3단 요약 칸 맨 아래 기준 줄 — ① 있으면 '죽전 학부 재학생 N명 · 학생팀 확인(YYYY.MM.DD 기준)',
+   ①이 없을 때만 '죽전 학부 재학생 N명 · YYYY.M.D 공시 기준' (meta.enrollment에서 읽음, 숫자를 코드에 박지 않음) */
+const enrStamp=d=>{const s=String(d||''),m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?`${m[1]}.${m[2]}.${m[3]}`:s};
+const enrBaseLine=()=>{const e=enr();if(!e.jukjeon)return '';const lab=enrLabel('jukjeon',e);
+ if(e.source_kind==='staff'){const st=enrStamp(e.as_of||e.given_at);return `${lab} ${e.jukjeon.toLocaleString('en-US')}명${st?` · 학생팀 확인(${st} 기준)`:''}`}
+ const d=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.as_of);return `${lab} ${e.jukjeon.toLocaleString('en-US')}명${d?` · ${+d[1]}.${+d[2]}.${+d[3]} 공시 기준`:''}`};
 const enrRefHtml=()=>{const l=enrBaseLine();return l?`<p class="enr-ref">${E(l)}</p>`:''};
+/* 이용 안내 한 줄 — 활성 기준값의 출처에 따라 바뀝니다(공시 / 학생팀 확인(포털)). */
+const enrAboutLine=()=>{const e=enr();if(e.source_kind==='staff'){const st=enrStamp(e.as_of||e.given_at),lab=e.kind==='재적'?'학부 재적생':'학부 재학생';return `인원 비율은 학생팀 확인(포털)의 ${lab} 수${st?`(${st} 기준)`:''}로 계산합니다.`}return '인원 비율은 단국대 홈페이지 대학현황의 학부 재학생 수(고등교육통계 기준)로 계산합니다.'};
+const enrAboutApply=()=>{const el=$('#ab-enr');if(el)el.textContent=enrAboutLine()};
+/* 규정 실제 수치 — 활성 기준값(죽전 학부)으로 환산한 회원 1/10(소집 요구)·1/8(개회)·33.3%(선거)·출석 2/3 예시와 공지 기준 비교. */
+const enrQuorum=()=>{const e=enr(),n=e.jukjeon||0,cd=Math.ceil;if(!n)return null;
+ const sosip=cd(n/10),gaehui=cd(n/8),election=cd(n*333/1000),ex=cd(1000*2/3),gex=cd(gaehui*2/3),chn=e.cheonan||0,cref=chn?cd(chn/8):0;
+ return{members:n,basis:enrLabel('jukjeon',e),sosip:sosip,gaehui:gaehui,election:election,chulseok:{ex_att:1000,ex:ex,gaehui_att:gaehui,gaehui_yes:gex},
+  notice:[{label:'죽전 소집 조건',notice:1000,rule:'회원 1/10',ref:sosip,diff:sosip-1000,pct:enrPct(1000,'jukjeon')},{label:'천안 개회 기준',notice:1250,rule:'천안 회원 1/8',ref:cref,diff:cref-1250,pct:enrPct(1250,'cheonan')}]}};
+/* 규정 조문 요지(회원 1/10·1/8·33.3%·출석인원 2/3)에 활성 기준값으로 계산한 실제 인원을 덧붙입니다. */
+const enrRuleNote=txt=>{const t=String(txt??'');if(!t||/명 기준:/.test(t))return t;const q=enrQuorum();if(!q)return t;const add=[],k=`죽전 학부 ${enr().kind==='재적'?'재적생':'재학생'}`;
+ if(/회원\s*1\/10/.test(t))add.push(`회원 1/10 약 ${q.sosip.toLocaleString('en-US')}명`);
+ if(/회원\s*1\/8/.test(t))add.push(`회원 1/8 약 ${q.gaehui.toLocaleString('en-US')}명`);
+ if(/33\.3\s*%/.test(t))add.push(`33.3% 약 ${q.election.toLocaleString('en-US')}명`);
+ if(/출석인원\s*2\/3|출석\s*2\/3/.test(t))add.push(`1,000명 출석 시 2/3는 ${q.chulseok.ex.toLocaleString('en-US')}명`);
+ return add.length?`${t} (${k} ${q.members.toLocaleString('en-US')}명 기준: ${add.join(' · ')})`:t};
+/* 규정 쟁점 표 아래 기준 줄 — 이 사안이 인용한 조문에 관련된 실제 인원과 공지 기준 차이를 활성 기준값으로 계산해 보여 줍니다. */
+const enrRuleRef=t=>{const q=enrQuorum();if(!q||!t)return '';const D=(t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];const hay=JSON.stringify([RT,RD.map(x=>(x&&x.articles)||[])]),all=JSON.stringify(t),out=[];
+ if(/1\/10/.test(hay))out.push(`회원 1/10 약 ${q.sosip.toLocaleString('en-US')}명`);
+ if(/1\/8/.test(hay))out.push(`회원 1/8 약 ${q.gaehui.toLocaleString('en-US')}명`);
+ if(/33\.3\s*%/.test(hay))out.push(`33.3% 약 ${q.election.toLocaleString('en-US')}명`);
+ if(/1\/10/.test(hay)&&/1,000명/.test(all)&&/소집/.test(all)){const x=q.notice[0];out.push(`죽전 소집 조건 1,000명은 ${x.rule}(약 ${x.ref.toLocaleString('en-US')}명)보다 ${Math.abs(x.diff).toLocaleString('en-US')}명 ${x.diff>0?'적음':'많음'}`)}
+ if(/1\/8/.test(hay)&&/1,250명/.test(all)){const x=q.notice[1];if(x.ref)out.push(`천안 개회 기준 1,250명은 ${x.rule}(약 ${x.ref.toLocaleString('en-US')}명)보다 ${Math.abs(x.diff).toLocaleString('en-US')}명 ${x.diff>0?'적음':'많음'}`)}
+ return out.length?`기준: ${q.basis} ${q.members.toLocaleString('en-US')}명 — ${out.join(' · ')}`:''};
 let P=[],M={accounts:[]},A={},cat='전체',hit=null,hitUrl='',day='',sel='',mon=null,shown=[];
 let ST_=[];/* 2026-12-20 스토리·하이라이트 시험 운영: 공개 data.js stories[](요약 글·게시 시각·계정만) */
 let T_=[];let etP='all';let prCat='전체';let selSp='',selPost=null,deOpen=false;const LV=['긴급','주의','관심','평시'],news=p=>(p.news||[]).length?`<div class="nl"><b>관련 언론 보도</b>${p.news.map(n=>`<a href="${safe(n.u)}" target="_blank" rel="noopener">${E(n.t)}<span>${E([n.s,n.d].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>`:'';
@@ -986,7 +1028,7 @@ const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArra
   const rev=need?`<div class="rj-div"><span class="rj-h">검토 의견</span></div><p class="rj-s">확인 결과에 따라 달라질 수 있음</p><dl class="rj rj-o">${d.response?`<div><dt>권장 대응</dt><dd>${E(d.response)}</dd></div>`:''}${d.urgency?`<div><dt>시급도</dt><dd><span class="urg ${RJ_UC[d.urgency]||''}">${E(d.urgency)}</span>${d.urgency_reason?` — ${E(d.urgency_reason)}`:''}</dd></div>`:''}</dl>`:'';
   return `<div class="spru"><p class="spru-t"><b class="spru-i">${E(iss)}</b><span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span></p>`+
    (d.reason?`<p class="spru-r">${E(d.reason)}</p>`:'')+
-   `<div class="rjw"><dl class="rj rj-t"><div><dt>조문 요지</dt><dd><ul class="spru-a">${arts.map(x=>`<li>${E(x)}</li>`).join('')}</ul></dd></div><div><dt>소관</dt><dd>${E(d.owner||'')}</dd></div></dl>${rev}</div></div>`}).join('')};
+   `<div class="rjw"><dl class="rj rj-t"><div><dt>조문 요지</dt><dd><ul class="spru-a">${arts.map(x=>`<li>${E(enrRuleNote(x))}</li>`).join('')}</ul></dd></div><div><dt>소관</dt><dd>${E(d.owner||'')}</dd></div></dl>${rev}</div></div>`}).join('')};
 /* 참고 자료(원문·출처): 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만. 심층 분석에서 규정 판단 항목(→ 규정 상세)과
    옛 '주요 경과'(→ 통합 경과)를 뺀 나머지이고, 판정 라벨 항목만 든 절은 걸러져 참고 자료에 그리지 않는다. */
 /* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목은 위 칸 소제목(.spv2-h: 고딕 14px·굵게·왼쪽 막대·번호 없음),
@@ -1018,7 +1060,7 @@ const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')
  const TL=(D.timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
  const tl=TL.length?`<section class="spv2 spv2-tl"><h4 class="spv2-h">통합 경과</h4><ol class="sptl2">`+TL.map(x=>`<li class="sptl-i${x.hot?' hot':''}"><span class="sptl-d">${sprTLD(x)}</span><span class="sptl-x">${jd(enrEnsure(x.text))}${sprMeta(sprTags(x),sprStoryRefs(x))}</span></li>`).join('')+`</ol></section>`:'';
  const RT=(D.ruleTable||[]);
- const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div></section>`:'';
+ const rt=RT.length?`<section class="spv2 spv2-rt"><h4 class="spv2-h">규정 쟁점</h4><div class="sprtw"><table class="sprt2"><thead><tr><th>쟁점</th><th>근거(조문)</th><th>현재 상태</th><th>판정</th></tr></thead><tbody>`+RT.map(r=>`<tr><th scope="row" data-c="쟁점">${E(r.issue)}</th><td data-c="근거(조문)" class="sp-b">${E(r.basis)}</td><td data-c="현재 상태">${E(r.status)}</td><td data-c="판정"><span class="jd ${JDK[r.judge]||'jd-warn'}">${E(r.judge)}</span></td></tr>`).join('')+`</tbody></table></div>`+(enrRuleRef(t)?`<p class="spfn">${E(enrRuleRef(t))}</p>`:'')+`</section>`:'';
  const rb=spRuleBoxes(t);
  const rdet=rb?`<details class="dp spd2"><summary data-lbl="규정 상세" data-lbl-open="규정 상세 접기">규정 상세</summary><div class="dpb">${rb}</div></details>`:'';
  const BR=(D.branches||[]);
@@ -1968,6 +2010,7 @@ try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.po
  $('#org').innerHTML='<option value="">모든 기구</option>'+['중앙','단과대학','학과','기타'].map(l=>`<optgroup label="${l}"><option value="@${l}">${l} 전체</option>${M.accounts.filter(a=>a.lv==l).map(a=>{const n=pc[a.h]||0;return `<option value="${E(a.h)}"${n?'':' class="z0"'}>${E(a.n)}${n?'':' (0)'}</option>`}).join('')}</optgroup>`).join('');
  try{const f=JSON.parse(ssGet(FK)||'null');if(f){$('#q').value=f.q||'';cat=f.c||'전체';$('#org').value=f.o||'';$('#per').value=f.p||'0';ruleOnly=!!f.r}}catch(e){}
  etRestoreSession(false);
+ enrAboutApply();
  paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
  if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();
  fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()});
