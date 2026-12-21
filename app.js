@@ -769,9 +769,11 @@ const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];if
  if(!live)return '<span class="spsref exp">· 원문 만료</span>';
  return `<button type="button" class="sprmore" aria-expanded="false" data-n="${live}">· 원문 ${live}건 ›</button><span class="sprefs" hidden>${L.map(sprStoryRef).join('')}</span>`};
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
-const lastCheck=()=>{const c=M.collection_status||{},L=[kst(c.checked_at),kst(M.updated_ig)].filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));const f=kst(M.updated);return f&&!isNaN(f)?f:null};
-/* 기준 시각: 인스타그램을 마지막으로 확인한 시각(collection_status.checked_at || updated_ig). 자료 수정 시각(meta.updated)은 상단에 표시하지 않습니다(2026-12-18 운영 개편). */
-const chkAt=()=>{const c=M.collection_status||{},s=[c.checked_at,M.updated_ig].map(v=>String(v||'')).find(v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v));return s||String(M.updated||'')};
+/* 인스타그램 확인 시각 후보: 계정별 확인 기록(collection_status.checked_at)·인스타 확인 시각(updated_ig)·출처 상태(source_status.instagram.last_check)·자료 갱신 시각(updated) 가운데 빠른 점검에서 갱신된 가장 늦은 값을 씁니다(2026-12-21). */
+const igStampList=()=>{const c=M.collection_status||{},ig=(M.source_status||{}).instagram||{};return [c.checked_at,M.updated_ig,ig.last_check,M.updated].map(v=>String(v||'')).filter(v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v))};
+const lastCheck=()=>{const L=igStampList().map(kst).filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));return null};
+/* 기준 시각: 인스타그램을 마지막으로 확인한 시각(collection_status.checked_at·updated_ig·source_status.instagram.last_check 중 가장 늦은 값). 빠른 점검에서 인스타그램 확인 시각이 갱신되면 머리말과 자치 소식·일정·특별 보고의 확인 시각도 함께 바뀝니다. 자료 수정 시각(meta.updated)은 상단에 표시하지 않습니다(2026-12-18 운영 개편). */
+const chkAt=()=>{const L=igStampList();return L.length?L.reduce((a,b)=>a>b?a:b):String(M.updated||'')};
 /* 2026-12-20(#11621): 시각 말투 — 오늘이면 '오늘', 어제면 '어제', 그 전이면 '12.19.(토)'. 시각은 12시간제 '오전/오후 H:MM'. */
 const krHm=hm=>{const m=/^(\d{2}):(\d{2})$/.exec(String(hm||''));if(!m)return String(hm||'');const h=+m[1];return `${h<12?'오전':'오후'} ${h%12||12}:${m[2]}`};
 const dayLab=k=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return k===cur?'오늘':k===add(cur,-1)?'어제':fd(k)};
@@ -788,12 +790,16 @@ const updSlots=k=>{const w=dt(k).getDay(),rest=(w==0||w==6||HOL.has(k)),v=vacOf(
 /* 기준 시각 이후 도래하는 바로 다음 정기 예정 시각과 그 시각의 타임스탬프(ms). */
 const refAt=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(v||''));return m?{k:`${m[1]}-${m[2]}-${m[3]}`,m:+m[4]*60+ +m[5]}:null};
 const nextRegAfter=v=>{const r=refAt(v);if(!r)return null;for(let i=0;i<10;i++){const k=add(r.k,i);for(const t of updSlots(k)){const[a,c]=t.split(':').map(Number);if(i>0||a*60+c>r.m)return{k,t,ms:new Date(`${k}T${t}:00+09:00`).getTime(),kind:'regular'}}}return null};
-const nextSlot=()=>nextRegAfter(chkAt());
 const LATE_MS=30*60*1000;
-/* 업무 참고(에브리타임) 빠른 점검: 매일 01·03·07·09·11·13·15·17·19·21·23시. 정기 갱신(23:30 포함)과 ±30분 안에 겹치면 check.sh가 건너뜁니다. 사용량 절약(usage_saver)이면 빠른 점검 없이 정기 갱신만 봅니다. */
+/* 빠른 확인(에브리타임·인스타그램 동시): 매일 01·03·07·09·11·13·15·17·19·21·23시(2시간 간격). 정기 갱신 시각(평일 07:10·16:40·22:40, 주말·공휴일 09:10·22:40, 23:30 포함)과 ±30분 안에 겹치는 회차는 check.sh와 같은 규칙으로 건너뜁니다. 사용량 절약(usage_saver)이면 빠른 확인 없이 정기 갱신만 봅니다(2026-12-21). */
 const QUICK_H=[1,3,7,9,11,13,15,17,19,21,23];
-const quickOK=(k,h)=>{const regs=[...new Set([...updSlots(k),'23:30'])].map(t=>{const[a,b]=t.split(':').map(Number);return a*60+b});const m=h*60;return !regs.some(x=>Math.abs(m-x)<=30)};
+const QUICK_SKIP_WD=[7*60+10,16*60+40,22*60+40,23*60+30],QUICK_SKIP_WE=[9*60+10,22*60+40,23*60+30];
+const quickOK=(k,h)=>{const w=dt(k).getDay(),regs=(w===0||w===6||HOL.has(k))?QUICK_SKIP_WE:QUICK_SKIP_WD;const m=h*60;return !regs.some(x=>Math.abs(m-x)<=30)};
 const nextEtAfter=(v,saver)=>{const r=refAt(v);if(!r)return null;let best=null;const put=c=>{if(!best||c.ms<best.ms)best=c};for(let i=0;i<8;i++){const k=add(r.k,i);for(const t of updSlots(k)){const[a,c]=t.split(':').map(Number);if(i>0||a*60+c>r.m)put({k,t,ms:new Date(`${k}T${t}:00+09:00`).getTime(),kind:'regular'})}if(!saver)for(const h of QUICK_H){if(!quickOK(k,h))continue;if(i>0||h*60>r.m)put({k,t:pad(h)+':00',ms:new Date(`${k}T${pad(h)}:00+09:00`).getTime(),kind:'quick'})}}return best};
+const quickPaused=()=>!!(((M.source_status||{}).everytime||{}).usage_saver);
+/* 다음 확인 시각: 정기 갱신과 빠른 확인 가운데 더 이른 예정 시각(인스타그램·업무 참고 공통). 지연 판정도 이 시각 + 30분(LATE_MS)을 씁니다. */
+const nextPubAfter=v=>nextEtAfter(v,quickPaused());
+const nextSlot=()=>nextPubAfter(chkAt());
 /* 업데이트 단계 체계(2026-12-19): 출처별 단계는 meta.source_status, 에브리타임 단계는 everytime.mode로 관리합니다. */
 const STG_R={'평시':0,'관심':1,'주의':2,'긴급':3};
 const stgLv=v=>Object.prototype.hasOwnProperty.call(STG_R,String(v))?String(v):'평시';
@@ -801,9 +807,9 @@ const IV_LV={'긴급':'1시간 간격','주의':'2시간 간격','관심':'3시�
 const ivWord=lv=>IV_LV[lv]||'정기 갱신 때마다';
 const stgInfo=()=>{const s=M.source_status||{},e=M.everytime||{},ig=s.instagram||{},pr=s.press||{},et=s.everytime||{};return{instagram:{level:stgLv(ig.level),reason:String(ig.stage_reason||ig.reason||'')},press:{level:stgLv(pr.level),reason:String(pr.stage_reason||pr.reason||'')},everytime:{level:stgLv(et.level||(e&&e.mode)||'평시'),reason:String(et.stage_reason||et.reason||(e&&typeof e.stage_reason==='string'?e.stage_reason:'')||(e&&typeof e.reason==='string'?e.reason:'')||''),new_posts:(et.new_posts!=null?et.new_posts:(e&&e.new_posts)),usage_saver:!!et.usage_saver,collected_at:String((e&&e.collected_at)||et.collected_at||''),last_check:String(et.last_check||M.updated_et||''),last_check_note:String(et.last_check_note||''),checked_count:(et.checked_count!=null?et.checked_count:(e&&e.checked_count!=null?e.checked_count:null)),new_related_posts:(et.new_related_posts!=null?et.new_related_posts:(e&&e.new_related_posts!=null?e.new_related_posts:null))}}};
 /* 특별 보고 공개 단계는 공개 출처(인스타그램·언론 보도)만 본다 — 비밀번호로 잠긴 업무 참고(에브리타임)의 단계·다음 시각·이유는 공개 탭에 드러내지 않는다(2026-12-19 11:03). */
-const spStage=()=>{const S=stgInfo(),src=[{key:'instagram',...S.instagram,next:nextRegAfter(M.updated_ig||M.updated)},{key:'press',...S.press,next:nextRegAfter(M.updated_press||M.updated)}];let top=src[0];src.forEach(x=>{const a=STG_R[x.level],b=STG_R[top.level];if(a>b||(a===b&&x.next&&(!top.next||x.next.ms<top.next.ms)))top=x});return{...top,iv:'정기 갱신 때마다 확인'}};
-const tabState=()=>{const S=stgInfo(),igRef=M.updated_ig||M.updated,prRef=M.updated_press||M.updated,spRef=M.updated_special||M.updated,etRef=M.updated_et||M.updated;
- const igNext=nextRegAfter(igRef),prNext=nextRegAfter(prRef),etNext=nextEtAfter(etRef,S.everytime.usage_saver);
+const spStage=()=>{const S=stgInfo(),src=[{key:'instagram',...S.instagram,next:nextPubAfter(chkAt())},{key:'press',...S.press,next:nextRegAfter(M.updated_press||M.updated)}];let top=src[0];src.forEach(x=>{const a=STG_R[x.level],b=STG_R[top.level];if(a>b||(a===b&&x.next&&(!top.next||x.next.ms<top.next.ms)))top=x});return{...top,iv:'정기 갱신 때마다 확인'}};
+const tabState=()=>{const S=stgInfo(),igRef=chkAt(),prRef=M.updated_press||M.updated,spRef=[String(M.updated_special||''),igRef].sort().pop(),etRef=M.updated_et||M.updated;
+ const igNext=nextPubAfter(igRef),prNext=nextRegAfter(prRef),etNext=nextEtAfter(etRef,S.everytime.usage_saver);
  const etIv=S.everytime.usage_saver?'정기 갱신 때마다':ivWord(S.everytime.level);
  const sp=spStage();
  return{feed:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},schedule:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},press:{level:S.press.level,ref:prRef,next:prNext,iv:'정기 갱신 때마다 확인',reason:S.press.reason},everytime:{level:S.everytime.level,ref:S.everytime.collected_at||etRef,next:etNext,iv:etIv,reason:S.everytime.reason,new_posts:S.everytime.new_posts,usage_saver:S.everytime.usage_saver,last_check:S.everytime.last_check,last_check_note:S.everytime.last_check_note,checked_count:S.everytime.checked_count,new_related_posts:S.everytime.new_related_posts},special:{level:sp.level,ref:spRef,next:sp.next,iv:sp.iv,reason:sp.reason,src:sp.key,usage_saver:false}};
@@ -1634,7 +1640,7 @@ function accounts(){
 /* about-public:end */
 /* 잠금 해제 안내: 잠금을 풀면 staff_enc 안 STAFF.about의 제목·본문·표를 #about 맨 아래에 그립니다.
    문구 데이터는 암호화 페이로드에만 있고 여기에는 렌더러만 둡니다. 잠그면 즉시 지웁니다. */
-const abTimeOf=k=>({ig:M.updated_ig||M.updated,press:M.updated_press,special:M.updated_special,et:M.updated_et}[k]||'');
+const abTimeOf=k=>({ig:chkAt(),press:M.updated_press,special:[String(M.updated_special||''),chkAt()].sort().pop(),et:M.updated_et}[k]||'');
 const abStagesHtml=()=>{const S=stgInfo(),sp=spStage(),rows=[['자치 소식',S.instagram.level,S.instagram.reason],['일정',S.instagram.level,S.instagram.reason],['언론 보도',S.press.level,S.press.reason],['특별 보고',sp.level,sp.reason],['업무 참고',S.everytime.level,S.everytime.reason]];return `<dl class="ab-dl ab-stages">`+rows.map(([k,lv,rs])=>`<div><dt>${E(k)}</dt><dd><span class="lv ${sev(lv)}">${E(lv)}</span> <span class="ab-stgdef">${E(TIP_STAGE[lv]||'')}</span>${rs?`<span class="ab-stgre"> — ${E(rs)}</span>`:''}</dd></div>`).join('')+`</dl>`};
 const abBlockHtml=b=>{if(!b||typeof b!=='object')return '';const t=String(b.type||'');
  if(t==='stages')return abStagesHtml();

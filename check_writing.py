@@ -6827,6 +6827,258 @@ def check_enrollment_ratio():
             errs.append(f'카카오톡 보고 문구 비율 검사 실패: {e}')
     return errs, warns
 
+
+# ── 2026-12-21 빠른 점검(에브리타임·인스타그램 동시 확인) — 머리말 '다음' 시각·지연 판정·이용 안내 주기 표 검사 ──
+IGQ_ABOUT_CELL = '정기 갱신 + 2시간 간격 빠른 확인'
+IGQ_JS_BODY = r"""
+const setNow=iso=>{NOW=new Date(iso+'+09:00').getTime();};
+const setIg=(ig,chk,last)=>{M.updated_ig=ig;M.collection_status.checked_at=chk;M.source_status.instagram.last_check=last;};
+const st=s=>({t:nextSlot(),ref:chkAt()});
+const out={};
+setNow('2026-12-21T07:50');paintUpd();out.a=_el.innerHTML.replace(/<[^>]+>/g,'');out.a_kind=nextSlot().kind;
+setIg('2026-12-21T11:05','2026-12-21T07:43','2026-12-21T11:05');setNow('2026-12-21T11:06');paintUpd();out.b=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-21T13:04','2026-12-21T07:43','2026-12-21T13:04');setNow('2026-12-21T13:05');paintUpd();out.c=_el.innerHTML.replace(/<[^>]+>/g,'');
+out.c_ts=tabState().schedule.next.t;out.c_tref=tabState().schedule.ref;out.c_feedref=tabState().feed.ref;out.c_spref=tabState().special.ref;out.c_spnext=tabState().special.next.t;out.c_kind=nextSlot().kind;
+innerWidth=390;setNow('2026-12-21T13:05');paintUpd();out.mob=_el.innerHTML.replace(/<[^>]+>/g,'');innerWidth=1280;
+setNow('2026-12-21T15:20');paintUpd();out.d=_el.innerHTML.replace(/<[^>]+>/g,'');
+setNow('2026-12-21T15:30');paintUpd();out.e=_el.innerHTML.replace(/<[^>]+>/g,'');
+setNow('2026-12-21T15:31');paintUpd();out.f=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-21T15:00','2026-12-21T07:43','2026-12-21T15:00');setNow('2026-12-21T16:35');paintUpd();out.g=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-21T22:40','2026-12-21T07:43','2026-12-21T22:40');setNow('2026-12-21T22:45');paintUpd();out.h=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-26T07:00','2026-12-26T07:00','2026-12-26T07:00');setNow('2026-12-26T07:50');paintUpd();out.i=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-26T09:10','2026-12-26T09:10','2026-12-26T09:10');setNow('2026-12-26T09:15');paintUpd();out.j=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-25T07:00','2026-12-25T07:00','2026-12-25T07:00');setNow('2026-12-25T07:50');paintUpd();out.k=_el.innerHTML.replace(/<[^>]+>/g,'');
+setIg('2026-12-21T13:04','2026-12-21T07:43','2026-12-21T13:04');M.source_status.everytime={usage_saver:true};setNow('2026-12-21T13:05');paintUpd();out.saver=_el.innerHTML.replace(/<[^>]+>/g,'');delete M.source_status.everytime;
+return out;
+"""
+
+
+def _igq_harness(app):
+    """app.js에서 머리말 '다음' 시각 계산에 쓰는 실제 함수 정의를 뽑아 JS 테스트 코드로 묶는다."""
+    errs = []
+    L = app.splitlines()
+
+    def at(pre):
+        return next((i for i, l in enumerate(L) if l.startswith(pre)), -1)
+
+    parts = []
+    i = at('const pad=n=>')
+    if i < 0:
+        errs.append("app.js: 빠른 확인 계산용 도우미(const pad=…) 없음")
+    else:
+        j = i
+        while j < len(L) and not L[j].rstrip().endswith(';'):
+            j += 1
+        parts.append('\n'.join(L[i:j + 1]))
+    for pre, why in (
+        ('const kst=v=>', '확인 시각 파서(kst)'), ('const HOL=new Set', '공휴일 목록(HOL)'), ('const kstNow=', 'KST 현재 시각(kstNow)'),
+        ('const vacOf=', '방학 시간표(vacOf)'), ('const updSlots=', '정기 갱신 시각(updSlots)'), ('const refAt=', '시각 인자(refAt)'),
+        ('const nextRegAfter=', '다음 정기 갱신 시각(nextRegAfter)'), ('const LATE_MS=', '지연 기준 30분(LATE_MS)'),
+        ('const QUICK_H=', '빠른 확인 시각 목록(QUICK_H)'), ('const QUICK_SKIP_WD=', '빠른 확인 스킵 기준(QUICK_SKIP_WD/WE)'),
+        ('const quickOK=', '빠른 확인 겹침 판정(quickOK)'), ('const nextEtAfter=', '다음 확인 시각 계산(nextEtAfter)'),
+        ('const quickPaused=', '사용량 절약 판정(quickPaused)'), ('const nextPubAfter=', '공개 다음 확인 시각(nextPubAfter)'),
+        ('const nextSlot=', '머리말 다음 확인 시각(nextSlot)'), ('const STG_R=', '단계 순위(STG_R)'), ('const stgLv=', '단계 판별(stgLv)'),
+        ('const IV_LV=', '단계 주기(IV_LV)'), ('const ivWord=', '단계 주기 문구(ivWord)'), ('const stgInfo=', '출처 단계 정보(stgInfo)'),
+        ('const spStage=', '특별 보고 공개 단계(spStage)'), ('const krHm=', '12시간제 시각(krHm)'), ('const dayLab=', '날짜 말(dayLab)'),
+        ('const refLab=', '확인 시각 라벨(refLab)'), ('const nextLab=', '다음 시각 라벨(nextLab)'),
+    ):
+        i = at(pre)
+        if i < 0:
+            errs.append(f'app.js: 빠른 확인 계산용 {why} 없음 — {pre}')
+        else:
+            parts.append(L[i])
+    i0, i1 = at('const igStampList='), at('const chkAt=')
+    if i0 < 0 or i1 < i0:
+        errs.append('app.js: 인스타그램 확인 시각 목록·계산(igStampList·chkAt) 없음')
+    else:
+        parts.append('\n'.join(L[i0:i1 + 1]))
+    i0 = at('const tabState=')
+    if i0 < 0:
+        errs.append('app.js: 탭 상태 계산(tabState) 없음')
+    else:
+        i1 = next((j for j in range(i0, len(L)) if L[j] == '};'), -1)
+        if i1 < 0:
+            errs.append('app.js: tabState 끝(};)을 찾지 못함')
+        else:
+            parts.append('\n'.join(L[i0:i1 + 1]))
+    i0 = at('const paintUpd=')
+    if i0 < 0:
+        errs.append('app.js: 머리말 렌더러(paintUpd) 없음')
+    else:
+        i1 = next((j for j in range(i0, min(i0 + 8, len(L))) if 'u.innerHTML=mob?' in L[j]), -1)
+        if i1 < 0:
+            errs.append('app.js: paintUpd 본문(u.innerHTML=mob?…)을 찾지 못함')
+        else:
+            parts.append('\n'.join(L[i0:i1 + 1]))
+    if errs:
+        return '', errs
+    pre = ("let M={updated:'2026-12-21T07:43',updated_ig:'2026-12-21T07:43',updated_press:'2026-12-21T07:43',updated_special:'2026-12-21T07:43',"
+           "collection_status:{checked_at:'2026-12-21T07:43'},source_status:{instagram:{level:'주의',last_check:'2026-12-21T07:43'},press:{level:'주의'}},"
+           "vacation:{from:'',to:'',weekday:['09:10','16:40','22:40'],weekend:['09:10','22:40']}};\n"
+           "let innerWidth=1280;const _el={innerHTML:'',textContent:''};const $=s=>_el;let NOW=0;Date.now=()=>NOW;\n")
+    return pre + '\n'.join(parts) + '\n' + IGQ_JS_BODY, []
+
+
+def check_ig_quick_schedule():
+    """2026-12-21 빠른 점검(에브리타임·인스타그램 동시 확인): 머리말 '다음' 시각·지연 판정 로직과 이용 안내 공개 주기 표 검사."""
+    errs = []
+    app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read()
+    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read()
+    for need, why in (
+        ('const igStampList=', '인스타그램 확인 시각 후보(checked_at·updated_ig·source_status.instagram.last_check·updated)'),
+        ("const chkAt=()=>{const L=igStampList();return L.length?L.reduce((a,b)=>a>b?a:b):String(M.updated||'')};", '가장 늦은 인스타그램 확인 시각(chkAt)'),
+        ('const lastCheck=()=>{const L=igStampList().map(kst)', '갱신 중단 판정도 빠른 점검 확인 시각 포함(lastCheck)'),
+        ('const QUICK_H=[1,3,7,9,11,13,15,17,19,21,23];', '빠른 확인 시각 목록(01·03·07·09·11·13·15·17·19·21·23시)'),
+        ('const QUICK_SKIP_WD=[7*60+10,16*60+40,22*60+40,23*60+30],QUICK_SKIP_WE=[9*60+10,22*60+40,23*60+30];', '정기 갱신 ±30분 스킵 기준(check.sh와 동일: 평일 07:10·16:40·22:40·23:30, 주말·공휴일 09:10·22:40·23:30)'),
+        ('Math.abs(m-x)<=30', '빠른 확인 정기 갱신 ±30분 스킵'),
+        ('const quickPaused=()=>!!(((M.source_status||{}).everytime||{}).usage_saver);', '사용량 절약(usage_saver) 시 빠른 확인 중지'),
+        ('const nextPubAfter=v=>nextEtAfter(v,quickPaused());', '정기 갱신과 빠른 확인 중 더 이른 다음 확인 시각(nextPubAfter)'),
+        ('const nextSlot=()=>nextPubAfter(chkAt());', "머리말 '다음' 시각 계산(nextSlot = 정기 갱신·빠른 확인 중 이른 시각)"),
+        ("const igNext=nextPubAfter(igRef),prNext=nextRegAfter(prRef),etNext=nextEtAfter(etRef,S.everytime.usage_saver);", '자치 소식·일정 다음 확인 시각도 정기 갱신·빠른 확인 중 이른 시각'),
+        ("{key:'instagram',...S.instagram,next:nextPubAfter(chkAt())}", '특별 보고 공개 단계의 인스타그램 다음 확인 시각도 정기 갱신·빠른 확인 중 이른 시각'),
+        ("spRef=[String(M.updated_special||''),igRef].sort().pop()", '특별 보고 확인 시각도 인스타그램 확인 시각(빠른 점검)과 연동'),
+        ('if(ns){if(now>ns.ms+LATE_MS)nx=\'<span class="late">업데이트 지연</span>\';else nx=`다음 ${nextLab(ns)}`}', "머리말 지연 판정은 다음 확인 시각 + 30분(LATE_MS)"),
+        ('const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?', '탭별 지연 판정도 다음 확인 시각 + 30분(LATE_MS)'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    for bad, why in (
+        ('nextSlot=()=>nextRegAfter(chkAt())', "머리말 '다음' 시각이 정기 갱신만 계산함 — 정기 갱신·빠른 확인 중 이른 시각으로 고칠 것"),
+        ('igNext=nextRegAfter(igRef)', '자치 소식·일정 다음 확인 시각이 정기 갱신만 계산함 — 빠른 확인 포함'),
+        ("{key:'instagram',...S.instagram,next:nextRegAfter(", '특별 보고 인스타그램 다음 확인 시각이 정기 갱신만 계산함 — 빠른 확인 포함'),
+        ("[c.checked_at,M.updated_ig].map(v=>String(v||'')).find(", '인스타그램 확인 시각이 첫 값만 씀 — checked_at·updated_ig·source_status.instagram.last_check 중 가장 늦은 값으로 고칠 것'),
+    ):
+        if bad in app:
+            errs.append(f'app.js: {why} ({bad})')
+    # 이용 안내(공개) 출처별 주기 표 + 공개 화면 금지 단어
+    _a = idx.find('<dialog id="about"')
+    _b = idx.find('</dialog>', _a) if _a >= 0 else -1
+    _abm = idx[_a:_b] if _a >= 0 and _b > _a else ''
+    if not _abm:
+        errs.append('index.html: 이용 안내(#about) 대화상자 없음')
+    else:
+        _row = re.search(r'<tr><th>자치 소식 · 일정<br>.*?</th><td>(.*?)</td></tr>', _abm, re.S)
+        _cell = re.sub(r'<[^>]+>', '', _row.group(1)).strip() if _row else ''
+        if _cell != IGQ_ABOUT_CELL:
+            errs.append(f'index.html: 이용 안내 공개 출처별 주기 표의 자치 소식·일정 주기가 "{IGQ_ABOUT_CELL}"이 아님 — "{_cell}"')
+        if IGQ_ABOUT_CELL not in _abm:
+            errs.append(f'index.html: 이용 안내 공개판에 "{IGQ_ABOUT_CELL}" 문구 없음')
+        for _w in ('에브리타임', '업무 참고', '내부 참고'):
+            if _w in _abm:
+                errs.append(f'index.html: 이용 안내 공개판에 "{_w}" 노출 — 공개 화면에는 쓰지 말 것')
+    _ps = app.find('/* about-public:start */')
+    _pe = app.find('/* about-public:end */')
+    _abapp = app[_ps:_pe] if _ps >= 0 and _pe > _ps else ''
+    if not _abapp:
+        errs.append('app.js: 공개 이용 안내 렌더 구간(about-public) 표시 없음')
+    else:
+        for _w in ('에브리타임', '업무 참고', '내부 참고'):
+            if _w in _abapp:
+                errs.append(f'app.js: 공개 이용 안내 렌더 구간에 "{_w}" 노출')
+    # 지침 반영
+    for _gs, _why in (
+        ('빠른 점검(에브리타임·인스타그램 동시 확인)', '빠른 점검(에브리타임·인스타그램 동시 확인) 규칙'),
+        ('지연 판정 기준', "머리말 '다음' 시각·지연 판정 기준"),
+        ('이용 안내(공개) 출처별 주기 표', '이용 안내 공개 주기 표 규칙'),
+        ('커밋 제목 규칙', '커밋 제목 규칙'),
+        ('공개/암호화 분리 규칙', '공개/암호화 분리 규칙'),
+        ('nextPubAfter', '다음 확인 시각 계산 기준(nextPubAfter)'),
+        (IGQ_ABOUT_CELL, f'이용 안내 주기 표 문구({IGQ_ABOUT_CELL})'),
+    ):
+        if _gs not in gd:
+            errs.append(f'WRITING-GUIDE.md: {_why} 없음 — {_gs}')
+    # 실제 JS 계산 검증(Playwright)
+    src, herrs = _igq_harness(app)
+    errs += herrs
+    if herrs:
+        return errs
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'빠른 확인 시각 검증: Playwright를 불러오지 못해 실행할 수 없음 — {exc}')
+        return errs
+    _here = os.path.abspath(HERE)
+    _anc = []
+    _c = _here
+    while True:
+        _anc.append(_c)
+        _p = os.path.dirname(_c)
+        if _p == _c:
+            break
+        _c = _p
+    _chrome = None
+    _libdir = None
+    for _r in _anc:
+        _pb = os.path.join(_r, '.pw-browsers')
+        if _chrome is None and os.path.isdir(_pb):
+            for _d in sorted(os.listdir(_pb)):
+                for _rel in ('chrome-linux64/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell'):
+                    _pth = os.path.join(_pb, _d, _rel)
+                    if os.path.exists(_pth):
+                        _chrome = _pth
+                        break
+                if _chrome:
+                    break
+        _ld = os.path.join(_r, 'deps', 'root', 'usr', 'lib', 'x86_64-linux-gnu')
+        if _libdir is None and os.path.isdir(_ld):
+            _libdir = _ld
+    _env = dict(os.environ)
+    if _libdir:
+        _env['LD_LIBRARY_PATH'] = _libdir + (':' + _env['LD_LIBRARY_PATH'] if _env.get('LD_LIBRARY_PATH') else '')
+    try:
+        with sync_playwright() as p:
+            _kw = {}
+            if _chrome:
+                _kw['executable_path'] = _chrome
+            if _env.get('LD_LIBRARY_PATH'):
+                _kw['env'] = _env
+            br = p.chromium.launch(**_kw)
+            pg = br.new_page()
+            res = pg.evaluate('(src)=>{return new Function(src)();}', src)
+            br.close()
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'빠른 확인 시각 JS 검증 실행 오류: {exc}')
+        return errs
+    exp = {
+        'a': '학생팀 · 인스타그램 오늘 오전 7:43 확인 · 다음 오전 9:00',
+        'b': '학생팀 · 인스타그램 오늘 오전 11:05 확인 · 다음 오후 1:00',
+        'c': '학생팀 · 인스타그램 오늘 오후 1:04 확인 · 다음 오후 3:00',
+        'd': '학생팀 · 인스타그램 오늘 오후 1:04 확인 · 다음 오후 3:00',
+        'e': '학생팀 · 인스타그램 오늘 오후 1:04 확인 · 다음 오후 3:00',
+        'f': '학생팀 · 인스타그램 오늘 오후 1:04 확인 · 업데이트 지연',
+        'g': '학생팀 · 인스타그램 오늘 오후 3:00 확인 · 다음 오후 4:40',
+        'h': '학생팀 · 인스타그램 오늘 오후 10:40 확인 · 다음 내일 오전 1:00',
+        'i': '학생팀 · 인스타그램 오늘 오전 7:00 확인 · 다음 오전 9:10',
+        'j': '학생팀 · 인스타그램 오늘 오전 9:10 확인 · 다음 오전 11:00',
+        'k': '학생팀 · 인스타그램 오늘 오전 7:00 확인 · 다음 오전 9:10',
+        'saver': '학생팀 · 인스타그램 오늘 오후 1:04 확인 · 다음 오후 4:40',
+        'mob': '인스타그램 오늘 오후 1:04 확인 · 다음 오후 3:00',
+    }
+    _why = {
+        'a': '07:43 뒤 다음 빠른 확인 09:00(정기 16:40보다 이름)', 'b': '11:05 뒤 다음 빠른 확인 13:00',
+        'c': '13:04(빠른 점검) 뒤 다음 빠른 확인 15:00', 'd': '15:20에는 아직 15:00 예정 시각 표시',
+        'e': '15:30 경계는 지연 아님', 'f': '15:31(30분 초과)부터 업데이트 지연',
+        'g': '17:00 빠른 확인은 16:40 정기 갱신 ±30분이라 건너뛰고 16:40이 다음', 'h': '23:00은 정기 갱신(22:40·23:30) ±30분이라 건너뛰고 다음 날 01:00',
+        'i': '토요일 09:00은 09:10 정기 갱신 ±30분이라 건너뛰고 09:10이 다음', 'j': '토요일 09:10 뒤 다음 빠른 확인 11:00',
+        'k': '공휴일(금) 09:00은 09:10 정기 갱신 ±30분이라 건너뛰고 09:10이 다음', 'saver': 'usage_saver면 빠른 확인 없이 정기 갱신 16:40',
+        'mob': '휴대폰(700px 미만) 머리말 문구',
+    }
+    for k, v in exp.items():
+        if res.get(k) != v:
+            errs.append(f"빠른 확인 시각 JS 검증 실패({k}: {_why.get(k, '')}): '{res.get(k)}' ≠ 기대 '{v}'")
+    for k, v, why in (('a_kind', 'quick', '07:50 다음이 빠른 확인 09:00'), ('c_kind', 'quick', '13:05 다음이 빠른 확인 15:00'),
+                      ('c_ts', '15:00', '자치 소식·일정 다음 확인 시각'), ('c_tref', '2026-12-21T13:04', '자치 소식·일정 확인 시각(빠른 점검 연동)'),
+                      ('c_feedref', '2026-12-21T13:04', '자치 소식 확인 시각(빠른 점검 연동)'),
+                      ('c_spref', '2026-12-21T13:04', '특별 보고 확인 시각(빠른 점검 연동)'), ('c_spnext', '15:00', '특별 보고 다음 확인 시각')):
+        if res.get(k) != v:
+            errs.append(f"빠른 확인 시각 JS 검증 실패({k}: {why}): '{res.get(k)}' ≠ 기대 '{v}'")
+    return errs
+
+
+_igq_e = check_ig_quick_schedule()
+out.extend(_igq_e)
+
 _sr_e, _sr_w = check_stage_rules()
 out.extend(_sr_e)
 _WARNS.extend(_sr_w)
