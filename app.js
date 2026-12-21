@@ -1182,6 +1182,8 @@ function etRestoreSession(repaint){
    저장합니다(credential id · PRF salt · iv · 감싼 키). 비밀번호 자체는 저장하지 않습니다.
    PRF를 지원하지 않는 브라우저·기기·미니앱 iframe/sandbox 환경에서는 안내·배너·버튼을 아예 만들지 않습니다. */
 const FP_STORE='dku.et.prf.v1',FP_DECLINE='dku.et.prf.decline.v1',FP_NOSUP='dku.et.prf.nosup.v1',FP_LABEL='지문으로 열기';
+/* 지문으로 열기는 휴대폰·태블릿에서만 지원합니다 — 모바일 UA(userAgentData.mobile===true, 없으면 UA에 Android|iPhone|iPad)이면서 기본 포인터가 굵은 손가락(pointer: coarse)일 때만 참. PC·노트북(터치 노트북 포함)은 거짓입니다. */
+const fpIsMobile=()=>{let m=false,c=false;try{m=navigator.userAgentData?navigator.userAgentData.mobile===true:/Android|iPhone|iPad/i.test(navigator.userAgent||'')}catch{}try{c=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)}catch{}return m&&c};
 const fpB64u=b=>{const u=b instanceof Uint8Array?b:new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const fpUnb64u=s=>{const t=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);return u};
 const fpRand=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -1198,7 +1200,7 @@ async function fpSupport(){
  if(FP_SUP!==null)return FP_SUP;
  let ok=false;
  try{
-  if(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&window.isSecureContext&&window.top===window.self&&!fpNoSup()){
+  if(fpIsMobile()&&window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&window.isSecureContext&&window.top===window.self&&!fpNoSup()){
    ok=true;
    if(PublicKeyCredential.getClientCapabilities){
     try{
@@ -1215,6 +1217,7 @@ async function fpSupport(){
    }
   }
  }catch{ok=false}
+ if(!fpIsMobile())fpClear();
  FP_SUP=ok;
  return ok;
 }
@@ -1231,6 +1234,7 @@ async function fpPrfGet(id,salt){
 }
 function fpHideOffer(){const b=$('#fpb');if(b)b.remove()}
 async function fpOffer(){
+ if(!fpIsMobile())return;
  if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||fpNoSup())return;
  if(!(await fpSupport()))return;
  if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||$('#fpb'))return;
@@ -1241,7 +1245,7 @@ async function fpOffer(){
 async function fpEnable(){
  if(FP_BUSY)return;
  if(!ET_RAWKEY||!ENC){toast('비밀번호로 다시 연 뒤 지문으로 열기를 켜 주세요.');return}
- if(!(await fpSupport())){fpHideOffer();return}
+ if(!fpIsMobile()||!(await fpSupport())){fpHideOffer();return}
  FP_BUSY=true;
  try{
   const cred=await navigator.credentials.create({publicKey:{
@@ -1279,7 +1283,7 @@ async function fpTryUnlock(target){
  if(!rec){lockDialog(target||'');return}
  FP_BUSY=true;let stage='auth';
  try{
-  if(!(await fpSupport())){lockDialog(target||'');return}
+  if(!(await fpSupport())){if(!fpIsMobile())fpClear();lockDialog(target||'');return}
   const salt=fpUnb64u(rec.salt);
   const prfOut=await fpPrfGet(fpUnb64u(rec.id),salt);
   stage='unwrap';
@@ -1562,7 +1566,7 @@ function renderAboutStaff(){
  if(!box){box=document.createElement('div');box.id='ab-staff';box.className='abs ab-staff';const ac=wrap.querySelector('.ac');if(ac)wrap.insertBefore(box,ac);else wrap.appendChild(box)}
  const A=STAFF.about;
  box.innerHTML=`<h3 id="ab-staff-h">${E(A.title||'')}</h3>`+(A.lead?`<p class="m">${E(A.lead)}</p>`:'')+(A.items||[]).map(it=>`<details class="ab-st"${it.open?' open':''}><summary>${E(it.title||'')}</summary>${(it.blocks||[]).map(abBlockHtml).join('')}</details>`).join('');
- const fpOn=!!fpRec(),fpShow=fpOn||(FP_SUP===true&&!fpNoSup());
+ const fpOn=!!fpRec(),fpShow=fpIsMobile()&&(fpOn||(FP_SUP===true&&!fpNoSup()));
  if(fpShow)box.innerHTML+=`<div class="ab-fp" id="ab-fp"><h4 class="abt-t">${FP_LABEL}</h4><p class="ab-fp-st">이 휴대폰: <strong>${fpOn?'켜짐':'꺼짐'}</strong></p>${fpOn?`<p class="m">자물쇠를 누르면 지문을 확인한 뒤 바로 엽니다. 패스키와 감싼 키는 이 기기에만 저장됩니다.</p><button type="button" class="b" id="fp-off">지문으로 열기 끄기</button>`:''}</div>`;
 }
 
@@ -1696,7 +1700,7 @@ const leadGo=(k,d)=>{
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?.id=='sh'&&$('#menu').hidden);if(!b)return;
  if(b.dataset.lk){leadGo(b.dataset.lk,b.dataset.d);return}
- if(b.id=='lock'){if(LOCKED){if(fpRec())fpTryUnlock('');else lockDialog('')}else lockNow();return}
+ if(b.id=='lock'){if(LOCKED){if(fpIsMobile()&&fpRec())fpTryUnlock('');else{if(!fpIsMobile())fpClear();lockDialog('')}}else lockNow();return}
  if(b.id=='fp-off'){fpDisable();return}
  if(b.id=='fpb-on'){fpEnable();return}
  if(b.id=='fpb-no'){fpDecline();fpHideOffer();return}
@@ -1854,6 +1858,7 @@ function route(){
   postHash=false;STAFF_PENDING=h=='everytime'?'everytime':'special';if(spHash)selSp=spHash;
   if(etRestoreSession(true)){STAFF_PENDING=''}else{
    go('feed');
+   if(ENC&&fpRec()&&!fpIsMobile())fpClear();
    if(ENC&&fpRec()&&etCan()&&!etAutoDone&&!FP_BUSY)fpTryUnlock(STAFF_PENDING);else if(ENC&&etPwGet()&&etCan()&&!etAutoDone){if(!etAutoBusy)etAuto()}else lockDialog(STAFF_PENDING);
    return;
   }

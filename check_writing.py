@@ -6233,6 +6233,10 @@ FP_GUIDE_RULES = (
     'autocomplete="current-password"',
     'dku.et.prf.v1',
     '비밀번호 자체는 저장하지 않는다',
+    '휴대폰·태블릿에서만',
+    "pointer: coarse",
+    'PC 기존 저장 기록 정리',
+    'PC·노트북(터치 노트북 포함',
 )
 
 
@@ -6264,12 +6268,21 @@ def check_webauthn_prf():
         ('PublicKeyCredential.getClientCapabilities', 'getClientCapabilities 지원 판별'),
         ("'extension:prf'", 'getClientCapabilities의 extension:prf 판별'),
         ('isUserVerifyingPlatformAuthenticatorAvailable', '플랫폼 인증기(지문) 확인'),
+        ('const fpIsMobile=()=>{let m=false,c=false;try{m=navigator.userAgentData?navigator.userAgentData.mobile===true:/Android|iPhone|iPad/i.test(navigator.userAgent||\'\')}catch{}try{c=!!(window.matchMedia&&window.matchMedia(\'(pointer: coarse)\').matches)}catch{}return m&&c};', '휴대폰·태블릿 전용 판별(fpIsMobile: userAgentData.mobile·모바일 UA·pointer: coarse)'),
+        ('if(fpIsMobile()&&window.PublicKeyCredential&&navigator.credentials', 'fpSupport의 휴대폰·태블릿 조건(fpIsMobile) — PC·터치 노트북은 미지원'),
+        ('if(fpIsMobile()&&fpRec())fpTryUnlock(\'\');else{if(!fpIsMobile())fpClear();lockDialog(\'\')}', '자물쇠 클릭: 모바일만 지문 시도, PC는 기록 즉시 삭제 + 비밀번호 창'),
+        ('if(ENC&&fpRec()&&!fpIsMobile())fpClear();', '주소 직접 진입·복원 시 PC 기존 지문 기록 즉시 삭제'),
         ('async function fpSupport(){', '지문 지원 판별 함수(fpSupport)'),
         ('async function fpOffer(){', '비밀번호로 연 직후 1회 안내(fpOffer)'),
+        ('if(!fpIsMobile())return;', 'fpOffer: 휴대폰·태블릿이 아니면 배너를 만들지 않음'),
+        ('if(!fpIsMobile()||!(await fpSupport())){fpHideOffer();return}', 'fpEnable: 휴대폰·태블릿이 아니면 지문 켜기 실행 안 함'),
+        ('if(!(await fpSupport())){if(!fpIsMobile())fpClear();lockDialog(target||\'\');return}', 'fpTryUnlock: 미지원 기기는 지문 시도 없이 PC 기록 삭제 후 비밀번호 창'),
         ('if(LOCKED||!ENC||!ET_RAWKEY||fpRec()||fpDeclined()||fpNoSup())return;', '안내 조건: 잠금 해제·키 있음·미설정·미거절·미지원 아님'),
     ):
         if need not in app:
             errs.append(f'app.js: {why} 없음 — {need[:72]}')
+    if app.count('if(!fpIsMobile())fpClear();') < 2:
+        errs.append('app.js: 미지원(PC) 기기의 기존 지문 기록(dku.et.prf.v1) 정리(fpClear) 호출이 부족함 — fpSupport와 주소 진입 경로에 필요')
     # 3) 안내 배너 문구·[켜기]/[나중에]
     for need, why in (
         ('이 휴대폰에서 다음부터 지문으로 열까요?', '지문 안내 배너 문구'),
@@ -6318,9 +6331,8 @@ def check_webauthn_prf():
         ('<div class="ab-fp" id="ab-fp"><h4 class="abt-t">${FP_LABEL}</h4><p class="ab-fp-st">이 휴대폰: <strong>${fpOn?\'켜짐\':\'꺼짐\'}</strong></p>', '이용 안내 지문 상태 줄(${#ab-fp})'),
         ('<button type="button" class="b" id="fp-off">지문으로 열기 끄기</button>', '이용 안내 지문으로 열기 끄기 버튼(#fp-off)'),
         ("if(b.id=='fp-off'){fpDisable();return}", '끄기 버튼 클릭 연결'),
-        ("if(b.id=='lock'){if(LOCKED){if(fpRec())fpTryUnlock('');else lockDialog('')}else lockNow();return}", '자물쇠 클릭 시 지문 우선(설정 있으면 fpTryUnlock)'),
-        ('if(ENC&&fpRec()&&etCan()&&!etAutoDone&&!FP_BUSY)fpTryUnlock(STAFF_PENDING);', '#special·#everytime 직접 진입 시 지문 우선'),
-        ('const fpOn=!!fpRec(),fpShow=fpOn||(FP_SUP===true&&!fpNoSup());', '미지원 환경에서는 이용 안내 지문 상태 줄을 만들지 않음'),
+        ('const fpOn=!!fpRec(),fpShow=fpIsMobile()&&(fpOn||(FP_SUP===true&&!fpNoSup()));', '미지원(PC) 환경에서는 이용 안내 지문 상태 줄(#ab-fp)을 만들지 않음'),
+        ('if(ENC&&fpRec()&&etCan()&&!etAutoDone&&!FP_BUSY)fpTryUnlock(STAFF_PENDING);', '#special·#everytime 직접 진입 시 지문 우선(모바일)'),
         ('toast(\'지문으로 열었습니다.\');gcEvent(GC_EVENTS.unlock);', '지문 해제 성공 처리·잠금 해제 이벤트'),
     ):
         if need not in app:
