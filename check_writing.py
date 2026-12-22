@@ -4693,6 +4693,8 @@ def check_badge_redesign():
                     continue
                 for e in (po.get('ev') or []):
                     if isinstance(e, dict):
+                        if e.get('s') == _day(-1) and e.get('e') == _day(2):
+                            continue
                         e['s'] = _day(-1)
                         e['e'] = _day(2)
                         _chg_done = True
