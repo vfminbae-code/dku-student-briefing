@@ -303,6 +303,10 @@ const CAMPUS_KO={jukjeon:'죽전',cheonan:'천안'};
 const campusKo=()=>CAMPUS_KO[CAMPUS]||'죽전';
 const campusLabel=()=>campusKo()+'캠퍼스';
 const soon=()=>!!(M&&M.coming_soon);
+/* 2026-12-25 천안캠퍼스 2단계: 자료가 아직 없는 탭은 빈 달력·필터·검색창을 그리지 않고 안내 상자 하나만 보여 줍니다(죽전 화면은 그대로). */
+const cheoC=()=>CAMPUS==='cheonan';
+const soonTxt=()=>`천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정 ${String((M&&M.soon_eta)||'09:10')}`;
+const soonMsg=()=>soon()?'천안캠퍼스 자료 준비 중':soonTxt();
 const APP_VER=(()=>{try{const s=document.querySelector('script[src*="app.js"]'),m=s&&/[?&]v=([^&#]+)/.exec(s.getAttribute('src')||'');return m?m[1]:''}catch(e){return ''}})();
 document.documentElement.setAttribute('data-campus',CAMPUS);
 
@@ -678,7 +682,8 @@ const SNKW=/간식|야식|조식|밤샘|점심|밥차|라면·음료/,isSnack=p=
 let recentOnly=true,snkOpen=false,ruleOnly=false;
 function feed(){
  ST_LIVEK=stLiveKey();stArm();
- if(soon()){shown=[];const s=$('#st');if(s){s.style.display='none';s.innerHTML=''}const rnb=$('#rnb');if(rnb){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}$('#list').innerHTML='<p class="soon">천안캠퍼스 자료 준비 중</p>';return}
+ const fv=$('#v-feed');if(fv)fv.classList.remove('soononly');
+ if(soon()||(cheoC()&&!P.length)){shown=[];const s=$('#st');if(s){s.style.display='none';s.innerHTML=''}const rnb=$('#rnb');if(rnb){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}if(fv&&!soon())fv.classList.add('soononly');$('#list').innerHTML=`<p class="soon">${soonMsg()}</p>`;return}
  const T=terms(),o=$('#org').value,n=+$('#per').value,min=n?add(today(),1-n):'';
  /* 필터(기간·기구·분류·검색)를 먼저 적용한 목록(B)에서 규정 확인이 붙은 게시물 수를 세어 버튼 숫자로 씁니다(2026-12-18 밤). */
  const B=P.filter(p=>(cat=='전체'||p.cat==cat)&&(!o||p.acc.includes(o)||(o[0]=='@'&&p.acc.some(a=>A[a]?.lv==o.slice(1))))&&p.at.slice(0,10)>=min&&T.every(t=>hay(p).includes(t)));
@@ -722,7 +727,7 @@ function week(){const t=today();day=day||t;$('#ds').innerHTML=[0,1,2,3,4,5,6].ma
  const L=on(day),cap=3,S=deOpen?L:L.slice(0,cap);
  $('#de').innerHTML=(S.map(e=>row(e)).join('')||'<p class="no">이날 시작·마감하는 일정 없음</p>')+(L.length>cap?`<div class="evm-t"><button type="button" class="b" id="de-more" aria-expanded="${deOpen}">${deOpen?'일정 접기':`일정 ${L.length-cap}건 더 보기`}</button></div>`:'');observeNew()}
 function schedule(){
- if(soon()){$('#v-schedule').innerHTML=tabHead('schedule','일정')+'<p class="soon">천안캠퍼스 자료 준비 중</p>';return}
+ if(soon()||(cheoC()&&!ev().length)){$('#v-schedule').innerHTML=tabHead('schedule','일정')+`<p class="soon">${soonMsg()}</p>`;return}
  const t=today();sel=sel||t;mon=mon||sel.slice(0,7);const[y,m]=mon.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),isT=sel==t,go=(isT?ev().filter(e=>e.s<t&&e.e>=t):ev().filter(e=>e.s<=sel&&e.e>=sel&&(e.s<sel||e.e>sel))).sort((a,b)=>a.e<b.e?-1:1);
  /* 2026-12-20 달력 배지: 날짜 칸 오른쪽 위 'N'(새 일정·#1d4ed8)/'변'(일정 변경·#d97706), 한 날에 둘 다 있으면 'N' 우선. 넓은 화면은 일정 이름 앞에 '신규'/'변경' 딱지. */
  const evTag=e=>{const id=evKey(e);return NEW.schedule.has(id)?'N':NEW.schedChg.has(id)?'C':''};
@@ -1168,7 +1173,7 @@ const spSumHtml=()=>{const tk=today(),dues=[],rules=[];
  return `<div class="pc-sum" aria-label="특별 보고 요약">${out}${enrRefHtml()}</div>`;
 };
 function special(){
- if(soon()){const v=$('#v-special'),s=$('#sp');if(s){s.hidden=true;s.innerHTML=''}v.innerHTML=tabHead('special','특별 보고')+'<p class="soon">천안캠퍼스 자료 준비 중</p>';v.classList.remove('pc3');return}
+ if(soon()||(cheoC()&&!T_.length&&!LOCKED)){const v=$('#v-special'),s=$('#sp');if(s){s.hidden=true;s.innerHTML=''}v.innerHTML=tabHead('special','특별 보고')+`<p class="soon">${soonMsg()}</p>`;v.classList.remove('pc3');return}
  const v=$('#v-special'),s=$('#sp');s.hidden=!T_.length;if(!T_.length){v.innerHTML='';v.classList.remove('pc3');if(!v.hidden)pcObserve(v);return}
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
@@ -1176,7 +1181,7 @@ function special(){
   const ov=sprOv(t);
   const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
   const ovb=ov?`<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>`:'';
-  const badges=`<div class="sphd"${snid}><p class="k"><span class="spno">사안 ${i+1}</span>${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
+  const badges=`<div class="sphd"${snid}><p class="k"><span class="spno">사안 ${i+1}</span>${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.joint?'<span class="spjoint">양 캠퍼스 공동</span>':''}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
   return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('');
  const toc=`<nav class="pc-toc" aria-label="특별 보고 사안 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+T_.map((t,i)=>`<li><button type="button" class="pc-toc-a" data-pc-go="${E(spAnchor(t))}"><span class="pc-toc-top"><span class="pc-toc-n">사안 ${i+1}</span><span class="lv ${sev(t.level)}">${E(t.level||'평시')}</span></span><span class="pc-toc-t">${E(t.title)}</span></button></li>`).join('')+`</ol></nav>`;
  v.innerHTML=tabHead('special','특별 보고',`<span class="sp-act">${arBtn('special')}${spKkBtn}</span>`)+`<p class="pc-mlabel">사안 ${T_.length}건</p>`+`<div class="pc3w">`+toc+`<div class="pc-main">`+cards+$('#crit').innerHTML+`</div>`+spSumHtml()+`</div>`;
@@ -1588,7 +1593,8 @@ function bindEt(v){
 }
 function everytime(){
  const v=$('#v-everytime');
- if(soon()){v.innerHTML=tabHead('everytime','에브리타임 동향')+'<p class="soon">천안캠퍼스 자료 준비 중</p>';v.classList.remove('pc3');return}
+ const etE=M.everytime||{},etEmpty=!(etE.topics&&etE.topics.length)&&!(etE.brief&&etE.brief.length);
+ if(soon()||(cheoC()&&etEmpty)){v.innerHTML=tabHead('everytime','에브리타임 동향')+`<p class="soon">${soonMsg()}</p>`;v.classList.remove('pc3');return}
  if(!STAFF){v.innerHTML='';return}
  const e=M.everytime||{},T=(e.topics||[]).filter(Boolean),B=(e.brief||[]).filter(Boolean);
  const err=e.status==='error';
@@ -1784,7 +1790,7 @@ const prSumHtml=L=>{
  return `<div class="pc-sum" aria-label="언론 보도 요약">${out}${enrRefHtml()}</div>`;
 };
 function press(){
- if(soon()){$('#v-press').innerHTML=tabHead('press','언론 보도')+'<p class="soon">천안캠퍼스 자료 준비 중</p>';return}
+ if(soon()||(cheoC()&&!prItems().length)){$('#v-press').innerHTML=tabHead('press','언론 보도')+`<p class="soon">${soonMsg()}</p>`;return}
  const v=$('#v-press'),all=prItems(),L=prCat=='전체'?all:all.filter(x=>x.cat==prCat),ps=M.press||{};
  const fl=`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`;
  const listHtml=all.length?(L.length?L.map((x,i)=>prCard(x,i)).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>';

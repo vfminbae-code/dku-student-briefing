@@ -7750,22 +7750,45 @@ def check_campus():
         if os.path.exists(os.path.join(HERE, old_fn)):
             errs.append(f'캠퍼스 분리: 옛 파일 {old_fn}이 남아 있음 — 정본(data-jukjeon.js·staff-jukjeon.enc.json)만 둘 것')
 
-    # 천안 공개 자료 스켈레톤
+    # 천안 공개 자료 — 2026-12-25 2단계: 실제 첫 수집 자료(게시물·스토리·언론·사진)와 빈 탭 안내
+    cj = {}
     dc_ = os.path.join(HERE, 'data-cheonan.js')
     if os.path.exists(dc_):
         try:
             _ds = open(dc_, encoding='utf8').read()
             cj = json.loads(_ds[_ds.index('=') + 1:].strip().rstrip(';'))
             cm = cj.get('meta') or {}
-            if cm.get('coming_soon') is not True:
-                errs.append('data-cheonan.js: meta.coming_soon:true 없음 — 1단계 준비 중 스켈레톤이어야 함')
-            if cj.get('posts') or cj.get('stories'):
-                errs.append('data-cheonan.js: 1단계 준비 중인데 posts·stories가 비어 있지 않음')
+            if cm.get('coming_soon'):
+                errs.append('data-cheonan.js: 2단계 실제 자료인데 meta.coming_soon이 참 — 빈 탭 안내는 탭별 자료 0건일 때만(coming_soon 금지)')
+            if not isinstance(cj.get('posts'), list) or not cj.get('posts'):
+                errs.append('data-cheonan.js: 2단계 천안 게시물(posts)이 비어 있음 — 첫 수집 자료를 넣을 것')
+            if not isinstance(cj.get('stories'), list):
+                errs.append('data-cheonan.js: stories 배열 없음')
             if cj.get('staff_enc_url') != 'staff-cheonan.enc.json' or 'staff_enc' in cj:
                 errs.append('data-cheonan.js: staff_enc_url은 staff-cheonan.enc.json 포인터만, staff_enc 암호문 금지')
+            if not re.match(r'^\d{2}:\d{2}$', str(cm.get('soon_eta') or '')):
+                errs.append('data-cheonan.js: meta.soon_eta(HH:MM) 없음 — 빈 탭 안내의 첫 반영 예정 시각')
             _pe = (((cm.get('enrollment') or {}).get('public') or {}).get('undergrad') or {})
             if _pe.get('jukjeon') != 11649 or _pe.get('cheonan') != 10584:
                 errs.append(f'data-cheonan.js: 재학생 기준값(jukjeon 11,649·cheonan 10,584) 불일치 — {_pe}')
+            if not (cm.get('accounts') or []):
+                errs.append('data-cheonan.js: meta.accounts(천안 공식 계정 목록) 비어 있음')
+            if not (cm.get('press') or {}).get('items'):
+                errs.append('data-cheonan.js: meta.press.items(천안 관련 언론 보도) 비어 있음')
+            for _pi in ((cm.get('press') or {}).get('items') or []):
+                for _lk in (_pi.get('links') or []):
+                    if not re.match(r'^https?://', str(_lk.get('url') or '')):
+                        errs.append(f'data-cheonan.js press: 확인한 링크(http/https) 없음 — {str(_pi.get("title"))[:40]}')
+            for _st in (cj.get('stories') or []):
+                if not _st.get('checked_at') or not re.match(r'^https://www\.instagram\.com/stories/', str(_st.get('url') or '')):
+                    errs.append(f'data-cheonan.js story: checked_at 또는 stories 원문 주소 없음 — {str(_st.get("id"))}')
+            for _p in (cj.get('posts') or []):
+                for _k in ('rule_short', 'rule_point', 'rule_detail', 'rule_dup_of'):
+                    if _k in _p:
+                        errs.append(f'data-cheonan.js posts[{_p.get("id")}]: 규정 판정 키 "{_k}"가 공개 자료에 있음 — 잠금 자료에만 둘 것')
+                _tx = str(_p.get('title') or '') + str(_p.get('sum') or '') + json.dumps(_p.get('facts') or [], ensure_ascii=False)
+                if re.search(r'0\d{2}[-.\s]?\d{3,4}[-.\s]?\d{4}', _tx) or re.search(r'[\w.+-]+@[\w-]+\.[\w.]+', _tx):
+                    errs.append(f'data-cheonan.js posts[{_p.get("id")}]: 공개 요약에 전화번호·이메일 — 개인 연락처는 싣지 말 것')
             # 공개 자료 평문 금지(천안)
             for _k in ('everytime', 'special', 'rule_short', 'rule_point', 'rule_detail', 'story_quote'):
                 if _k in cj:
@@ -7776,7 +7799,7 @@ def check_campus():
         except Exception as exc:  # noqa: BLE001
             errs.append(f'data-cheonan.js 읽기 실패: {exc}')
 
-    # 천안 잠금 암호문 자리 — 비어 있어도 같은 구조(kdf·s·iv·ct)
+    # 천안 잠금 암호문 — 같은 비밀번호 구조(kdf·s·iv·ct) + 2단계 공용 사안(taekhae·joint) 확인, 업무 참고는 아직 없음
     sc_ = os.path.join(HERE, 'staff-cheonan.enc.json')
     if os.path.exists(sc_):
         try:
@@ -7786,6 +7809,29 @@ def check_campus():
                     errs.append(f'staff-cheonan.enc.json: 키 "{k_}" 없음 — 같은 비밀번호 구조(kdf·s·iv·ct)로 둘 것')
             if sj.get('ct') and sj.get('kdf') != 'argon2id':
                 errs.append('staff-cheonan.enc.json: kdf가 argon2id가 아님 — Argon2id로 암호화할 것')
+            if not sj.get('ct') or len(str(sj.get('ct'))) < 200:
+                errs.append('staff-cheonan.enc.json: 암호문이 비어 있음 — 천안 특별 보고(공용 사안 taekhae)를 넣어 잠글 것')
+            elif _pw:
+                try:
+                    _cj_staff = _dec_staff(sj)
+                    _tk = [t for t in ((_cj_staff.get('special') or {}).get('topics') or []) if isinstance(t, dict) and t.get('key') == 'taekhae']
+                    if not _tk:
+                        errs.append('staff-cheonan.enc.json: 공용 사안 taekhae(양 캠퍼스 공동 학생총회) 없음')
+                    else:
+                        _t0 = _tk[0]
+                        if _t0.get('joint') is not True:
+                            errs.append('staff-cheonan.enc.json: taekhae 사안에 joint:true 없음 — 화면에 "양 캠퍼스 공동" 딱지를 표시해야 함')
+                        _ps = _t0.get('posts') or []
+                        for _need_id in ('DhVlOBSGF_T', 'DhNNp4lkoUW', 'DgzvNi8KTa6'):
+                            if _need_id not in _ps:
+                                errs.append(f'staff-cheonan.enc.json: taekhae posts에 공용 게시물 {_need_id} 없음')
+                        for _need_id in ('DhVlOBSGF_T', 'DhNNp4lkoUW'):
+                            if not any(isinstance(q, dict) and q.get('id') == _need_id for q in (cj.get('posts') or [])):
+                                errs.append(f'data-cheonan.js: taekhae 근거 공용 게시물 {_need_id}가 천안 공개 게시물에 없음')
+                    if _cj_staff.get('everytime'):
+                        errs.append('staff-cheonan.enc.json: 2단계 천안 업무 참고(everytime)는 아직 준비 중 — everytime을 넣지 말 것')
+                except Exception as exc:  # noqa: BLE001
+                    errs.append(f'staff-cheonan.enc.json 복호화 실패: {exc}')
         except Exception as exc:  # noqa: BLE001
             errs.append(f'staff-cheonan.enc.json 읽기 실패: {exc}')
 
@@ -7818,7 +7864,15 @@ def check_campus():
         ("if(cswAcc>=80){cswHid=true;cswPaint()}", '아래로 80px 이상 스크롤 시 숨김'),
         ("cswStopT=setTimeout(()=>{cswStopT=0;if(cswHid){cswHid=false;cswPaint()}},600)", '0.6초 멈추면 다시 표시'),
         ("if(y<=0){cswHid=false;cswAcc=0;clearTimeout(cswStopT);cswPaint();return}", '페이지 맨 위에서는 항상 표시'),
-        ("'<p class=\"soon\">천안캠퍼스 자료 준비 중</p>'", "'천안캠퍼스 자료 준비 중' 안내 문구"),
+        ("천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정", '천안 빈 탭 안내 문구'),
+        ("M.soon_eta", '빈 탭 안내의 첫 반영 예정 시각(meta.soon_eta)'),
+        ("cheoC()&&!P.length", '천안 자치 소식 0건이면 안내 상자만'),
+        ("cheoC()&&!ev().length", '천안 일정 0건이면 빈 달력 대신 안내 상자만'),
+        ("cheoC()&&!T_.length&&!LOCKED", '천안 특별 보고 0건이면 안내 상자만'),
+        ("cheoC()&&etEmpty", '천안 업무 참고 준비 중이면 빈 필터·검색창 대신 안내 상자만'),
+        ("cheoC()&&!prItems().length", '천안 언론 보도 0건이면 안내 상자만'),
+        ("fv.classList.add('soononly')", '천안 자치 소식 0건일 때 필터·검색창·달력 숨김(soononly)'),
+        ('<span class=\"spjoint\">양 캠퍼스 공동</span>', '양 캠퍼스 공동 딱지(spjoint)'),
         ("if(soon())return '';const t=tabState()[k];", '천안 준비 중: 탭 시각 줄·지연 표시 없음'),
         ("if(soon()){u.textContent='단국대학교 학생팀';return}", '천안 준비 중: 머리말 시각·지연 표시 없음'),
         ("document.title=nm;", '캠퍼스별 문서 제목'),
@@ -7858,7 +7912,8 @@ def check_campus():
         ('body.unlocked header #upd .late{color:#b42a20;border-color:#fff}', '업무용 머리말 위 지연 알약 가독성'),
         ('body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}', '페이지 맨 아래 72px 여백(가림 방지)'),
         ('.i.noimg{background:#e9ecef}', '사진 로드 실패 자리 표시(회색)'),
-        ('.soon{', "'천안캠퍼스 자료 준비 중' 안내 상자(.soon)"),
+        ('.soon{', '천안 빈 탭 안내 상자(.soon)'),
+        ('#v-feed.soononly aside,#v-feed.soononly .col>.q', '천안 자치 소식 0건일 때 필터·검색창·달력 숨김(soononly)'),
     ):
         if need not in css:
             errs.append(f'styles.css: {why} 없음 — {need}')
@@ -7910,11 +7965,18 @@ def check_campus():
                 break
 
     # ⑤ 게시물마다 대표 사진 assets/{id}.jpg 존재
-    for _p in (o_pub.get('posts') or []):
+    for _p in list(o_pub.get('posts') or []) + list((cj or {}).get('posts') or []):
         _id = str(_p.get('id') or '')
         _fp = os.path.join(HERE, 'assets', _id + '.jpg')
         if not _id or not os.path.exists(_fp) or os.path.getsize(_fp) < 1000:
             errs.append(f'게시물 사진: assets/{_id}.jpg 없음(또는 빈 파일) — 자치 소식 게시물 대표 사진을 받아 assets/에 넣을 것')
+
+    # 양 캠퍼스 공동 딱지 — 천안 변수(--lv3-bg)로만(남색 리터럴 금지)
+    _m_j = re.search(r'\.spjoint\{([^}]*)\}', css)
+    if not _m_j:
+        errs.append('styles.css: .spjoint(양 캠퍼스 공동 딱지) 규칙 없음')
+    elif 'background:var(--lv3-bg)' not in _m_j.group(1):
+        errs.append('styles.css: .spjoint 바탕이 var(--lv3-bg)가 아님 — 천안 샌드 색 변수로 둘 것')
 
     # ⑥ rule_facts.json campus 필드·천안 재학생 기준값
     try:
