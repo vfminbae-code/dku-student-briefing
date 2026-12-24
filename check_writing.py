@@ -52,6 +52,16 @@ D = open(os.path.join(HERE, 'data.js'), encoding='utf8').read()
 o_pub = json.loads(D[D.index('=') + 1:].strip().rstrip(';'))
 import copy as _cp
 o = _cp.deepcopy(o_pub)   # 검사용 논리 자료(평문 + staff_enc 복호화 결과를 합친 것)
+
+
+def _guide_text():
+    """WRITING-GUIDE.md + CHANGELOG.md를 합쳐 읽는다(2026-12-25 날짜별 변경 기록 분리)."""
+    _parts = []
+    for _g in ('WRITING-GUIDE.md', 'CHANGELOG.md'):
+        _p = os.path.join(HERE, _g)
+        if os.path.exists(_p):
+            _parts.append(open(_p, encoding='utf8').read())
+    return '\n'.join(_parts)
 out = []
 
 # ── 2026-12-20 관계자 잠금 통합 페이로드(staff_enc) 복호화 ─────────────────────
@@ -3703,7 +3713,7 @@ if os.path.exists(H):
     _pubfiles = {'index.html': _idx, 'app.js': _app, 'styles.css': _css}
     _mf = os.path.join(HERE, 'manifest.json')
     _pubfiles['manifest.json'] = open(_mf, encoding='utf8').read() if os.path.exists(_mf) else ''
-    for _fn in ('WRITING-GUIDE.md', 'check_writing.py'):
+    for _fn in ('WRITING-GUIDE.md', 'CHANGELOG.md', 'RUNBOOK.md', 'check_writing.py'):
         _fp = os.path.join(HERE, _fn)
         _pubfiles[_fn] = open(_fp, encoding='utf8').read() if os.path.exists(_fp) else ''
     for _fn, _txt in _pubfiles.items():
@@ -5021,8 +5031,7 @@ def check_special_section_ui():
         errs.append('styles.css: 참고 자료 옛 명조 18px 번호 소제목(.dps>h4) 규칙이 남아 있음')
     if re.search(r'\.sg h3\{[^}]*Noto Serif', css) or 'Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}' in css and '.sg h3,' in css:
         errs.append('styles.css: 개별 게시물 제목(.sg h3)이 아직 명조(Noto Serif KR)로 지정돼 있음')
-    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
-    _gt = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    _gt = _guide_text()
     if REF_GUIDE_RULE not in _gt:
         errs.append(f'WRITING-GUIDE.md: 참고 자료 규칙 문장 없음 — "{REF_GUIDE_RULE}"')
     if REF_UNIFY_RULE not in _gt:
@@ -5065,8 +5074,7 @@ def check_special_section_ui():
     ]:
         if not re.search(pat, css):
             errs.append(f'styles.css: 규정 상세 1:1(#10581) 스타일 없음 — {why}')
-    _g1p = os.path.join(HERE, 'WRITING-GUIDE.md')
-    _g1t = open(_g1p, encoding='utf8').read() if os.path.exists(_g1p) else ''
+    _g1t = _guide_text()
     if RD_SYNC_RULE not in _g1t:
         errs.append(f'WRITING-GUIDE.md: 규정 상세 1:1 규칙 문장 없음 — "{RD_SYNC_RULE}"')
     # ── 2026-12-20 사안별 이야기형 '개요' 문단(#11332) 검사 ──
@@ -5091,7 +5099,7 @@ def check_special_section_ui():
     ]:
         if need not in app:
             errs.append(f'app.js: 개요 문단(#11332) 요소 없음 — {why} ({need})')
-    _ovg = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    _ovg = _guide_text()
     for _gs in OVERVIEW_GUIDE_RULES:
         if _gs not in _ovg:
             errs.append(f'WRITING-GUIDE.md: 개요 규칙 문장 없음 — "{_gs}"')
@@ -5585,8 +5593,7 @@ def check_about_split():
         for _fs in re.findall(r'font-size:\s*([^;}]*)', _stc):
             if _fs.strip() and not _fs.strip().startswith('var(--fs-') and _fs.strip() != 'inherit':
                 errs.append(f'styles.css: 업무용 안내 영역에 7단계 변수 밖의 font-size({_fs.strip()})')
-    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
-    _gd = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    _gd = _guide_text()
     for _gs in ('이용 안내 공개판', 'STAFF.about', 'renderAboutStaff'):
         if _gs not in _gd:
             errs.append(f'WRITING-GUIDE.md: 이용 안내 공개판·업무용 안내 분리 규칙 없음 — {_gs}')
@@ -5822,8 +5829,7 @@ def check_story_trial():
         errs.append('styles.css: 옛 색깔 출처 딱지(.spsrc-*) 규칙이 남아 있음 — F안은 문장 끝 회색 글자(.spsrc #8a909b)')
     if '#b4316b' in app or '#b4316b' in css:
         errs.append('스토리 색 통일 위반: 옛 스토리 색(#b4316b)이 app.js 또는 styles.css에 남아 있음 — #8a4a64로 통일')
-    _gp = os.path.join(HERE, 'WRITING-GUIDE.md')
-    _gd = open(_gp, encoding='utf8').read() if os.path.exists(_gp) else ''
+    _gd = _guide_text()
     for _gs in STORY_GUIDE_RULES:
         if _gs not in _gd:
             errs.append(f'WRITING-GUIDE.md: 인스타그램 스토리·하이라이트 시험 운영 규칙 없음 — {_gs}')
@@ -6429,7 +6435,7 @@ def check_special_source_labels():
     ):
         if _pat in app:
             warns.append(f'특별 보고·카카오톡 출처 표시에 옛 이름이 남음 — {_why} ({_pat[:56]})')
-    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    gd = _guide_text()
     for _gs in SRC_LABEL_GUIDE_RULES:
         if _gs not in gd:
             errs.append(f'WRITING-GUIDE.md: 특별 보고·카카오톡 출처 실명화 규칙 없음 — "{_gs}"')
@@ -6459,7 +6465,7 @@ def check_webauthn_prf():
     errs = []
     app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
     css = globals().get('_css', '') or open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
-    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    gd = _guide_text()
     # 1) 비밀번호 자동 입력 로그인 양식
     for need, why in (
         ('id="lock-f" autocomplete="on"', '잠금 해제 창 로그인 양식(#lock-f autocomplete="on")'),
@@ -6593,7 +6599,7 @@ def check_pc3_layout():
     errs = []
     css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
     app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
-    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read()
+    gd = _guide_text()
     # ① 1200px 이상에서만 3단 격자(보이는 탭에만 :not([hidden]))·칸 너비·간격
     for need, why in (
         ('#v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;column-gap:22px;align-items:start}', '1200~1279px 3단 격자(200px|1fr|280px·gap 22px·보이는 탭 :not([hidden]))'),
@@ -6958,7 +6964,7 @@ def check_enrollment_ratio():
     errs, warns = [], []
     app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
     idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'index.html')) else ''
-    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'WRITING-GUIDE.md')) else ''
+    gd = _guide_text()
     enr, e0 = _enr_meta(o_pub)
     errs += e0
     # rule_facts.json 과 양쪽 연동(규칙 수치 제외 enrollment 전체가 정확히 같아야 함)
@@ -7137,7 +7143,7 @@ def check_ig_quick_schedule():
     errs = []
     app = globals().get('_app', '') or open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
     idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read()
-    gd = open(os.path.join(HERE, 'WRITING-GUIDE.md'), encoding='utf8').read()
+    gd = _guide_text()
     for need, why in (
         ('const igStampList=', '인스타그램 확인 시각 후보(checked_at·updated_ig·source_status.instagram.last_check·updated)'),
         ("const chkAt=()=>{const L=igStampList();return L.length?L.reduce((a,b)=>a>b?a:b):String(M.updated||'')};", '가장 늦은 인스타그램 확인 시각(chkAt)'),
@@ -7313,7 +7319,16 @@ _csl_e, _csl_w = check_special_source_labels()
 out.extend(_csl_e)
 _WARNS.extend(_csl_w)
 
-for _wn in _WARNS:
-    print(f'WARNING: {_wn}')
-print('\n'.join(out) or '문장 작성 기준에 맞습니다.')
+_VERBOSE = ('--verbose' in sys.argv) or ('-v' in sys.argv)
+# 기본 출력(2026-12-25 토큰 절감): 실패 항목만 한 줄씩. 통과 줄·마무리 문구는 --verbose에서만 출력한다.
+if _VERBOSE:
+    for _wn in _WARNS:
+        print(f'WARNING: {_wn}')
+    print(f'[check_writing --verbose] 검사 완료 — 실패 {len(out)}건 · 경고 {len(_WARNS)}건')
+    print('\n'.join(out) or '문장 작성 기준에 맞습니다.')
+else:
+    for _wn in _WARNS:
+        print(f'WARNING: {_wn}')
+    if out:
+        print('\n'.join(out))
 sys.exit(bool(out))
