@@ -1,6 +1,6 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612250109") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612250131") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
-:root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px}
+:root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px;--pc-gap:22px;--card-pad:18px 20px;--card-radius:12px;--card-line:#e2e4e8;--label-size:12.5px}
 :root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.01em}
@@ -1212,18 +1212,29 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-main{order:2}
   #v-everytime.pc3 .pc-sum .pc-h{display:none}
 }
+/* 2026-12-25 PC 레이아웃 통일: 세 탭 모두 탭 머리 20px 아래에서 3단 시작, 가운데 칸 맨 위 이름표 한 줄(.pc-mlabel) 아래에 필터, 가운데 카드·좌우 상자는 :root 공통값(--pc-gap·--card-pad·--card-radius·--card-line·--label-size)만 쓴다. 1199px 이하와 인쇄는 그대로. */
+.pc-mlabel,.spno{display:none}
 @media(min-width:1200px){
-  #v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;column-gap:22px;align-items:start}
+  #v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;column-gap:var(--pc-gap);align-items:start}
+  #v-special:not([hidden]).pc3{grid-template-areas:"tab tab tab" "toc mlab sum" "toc main sum"}
+  #v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{grid-template-areas:"tab tab tab" "toc mlab sum" "toc filt sum" "toc main sum"}
+  #v-everytime:not([hidden]).pc3:has(>.etwarn){grid-template-areas:"warn warn warn" "tab tab tab" "toc mlab sum" "toc filt sum" "toc main sum"}
   #v-special.pc3>*,#v-press.pc3>*,#v-everytime.pc3>*{max-width:none;margin-inline:0}
-  #v-special.pc3>.tabh,#v-press.pc3>.tabh,#v-press.pc3>.prf,#v-everytime.pc3>.etwarn,#v-everytime.pc3>.tabh,#v-everytime.pc3>.et-line{grid-column:1/-1}
+  #v-special.pc3>.tabh,#v-press.pc3>.tabh,#v-everytime.pc3>.tabh{grid-area:tab;margin-bottom:20px}
+  .pc-mlabel{display:block;grid-area:mlab;margin:0;font-size:var(--label-size);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}
+  #v-everytime.pc3>.etwarn{grid-area:warn;margin:0 0 12px}
+  #v-press.pc3>.prf,#v-everytime.pc3>.et-line{grid-area:filt}
+  #v-press.pc3>.prf{position:static;margin-top:2px}
+  #v-press.pc3>.prf::after{display:none}
+  #v-everytime.pc3>.et-line{margin-top:2px}
   #v-special.pc3>.pc3w,#v-press.pc3>.pc3w,#v-everytime.pc3>.pc3w{display:contents}
-  #v-special.pc3 .pc-toc,#v-press.pc3 .pc-toc,#v-everytime.pc3 .pc-toc{grid-column:1}
-  #v-special.pc3 .pc-main,#v-press.pc3 .pc-main,#v-everytime.pc3 .pc-main{grid-column:2;order:0}
-  #v-special.pc3 .pc-sum,#v-press.pc3 .pc-sum,#v-everytime.pc3 .pc-sum{grid-column:3}
-  #v-everytime.pc3 .pc-sum{display:block;order:0}
-  #v-everytime.pc3 .pc-sum>*{order:0}
-  #v-special.pc3 .pc-toc,#v-press.pc3 .pc-toc,#v-everytime.pc3 .pc-toc,#v-special.pc3 .pc-sum,#v-press.pc3 .pc-sum,#v-everytime.pc3 .pc-sum{display:block;position:sticky;top:var(--pc-top,96px);align-self:start;max-height:calc(100vh - var(--pc-top,96px) - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;background:#fff;border:1px solid #e2e4e8;border-radius:12px;padding:12px 14px}
-  .pc-h{margin:0;font-size:var(--fs-meta);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}
+  #v-special.pc3 .pc-toc,#v-press.pc3 .pc-toc,#v-everytime.pc3 .pc-toc{grid-area:toc}
+  #v-special.pc3 .pc-main,#v-press.pc3 .pc-main,#v-everytime.pc3 .pc-main{grid-area:main}
+  #v-special.pc3 .pc-sum,#v-press.pc3 .pc-sum,#v-everytime.pc3 .pc-sum{grid-area:sum}
+  #v-special.pc3 .pc-main{margin-top:10px}
+  #v-press.pc3 .pc-main,#v-everytime.pc3 .pc-main{margin-top:4px}
+  #v-special.pc3 .pc-toc,#v-press.pc3 .pc-toc,#v-everytime.pc3 .pc-toc,#v-special.pc3 .pc-sum,#v-press.pc3 .pc-sum,#v-everytime.pc3 .pc-sum{display:block;position:sticky;top:var(--pc-top,96px);align-self:start;max-height:calc(100vh - var(--pc-top,96px) - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad)}
+  .pc-h{margin:0;font-size:var(--label-size);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}
   .pc-hn{margin-left:4px;font-size:var(--fs-badge);font-weight:500;color:#8a909b;letter-spacing:-.01em;white-space:nowrap}
   .pc-toc-list{list-style:none;margin:8px 0 0;padding:0}
   .pc-toc-list>li{border-top:1px solid #eef0f3}
@@ -1269,6 +1280,31 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-sum .et-mini-li{gap:6px}
   #v-everytime.pc3 .pc-sum .et-mini-more>summary{font-size:var(--fs-sub)}
   #v-everytime.pc3 .pc-sum .et-minis .et-mini-list .lv{font-size:var(--fs-badge)}
+  /* 2026-12-25 PC 가운데 칸 카드 틀 통일: 흰 바탕·1px var(--card-line)·var(--card-radius)·var(--card-pad)·카드 사이 14px.
+     카드 안 순서 ① 작은 정보 줄 ② 제목 ③ 본문. 특별 보고는 옅은 남색 머리띠 유지(띠 안 제목 시작 = 카드 왼쪽 + 20px). */
+  #v-press.pc3 .pc-main>article.prc{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad);margin-top:0}
+  #v-press.pc3 .pc-main>article.prc+article.prc{margin-top:14px}
+  #v-everytime.pc3 .eth{display:none}
+  #v-everytime.pc3 .pc-main>section.ettp{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad)!important;margin-top:0}
+  #v-everytime.pc3 .pc-main>section.ettp+section.ettp{margin-top:14px}
+  #v-special.pc3 .pc-main>.tp{display:flex;flex-direction:column;background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);overflow:clip;margin-top:0}
+  #v-special.pc3 .pc-main>.tp+.tp{margin-top:14px}
+  #v-special.pc3 .pc-main>.tp>.tpbody{display:contents}
+  #v-special.pc3 .pc-main>.tp .sphd{order:1;background:#eef2f9;padding:18px 20px 12px;border-radius:var(--card-radius) var(--card-radius) 0 0}
+  #v-special.pc3 .pc-main>.tp .sphd>.k{margin:0}
+  #v-special.pc3 .pc-main>.tp .spno{display:inline;font-size:var(--label-size);font-weight:600;color:#5d6472;letter-spacing:-.01em}
+  #v-special.pc3 .pc-main>.tp>.tpband{order:2;background:#eef2f9;padding:0 20px 14px;border-radius:0}
+  #v-special.pc3 .pc-main>.tp>.tpband .tplab{display:none}
+  #v-special.pc3 .pc-main>.tp>.tpband h2{margin:0}
+  #v-special.pc3 .pc-main>.tp>.tpbody>*:not(.sphd){order:3;margin-left:20px;margin-right:20px}
+  #v-special.pc3 .pc-main>.tp>.tpbody>*:last-child{margin-bottom:18px}
+  #v-special.pc3 .pc-main>.tp .tps-b{padding:8px 20px}
+  /* 2026-12-25 PC 일정 탭: 월 이동 줄은 달력 칸 맨 위 이름표 자리(탭 머리+20px), 오른쪽 목록은 요약 칸과 같은 상자 */
+  #v-schedule .tabh{margin-bottom:20px}
+  #v-schedule .sc .ch{margin-top:0}
+  #v-schedule .sc>div:last-child{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad)}
+  #v-schedule .sc>div:last-child>.day{border-top:0;padding:0}
+  #v-schedule .sc>div:last-child>.day+.day{margin-top:12px;padding-top:12px;border-top:1px solid #eef0f3}
 }
 @media(min-width:1280px){
   #v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{grid-template-columns:230px minmax(0,1fr) 320px}
