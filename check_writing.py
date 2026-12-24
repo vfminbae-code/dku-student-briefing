@@ -50,19 +50,43 @@ _LEAK = json.loads(_b64.b64decode('eyJhbGwiOiBbIuqzoOugpOuMgCDstJ3tmowiLCAi6rOg6
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = open(os.path.join(HERE, 'data.js'), encoding='utf8').read()
 o_pub = json.loads(D[D.index('=') + 1:].strip().rstrip(';'))
+# 2026-12-25 2차 최적화: 관계자 잠금 암호문(staff_enc)은 data.js 밖 `staff.enc.json`으로 분리했다.
+# 기존 검사 로직을 그대로 쓰기 위해 분리 파일을 읽어 o_pub['staff_enc']로 넣어 두고, 공개 평문 검사는 이 키를 빼고 본다.
+_STAFF_ENC_FILE = os.path.join(HERE, 'staff.enc.json')
+_STAFF_ENC_EXT = None
+_STAFF_ENC_ERR = None
+if not (isinstance(o_pub.get('staff_enc'), dict) and o_pub['staff_enc'].get('ct')):
+    if os.path.exists(_STAFF_ENC_FILE):
+        try:
+            _j = json.load(open(_STAFF_ENC_FILE, encoding='utf-8'))
+            if isinstance(_j, dict) and _j.get('ct'):
+                _STAFF_ENC_EXT = _j
+                o_pub['staff_enc'] = _j
+            else:
+                _STAFF_ENC_ERR = 'staff.enc.json: 암호문(ct) 없음 — work/dku/encrypt_et.py로 다시 잠글 것'
+        except Exception as _exc:  # noqa: BLE001
+            _STAFF_ENC_ERR = f'staff.enc.json 읽기 실패: {_exc}'
 import copy as _cp
 o = _cp.deepcopy(o_pub)   # 검사용 논리 자료(평문 + staff_enc 복호화 결과를 합친 것)
 
 
 def _guide_text():
-    """WRITING-GUIDE.md + CHANGELOG.md를 합쳐 읽는다(2026-12-25 날짜별 변경 기록 분리)."""
+    """WRITING-GUIDE.md(장 목차) + guide/*.md(장별 본문) + CHANGELOG.md를 합쳐 읽는다(2026-12-25 2차 최적화)."""
     _parts = []
     for _g in ('WRITING-GUIDE.md', 'CHANGELOG.md'):
         _p = os.path.join(HERE, _g)
         if os.path.exists(_p):
             _parts.append(open(_p, encoding='utf8').read())
+    _gd = os.path.join(HERE, 'guide')
+    if os.path.isdir(_gd):
+        for _gf in sorted(os.listdir(_gd)):
+            if _gf.endswith('.md'):
+                _parts.append(open(os.path.join(_gd, _gf), encoding='utf8').read())
     return '\n'.join(_parts)
 out = []
+_DATA_ONLY = ('--data' in sys.argv)   # 2026-12-25: 자료·정합성·보안 검사만(브라우저 구동·화면 렌더 검사 생략)
+if _STAFF_ENC_ERR:
+    out.append(_STAFF_ENC_ERR)
 
 # ── 2026-12-20 관계자 잠금 통합 페이로드(staff_enc) 복호화 ─────────────────────
 # 공개 data.js에는 특별 보고·업무 참고·게시물 규정 판정·카카오톡 보고 재료가 staff_enc 안에만 있다.
@@ -94,7 +118,7 @@ _enc57 = o_pub.get('staff_enc') if isinstance(o_pub.get('staff_enc'), dict) else
 if _enc57 and _enc57.get('ct'):
     if _pw:
         try:
-            STAFF_PAYLOAD = _dec_staff(_enc57); STAFF_SRC = 'data.js staff_enc(복호화)'
+            STAFF_PAYLOAD = _dec_staff(_enc57); STAFF_SRC = 'staff.enc.json(복호화)' if _STAFF_ENC_EXT else 'data.js staff_enc(복호화)'
         except Exception as _exc:  # noqa: BLE001
             out.append(f'staff_enc 복호화 실패: {_exc}')
     else:
@@ -3716,6 +3740,11 @@ if os.path.exists(H):
     for _fn in ('WRITING-GUIDE.md', 'CHANGELOG.md', 'RUNBOOK.md', 'check_writing.py'):
         _fp = os.path.join(HERE, _fn)
         _pubfiles[_fn] = open(_fp, encoding='utf8').read() if os.path.exists(_fp) else ''
+    _gdir = os.path.join(HERE, 'guide')
+    if os.path.isdir(_gdir):
+        for _gf in sorted(os.listdir(_gdir)):
+            if _gf.endswith('.md'):
+                _pubfiles['guide/' + _gf] = open(os.path.join(_gdir, _gf), encoding='utf8').read()
     for _fn, _txt in _pubfiles.items():
         for _kw in _LEAK['files']:
             if _kw in _txt:
@@ -5131,10 +5160,17 @@ def check_staff_lock_plaintext():
     for _k in sorted(set(_keys) & forbidden_keys):
         errs.append(f'data.js 평문: 민감 키 "{_k}"가 남아 있음 — staff_enc 안으로 옮기고 키 자체를 지울 것')
     if not isinstance(o_pub.get('staff_enc'), dict) or not o_pub['staff_enc'].get('ct'):
-        errs.append('data.js: staff_enc 통합 암호문 없음')
+        errs.append('staff.enc.json: 관계자 잠금 통합 암호문(staff_enc) 없음 — 특별 보고·업무 참고·규정 판정·카카오톡 재료를 staff_enc로 잠글 것')
     else:
         if o_pub['staff_enc'].get('kdf') != 'argon2id':
-            errs.append('data.js: staff_enc.kdf가 argon2id가 아님')
+            errs.append('staff.enc.json: staff_enc.kdf가 argon2id가 아님 — Argon2id(메모리 64MiB·반복 3회·병렬 1·salt 16B·32바이트 키)로 암호화할 것')
+    # 2026-12-25 2차 최적화: 암호문은 data.js 밖 staff.enc.json에만 둔다(잠금 전 공개 방문자는 내려받지 않는다).
+    if '"staff_enc"' in D:
+        errs.append('data.js: staff_enc 암호문이 아직 data.js 안에 있음 — staff.enc.json으로 분리할 것')
+    if o_pub.get('staff_enc_url') != 'staff.enc.json':
+        errs.append('data.js: staff_enc_url 포인터("staff.enc.json") 없음 — 잠금 해제 때 staff.enc.json을 불러오도록 둘 것')
+    if _STAFF_ENC_EXT is None and '"staff_enc"' not in D:
+        errs.append('dku-student-briefing/staff.enc.json 없음 — data.js의 staff_enc를 분리해 둘 것')
     for _k in ('special', 'updated_special', 'updated_et'):
         if _k in (o_pub.get('meta') or {}):
             errs.append(f'data.js 평문 meta.{_k}가 남아 있음 — meta.special 전체를 staff_enc 안으로 옮길 것')
@@ -5270,6 +5306,9 @@ def check_staff_lock_ui():
         ('업무 참고', '여론 줄 업무 참고 출처 딱지(잠금 해제 뒤 report.opinion.src로만 표시)'),
         ("unlock:'관계자 잠금 해제'", 'GoatCounter 관계자 잠금 해제 이벤트'),
         ('B.staff_enc', 'data.js staff_enc 통합 암호문 사용'),
+        ('staff_enc_url', 'data.js의 staff_enc_url 포인터 사용(암호문 분리)'),
+        ('function encLoad(){', '잠금 해제 때 staff.enc.json 지연 로드(encLoad)'),
+        ('fetch(ENC_URL)', '잠금 해제 시에만 staff.enc.json fetch'),
         ('LOCKED=true', '잠금 상태 초기값'),
     ]:
         if need not in app:
@@ -5835,7 +5874,7 @@ def check_story_trial():
             errs.append(f'WRITING-GUIDE.md: 인스타그램 스토리·하이라이트 시험 운영 규칙 없음 — {_gs}')
 
     # ⑤ 실제 화면 구동 검증(Playwright): 만료 스토리 카드·출처 줄에 <a>가 없고, 살아 있는 스토리에는 링크가 걸린다
-    if not errs:
+    if not errs and not _DATA_ONLY:
         try:
             errs.extend(_story_dom_check())
         except Exception as exc:  # noqa: BLE001
@@ -7295,7 +7334,7 @@ def check_ig_quick_schedule():
     return errs
 
 
-_igq_e = check_ig_quick_schedule()
+_igq_e = [] if _DATA_ONLY else check_ig_quick_schedule()
 out.extend(_igq_e)
 
 _sr_e, _sr_w = check_stage_rules()
@@ -7313,22 +7352,111 @@ out.extend(check_pc3_layout())
 
 out.extend(check_special_section_ui())
 
-out.extend(check_badge_redesign())
+out.extend(check_badge_redesign() if not _DATA_ONLY else [])
 out.extend(check_story_trial())
 _csl_e, _csl_w = check_special_source_labels()
 out.extend(_csl_e)
 _WARNS.extend(_csl_w)
 
 _VERBOSE = ('--verbose' in sys.argv) or ('-v' in sys.argv)
+
+# ── 2026-12-25 2차 최적화: 실패·경고 한 줄마다 [장 번호]와 '고치는 법 한 줄'을 붙인다 ──
+# 메시지 낱말로 지침 장(WRITING-GUIDE.md·guide/XX-….md)을 찾고, 그 장의 고치는 법을 한 줄로 붙인다.
+_CHAP_RULES = [
+    (r'(\d{1,2})장', 'num'),
+    (r'스토리|story_refs|stories|원문 만료|하이라이트', 29),
+    (r'enrollment|재학생|enrRef|ab-enr|_enr|비율', 32),
+    (r'개요|overview', 30),
+    (r'stage_reason|단계|level|LV\b|SPLV|ETLV|SEVC|평시|주의|긴급|관심', 31),
+    (r'카카오톡|kakao|공유 문구|복사', 17),
+    (r'everytime|업무 참고|et_|et-|etDrawGraph|etGraph|etSpark|etMini|spark7|cum\b|reaction|direction|확산', 24),
+    (r'규정 확인|4건항목|시급도|소관|rule_point|rule_short|rule_detail|rule_facts|rule_sum|판정|회칙 준수|규정 쟁점|규정 상세|검토 의견', 22),
+    (r'조문표|rule_facts\.json|조문', 20),
+    (r'특별보고|특별 보고|special|spDetail|spRule|spov|sp3|spc4|spr|spx|report\.|3줄 결론|verdict|deep\.|심층|next_check', 28),
+    (r'잠금|암호|staff_enc|staff\.enc|ENC|lock|etOpen|webauthn|지문|비밀번호|about|이용 안내|ab-', 27),
+    (r'타이포|--fs-|font-size|font-family|7단계', 25),
+    (r'GoatCounter|goatcounter|방문 통계|gcEvent|GC_|skipgc', 7),
+    (r'문체|금지 표현|줄임말|은어', 9),
+    (r'전화번호|계좌번호|이메일|실명|비속어|익명|개인정보', 4),
+    (r'시제|게시 기간|만료|경과일|지난 일정|예정·진행', 6),
+    (r'분량|자 이내|자 초과|상한|글자 수', 5),
+    (r'source_status|collected_at|last_check|updated_et|updated_press|updated_special|collection_status|report_date|기준 시각|기준시각|\.tref|refLab', 14),
+    (r'변동|전일|신규|추가 동향|status_change', 15),
+    (r'용어', 16),
+    (r'링크|url|URL|http', 19),
+    (r'사실표|facts|likes|좋아요|댓글|조회수|찬성률|합계|불일치|수치', 3),
+    (r'알림', 8),
+    (r'WRITING-GUIDE|guide', 7),
+    (r'data\.js|index\.html|app\.js|styles\.css|check_writing|RUNBOOK|CHANGELOG|manifest|robots\.txt', 7),
+    (r'게시물|일정|언론 보도|카테고리', 11),
+]
+# 장별 '고치는 법' 한 줄(guide/XX-….md 해당 장의 핵심 조치).
+_CHAP_FIX = {
+    0: '공통 마무리 절차 ①검사 통과 ②배포 확인 ③GoatCounter 2줄 ④사용 링크를 순서대로 지킨다',
+    1: '새 사실·수치·요구·학교 영향 가운데 하나가 드러나게 다시 쓴다',
+    2: '무슨 일·언제·누구·어디·요구·영향을 빠짐없이 채운다',
+    3: '사실표·원문·날짜와 대조해 수치와 날짜를 맞춘다',
+    4: '학생 표기·공개 범위 규칙대로(실명·연락처·비공개 정보 금지) 고친다',
+    5: '분량 상한 안으로 줄인다(요약·보고 문장 길이)',
+    6: '게시 기간과 시제를 날짜·기준일에 맞게 고친다',
+    7: '메시지대로 data·문구를 고친 뒤 check_writing.py를 다시 실행한다(최대 3회, 그래도 걸리면 그 글만 이전 내용 유지)',
+    8: '알림 규칙(긴급·갱신 실패·이틀 연속 검사 실패만 3줄 이내)을 맞춘다',
+    9: '문체·표기 규칙(보고 문체 ~함·~임, 금지 표현·줄임말·비속어 금지)대로 고친다',
+    10: 'meta.special.topics 표준 필드를 채운다',
+    11: '자치 소식·일정·언론 보도 형식에 맞춘다',
+    12: '예시 문안을 참고해 다시 쓴다',
+    13: '올리기 전 확인 목록을 점검해 고친다',
+    14: '자료 수집 상태·기준 시각(source_status·collection_status·updated_*)을 기록한다',
+    15: '전일 대비 변동 분류(신규·추가 동향·변동 없음)를 맞춘다',
+    16: '대학 행정 용어 대장에 맞게 용어를 바꾼다',
+    17: '보고 문장·공유 문구(카카오톡 보고) 형식을 맞춘다',
+    18: '올리기 전 12개 점검을 통과시킨다',
+    19: '조문 인용·원문 링크·회칙 준수 표시를 규정대로 고친다',
+    20: 'rule_facts.json 조문표의 조문 번호·핵심 수치와 맞춘다',
+    21: '확인 필요 재확인·기한 만료·3줄 결론·갱신 경고 규칙을 맞춘다',
+    22: '규정 확인 4건항목(근거·소관·권장 대응·시급도)을 채운다',
+    23: '업무 참고(everytime) 확산 현황 구조를 맞춘다',
+    24: '업무 참고(everytime) 9대 개편 구조(제목·핵심 요약·사안 카드·그래프·지표)를 맞춘다',
+    25: '5개 탭 공통 7단계 타이포그래피(--fs-* 변수)만 쓴다',
+    26: '업무 참고와 공개 탭 대조·동기화 규칙을 맞춘다',
+    27: '업무용 잠금·암호화 경계(staff.enc.json·공개 평문 누출 금지)를 지킨다',
+    28: '특별 보고 표준 양식(1단계 보고자료·2단계 4개 펼침)에 맞춘다',
+    29: '인스타그램 스토리·하이라이트 시험 규칙(1~15번)에 맞춘다',
+    30: '특별 보고 개요 문단을 3문장 안팎으로 다시 쓴다',
+    31: '단계(평시·관심·주의·긴급)와 stage_reason을 기준에 맞춘다',
+    32: '재학생 수 기준값(enrollment)과 재학생 대비 비율(%)을 함께 쓴다',
+}
+
+
+def _chap_of(_msg):
+    _m = str(_msg or '')
+    for _pat, _ch in _CHAP_RULES:
+        _mm = re.search(_pat, _m)
+        if _mm:
+            if _ch == 'num':
+                _n = int(_mm.group(1))
+                return _n if _n in _CHAP_FIX else 7
+            return _ch
+    return 7
+
+
+def _tag_line(_cls, _msg):
+    _ch = _chap_of(_msg)
+    return f'{_cls} [{_ch}장] {_msg} → 고치는 법: {_CHAP_FIX.get(_ch, _CHAP_FIX[7])}'
+
+
+_FAIL_LINES = [_tag_line('FAIL', _x) for _x in out]
+_WARN_LINES = [_tag_line('WARN', _x) for _x in _WARNS]
 # 기본 출력(2026-12-25 토큰 절감): 실패 항목만 한 줄씩. 통과 줄·마무리 문구는 --verbose에서만 출력한다.
 if _VERBOSE:
-    for _wn in _WARNS:
-        print(f'WARNING: {_wn}')
-    print(f'[check_writing --verbose] 검사 완료 — 실패 {len(out)}건 · 경고 {len(_WARNS)}건')
-    print('\n'.join(out) or '문장 작성 기준에 맞습니다.')
+    for _wl in _WARN_LINES:
+        print(_wl)
+    print(f"[check_writing{(' --data' if _DATA_ONLY else '')} --verbose] 검사 완료 — 실패 {len(out)}건 · 경고 {len(_WARNS)}건"
+          + (' · 브라우저 구동·화면 렌더 검사 3종(배지 자동·스토리 화면·빠른 확인 시각 JS) 생략' if _DATA_ONLY else ''))
+    print('\n'.join(_FAIL_LINES) or '문장 작성 기준에 맞습니다.')
 else:
-    for _wn in _WARNS:
-        print(f'WARNING: {_wn}')
-    if out:
-        print('\n'.join(out))
+    for _wl in _WARN_LINES:
+        print(_wl)
+    if _FAIL_LINES:
+        print('\n'.join(_FAIL_LINES))
 sys.exit(bool(out))

@@ -1184,6 +1184,7 @@ function special(){
 const ETK='dku.et.unlocked.v1',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
 const ET_SRC='단국대학교 죽전캠퍼스 에브리타임 자유게시판·HOT 게시글';
 let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='',ET_RAWKEY=null,FP_SUP=null;
+let ENC_URL='',ENC_LOAD=null,ENC_ERR=false;
 const PBASE=new Map(),RULE_K=['rule_short','rule_point','rule_detail','rule_dup_of'];
 const etB=s=>{const b=atob(String(s)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const etFp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'-'+s.length};
@@ -1196,6 +1197,11 @@ const etPwGet=()=>{if(!ET_CAN_KEEP)return '';try{return localStorage.getItem(ETP
 const etPwSet=v=>{if(!ET_CAN_KEEP)return;try{v?localStorage.setItem(ETP,v):localStorage.removeItem(ETP)}catch{}};
 const etCan=()=>!!(globalThis.crypto&&crypto.subtle&&crypto.subtle.importKey&&crypto.subtle.decrypt&&globalThis.hashwasm&&typeof hashwasm.argon2id==='function');
 const etKdfOK=()=>!!ENC&&ENC.kdf===ET_KDF;
+/* 2026-12-25 2차 최적화: 암호문은 data.js 안이 아니라 별도 파일(staff.enc.json)에 둡니다. 잠금 해제를 시도할 때만 불러옵니다(공개 첫 화면 방문자는 요청 0건).
+   웹(GitHub Pages)은 fetch(staff.enc.json?v=<data.js 쿼리 버전>), 미니앱은 json 파일을 싣지 못하므로(허용 확장자 아님) 같은 이름의 staff.enc.js(window.STAFF_ENC)를 script로 불러옵니다. */
+const encVer=()=>{try{const s=document.querySelector('script[src*="data.js"]'),m=s&&/[?&]v=([^&#]+)/.exec(s.getAttribute('src')||'');return m?'?v='+m[1]:''}catch(e){return ''}};
+const encLoadJs=()=>new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=ENC_URL.replace(/\.json(\?.*)?$/,'.js');s.onload=()=>res(window.STAFF_ENC||null);s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)}catch(e){rej(e)}});
+function encLoad(){if(ENC)return Promise.resolve(ENC);if(ENC_LOAD)return ENC_LOAD;ENC_ERR=false;ENC_LOAD=(async()=>{try{const r=await fetch(ENC_URL);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j&&j.ct)return ENC=j}catch(e){}try{const j=await encLoadJs();if(j&&j.ct)return ENC=j}catch(e){}ENC_ERR=true;ENC_LOAD=null;return null})();return ENC_LOAD}
 const staffNorm=p=>{if(!p||typeof p!=='object')return p;if(p.everytime)admEt(p.everytime);if(p.special)admSp(p);return p};
 async function etOpen(pw){
  ET_RAWKEY=null;
@@ -1279,7 +1285,7 @@ function lockDialog(target,notice){
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
   try{const data=await etOpen(i.value);etSave(data);if($('#lock-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(data);const pt=STAFF_PENDING;STAFF_PENDING='';d.close();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);fpOffer()}
-  catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
+  catch{const ms=ENC_ERR?'업무용 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':'비밀번호가 맞지 않습니다.';er.textContent=ms;er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast(ms)}
  };
 }
 const lockDlgEl=$('#lockdlg');if(lockDlgEl)lockDlgEl.addEventListener('close',()=>{if(LOCKED){const h=location.hash;STAFF_PENDING='';if(h==='#special'||h==='#everytime'||h==='#et'||h.startsWith('#sp-')){try{history.replaceState(null,'','#feed')}catch{};go('feed')}}});
@@ -1855,7 +1861,7 @@ const leadGo=(k,d)=>{
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?.id=='sh'&&$('#menu').hidden);if(!b)return;
  if(b.dataset.lk){leadGo(b.dataset.lk,b.dataset.d);return}
- if(b.id=='lock'){if(LOCKED){if(fpIsMobile()&&fpRec())fpTryUnlock('');else{if(!fpIsMobile())fpClear();lockDialog('')}}else lockNow();return}
+ if(b.id=='lock'){if(LOCKED){const op=()=>{if(fpIsMobile()&&fpRec())fpTryUnlock('');else{if(!fpIsMobile())fpClear();lockDialog('')}};if(ENC||!ENC_URL)op();else encLoad().then(op)}else lockNow();return}
  if(b.id=='fp-off'){fpDisable();return}
  if(b.id=='fpb-on'){fpEnable();return}
  if(b.id=='fpb-no'){fpDecline();fpHideOffer();return}
@@ -2012,6 +2018,7 @@ function route(){
  const spHash=h.startsWith('sp-')?h:'';
  if(LOCKED&&(h=='special'||h=='everytime'||spHash)){
   postHash=false;STAFF_PENDING=h=='everytime'?'everytime':'special';if(spHash)selSp=spHash;
+  if(!ENC&&ENC_URL){encLoad().then(()=>{if(LOCKED)route()});return}
   if(etRestoreSession(true)){STAFF_PENDING=''}else{
    go('feed');
    if(ENC&&fpRec()&&!fpIsMobile())fpClear();
@@ -2048,17 +2055,16 @@ const goHome=()=>{const c=swCur();if(!c||c.id!='v-feed')go('feed');try{if(locati
 const homeEl=$('#homebtn');
 if(homeEl){homeEl.addEventListener('click',goHome)}
 const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt']){const e=$(id);if(e)e.innerHTML=''}const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
-try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.posts)||!B.meta||typeof B.meta!=='object'||!Array.isArray(B.meta.accounts)){dataFail()}else{((p,m)=>{P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
+try{const B=window.BRIEFING_DATA;if(!B||typeof B!=='object'||!Array.isArray(B.posts)||!B.meta||typeof B.meta!=='object'||!Array.isArray(B.meta.accounts)){dataFail()}else{((p,m)=>{P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;ENC_URL=ENC||typeof B.staff_enc_url!=='string'||!B.staff_enc_url?'':(B.staff_enc_url+(B.staff_enc_url.indexOf('?')<0?encVer():''));M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
  const legacy=!ENC&&((M.special&&M.special.topics)||B.everytime);
  if(legacy){const lm={};if(B.meta.updated_special)lm.updated_special=B.meta.updated_special;if(B.meta.updated_et)lm.updated_et=B.meta.updated_et;if(B.meta.source_status&&B.meta.source_status.everytime)lm.source_status={everytime:B.meta.source_status.everytime};applyStaff({v:1,meta:lm,special:B.meta.special,everytime:B.everytime||null,posts:{}});}
  initSeen();
  const pc={};P.forEach(p=>(p.acc||[]).forEach(a=>pc[a]=(pc[a]||0)+1));
  $('#org').innerHTML='<option value="">모든 기구</option>'+['중앙','단과대학','학과','기타'].map(l=>`<optgroup label="${l}"><option value="@${l}">${l} 전체</option>${M.accounts.filter(a=>a.lv==l).map(a=>{const n=pc[a.h]||0;return `<option value="${E(a.h)}"${n?'':' class="z0"'}>${E(a.n)}${n?'':' (0)'}</option>`}).join('')}</optgroup>`).join('');
  try{const f=JSON.parse(ssGet(FK)||'null');if(f){$('#q').value=f.q||'';cat=f.c||'전체';$('#org').value=f.o||'';$('#per').value=f.p||'0';ruleOnly=!!f.r}}catch(e){}
- etRestoreSession(false);
- enrAboutApply();
- paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
- if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();
- fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()});
+ const initUI=()=>{etRestoreSession(false);enrAboutApply();paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()})};
+ let encSaved=false;try{encSaved=!!(sessionStorage.getItem(ETK)||etPwGet())}catch(e){encSaved=!!etPwGet()}
+ /* 세션 복원(같은 창 새로고침)이나 '이 기기에서 기억하기'가 있을 때만 암호문을 미리 불러온다 — 공개 첫 화면은 불러오지 않는다. */
+ if(ENC||!ENC_URL||!encSaved)initUI();else encLoad().then(initUI);
  })(B.posts.slice(),B.meta);}}catch(e){dataFail()}
 }
