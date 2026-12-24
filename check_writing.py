@@ -48,11 +48,18 @@ import base64 as _b64
 _LEAK = json.loads(_b64.b64decode('eyJhbGwiOiBbIuqzoOugpOuMgCDstJ3tmowiLCAi6rOg66Ck64yAIO2VmeyDney0ne2ajCIsICLsnITsnqUg7Y+s6rWQIiwgIuyghOyghCBBSSIsICLsoITsnpDsoITquLDqs7XtlZnqs7wgQUkiLCAi6rWt7KCc6riw7JeF7ZmY6rK966GgIiwgIu2VmeyDne2ajOu5hCAyMOunjCIsICLsl7Trnozsi6Qg7JOw66CI6riw7Ya1IiwgIu2DhO2VteyGjOy2lCDrhbzsn4EiLCAi7KO86rCEIOy1nOuLpCDrjJPquIAiLCAi64+E7ISc6rSAIOyVsSDqsJzshKAg7KeA7JewIiwgImXrn6zri50g7KCR7IaNIOyepeyVoCJdLCAiZmlsZXMiOiBbIuqzoOugpOuMgCIsICLsnITsnqUg7Y+s6rWQIiwgIuq1reygnOq4sOyXhe2ZmOqyveuhoCIsICLtlZnsg53tmozruYQiLCAi7Jew7ZWp64+Z7JWE66asIiwgIuyXtOuejOyLpCIsICLsoITsoIQiXSwgIm9sZCI6IFsi7KCE6riw7KCE7J6Q6rO17ZWZ6rO8IiwgIuyghOyghCBBSSIsICLso7zqsIQg7LWc64ukIOuMk+q4gCJdfQ==').decode('utf-8'))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-D = open(os.path.join(HERE, 'data.js'), encoding='utf8').read()
+# 2026-12-25 천안캠퍼스 1단계: 공개 자료 정본은 캠퍼스별 `data-jukjeon.js` / `data-cheonan.js`,
+# 잠금 암호문 정본은 `staff-jukjeon.enc.json` / `staff-cheonan.enc.json`이다(옛 data.js·staff.enc.json은 읽기 폴백).
+_J_DATA = os.path.join(HERE, 'data-jukjeon.js')
+if not os.path.exists(_J_DATA):
+    _J_DATA = os.path.join(HERE, 'data.js')
+D = open(_J_DATA, encoding='utf8').read()
 o_pub = json.loads(D[D.index('=') + 1:].strip().rstrip(';'))
-# 2026-12-25 2차 최적화: 관계자 잠금 암호문(staff_enc)은 data.js 밖 `staff.enc.json`으로 분리했다.
+# 2026-12-25 2차 최적화: 관계자 잠금 암호문(staff_enc)은 공개 자료 밖 `staff-jukjeon.enc.json`으로 분리했다.
 # 기존 검사 로직을 그대로 쓰기 위해 분리 파일을 읽어 o_pub['staff_enc']로 넣어 두고, 공개 평문 검사는 이 키를 빼고 본다.
-_STAFF_ENC_FILE = os.path.join(HERE, 'staff.enc.json')
+_STAFF_ENC_FILE = os.path.join(HERE, 'staff-jukjeon.enc.json')
+if not os.path.exists(_STAFF_ENC_FILE):
+    _STAFF_ENC_FILE = os.path.join(HERE, 'staff.enc.json')
 _STAFF_ENC_EXT = None
 _STAFF_ENC_ERR = None
 if not (isinstance(o_pub.get('staff_enc'), dict) and o_pub['staff_enc'].get('ct')):
@@ -3403,8 +3410,8 @@ if os.path.exists(H):
         out.append('app.js: 미니 꺾은선(etSpark) 선·끝점 색이 방향(direction)에 따라 바뀌지 않음')
     if '#1d458f' in _sparkfn:
         out.append('app.js: 미니 꺾은선(etSpark)에 고정 남색(#1d458f)이 남아 있음 — 방향별 색을 쓸 것')
-    if not re.search(r'#v-everytime \.et-cum \.et-cum-end\{[^}]*fill:#1d458f', _css):
-        out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) 남색 #1d458f 없음')
+    if not re.search(r'#v-everytime \.et-cum \.et-cum-end\{[^}]*fill:var\(--blue\)', _css):
+        out.append('styles.css: 누적선 끝점 라벨(.et-cum-end) var(--blue) 없음')
     if '#v-everytime .et-cum .et-cum-trig' in _css:
         out.append('styles.css: 옛 그래프 계기 글자(.et-cum-trig)가 남아 있음 — 알약 이름표(.et-trig)를 쓸 것')
     if not re.search(r'#v-everytime \.et-trig\{[^}]*position:absolute[^}]*top:2px[^}]*height:22px[^}]*padding:0 8px[^}]*border:1px solid #e9b4ad[^}]*border-radius:999px[^}]*background:#fdf1ef[^}]*color:#b42a20[^}]*font-size:11px[^}]*font-weight:600', _css):
@@ -3482,7 +3489,7 @@ if os.path.exists(H):
     if _app.count('<p class="et-lab">확인된 사실</p>') != 1:
         out.append('app.js: 업무 참고 "확인된 사실" 이름표(et-factsw)는 소제목으로 한 번만 — 줄마다 반복하지 말 것')
     for _rx, _why in [
-        (r'#v-everytime \.et-b3\{[^}]*background:#eef2f9', '3줄 요약 상자(.et-b3) 옅은 남색 바탕(#eef2f9)'),
+        (r'#v-everytime \.et-b3\{[^}]*background:var\(--tint-4\)', '3줄 요약 상자(.et-b3) 옅은 바탕(var(--tint-4))'),
         (r'#v-everytime \.et-cf\{[^}]*border-left:3px solid #b42318', '업무상 확인사항(.et-cf) 빨간 왼쪽 선'),
         (r'#v-everytime \.et-fact\{[^}]*grid-template-columns:auto auto minmax\(0,1fr\)', '확인된 사실 한 줄(.et-fact: 날짜·딱지·내용)'),
         (r'#v-everytime \.et-flows>li\{[^}]*grid-template-columns:auto auto minmax\(0,1fr\)', '날짜별 줄(.et-flows: 날짜·건수·요약)'),
@@ -3551,9 +3558,9 @@ if os.path.exists(H):
     _noterule = next((m.group(1) for m in re.finditer(r'#v-everytime \.et-caution\{([^}]*)\}', _css)), '')
     if 'font-size:var(--fs-meta)' not in _noterule or 'color:var(--mute)' not in _noterule or 'line-height:1.55' not in _noterule:
         out.append('styles.css: 유의사항(.et-caution) 글자 규칙(--fs-meta 12.5px·var(--mute)·line-height 1.55) 없음')
-    if not re.search(r"const ET_SRC='[^']*에브리타임[^']*';", _app) or re.search(r"const ET_SRC='[^']*(정기 업데이트|주요 현안 점검)", _app):
+    if not re.search(r"(?:const|let) ET_SRC='[^']*에브리타임[^']*';", _app) or re.search(r"(?:const|let) ET_SRC='[^']*(정기 업데이트|주요 현안 점검)", _app):
         out.append('app.js: 자료 출처(ET_SRC)에서 업데이트 시점 문구를 분리하고 에브리타임 출처만 남기지 않음')
-    for _copytitle in ('[죽전 학생자치 브리핑 · 에브리타임 동향]', '[단국대 죽전 에브리타임 동향 보고]'):
+    for _copytitle in ('학생자치 브리핑 · 에브리타임 동향]', '에브리타임 동향 보고]'):
         if _copytitle not in _app:
             out.append(f'app.js: 복사·보고 제목에 "{_copytitle}" 없음')
     for _etcneed in ('<section class="tp evs ettp et-etc" id="et-etc">',
@@ -3707,15 +3714,18 @@ if os.path.exists(H):
         out.append('styles.css: 특별 보고 ③ 규정 확인 필요 ○건 인라인 링크(.tref .trule) 갈색 #7a5200 스타일 없음')
     if 'const tabHead=(k,title,right=\'\')=>`<div class="tabh"><div class="thid"><h2 class="h">${E(title)}</h2>${right}</div><p class="tdesc" data-tdesc="${k}">${E(TDESC[k]||\'\')}</p><p class="tref" data-tref="${k}">${trefHtml(k)}</p></div>`;' not in _app:
         out.append('app.js: 네 탭 3줄 머리말(tabHead: 제목 → 설명 .tdesc → 시각 .tref) 구조가 아님')
-    if not re.search(r'\.tref \.late\{[^}]*color:var\(--hot\)', _css):
-        out.append('styles.css: 탭별 업데이트 지연(.tref .late) 빨간 스타일 없음')
-    if not re.search(r'\.tref strong\{[^}]*color:#1d458f[^}]*font-weight:700', _css):
-        out.append('styles.css: 탭 제목 옆 시각 강조(.tref strong: 남색 #1d458f 굵게) 스타일 없음')
-    if not re.search(r'#upd strong\{[^}]*color:#1d458f', _css) or not re.search(r'body\.unlocked header #upd strong\{[^}]*color:#fff', _css):
+    if not re.search(r'#upd \.late,\.tref \.late,body\.unlocked header #upd \.late\{[^}]*background:#fff;color:#b42a20[^}]*border-radius:999px[^}]*font-size:var\(--fs-badge\);font-weight:700', _css) or not re.search(r'\.tref \.late::before\{[^}]*content:\"!\"', _css):
+        out.append('styles.css: 업데이트 지연 알약(.late: 흰 바탕·#b42a20·앞 ! 아이콘·12px 굵게) 스타일 없음')
+    if not re.search(r'\.tref strong\{[^}]*color:var\(--accent-sm\)[^}]*font-weight:700', _css):
+        out.append('styles.css: 탭 제목 옆 시각 강조(.tref strong: var(--accent-sm) 굵게) 스타일 없음')
+    if not re.search(r'#upd strong\{[^}]*color:var\(--accent-sm\)', _css) or not re.search(r'body\.unlocked header #upd strong\{[^}]*color:#fff', _css):
         out.append('styles.css: 머리말 시각 강조(#upd strong 남색, 업무용 모드 흰색) 스타일 없음')
-    for _cl, _col in (('s0', '#b42318'), ('s1', '#1d458f'), ('s3', '#e7eefc'), ('s2', '#f3f4f6')):
+    for _cl, _col in (('s0', '#b42318'), ('s1', 'var(--lv1-bg)'), ('s3', 'var(--lv3-bg)'), ('s2', '#f3f4f6')):
         if not re.search(r'\.stg\.' + _cl + r'\{[^}]*background:' + re.escape(_col), _css):
             out.append(f'styles.css: 단계 딱지(.stg.{_cl}) 색 {_col} 없음')
+    for _vv in ('--lv1-bg:#1d458f', '--lv3-bg:#e7eefc', '--lv1-bg:#5e4d2c', '--lv3-bg:#f5eee2'):
+        if _vv not in _css:
+            out.append(f'styles.css: 단계 딱지 캠퍼스 색 변수({_vv}) 없음 — 죽전 #1d458f/#e7eefc·천안 #5e4d2c/#f5eee2')
     # ④ 2026-12-19 11:03 사용자 지시: 특별 보고 상단/공개 영역에 잠금 탭(업무 참고·에브리타임) 단계·문구가 드러나지 않게 한다.
     # 특별 보고 공개 단계(spStage)는 공개 출처(instagram·press)만 보고, 비밀번호로 잠긴 업무 참고(everytime)는 보지 않는다.
     _spst = next((_l for _l in _app.splitlines() if 'const spStage=' in _l), '')
@@ -4671,7 +4681,7 @@ def check_badge_redesign():
             r.fulfill(status=200, content_type='application/javascript; charset=utf-8',
                       body=holder['body'], headers={'Cache-Control': 'no-store'})
 
-        pg.route('**/data.js*', _route)
+        pg.route('**/data-jukjeon.js*', _route)
         pg.route('**/assets/**', lambda r: r.abort())
         st = {'nb': {}, 'newb': {}, 'chg': 0, 'errs': perr}
         try:
@@ -4915,16 +4925,16 @@ def check_special_section_ui():
         (r'#v-special \.tabh\{[^}]*margin-bottom:18px', '특별 보고 머리말 아래 첫 사안 카드 18px 간격'),
         (r'#v-special \.tp\{[^}]*padding:0!important[^}]*background:#fff;border:1px solid #e2e4e8;border-radius:12px', '사안 흰 카드(.tp: 흰 바탕·#e2e4e8 1px 테두리·12px 모서리)'),
         (r'#v-special \.tp\+\.tp\{[^}]*margin-top:24px', '카드끼리 24px 간격(.tp+.tp margin-top:24px)'),
-        (r'#v-special \.tp \.tpband\{[^}]*background:#eef2f9;padding:12px 14px;border-radius:12px 12px 0 0', '옅은 남색 머리띠(.tpband: #eef2f9·안쪽 12px 14px·위 모서리 둥글게)'),
-        (r'#v-special \.tp \.tpband \.tplab\{[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:700[^}]*color:#5d73a3', "'사안 1' 작은 이름표(.tplab: 12px·굵게·#5d73a3)"),
-        (r'#v-special \.tp \.tpband h2\{[^}]*margin:3px 0 0;color:#14284f', '머리띠 제목(남색 #14284f·이름표 아래 3px)'),
+        (r'#v-special \.tp \.tpband\{[^}]*background:var\(--tint-4\);padding:12px 14px;border-radius:12px 12px 0 0', '옅은 남색 머리띠(.tpband: #eef2f9·안쪽 12px 14px·위 모서리 둥글게)'),
+        (r'#v-special \.tp \.tpband \.tplab\{[^}]*font-size:var\(--fs-badge\)[^}]*font-weight:700[^}]*color:var\(--label-tint\)', "'사안 1' 작은 이름표(.tplab: 12px·굵게·#5d73a3)"),
+        (r'#v-special \.tp \.tpband h2\{[^}]*margin:3px 0 0;color:var\(--panel-ink\)', '머리띠 제목(var(--panel)·이름표 아래 3px)'),
         (r'#v-special \.tp \.tpband \.spbg\{[^}]*color:var\(--mute\)', '머리띠 배경 한 줄(회색 var(--mute))'),
         (r'#v-special \.tp \.tpbody\{[^}]*padding:0 14px 14px', '카드 본문 좌우 14px(.tpbody padding:0 14px 14px)'),
         (r'#v-special \.tp \.tps\{[^}]*position:sticky[^}]*top:var\(--sticky-top', '따라오는 제목줄(.tps: position sticky·top var(--sticky-top))'),
-        (r'#v-special \.tp \.tps-b\{[^}]*border-bottom:1px solid #d8dde6[^}]*background:#eef2f9;color:#14284f[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 옅은 남색 #eef2f9·남색 글씨 #14284f·아래 1px solid #d8dde6·13px·600)'),
+        (r'#v-special \.tp \.tps-b\{[^}]*border-bottom:1px solid #d8dde6[^}]*background:var\(--tint-4\);color:var\(--panel-ink\)[^}]*font-size:13px;font-weight:600', '따라오는 제목줄(.tps-b: 옅은 남색 #eef2f9·남색 글씨 #14284f·아래 1px solid #d8dde6·13px·600)'),
         (r'#v-special \.tp \.tps-b\{[^}]*visibility:hidden', '따라오는 제목줄 기본 숨김(visibility:hidden)'),
         (r'#v-special \.tp \.tps\.on \.tps-b\{[^}]*visibility:visible', '따라오는 제목줄 표시(.tps.on .tps-b)'),
-        (r'#v-special \.tp \.tps-n\{[^}]*font-size:var\(--fs-badge\)[^}]*color:#5d73a3', "따라오는 제목줄 '사안 1' 이름표(.tps-n: 12px·#5d73a3)"),
+        (r'#v-special \.tp \.tps-n\{[^}]*font-size:var\(--fs-badge\)[^}]*color:var\(--label-tint\)', "따라오는 제목줄 '사안 1' 이름표(.tps-n: 12px·#5d73a3)"),
         (r'#v-special \.tp \.tps-t\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '따라오는 제목줄 말줄임(…)'),
         (r'main\{[^}]*overflow-x:clip', 'main overflow-x:clip(sticky 동작)'),
     ]:
@@ -5072,9 +5082,9 @@ def check_special_section_ui():
         (r'#v-special \.tp \.spgrp\{[^}]*font-size:11\.5px;[^}]*font-weight:700;[^}]*color:#8a909b', "작은 묶음 제목 '판단'·'근거'(.spgrp: 11.5px·굵게 700·#8a909b)"),
         (r'#v-special \.tp \.spgrp-b\{[^}]*border-top:1px solid var\(--line\)', "'근거' 묶음 위 옅은 실선 1px(.spgrp-b border-top:1px solid var(--line))"),
         (r'#v-special \.tp \.sp3 \.spr\{[^}]*grid-template-columns:48px minmax\(0,1fr\);gap:0 10px', '다섯 줄 한 표(.sp3 .spr: 이름 칸 48px·칸 사이 10px)'),
-        (r'#v-special \.tp \.sp3 dt\{[^}]*width:48px;[^}]*font-size:var\(--fs-meta\);font-weight:700;[^}]*color:#1d458f', '이름 칸(48px·12.5px·굵게·#1d458f)'),
+        (r'#v-special \.tp \.sp3 dt\{[^}]*width:48px;[^}]*font-size:var\(--fs-meta\);font-weight:700;[^}]*color:var\(--accent-sm\)', '이름 칸(48px·12.5px·굵게·var(--accent-sm))'),
         (r'#v-special \.tp \.sp3 dd\{[^}]*font-size:var\(--fs-sub\);line-height:1\.6', '표 본문(14px·줄 간격 1.6)'),
-        (r'#v-special \.tp \.sp3 dd \.spv strong\{[^}]*font-weight:600;[^}]*color:#1d458f', "'앞으로'·'학교는' 날짜 강조(strong: 600·#1d458f)"),
+        (r'#v-special \.tp \.sp3 dd \.spv strong\{[^}]*font-weight:600;[^}]*color:var\(--blue\)', "'앞으로'·'학교는' 날짜 강조(strong: 600·var(--blue))"),
         (r'#v-special \.tp \.sp3 dd \.sptl li\{[^}]*font-size:var\(--fs-sub\)', '학교가 할 일 목록 14px(.sp3 dd .sptl li)'),
         (r'#v-special \.tp \.spsrc\{[^}]*font-size:11\.5px;[^}]*color:#8a909b', '문장 끝 출처 회색 글자(.spsrc: 11.5px·#8a909b)'),
         (r'#v-special \.tp \.spsrc\{[^}]*border:0;', '출처 글자에 테두리 없음(.spsrc border:0)'),
@@ -5252,7 +5262,7 @@ def check_special_section_ui():
     # ── 2026-12-20 사안별 이야기형 '개요' 문단(#11332) 검사 ──
     for pat, why in [
         (r'#v-special \.tp \.spov\{[^}]*margin:12px 0 0', '개요 블록(.spov: 머리띠 아래 흰 바탕 첫머리)'),
-        (r'#v-special \.tp \.spov \.spov-k\{[^}]*font-size:12px;[^}]*font-weight:700;[^}]*color:#1d458f', '개요 이름표(.spov-k: 12px·굵게 700·#1d458f)'),
+        (r'#v-special \.tp \.spov \.spov-k\{[^}]*font-size:12px;[^}]*font-weight:700;[^}]*color:var\(--accent-sm\)', '개요 이름표(.spov-k: 12px·굵게 700·var(--accent-sm))'),
         (r'#v-special \.tp \.spov \.spov-p\{[^}]*font-size:14\.5px;[^}]*font-weight:400;[^}]*line-height:1\.7;[^}]*color:#2b3140', '개요 문단(.spov-p: 14.5px·줄 간격 1.7·#2b3140)'),
         (r'#v-special \.tp \.spx-tl \.spovd\{[^}]*border-top:1px dashed', '이전 개요 접힌 칸(.spx-tl .spovd: details)'),
     ]:
@@ -5310,10 +5320,10 @@ def check_staff_lock_plaintext():
     # 2026-12-25 2차 최적화: 암호문은 data.js 밖 staff.enc.json에만 둔다(잠금 전 공개 방문자는 내려받지 않는다).
     if '"staff_enc"' in D:
         errs.append('data.js: staff_enc 암호문이 아직 data.js 안에 있음 — staff.enc.json으로 분리할 것')
-    if o_pub.get('staff_enc_url') != 'staff.enc.json':
-        errs.append('data.js: staff_enc_url 포인터("staff.enc.json") 없음 — 잠금 해제 때 staff.enc.json을 불러오도록 둘 것')
+    if o_pub.get('staff_enc_url') != 'staff-jukjeon.enc.json':
+        errs.append('data-jukjeon.js: staff_enc_url 포인터("staff-jukjeon.enc.json") 없음 — 잠금 해제 때 그 파일을 불러오도록 둘 것')
     if _STAFF_ENC_EXT is None and '"staff_enc"' not in D:
-        errs.append('dku-student-briefing/staff.enc.json 없음 — data.js의 staff_enc를 분리해 둘 것')
+        errs.append('dku-student-briefing/staff-jukjeon.enc.json 없음 — data-jukjeon.js의 staff_enc를 분리해 둘 것')
     for _k in ('special', 'updated_special', 'updated_et'):
         if _k in (o_pub.get('meta') or {}):
             errs.append(f'data.js 평문 meta.{_k}가 남아 있음 — meta.special 전체를 staff_enc 안으로 옮길 것')
@@ -5473,7 +5483,7 @@ def check_staff_lock_ui():
         ('.sp-kk{', '말풍선 버튼 스타일(.sp-kk)'),
         ('width:34px;height:34px', '말풍선 버튼 34px 지름'),
         ('border:1px solid #c9ced8', '말풍선 버튼 테두리 1px #c9ced8'),
-        ('background:#ffffff;color:#14284f', '말풍선 버튼 흰 바탕·남색 아이콘 #14284f'),
+        ('background:#ffffff;color:var(--panel-ink)', '말풍선 버튼 흰 바탕·남색 아이콘 var(--panel-ink)'),
         ('.sp-kk::after{content:"";position:absolute;inset:-5px', '말풍선 버튼 44px 터치 영역(::after -5px)'),
         ('.sp-kk svg{display:block;width:18px;height:18px', '말풍선 아이콘 18px'),
         ('.sp-kk:focus-visible{outline:2px solid var(--blue)', '말풍선 버튼 키보드 포커스 테두리'),
@@ -5513,14 +5523,14 @@ def check_staff_theme():
     if "document.body.classList.toggle('unlocked',!LOCKED)" not in app:
         errs.append("app.js: 잠금 해제 상태 body.unlocked 클래스 전환 없음 — paintLockBtn에서 document.body.classList.toggle('unlocked',!LOCKED)")
     for need, why in [
-        ('body.unlocked header{background:#14284b;border-bottom-color:rgba(255,255,255,.14)}', '업무용 모드 머리말 남색(#14284b)·옅은 흰 선(rgba(255,255,255,.14))'),
+        ('body.unlocked header{background:var(--panel);border-bottom-color:rgba(255,255,255,.14)}', '업무용 모드 머리말 남색(var(--panel))·옅은 흰 선(rgba(255,255,255,.14))'),
         ('body.unlocked header h1 .en,body.unlocked header h1 .ko,body.unlocked header h1 .bsep{color:#fff}', '업무용 모드 D:briefing·한글 제목·구분선 흰색'),
-        ('body.unlocked header #upd{color:#c9d3ea}', '업무용 모드 기준 시각 줄 연한 남회색(#c9d3ea)'),
-        ('body.unlocked header .ha .abh{color:#c9d3ea}', '업무용 모드 이용 안내 연한 남회색(#c9d3ea)'),
-        ('body.unlocked header nav button{color:#aebbe0}', '업무용 모드 메뉴 글자 연한 남회색(#aebbe0)'),
+        ('body.unlocked header #upd{color:var(--on-2)}', '업무용 모드 기준 시각 줄 연한 남회색(var(--on-2))'),
+        ('body.unlocked header .ha .abh{color:var(--on-2)}', '업무용 모드 이용 안내 연한 남회색(var(--on-2))'),
+        ('body.unlocked header nav button{color:var(--on-3)}', '업무용 모드 메뉴 글자 연한 남회색(var(--on-3))'),
         ('body.unlocked header nav button[aria-current]{color:#fff;font-weight:700}', '업무용 모드 선택 메뉴 흰색 굵게'),
-        ('body.unlocked .ha #lock.on{background:#fff;border-color:#fff;color:#14284b}', '업무용 모드 자물쇠 동그라미 흰 바탕·남색 열린 자물쇠'),
-        ('body.unlocked .ha #sh{background:transparent;border-color:#5b6f9c;color:#fff}', '업무용 모드 공유 동그라미 투명 바탕·흰 아이콘·#5b6f9c 테두리'),
+        ('body.unlocked .ha #lock.on{background:#fff;border-color:#fff;color:var(--panel-ink)}', '업무용 모드 자물쇠 동그라미 흰 바탕·남색 열린 자물쇠'),
+        ('body.unlocked .ha #sh{background:transparent;border-color:var(--on-border);color:#fff}', '업무용 모드 공유 동그라미 투명 바탕·흰 아이콘·var(--on-border) 테두리'),
         ('body.unlocked header nav button[aria-current]::after{display:none}', '업무용 모드 데스크톱 버튼 밑줄 숨김(.ntx::after로 일원화)'),
         ('body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}', '업무용 모드 선택 밑줄 흰색 1.5px·2px 둥글게·메뉴 줄 맨 아래 6px 위'),
         ('body.unlocked #v-feed aside{margin-top:-14px;padding-top:26px}', '업무용 모드 자치 소식 남색 상자 위 흰 틈 제거(안쪽 여백 26px)'),
@@ -5793,7 +5803,7 @@ STORY_GUIDE_RULES = (
     '출처 표시·만료 스토리 숨김',
     '아예 그리지 않는다',
     '○○.○○. 스토리(또는 자치 소식) — 무엇이 어떻게 바뀜',
-    '공개 data.js에는 스토리 원문 문구(story_quote)를 넣지 않는다',
+    '공개 data-jukjeon.js에는 스토리 원문 문구(story_quote)를 넣지 않는다',
     '스토리는 게시 후 24시간 동안만 자치 소식에 보이고, 이후에는 사라집니다.',
     '중요한 내용은 특별 보고 경과에 요약으로 남습니다',
 )
@@ -6144,7 +6154,7 @@ def _story_dom_check():
                 br = p.chromium.launch(**kw, args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process'])
                 ctx = br.new_context(viewport={'width': 1280, 'height': 900})
                 pg = ctx.new_page()
-            pg.route('**/data.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=payload['body'], headers={'Cache-Control': 'no-store'}))
+            pg.route('**/data-jukjeon.js*', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=payload['body'], headers={'Cache-Control': 'no-store'}))
             pg.route('**/assets/**', lambda r: r.abort())
             # 가장 먼저 만료되는 스토리 시각에 거는 긴 setTimeout을 잡아 두는 시험용 감시(1시간 초과만 기록)
             pg.add_init_script("(() => { const oST = window.setTimeout; window.__STLONG = []; window.setTimeout = function(fn, ms) { if (ms > 3600000 && typeof fn === 'function') window.__STLONG.push({fn: fn, ms: ms}); return oST.apply(window, arguments); }; })();")
@@ -6862,8 +6872,8 @@ def check_pc_align():
         ('#v-everytime.pc3 .pc-main>section.ettp+section.ettp{margin-top:14px}', '업무 참고 카드 사이 14px'),
         ('#v-special.pc3 .pc-main>.tp{display:flex;flex-direction:column;background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius)', '특별 보고 사안 카드 틀(흰 바탕·var(--card-line)·var(--card-radius))'),
         ('#v-special.pc3 .pc-main>.tp+.tp{margin-top:14px}', '특별 보고 카드 사이 14px'),
-        ('#v-special.pc3 .pc-main>.tp .sphd{order:1;background:#eef2f9;padding:18px 20px 12px;border-radius:var(--card-radius) var(--card-radius) 0 0}', '특별 보고 옅은 남색 머리띠 유지 + 작은 정보 줄(.sphd)을 제목 위로'),
-        ('#v-special.pc3 .pc-main>.tp>.tpband{order:2;background:#eef2f9;padding:0 20px 14px;border-radius:0}', '특별 보고 머리띠 안 제목 시작 = 카드 왼쪽 1px 테두리 + 20px 안쪽 여백'),
+        ('#v-special.pc3 .pc-main>.tp .sphd{order:1;background:var(--tint-4);padding:18px 20px 12px;border-radius:var(--card-radius) var(--card-radius) 0 0}', '특별 보고 옅은 남색 머리띠 유지 + 작은 정보 줄(.sphd)을 제목 위로'),
+        ('#v-special.pc3 .pc-main>.tp>.tpband{order:2;background:var(--tint-4);padding:0 20px 14px;border-radius:0}', '특별 보고 머리띠 안 제목 시작 = 카드 왼쪽 1px 테두리 + 20px 안쪽 여백'),
         ('#v-schedule .tabh{margin-bottom:20px}', '일정 탭 탭 머리 아래 20px에서 달력 칸 시작'),
         ('#v-schedule .sc .ch{margin-top:0}', '일정 탭 월 이동 줄을 달력 칸 맨 위 이름표 자리로'),
         ('#v-schedule .sc>div:last-child{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad)}', '일정 탭 오른쪽 오늘·지금 진행 중 목록을 요약 칸과 같은 상자로'),
@@ -7010,7 +7020,8 @@ ENR_GUIDE_RULES = (
     'enrollment.staff',
     'enrollment.public',
     'enrollment.history',
-    '①이 있으면 항상 ①을 쓰고, ②는 참고로만 남긴다',
+    '인원 기준값 우선순위: ① `staff` > ② `council` > ③ `public`',
+    'enrollment.council',
     '학생팀 확인(YYYY.MM.DD 기준)',
     '공시 기준',
     '회원 1/10',
@@ -7475,7 +7486,7 @@ def _igq_harness(app):
     pre = ("let M={updated:'2026-12-21T07:43',updated_ig:'2026-12-21T07:43',updated_press:'2026-12-21T07:43',updated_special:'2026-12-21T07:43',"
            "collection_status:{checked_at:'2026-12-21T07:43'},source_status:{instagram:{level:'주의',last_check:'2026-12-21T07:43'},press:{level:'주의'}},"
            "vacation:{from:'',to:'',weekday:['09:10','16:40','22:40'],weekend:['09:10','22:40']}};\n"
-           "let innerWidth=1280;const _el={innerHTML:'',textContent:''};const $=s=>_el;let NOW=0;Date.now=()=>NOW;\n")
+           "let innerWidth=1280;const _el={innerHTML:'',textContent:''};const $=s=>_el;let NOW=0;Date.now=()=>NOW;const soon=()=>false;\n")
     return pre + '\n'.join(parts) + '\n' + IGQ_JS_BODY, []
 
 
@@ -7636,6 +7647,296 @@ def check_ig_quick_schedule():
     return errs
 
 
+def _cheonan_navy_bg_check():
+    """2026-12-25 천안 남색 바탕 금지 — ?c=cheonan 잠금 전(3탭)·잠금 후(5탭) 모든 요소의 computed backgroundColor에 남색 계열 0건 실측."""
+    errs = []
+    try:
+        import functools, http.server, socketserver, threading
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'천안 남색 바탕 검사: Playwright를 불러오지 못함 — {exc}']
+    chrome = '/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome'
+    ldp = '/workspace/deps/root/usr/lib/x86_64-linux-gnu'
+    if not os.path.exists(chrome):
+        return ['천안 남색 바탕 검사: Chromium 실행 파일 없음 — ' + chrome]
+
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    try:
+        srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(_Q, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return [f'천안 남색 바탕 검사: 로컬 서버를 열지 못함 — {exc}']
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    pw = os.environ.get('EVERYTIME_TAB_PASSWORD', '')
+    audit = """()=>{
+      const parse=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c||'');if(!m)return null;const a=m[1].split(',').map(x=>parseFloat(x));return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
+      const isNavy=bg=>bg&&bg.a>0.05&&bg.b>bg.g+3&&((bg.b-bg.r>=30&&bg.b>=bg.g+6)||(bg.b-bg.r>=8&&Math.max(bg.r,bg.g,bg.b)>=180));
+      const out=[];
+      for(const el of document.querySelectorAll('body *')){
+        const cs=getComputedStyle(el);const bg=parse(cs.backgroundColor);
+        if(isNavy(bg)) out.push([el.tagName,String(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className).slice(0,28),cs.backgroundColor,(el.innerText||'').trim().slice(0,20)]);
+      }
+      return out;
+    }"""
+
+    def _scan(pg, state, tabs):
+        found = 0
+        for t in tabs:
+            try:
+                pg.click(f'nav button[data-tab="{t}"]')
+                pg.wait_for_timeout(320)
+            except Exception:  # noqa: BLE001
+                pass
+            for row in pg.evaluate(audit):
+                found += 1
+                if found <= 8:
+                    errs.append(f'천안 남색 바탕 금지({state}·{t} 탭): {row[0]}.{row[1]} backgroundColor {row[2]} — 샌드 골드 변수/색으로 바꿀 것("{(row[3] or "")[:16]}")')
+        if found > 8:
+            errs.append(f'천안 남색 바탕 금지({state}): 남색 계열 바탕 모두 {found}건 — 위 목록부터 모두 고칠 것')
+
+    env = dict(os.environ)
+    env['LD_LIBRARY_PATH'] = ldp + ((':' + env['LD_LIBRARY_PATH']) if env.get('LD_LIBRARY_PATH') else '')
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, env=env)
+        try:
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base + '?c=cheonan', wait_until='load')
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            _scan(pg, '잠금 전', ['feed', 'schedule', 'press'])
+            ctx.close()
+            if not pw:
+                errs.append('천안 남색 바탕 검사: EVERYTIME_TAB_PASSWORD 환경변수 없음 — 잠금 후 다섯 탭 실측 불가')
+            else:
+                ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+                pg = ctx.new_page()
+                pg.route('**/goatcounter.com/**', lambda r: r.abort())
+                pg.goto(base, wait_until='load')
+                pg.wait_for_timeout(1000)
+                pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+                pg.click('#lock')
+                pg.wait_for_timeout(450)
+                pg.fill('#lock-pw', pw)
+                pg.click('#lock-f button[type=submit]')
+                pg.wait_for_function("()=>document.querySelector('#lock').classList.contains('on')", timeout=30000)
+                pg.wait_for_timeout(700)
+                pg.click('#csw')
+                pg.wait_for_timeout(800)
+                _scan(pg, '잠금 후', ['feed', 'schedule', 'press', 'special', 'everytime'])
+                ctx.close()
+        finally:
+            b.close()
+            srv.shutdown()
+    return errs
+
+
+def check_campus():
+    """2026-12-25 천안캠퍼스 1단계 — 캠퍼스 분리·색 변수·단계 딱지 색 고정·업데이트 지연 알약·공개 자료 평문 금지(캠퍼스별)·게시물 사진 존재."""
+    errs = []
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read()
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read()
+
+    # ① 캠퍼스 파일 존재·분리 (정본: data-{campus}.js · staff-{campus}.enc.json)
+    for fn_, why in (('data-jukjeon.js', '죽전 공개 자료'), ('data-cheonan.js', '천안 공개 자료(준비 중 스켈레톤)'),
+                     ('staff-jukjeon.enc.json', '죽전 잠금 암호문'), ('staff-cheonan.enc.json', '천안 잠금 암호문 자리')):
+        if not os.path.exists(os.path.join(HERE, fn_)):
+            errs.append(f'캠퍼스 분리: dku-student-briefing/{fn_} 없음 — {why}를 둘 것')
+    for old_fn in ('data.js', 'staff.enc.json'):
+        if os.path.exists(os.path.join(HERE, old_fn)):
+            errs.append(f'캠퍼스 분리: 옛 파일 {old_fn}이 남아 있음 — 정본(data-jukjeon.js·staff-jukjeon.enc.json)만 둘 것')
+
+    # 천안 공개 자료 스켈레톤
+    dc_ = os.path.join(HERE, 'data-cheonan.js')
+    if os.path.exists(dc_):
+        try:
+            _ds = open(dc_, encoding='utf8').read()
+            cj = json.loads(_ds[_ds.index('=') + 1:].strip().rstrip(';'))
+            cm = cj.get('meta') or {}
+            if cm.get('coming_soon') is not True:
+                errs.append('data-cheonan.js: meta.coming_soon:true 없음 — 1단계 준비 중 스켈레톤이어야 함')
+            if cj.get('posts') or cj.get('stories'):
+                errs.append('data-cheonan.js: 1단계 준비 중인데 posts·stories가 비어 있지 않음')
+            if cj.get('staff_enc_url') != 'staff-cheonan.enc.json' or 'staff_enc' in cj:
+                errs.append('data-cheonan.js: staff_enc_url은 staff-cheonan.enc.json 포인터만, staff_enc 암호문 금지')
+            _pe = (((cm.get('enrollment') or {}).get('public') or {}).get('undergrad') or {})
+            if _pe.get('jukjeon') != 11649 or _pe.get('cheonan') != 10584:
+                errs.append(f'data-cheonan.js: 재학생 기준값(jukjeon 11,649·cheonan 10,584) 불일치 — {_pe}')
+            # 공개 자료 평문 금지(천안)
+            for _k in ('everytime', 'special', 'rule_short', 'rule_point', 'rule_detail', 'story_quote'):
+                if _k in cj:
+                    errs.append(f'data-cheonan.js 평문: 민감 키 "{_k}"가 남아 있음 — 잠금 자료(staff-cheonan.enc.json)에만 둘 것')
+            for _kw in _LEAK.get('all', []):
+                if _kw in _ds:
+                    errs.append(f'data-cheonan.js 평문: 업무 참고 사안 이름 "{_kw}" 노출 — 잠금 자료에만 둘 것')
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f'data-cheonan.js 읽기 실패: {exc}')
+
+    # 천안 잠금 암호문 자리 — 비어 있어도 같은 구조(kdf·s·iv·ct)
+    sc_ = os.path.join(HERE, 'staff-cheonan.enc.json')
+    if os.path.exists(sc_):
+        try:
+            sj = json.load(open(sc_, encoding='utf8'))
+            for k_ in ('kdf', 's', 'iv', 'ct'):
+                if k_ not in sj:
+                    errs.append(f'staff-cheonan.enc.json: 키 "{k_}" 없음 — 같은 비밀번호 구조(kdf·s·iv·ct)로 둘 것')
+            if sj.get('ct') and sj.get('kdf') != 'argon2id':
+                errs.append('staff-cheonan.enc.json: kdf가 argon2id가 아님 — Argon2id로 암호화할 것')
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f'staff-cheonan.enc.json 읽기 실패: {exc}')
+
+    # ② index.html — 자료 스크립트는 app.js 하나뿐(선택 캠퍼스 자료만 동적 로드), 전환 버튼·토스트
+    for need, why in (
+        ('<button type="button" class="csw" id="csw"', '캠퍼스 전환 버튼(.csw, type=button)'),
+        ('aria-label="천안캠퍼스로 바꾸기"', '전환 버튼 초기 접근성 이름'),
+        ('id="csw-toast"', '캠퍼스 전환 안내 토스트(#csw-toast)'),
+        ('<script defer src="app.js?v=', 'app.js defer 로드'),
+    ):
+        if need not in idx:
+            errs.append(f'index.html: {why} 없음 — {need}')
+    if re.search(r'<script[^>]*src="data[^"]*"', idx):
+        errs.append('index.html: data 스크립트를 정적으로 불러옴 — 선택 캠퍼스 자료만 동적 로드해야 함(data-cheonan.js는 죽전 방문자가 받지 않음)')
+    if re.search(r'data-cheonan|data-jukjeon', idx):
+        errs.append('index.html: 캠퍼스 자료 파일 이름이 직접 적혀 있음 — app.js가 data-{campus}.js를 동적으로 만들 것')
+
+    # ③ app.js — 캠퍼스 상태·동적 로드·주소·저장 금지·테마·문구 치환·사진 자리 표시
+    for need, why in (
+        ("const CAMPUS_Q=/[?&]c=cheonan(?:&|$)/.test(location.search);", '?c=cheonan 주소 인식(기본 죽전)'),
+        ("const soon=()=>!!(M&&M.coming_soon);", '천안 준비 중(coming_soon) 판별'),
+        ("document.documentElement.setAttribute('data-campus',CAMPUS);", 'html[data-campus] 설정'),
+        ("s.src='data-'+c+'.js'+(APP_VER?'?v='+APP_VER:'');", '선택 캠퍼스 자료만 동적 로드(data-{campus}.js)'),
+        ("history.replaceState(null,'',location.pathname+(CAMPUS==='cheonan'?'?c=cheonan':'')+location.hash)", '전환 시 주소 ?c=cheonan / 제거(history.replaceState)'),
+        ("cswToast(campusLabel()+'로 바뀌었습니다')", '전환 토스트 표시'),
+        ("cswToastT=setTimeout(()=>{e.hidden=true},1500)", '토스트 1.5초 유지'),
+        ("b.classList.toggle('csw-off',off)", '전환 버튼 숨김 클래스(.csw-off)'),
+        ("cswBlocked()||cswHid", '대화상자·메뉴·말풍선·검색 입력 중 숨김'),
+        ("document.activeElement.id==='q'", '검색창 입력 중 숨김'),
+        ("if(cswAcc>=80){cswHid=true;cswPaint()}", '아래로 80px 이상 스크롤 시 숨김'),
+        ("cswStopT=setTimeout(()=>{cswStopT=0;if(cswHid){cswHid=false;cswPaint()}},600)", '0.6초 멈추면 다시 표시'),
+        ("if(y<=0){cswHid=false;cswAcc=0;clearTimeout(cswStopT);cswPaint();return}", '페이지 맨 위에서는 항상 표시'),
+        ("'<p class=\"soon\">천안캠퍼스 자료 준비 중</p>'", "'천안캠퍼스 자료 준비 중' 안내 문구"),
+        ("if(soon())return '';const t=tabState()[k];", '천안 준비 중: 탭 시각 줄·지연 표시 없음'),
+        ("if(soon()){u.textContent='단국대학교 학생팀';return}", '천안 준비 중: 머리말 시각·지연 표시 없음'),
+        ("document.title=nm;", '캠퍼스별 문서 제목'),
+        ("tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F')", '캠퍼스별 theme-color 갱신'),
+        ("el.dataset.campusTxt.replace(/죽전/g,campusKo())", "이용 안내 문구의 '죽전' 캠퍼스 이름 치환"),
+        ("document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm})", '머리말·첫 화면 제목 캠퍼스 이름 치환'),
+        ("onerror=\"this.closest('.i').classList.add('noimg')\"", '카드 사진 로드 실패 시 회색 자리 표시(onerror)'),
+        ("onerror=\"this.closest('.dd').classList.add('noimg')\"", '상세 사진 로드 실패 시 회색 자리 표시(onerror)'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need}')
+    if re.search(r"localStorage\.setItem\([^)]*campus", app, re.I):
+        errs.append('app.js: 캠퍼스 선택을 localStorage에 저장함 — 마지막 선택은 저장하지 않는다(replaceState 주소만)')
+    for _ln in app.splitlines():
+        _t = _ln.strip()
+        if _t.startswith(('/*', '*')) or 'const C={' in _t or 'PRC={' in _t or 'theme-color' in _t:
+            continue
+        for _tok in ('#14284f', '#1d458f', '#1e3a8a', '#0f1f3d'):
+            if _tok in _t.lower():
+                errs.append(f'app.js: 테마 색 {_tok} 직접 지정 — var(--panel)·var(--blue)·var(--blue-dark) 등 변수를 쓸 것 ({_t[:60]})')
+                break
+
+    # ④ styles.css — 천안 라즈베리 테마·색 변수 치환·단계 딱지 고정·전환 버튼·지연 알약·여백·자리 표시
+    for need, why in (
+        ('html[data-campus="cheonan"]{--panel:#a68d5e;--panel-ink:#7a6440;--panel-dark:#8a744c;--blue:#7a6440;--blue-dark:#7a6440;--accent-sm:#1f2430;', '천안 샌드 골드 테마(--panel #a68d5e·--panel-ink #7a6440·--panel-dark #8a744c·--blue #7a6440·작은 강조 #1f2430)'),
+        ('--panel:#14284f;--panel-ink:#14284f;--panel-dark:#0f1f3d;--blue-dark:#1e3a8a;--accent-sm:#1d458f;--hot:#b42a20;', '죽전 색 변수(--panel·--panel-ink·--panel-dark·--blue-dark·--accent-sm)'),
+        ('.csw{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));', '전환 버튼 휴대폰 위치(right 16px·bottom 20px+안전영역)'),
+        ('height:44px;', '전환 버튼 높이 44px'),
+        ('border:1.5px solid #7a6440;', '전환 버튼 테두리 1.5px·진한 샌드(#7a6440)'),
+        ('@media(min-width:700px){.csw{right:24px;bottom:24px}}', '전환 버튼 PC 위치(right 24px·bottom 24px)'),
+        ('.csw.csw-off{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}', '전환 버튼 스크롤 숨김(.csw-off)'),
+        ('.csw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}', '전환 버튼 초점 테두리'),
+        ('html[data-campus="cheonan"] .csw{border-color:#14284f}', "천안 화면 전환 버튼 테두리·'죽전' 글자 #14284f"),
+        ('html:not([data-campus="cheonan"]) .csw .csw-to{color:#7a6440}', "죽전 화면 전환 버튼 '천안' 글자 #7a6440"),
+        ('#upd .late,.tref .late,body.unlocked header #upd .late{display:inline-flex;align-items:center;gap:3px;background:#fff;color:#b42a20;border:1px solid #e6b7b2;border-radius:999px;height:17px;box-sizing:border-box;', '업데이트 지연 알약(흰 바탕·빨간 글씨·알약·줄 높이 유지 17px)'),
+        ('#upd .late::before,.tref .late::before{content:"!";display:inline-grid;place-items:center;width:12px;height:12px;border-radius:50%;background:#b42a20;color:#fff;', "지연 알약 앞 '!' 아이콘"),
+        ('body.unlocked header #upd .late{color:#b42a20;border-color:#fff}', '업무용 머리말 위 지연 알약 가독성'),
+        ('body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}', '페이지 맨 아래 72px 여백(가림 방지)'),
+        ('.i.noimg{background:#e9ecef}', '사진 로드 실패 자리 표시(회색)'),
+        ('.soon{', "'천안캠퍼스 자료 준비 중' 안내 상자(.soon)"),
+    ):
+        if need not in css:
+            errs.append(f'styles.css: {why} 없음 — {need}')
+    # 단계 딱지 색 — 평시·긴급은 캠퍼스와 무관하게 고정(리터럴), 주의·관심은 캠퍼스 변수(--lv1-bg·--lv3-bg)로 교체
+    for sel_, col_ in (('.lv.l0', '#b42318'), ('.lv.l2', '#f3f4f6'), ('.stg.s0', '#b42318'), ('.stg.s2', '#f3f4f6')):
+        m_ = re.search(re.escape(sel_) + r'\{([^}]*)\}', css)
+        if not m_ or ('background:' + col_) not in m_.group(1) or 'var(--' in m_.group(1):
+            errs.append(f'styles.css: 단계 딱지 {sel_} 색이 캠퍼스와 무관하게 고정({col_})되어 있지 않음 — var()로 바꾸지 말 것')
+    for sel_, var_ in (('.lv.l1', '--lv1-bg'), ('.stg.s1', '--lv1-bg'), ('#v-everytime .lv.l1', '--lv1-bg'),
+                       ('.lv.l3', '--lv3-bg'), ('.stg.s3', '--lv3-bg'), ('#v-everytime .lv.l3', '--lv3-bg')):
+        m_ = re.search(re.escape(sel_) + r'\{([^}]*)\}', css)
+        if not m_ or ('background:var(' + var_ + ')') not in m_.group(1):
+            errs.append(f'styles.css: 단계 딱지 {sel_} 바탕이 캠퍼스 변수 var({var_})가 아님 — 주의 #5e4d2c·관심 #f5eee2(천안)·#1d458f·#e7eefc(죽전)')
+    for _ch_ in ('--lv1-bg:#5e4d2c;--lv1-fg:#fff;--lv1-bd:#5e4d2c;--lv3-bg:#f5eee2;--lv3-fg:#5e4d2c;--lv3-bd:#e9dcc5',
+                 '--lv1-bg:#1d458f;--lv1-fg:#fff;--lv1-bd:#1d458f;--lv3-bg:#e7eefc;--lv3-fg:#1d458f;--lv3-bd:#c7d5f5'):
+        if _ch_ not in css:
+            errs.append(f'styles.css: 단계 딱지 캠퍼스 색 정의 없음 — {_ch_[:44]}…(천안 주의 #5e4d2c·관심 #f5eee2, 죽전 #1d458f·#e7eefc)')
+    # 2026-12-25 천안 남색 바탕 금지 — 옛 라즈베리 색·주의/관심 색 변수·샌드 가독성 보완 규칙
+    _cv = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    for _tok_ in ('#a3305f', '#82264c'):
+        if _tok_ in _cv.lower():
+            errs.append(f'styles.css: 옛 라즈베리 색 {_tok_} 남아 있음 — 천안 색은 샌드 골드(#a68d5e·#8a744c·#7a6440)로 교체')
+    for _need_, _why_ in (
+        ('html[data-campus="cheonan"] .sp .spl3 i.on{display:inline-block;background:#fff;color:#b45309', '천안: 샌드 바탕 위 노란 글씨(공식 추가 동향)를 흰 바탕 작은 상자로'),
+        ('html[data-campus="cheonan"] body.unlocked header #upd,', '천안: 샌드 바탕 위 12px 이하 글씨 굵기 600 보완'),
+        ('body.unlocked header{background:var(--panel)', '업무용 머리말이 캠퍼스 변수 var(--panel) 사용'),
+    ):
+        if _need_ not in css:
+            errs.append(f'styles.css: {_why_} 규칙 없음 — {_need_[:60]}')
+    # 천안 화면(잠금 전·후, 다섯 탭) 남색 계열 backgroundColor 0건 — 브라우저로 실측
+    if not _DATA_ONLY:
+        errs.extend(_cheonan_navy_bg_check())
+    # 색 변수 치환 — 테마 색(#14284f·#1d458f·#1e3a8a·#0f1f3d·#14284b) 직접 지정이 단계 딱지 밖에 남지 않았는지
+    fixed_sel = ('.lv.l0', '.lv.l1', '.lv.l2', '.lv.l3', '.stg.s0', '.stg.s1', '.stg.s2', '.stg.s3',
+                 '#v-everytime .lv.l1', '#v-everytime .lv.l3')
+    _bad = 0
+    _css_nc = re.sub(r'/\*.*?\*/', lambda m_: '\n' * m_.group(0).count('\n'), css, flags=re.S)
+    for i_, ln_ in enumerate(_css_nc.splitlines(), 1):
+        t_ = ln_.strip()
+        if not t_ or t_.startswith(':root{') or t_.startswith('html[data-campus="cheonan"]{'):
+            continue
+        if any(t_.startswith(sel) for sel in fixed_sel) or '.csw' in t_:
+            continue
+        for tok in ('#14284f', '#1d458f', '#1e3a8a', '#0f1f3d', '#14284b'):
+            if tok in t_.lower():
+                _bad += 1
+                if _bad <= 12:
+                    errs.append(f'styles.css {i_}: 테마 색 {tok} 직접 지정 — var(--panel)·var(--panel-dark)·var(--blue)·var(--blue-dark) 변수로 쓸 것')
+                break
+
+    # ⑤ 게시물마다 대표 사진 assets/{id}.jpg 존재
+    for _p in (o_pub.get('posts') or []):
+        _id = str(_p.get('id') or '')
+        _fp = os.path.join(HERE, 'assets', _id + '.jpg')
+        if not _id or not os.path.exists(_fp) or os.path.getsize(_fp) < 1000:
+            errs.append(f'게시물 사진: assets/{_id}.jpg 없음(또는 빈 파일) — 자치 소식 게시물 대표 사진을 받아 assets/에 넣을 것')
+
+    # ⑥ rule_facts.json campus 필드·천안 재학생 기준값
+    try:
+        _rf = json.load(open(os.path.join(HERE, 'rule_facts.json'), encoding='utf8'))
+        for _r in (_rf.get('rules') or []):
+            if _r.get('campus') not in ('common', 'jukjeon', 'cheonan', 'both'):
+                errs.append(f'rule_facts.json rules[{_r.get("name")}]: campus 필드 없음 — 학교 규정 common, 학생회칙 jukjeon')
+            if _r.get('name') == '학생회칙' and _r.get('campus') != 'jukjeon':
+                errs.append('rule_facts.json: 학생회칙 campus는 jukjeon이어야 함(천안 회칙은 아직 없음)')
+            if _r.get('name') in ('학칙', '학생생활 규정', '학생자치단체운영 규정') and _r.get('campus') != 'common':
+                errs.append(f'rule_facts.json: {_r.get("name")} campus는 common이어야 함')
+        for _e in (_rf.get('entries') or []):
+            if _e.get('campus') not in ('common', 'jukjeon', 'cheonan', 'both'):
+                errs.append(f'rule_facts.json entries[{_e.get("rule")} {_e.get("article")}]: campus 필드 없음')
+        _pe2 = ((((_rf.get('enrollment') or {}).get('public') or {}).get('undergrad')) or {})
+        if _pe2.get('jukjeon') != 11649 or _pe2.get('cheonan') != 10584:
+            errs.append(f'rule_facts.json enrollment: jukjeon 11,649·cheonan 10,584 불일치 — {_pe2}')
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'rule_facts.json campus 검사 실패: {exc}')
+    return errs
+
+
 _igq_e = [] if _DATA_ONLY else check_ig_quick_schedule()
 out.extend(_igq_e)
 
@@ -7649,6 +7950,7 @@ out.extend(check_staff_lock_plaintext())
 out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
 out.extend(check_staff_theme())
+out.extend(check_campus())
 out.extend(check_webauthn_prf())
 out.extend(check_pc3_layout())
 out.extend(check_pc_align())

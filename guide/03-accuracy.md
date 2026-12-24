@@ -1,7 +1,7 @@
 ## 3. 정확성
 
 1. **사실표를 먼저 만든다.** 요약(`gist`·`spread`·`impact`), 심층 분석(`deep`), 언론 보도(`meta.press`), 카카오톡 문구(`brief`)는 모두 이 사실표에서 가져온다. 사실이 바뀌면 **네 곳을 함께** 고친다.
-   - 사실표는 사안의 `facts_key`로 `data.js`에 남긴다: 기준일 `asof`, 건수 `counts`, 유튜브 채널 수 `channel`, 요구 대상 `targets`, 발언자별 발언 `speakers`, 한 번만 쓸 문구 `phrases_once`.
+   - 사실표는 사안의 `facts_key`로 `data-jukjeon.js`에 남긴다: 기준일 `asof`, 건수 `counts`, 유튜브 채널 수 `channel`, 요구 대상 `targets`, 발언자별 발언 `speakers`, 한 번만 쓸 문구 `phrases_once`.
    - `check_writing.py`가 이 값과 네 곳을 대조해 **하나라도 다르면 실패**로 처리한다(기준일·건수·채널 수(「이상」 포함)·요구 대상·발언자별 발언·한 번만 쓸 문구, `meta.press` 제목·요약 포함).
 2. 여러 장짜리 게시물은 모든 장을 읽는다. 이미지 속 날짜·장소·금액도 `facts`·`img`에 반영한다.
 3. 기사로만 안 것은 `○○ 보도에 따르면`으로 쓴다.

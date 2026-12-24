@@ -1,0 +1,17 @@
+{
+  "name": "천안 학생자치 브리핑 · D:briefing",
+  "short_name": "D:briefing",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#A68D5E",
+  "icons": [
+    {
+      "src": "assets/icon-512-cheonan.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

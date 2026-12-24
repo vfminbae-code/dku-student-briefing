@@ -3,7 +3,7 @@
 어느 탭이든(인스타·언론·특별 보고·업무 참고·화면 수정 포함) 배포가 끝나면 **반드시 순서대로** ①~④를 수행한다.
 
 1. **`check_writing.py` 통과 확인**: `python3 dku-student-briefing/check_writing.py` 실행 결과 `exit 0`을 확인한다.
-2. **배포 확인**: GitHub Pages(`https://vfminbae-code.github.io/dku-student-briefing/`) 사이트에 새 버전(`data.js` 기준 시각·`?v=` 쿼리)이 반영됐는지와 미니앱(`d7a2d52e-5c3a-4bda-8de9-209d79d20d30`) 업데이트 완료를 확인한다.
+2. **배포 확인**: GitHub Pages(`https://vfminbae-code.github.io/dku-student-briefing/`) 사이트에 새 버전(`data-jukjeon.js` 기준 시각·`?v=` 쿼리)이 반영됐는지와 미니앱(`d7a2d52e-5c3a-4bda-8de9-209d79d20d30`) 업데이트 완료를 확인한다.
 3. **고트카운터(`dku-briefing`) 방문 통계 조회 → 사용자에게 보고**:
    - 고트카운터 읽기 전용 API 토큰은 피클 비밀값 보관 장소(금고 `GOATCOUNTER_API_TOKEN`)에서 읽어 사용한다. **토큰 문자열은 저장소·화면·로그·보고에 절대 넣지 않는다.**
    - 보고 형식은 짧게 매번 아래 2줄로 작성한다(매주 월요일 첫 갱신 때만 지난주 요약과 한 줄 해석 추가).

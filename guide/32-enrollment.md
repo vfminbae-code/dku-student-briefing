@@ -1,10 +1,10 @@
 ## 32. 재학생 수 기준값(enrollment)과 인원 비율 표시 (2026-12-21 추가 — 사용자 요청 #12266, #12455 학생팀 확인값 우선)
 
-인원(참여·서명·참석·투표·응답)이 나오면 규모를 가늠할 수 있게 **항상 재학생 수 기준 비율을 함께** 쓴다. 기준값은 문장·코드에 직접 박지 않고 `rule_facts.json`의 `enrollment`와 공개 `data.js`의 `meta.enrollment`에서 불러 쓴다.
+인원(참여·서명·참석·투표·응답)이 나오면 규모를 가늠할 수 있게 **항상 재학생 수 기준 비율을 함께** 쓴다. 기준값은 문장·코드에 직접 박지 않고 `rule_facts.json`의 `enrollment`와 공개 `data-jukjeon.js`의 `meta.enrollment`에서 불러 쓴다.
 
-### 32-1. 기준값 구조 (`enrollment`) — ① 학생팀 확인값(staff) · ② 홈페이지 공시값(public) · history
+### 32-1. 기준값 구조 (`enrollment`) — ① 학생팀 확인값(staff) · ② 총학생회 공표 정회원 수(council) · ③ 홈페이지 공시값(public) · history
 
-- 두 곳에 같은 값을 둔다 — `dku-student-briefing/rule_facts.json`의 `"enrollment"`와 `dku-student-briefing/data.js` 공개 `"meta.enrollment"`(정확히 같은 값이어야 한다).
+- 두 곳에 같은 값을 둔다 — `dku-student-briefing/rule_facts.json`의 `"enrollment"`와 `dku-student-briefing/data-jukjeon.js` 공개 `"meta.enrollment"`(정확히 같은 값이어야 한다).
   ```json
   {"staff": null,
    "public": {"undergrad": {"jukjeon": 11649, "cheonan": 10584, "total": 22233},
@@ -25,9 +25,10 @@
   - `kind`: 구분 — `재학` 또는 `재적`(휴학 포함 숫자를 주면 그대로 저장하고 `재적`으로 표시).
   - `given_at`: 학생팀이 알려준 날짜(`YYYY-MM-DD`), `source`: `학생팀 확인(포털)` 고정.
   - 아직 학생팀 확인값이 없으면 `staff`는 `null`이다(현재 `null` → ② 공시값 적용).
+- **② 총학생회 공표 정회원 수(`enrollment.council`)** — 양 캠퍼스 총학생회가 공표한 정회원 수(2026.12.22 공동 학생총회 개회 당시 양캠 합계 20,334명). 캠퍼스별 정회원 수는 아직 공표 전이라 지금은 합계(`total`)만 둔다: `{"total": 20334, "as_of": "2026-12-22", "source": "…"}`. 공표 정회원 수는 ① 학생팀 확인값이 없을 때 ③ 공시 재학생 수보다 먼저 쓰는 기준값이다(우선순위 ① `staff` → ② `council` → ③ `public`). 사용자가 공표 정회원 수를 알려주면 `council`을 갱신하고 `history`에 한 줄 남긴다. [2026-12-25 추가]
 - **② `enrollment.public` — 홈페이지 공시값**(대학현황 `https://cms.dankook.ac.kr/web/kor/750`, 2026.4.1 고등교육통계 기준, 휴학생 제외): 죽전 학부 11,649 · 천안 10,584 · 합계 22,233 · 대학원 죽전 3,097 · 천안 1,002, `as_of: "2026-04-01"`, `source`, `checked_at`.
 - **`enrollment.history`** — 기준값이 바뀔 때마다 `{"at": "YYYY-MM-DD", "field": "staff"|"public", "prev": {…}, "new": {…}}` 한 줄씩 남긴다(날짜·이전 값·새 값).
-- **①이 있으면 항상 ①을 쓰고, ②는 참고로만 남긴다.** 활성 기준값은 `app.js`의 `enr()`(①→②)와 `work/dku/enrollment_ratio.py`의 `active()`가 읽는다.
+- **인원 기준값 우선순위: ① `staff` > ② `council` > ③ `public`.** ①이 있으면 항상 ①을 쓰고, 나머지는 참고로만 남긴다. 활성 기준값은 `app.js`의 `enr()`(①→②→③)와 `work/dku/enrollment_ratio.py`의 `active()`가 읽는다.
   - 사용자가 '재학생 수'를 알려주면 다른 확인 없이 바로 ①을 갱신한다(사용자는 학생팀 담당자이며 포털에서 직접 확인한 숫자임).
   - 캠퍼스 하나만 알려주면 그 캠퍼스만 바꾸고 **나머지는 기존 값을 유지**한다(`enrollment_ratio.py --set-staff`가 기존 활성 값과 합쳐 저장하고 `total`을 다시 계산).
   - '재적'(휴학 포함) 숫자를 주면 그대로 저장하되 구분(`kind`)을 `재적`으로 표시하고, 화면·문장도 `죽전 학부 재적생`으로 바꾼다.
@@ -69,6 +70,6 @@
 
 ### 32-6. 자동 검사 (`check_writing.py` → `check_enrollment_ratio`)
 
-- **오류(exit 1)**: `meta.enrollment`가 `staff`/`public`/`history` 구조가 아니거나(옛 평면 구조 포함) 형식·합계·날짜·`kind`·`source`가 틀리면 실패. `rule_facts.json`의 `enrollment`와 `data.js` `meta.enrollment`가 다르면 실패. `app.js`에 `enr`·`enrLabel`·`enrCap`·`enrEnsure`·`enrBaseLine`·`enrAboutLine`·`enrAboutApply`·`enrQuorum`·`enrRuleNote`·`enrRuleRef`·`enrRefHtml` 연동이나 출처 표기(`학생팀 확인(YYYY.MM.DD 기준)`/`YYYY.M.D 공시 기준`), `#ab-enr`, 이용 안내 기준 한 줄이 없거나 `app.js`·`index.html`에 재학생 수(계산된 정족수 인원 포함)를 직접 박았으면 실패. 이 문서의 규칙 문장이 없어도 실패.
+- **오류(exit 1)**: `meta.enrollment`가 `staff`/`public`/`history` 구조가 아니거나(옛 평면 구조 포함) 형식·합계·날짜·`kind`·`source`가 틀리면 실패. `rule_facts.json`의 `enrollment`와 `data-jukjeon.js` `meta.enrollment`가 다르면 실패. `app.js`에 `enr`·`enrLabel`·`enrCap`·`enrEnsure`·`enrBaseLine`·`enrAboutLine`·`enrAboutApply`·`enrQuorum`·`enrRuleNote`·`enrRuleRef`·`enrRefHtml` 연동이나 출처 표기(`학생팀 확인(YYYY.MM.DD 기준)`/`YYYY.M.D 공시 기준`), `#ab-enr`, 이용 안내 기준 한 줄이 없거나 `app.js`·`index.html`에 재학생 수(계산된 정족수 인원 포함)를 직접 박았으면 실패. 이 문서의 규칙 문장이 없어도 실패.
 - **경고(`WARNING`, exit 0 유지)**: 활성 기준값(① 있으면 ①, 없으면 ②) 기준으로 특별 보고·카카오톡 보고의 참여·서명·참석·투표·응답 맥락 `N명`에 비율 표기(`%`)가 없거나, 비율 값이 계산(소수점 첫째 자리)과 다르거나, 적힌 정족수 실제 인원(`회원 1/10`·`1/8`·`33.3%`·출석 `2/3` 예시)이 계산과 다르면 경고.
 - **검증 시험**: `python3 work/dku/test_check_writing_enrollment.py` — ① 없을 때(공시 적용)와 ① 있을 때(학생팀 확인값 적용·재적 포함) 모두 긍정(exit 0)과 비율 누락·비율 불일치(경고)·구조 오류·불일치·하드코딩·안내/기준 줄/지침 누락(각 exit 1)을 확인한다.

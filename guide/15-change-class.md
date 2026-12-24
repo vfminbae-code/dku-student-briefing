@@ -1,6 +1,6 @@
 ## 15. 전일 대비 변동 분류 (2026-12-18 추가)
 
-1. 직전 정상 보고 스냅샷(`work/dku/prev_snapshot.json`, `python3 work/dku/snapshot.py save`)과 현재 `data.js`를 비교해 사안별 `status_change`를 정한다.
+1. 직전 정상 보고 스냅샷(`work/dku/prev_snapshot.json`, `python3 work/dku/snapshot.py save`)과 현재 `data-jukjeon.js`를 비교해 사안별 `status_change`를 정한다.
    - `신규`: 직전 보고에 없던 사안
    - `추가 동향`: 기존 사안에 실질적인 새 내용(추가 성명, 신규 보도·영상, 기구 추가 참여, 일정 변경·취소, 새 요구·후속 조치, 주요 수치 변화, 사실 정정)
    - `변동 없음`: 확인 결과 주요 내용에 변화 없음
