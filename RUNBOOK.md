@@ -15,6 +15,8 @@
 2. 수집 결과는 `python3 work/dku/collect_filter.py`로 먼저 거른다. AI는 추린 결과만 읽는다(인스타 새 게시물·스토리, 에브리타임 제목+앞 100자+공감·댓글, 언론 새 기사).
 3. `data.js`·`staff_current.json`·`everytime_current.json`을 통째로 열지 않는다. 수정은 `python3 work/dku/update_data.py --patch <json>`으로 항목 단위 패치.
 4. 공개 출처(인스타그램·언론) 먼저 → 업무 참고(에브리타임) 마지막. 업무 참고는 `python3 work/dku/decrypt_et.py`(→ `staff.enc.json` 복호화) → 수정 → `python3 work/dku/encrypt_et.py --staff work/dku/staff_current.json`(또는 `--everytime work/dku/everytime_current.json`).
+   - 업무 참고 카드는 머리 → 3줄 요약(`brief3`) → 업무상 확인사항 → 확인된 사실(`facts_list`, 최신 5건 보기) → 날짜별 글 흐름(`daily_flow`, 최근 3일 보기) → 수집 범위·관련 글 한 줄 순서다.
+   - 날짜별 흐름은 고쳐 쓰기, 이어 붙이기 금지 — `daily_flow` 그날 줄의 `n`·`gist`만 고치고 누적 문단에 ` · … 추가`를 덧붙이지 않는다.
 5. 검사: 자료만 바뀐 회차는 `python3 dku-student-briefing/check_writing.py --data`(약 1초, 브라우저 구동·화면 검사 생략), `app.js`·`styles.css`·`index.html`이 바뀐 회차만 전체 `python3 dku-student-briefing/check_writing.py`(약 20초). 실패·경고는 `FAIL [장번호] … → 고치는 법: …` 한 줄씩, 전체는 `--verbose`. 걸리면 고쳐 최대 3회 재점검, 그래도 걸리면 그 글만 이전 내용 유지(개인정보는 즉시 내림).
 6. `index.html`의 `?v=YYYYMMDDHHMM`(styles·data·app 3곳)과 `styles.css` 1행 글꼴 `?v=` 갱신. 앱은 잠금 해제 때 `data.js`의 같은 `?v=`로 `staff.enc.json`을 불러오므로 `staff.enc.json` 이름·경로는 따로 고치지 않는다. 새 글에 서브셋 폰트에 없는 글자가 있으면 `python3 work/build_font_subset.py`.
 7. 동기화·배포: `dku-student-briefing/`의 파일(`staff.enc.json`·`guide/` 포함, `work/dku/archive/`·비공개 캐시는 절대 복사 금지)을 `work/dku-pages-repo/`로 동기화 → 커밋·push(회차당 1회) → Pages `built`·라이브 `data.js`·`staff.enc.json` md5 확인 → 미니앱 → GoatCounter 2줄(아침 회차만) → 사용 링크.

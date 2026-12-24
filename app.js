@@ -397,7 +397,7 @@ const adm=s=>{if(typeof s!='string'||!s)return s;const keep=[];let x=s.replace(A
 const admKeys=(o,ks)=>{if(!o)return o;ks.forEach(k=>{if(typeof o[k]=='string')o[k]=adm(o[k]);else if(Array.isArray(o[k]))o[k]=o[k].map(x=>typeof x=='string'?adm(x):Array.isArray(x)?x.map(adm):x)});return o};
 const admSp=m=>{(m.special?.topics||[]).forEach(t=>{admKeys(t,['title','short','gist','spread','impact','note','brief','rows']);admKeys(t.verdict,['judgment','action','next_check']);(t.deep?.sec||[]).forEach(s=>admKeys(s,['p','li','tl']));});};
 const admAll=(p,m)=>{p.forEach(x=>{admKeys(x,['sum']);(x.news||[]).forEach(n=>admKeys(n,['t']));(x.ev||[]).forEach(e=>admKeys(e,['t']))});admSp(m);(m.press?.items||[]).forEach(x=>admKeys(x,['summary','points']))};
-const admEt=d=>{if(!d)return d;admKeys(d,['summary','lead','exec_summary','brief']);if(d.summary_by_period&&typeof d.summary_by_period==='object')Object.keys(d.summary_by_period).forEach(k=>{if(Array.isArray(d.summary_by_period[k]))d.summary_by_period[k]=d.summary_by_period[k].map(x=>adm(x))});(d.topics||[]).forEach(t=>{if(!t)return;admKeys(t,['judgment','title','situation','gist','spread','action_note','confirm']);if(Array.isArray(t.situation))t.situation.forEach(s=>{if(s&&typeof s.text==='string')s.text=adm(s.text)});['picks','more'].forEach(k=>(t[k]||[]).forEach(x=>{if(x&&typeof x.title==='string')x.title=adm(x.title)}))});return d};
+const admEt=d=>{if(!d)return d;admKeys(d,['summary','lead','exec_summary','brief']);if(d.summary_by_period&&typeof d.summary_by_period==='object')Object.keys(d.summary_by_period).forEach(k=>{if(Array.isArray(d.summary_by_period[k]))d.summary_by_period[k]=d.summary_by_period[k].map(x=>adm(x))});(d.topics||[]).forEach(t=>{if(!t)return;admKeys(t,['judgment','title','situation','gist','spread','action_note','confirm']);if(Array.isArray(t.situation))t.situation.forEach(s=>{if(s&&typeof s.text==='string')s.text=adm(s.text)});['brief3','facts_list'].forEach(k=>{(t[k]||[]).forEach(x=>{if(x&&typeof x.text==='string')x.text=adm(x.text)})});(t.daily_flow||[]).forEach(x=>{if(x&&typeof x.gist==='string')x.gist=adm(x.gist)});['picks','more'].forEach(k=>(t[k]||[]).forEach(x=>{if(x&&typeof x.title==='string')x.title=adm(x.title)}))});return d};
 /* ── 문체 정리 끝 ── */
 const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
 dt=k=>{const[y,m,d]=k.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)},add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)},
@@ -1493,7 +1493,7 @@ const etCumSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.cum;if(!c)return '';cons
  trigs.forEach(g=>g.tx=X(g.ms));const tr=etTrigParts(trigs,W,x0,x1,y1,mode);
  const endLbl=(hm?hm+' · ':'')+total+'건';
  return `<svg class="et-cum-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="height:${H}px" role="img" aria-label="${E(c.title||'')} 누적 ${total}건">${grid}${xl}<path d="${d} L ${x1} ${y1} Z" fill="#dfe7f6"/><path d="${d}" fill="none" stroke="#1d458f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>${tr.line}<circle cx="${x1}" cy="${Y(total).toFixed(1)}" r="2.8" fill="#1d458f"/><text class="et-cum-end${low?' et-end-low':''}" x="${x1-4}" y="${(low?Math.min(Y(total)+15,116+sh):Y(total)-6).toFixed(1)}" text-anchor="end">${E(endLbl)}</text></svg>${tr.pill}${tr.note}`};
-const etCumBlock=(t,ci,hm)=>{const c=t&&t.cum;if(!c||!Array.isArray(c.times)||!c.times.length)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum" data-ci="${ci}" data-kind="cum" data-w="358">${etCumSvg(t,358,hm)}</div><p class="et-scope">자유게시판 1~4면·HOT 수집 범위 기준</p></div>`};
+const etCumBlock=(t,ci,hm)=>{const c=t&&t.cum;if(!c||!Array.isArray(c.times)||!c.times.length)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum" data-ci="${ci}" data-kind="cum" data-w="358">${etCumSvg(t,358,hm)}</div></div>`};
 const etRelN=t=>{const m=(t&&t.metrics)||{},r=m.related;if(typeof r==='number'&&isFinite(r))return r;const n=parseInt(String(r==null?'':r).replace(/[^\d-]/g,''),10);return isFinite(n)?n:((t&&t.picks)||[]).length+((t&&t.more)||[]).length};
 const etGraphKind=t=>{const lv=String((t&&t.level)||'평시');if(!etHiLv(lv))return '';const n=etRelN(t);if(n>=1&&n<=2)return (t&&t.likesline)?'like':'';if(n>=3)return (t&&t.cum)?'cum':'';return ''};
 const etLikeSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.likesline;if(!c)return '';const ck=(c.checks||[]).map(x=>{const d=etPts(x&&x.t);return {ms:d?d.getTime():NaN,v:Math.max(0,+((x&&x.likes)||0)),d}}).filter(x=>isFinite(x.ms)&&x.d).sort((a,b)=>a.ms-b.ms);if(ck.length<2)return '';
@@ -1507,7 +1507,7 @@ const etLikeSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.likesline;if(!c)return 
  trigs.forEach(g=>g.tx=X(g.ms));const tr=etTrigParts(trigs,W,x0,x1,y1,mode);
  const last=ck[ck.length-1],lfmt=d=>sameDay?fmt(d):((d.getUTCMonth()+1)+'.'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')),endLbl=lfmt(last.d)+' · 공감 '+last.v;
  return `<svg class="et-cum-svg et-like-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="height:${H}px" role="img" aria-label="${E(c.title||'')} 공감 점검 추이 ${ck.length}회">${grid}${xl}<path d="${area}" fill="#dfe7f6"/><path d="${d}" fill="none" stroke="#1d458f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>${tr.line}${ck.map((x,i)=>`<circle cx="${X(x.ms).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="${i===ck.length-1?2.8:2.1}" fill="#1d458f"/>`).join('')}<text class="et-cum-end${low?' et-end-low':''}" x="${x1-4}" y="${(low?Math.min(Y(last.v)+15,116+sh):Y(last.v)-6).toFixed(1)}" text-anchor="end">${E(endLbl)}</text></svg>${tr.pill}${tr.note}`};
-const etLikeBlock=(t,ci,hm)=>{const c=t&&t.likesline;if(!c||!Array.isArray(c.checks)||c.checks.length<2)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum et-like" data-ci="${ci}" data-kind="like" data-w="358">${etLikeSvg(t,358,hm)}</div><p class="et-scope">자유게시판 1~4면·HOT 수집 범위 기준</p></div>`};
+const etLikeBlock=(t,ci,hm)=>{const c=t&&t.likesline;if(!c||!Array.isArray(c.checks)||c.checks.length<2)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum et-like" data-ci="${ci}" data-kind="like" data-w="358">${etLikeSvg(t,358,hm)}</div></div>`};
 const etGraphBlock=(t,ci,hm)=>{const k=etGraphKind(t);return k==='cum'?etCumBlock(t,ci,hm):k==='like'?etLikeBlock(t,ci,hm):''};
 let etCumRO=null;
 const etGraphMetrics=el=>{const ps=[...el.querySelectorAll('.et-trig')],e=el.querySelector('.et-cum-end'),c=el.getBoundingClientRect(),b=e?e.getBoundingClientRect():null;let overflow=false,hit=false;ps.forEach(p=>{const a=p.getBoundingClientRect();if(!a.width)return;if(a.left<c.left-0.5||a.right>c.right+0.5)overflow=true;if(b&&b.width&&a.left<b.right-0.5&&a.right>b.left+0.5&&a.top<b.bottom-0.5&&a.bottom>b.top+0.5)hit=true});return {overflow,hit}};
@@ -1517,7 +1517,7 @@ const etObserveCums=v=>{if(etCumRO){etCumRO.disconnect();etCumRO=null}if(typeof 
 addEventListener('resize',()=>{const v=$('#v-everytime');if(v&&!v.hidden)etFitCums(v)});
 const etPost=(p,withTime)=>`<li><span class="et-l">${withTime&&p.t?`<span class="et-tm">${E(p.t)}</span>`:''}<span class="et-ttl">${E(p.title)}</span></span><span class="et-num">공감 ${+p.likes||0} · 댓글 ${+p.comments||0}</span></li>`;
 const etRich=s=>E(s).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
-const etSitPlain=t=>Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text).map(x=>x.label+': '+x.text).join(' / '):String(t.situation||'');
+const etSitPlain=t=>{const a=[];if(Array.isArray(t.facts_list))t.facts_list.slice(0,6).forEach(f=>{if(f&&f.text)a.push((f.date?f.date+' ':'')+(f.tag?'['+f.tag+'] ':'')+String(f.text).replace(/\*\*/g,''))});if(Array.isArray(t.situation))t.situation.filter(x=>x&&x.label&&x.text&&x.label!=='확인된 사실').forEach(x=>a.push(x.label+': '+x.text));return a.join(' / ')};
 const etHiLv=lv=>lv==='긴급'||lv==='주의';
 const etPostMs=(p,t)=>{const ts=String((p&&p.t)||'').trim(),f=String((t&&t.from)||''),to=String((t&&t.to)||''),base=(to||f||'2026-12-19').slice(0,10),y=+base.slice(0,4);let m;
  if(m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(ts))return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])).getTime();
@@ -1609,15 +1609,30 @@ function everytime(){
         en=isNewEt(t),enid=en?` data-nid="${E(NBK.everytime(etKey(t)))}"`:'';
   const top=`<div class="et-top"${enid}>${en?NEWB:''}${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}${stgDefHtml(lv)}${t.tag?`<span class="et-tag">${E(t.tag)}</span>`:''}${ch}</div>`;
   const ttl=`<h3 class="et-judge et-title">${E(t.title||t.judgment||'')}</h3>`;
-  const sitL=Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text):null;
-  const sit=sitL&&sitL.length?`<dl class="et-sit" aria-label="사실·미확인·커뮤니티 주장">${sitL.map(x=>{const k=x.label==='확인된 사실'?'fact':x.label==='미확인 사항'?'unknown':x.label==='커뮤니티 주장'?'claim':'';const po=x.post_id?P.find(q=>q.id===String(x.post_id)):null;const tx=po?`<a class="et-sit-link" href="#${slug(po)}">${E(x.text)}</a>`:E(x.text);return `<div><dt${k?` data-k="${k}"`:''}>${E(x.label)}</dt><dd>${tx}</dd></div>`}).join('')}</dl>`:(t.situation||t.judgment)?`<p class="et-sit">${E(typeof t.situation==='string'?t.situation:(t.judgment||''))}</p>`:'';
-  const graph=bs?`<div class="et-graph">${bs}</div>`:'';
+  const b3L=Array.isArray(t.brief3)?t.brief3.filter(x=>x&&x.label&&x.text).slice(0,3):[];
+  const b3=b3L.length?`<dl class="et-b3" aria-label="3줄 요약">${b3L.map(x=>`<div><dt>${E(x.label)}</dt><dd>${E(x.text)}</dd></div>`).join('')}</dl>`:'';
   const cfB=cf.length?`<div class="et-cf"><p class="et-lab">업무상 확인사항</p><ul>${cf.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`:'';
+  const ftL=Array.isArray(t.facts_list)?t.facts_list.filter(f=>f&&f.text):[];
+  const ftHtml=f=>{const tx=E(f.text||'').replace(/\*\*(.+?)\*\*/g,'<strong class="et-fact-ok">$1</strong>');const po=f.post_id?P.find(q=>q.id===String(f.post_id)):null;const body=po?`<a class="et-sit-link" href="#${slug(po)}">${tx}</a>`:tx;return `<li class="et-fact"><span class="et-fdate">${E(f.date||'')}</span>${f.tag?`<span class="et-ftag">${E(f.tag)}</span>`:''}<span class="et-ftext">${body}</span></li>`};
+  const ftList=a=>`<ol class="et-facts">${a.map(ftHtml).join('')}</ol>`;
+  const ftRest=ftL.length>5?ftL.slice(5):[],ftFold=ftRest.length?`<details class="et-det et-fmore"><summary data-lbl="이전 사실 ${ftRest.length}건 더 보기" data-lbl-open="이전 사실 ${ftRest.length}건 접기">이전 사실 ${ftRest.length}건 더 보기</summary>${ftList(ftRest)}</details>`:'';
+  const ftB=ftL.length?`<div class="et-factsw"><p class="et-lab">확인된 사실</p>${ftList(ftL.slice(0,5))}${ftFold}</div>`:'';
+  const sitL=Array.isArray(t.situation)?t.situation.filter(x=>x&&x.label&&x.text&&x.label!=='확인된 사실'):null;
+  const sit=sitL&&sitL.length?`<dl class="et-sit" aria-label="미확인 사항·커뮤니티 주장">${sitL.map(x=>{const k=x.label==='확인된 사실'?'fact':x.label==='미확인 사항'?'unknown':x.label==='커뮤니티 주장'?'claim':'';const po=x.post_id?P.find(q=>q.id===String(x.post_id)):null;const tx=po?`<a class="et-sit-link" href="#${slug(po)}">${E(x.text)}</a>`:E(x.text);return `<div><dt${k?` data-k="${k}"`:''}>${E(x.label)}</dt><dd>${tx}</dd></div>`}).join('')}</dl>`:(typeof t.situation==='string'&&t.situation)?`<p class="et-sit">${E(t.situation)}</p>`:'';
+  const graph=bs?`<div class="et-graph">${bs}</div>`:'';
+  const dfL=Array.isArray(t.daily_flow)?t.daily_flow.filter(x=>x&&x.date):[];
+  const dfKey=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));if(m)return m[1]+'-'+m[2]+'-'+m[3];const n=/^(\d{1,2})\.(\d{1,2})/.exec(String(s));return n?('2026-'+String(+n[1]).padStart(2,'0')+'-'+String(+n[2]).padStart(2,'0')):String(s)};
+  const dfShow=s=>{const k=dfKey(s);return /^\d{4}-\d{2}-\d{2}$/.test(k)?k.slice(5,7)+'.'+k.slice(8,10)+'.':String(s)};
+  const dfSorted=dfL.slice().sort((a,b)=>dfKey(b.date).localeCompare(dfKey(a.date)));
+  const dfRow=x=>`<li><span class="et-fd">${E(dfShow(x.date))}</span><span class="et-fn">${x.n==='-'||x.n===''||x.n==null?'-':E(String(x.n))+'건'}</span><span class="et-fg">${E(x.gist||'')}</span></li>`;
+  const dfList=a=>`<ol class="et-flows">${a.map(dfRow).join('')}</ol>`;
+  const dfRest=dfSorted.length>3?dfSorted.slice(3):[],dfFold=dfRest.length?`<details class="et-det et-flowmore"><summary data-lbl="이전 날짜 ${dfRest.length}일 더 보기" data-lbl-open="이전 날짜 ${dfRest.length}일 접기">이전 날짜 ${dfRest.length}일 더 보기</summary>${dfList(dfRest)}</details>`:'';
+  const flow=(graph||dfL.length)?`<div class="et-flow">${dfL.length?'<p class="et-lab">날짜별 글 흐름</p>':''}${graph}${dfL.length?dfList(dfSorted.slice(0,3))+dfFold:''}</div>`:'';
   const d7=(pk.length||mr.length)?`<p class="et-lab">주요 게시글 및 세부 확산 현황</p>`+(pk.length?`<div class="et-pk"><p class="et-lab">주요 게시글</p><ul>${pk.map(p=>etPost(p,false)).join('')}</ul></div>`:'')+(mr.length?`<div class="et-mr">${pk.length?'':'<p class="et-lab">관련 글</p>'}<ul>${mr.map(p=>etPost(p,true)).join('')}</ul></div>`:''):'';
-  const n7=pk.length+mr.length;
-  const s7=`<summary data-lbl="관련 글 ${n7}건 보기" data-lbl-open="관련 글 ${n7}건 접기">관련 글 ${n7}건 보기</summary>`;
+  const n7=pk.length+mr.length,scT='자유게시판 1~4면·HOT 수집 범위 기준';
+  const s7=`<summary data-lbl="${scT} · 관련 글 ${n7}건 보기" data-lbl-open="${scT} · 관련 글 ${n7}건 접기">${scT} · 관련 글 ${n7}건 보기</summary>`;
   const f7=d7?`<details class="et-det et-d7">${s7}<div class="et-sec">${d7}</div></details>`:'';
-  return `<section class="tp evs ettp" id="${cid}"${enid}>${top}${ttl}${sit}${graph}${cfB}${f7}</section>`;
+  return `<section class="tp evs ettp" id="${cid}"${enid}>${top}${ttl}${b3}${cfB}${ftB}${sit}${flow}${f7}</section>`;
  };
  const L=so.filter(t=>inP(t,etP));
  const shint=`<span class="et-sorthint">· 반응 큰 순</span>`;

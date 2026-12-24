@@ -3464,9 +3464,32 @@ if os.path.exists(H):
     # 2026-12-19 02:49 지시: 제목 아래 gist 문단 제거, 카드 순서 top → 제목 → sit → 그래프 → 업무상 확인사항 → 관련 글(et-d7)
     if 'et-gist' in _app or 'et-gist' in _css:
         out.append('app.js/styles.css: 게시글 간추린 내용(.et-gist)이 남아 있음 — 제목 아래 문단 제거')
-    # 2026-12-19 09:06 지시: 평시·관심 카드 기본 펼침 — 모든 사안 카드(긴급·주의·관심·평시)가 같은 순서로 바로 보인다.
-    if '${top}${ttl}${sit}${graph}${cfB}${f7}' not in _app:
-        out.append('app.js: 사안 카드 순서(top → 제목 → sit → 그래프 → 업무상 확인사항 → 관련 글 et-d7)가 아님')
+    # 2026-12-25 업무 참고 카드 정돈: 머리 → 3줄 요약 → 업무상 확인사항 → 확인된 사실 → 날짜별 글 흐름 → 수집 범위·관련 글 한 줄
+    if '${top}${ttl}${b3}${cfB}${ftB}${sit}${flow}${f7}' not in _app:
+        out.append('app.js: 사안 카드 순서(머리 → 제목 → 3줄 요약 → 업무상 확인사항 → 확인된 사실 → 날짜별 글 흐름 → 관련 글 et-d7)가 아님')
+    for _need, _why in [
+        ('class="et-b3"', '3줄 요약 상자(et-b3)'),
+        ('facts_list', '확인된 사실 목록(facts_list) 연동'),
+        ('daily_flow', '날짜별 글 흐름(daily_flow) 연동'),
+        ('<p class="et-lab">확인된 사실</p>', '확인된 사실 소제목 한 번'),
+        ('이전 사실 ${ftRest.length}건 더 보기', '이전 사실 ○건 더 보기 접기'),
+        ('이전 날짜 ${dfRest.length}일 더 보기', '이전 날짜 ○일 더 보기 접기'),
+        ('class="et-fact-ok"', '기준 충족 시점 초록 굵게 표시'),
+        ('자유게시판 1~4면·HOT 수집 범위 기준', '수집 범위 문구'),
+    ]:
+        if _need not in _app:
+            out.append(f'app.js: 2026-12-25 업무 참고 카드 정돈 요소 없음 — {_why}')
+    if _app.count('<p class="et-lab">확인된 사실</p>') != 1:
+        out.append('app.js: 업무 참고 "확인된 사실" 이름표(et-factsw)는 소제목으로 한 번만 — 줄마다 반복하지 말 것')
+    for _rx, _why in [
+        (r'#v-everytime \.et-b3\{[^}]*background:#eef2f9', '3줄 요약 상자(.et-b3) 옅은 남색 바탕(#eef2f9)'),
+        (r'#v-everytime \.et-cf\{[^}]*border-left:3px solid #b42318', '업무상 확인사항(.et-cf) 빨간 왼쪽 선'),
+        (r'#v-everytime \.et-fact\{[^}]*grid-template-columns:auto auto minmax\(0,1fr\)', '확인된 사실 한 줄(.et-fact: 날짜·딱지·내용)'),
+        (r'#v-everytime \.et-flows>li\{[^}]*grid-template-columns:auto auto minmax\(0,1fr\)', '날짜별 줄(.et-flows: 날짜·건수·요약)'),
+        (r'#v-everytime \.et-fact-ok\{[^}]*color:#0f7a3d[^}]*font-weight:700', '기준 충족 초록 굵게(.et-fact-ok)'),
+    ]:
+        if not re.search(_rx, _css):
+            out.append(f'styles.css: {_why} 스타일 없음')
     for _oldfold in ('상세 내용 보기', '상세 내용 접기', '확산 추세·업무상 확인사항 보기', '확산 추세·업무상 확인사항 접기', '기타 동향 ${B.length}건 보기', '기타 동향 ${B.length}건 접기', 'if(mid){const dd='):
         if _oldfold in _app:
             out.append(f'app.js: 옛 차등 접힘("{_oldfold}")이 남아 있음 — 모든 사안 카드 기본 펼침·기타 동향 카드화로 통일할 것')
@@ -3549,12 +3572,12 @@ if os.path.exists(H):
         out.append('app.js: 업무 참고 렌더링 구간(etLockView ~ HOMEPR)을 찾지 못함')
     else:
         _et_dets = re.findall(r'<details[^>]*>', _et_ui)
-        _allowed_dets = {'<details class="et-mini-more">', '<details class="et-det et-d7">'}
+        _allowed_dets = {'<details class="et-mini-more">', '<details class="et-det et-d7">', '<details class="et-det et-fmore">', '<details class="et-det et-flowmore">'}
         _bad_dets = sorted(set(d for d in _et_dets if d not in _allowed_dets))
         if _bad_dets:
             out.append('app.js: 업무 참고 탭에 허용 외 <details> 접이식이 남아 있음 — ' + ', '.join(_bad_dets))
         if '<details class="et-mini-more">' not in _et_dets or '<details class="et-det et-d7">' not in _et_dets:
-            out.append('app.js: 업무 참고 탭 접이식은 관심·평시 더 보기(et-mini-more)와 관련 글 보기(et-det et-d7) 두 가지만 허용 — 하나가 없음')
+            out.append('app.js: 업무 참고 탭 접이식은 관심·평시 더 보기(et-mini-more)·관련 글 보기(et-det et-d7)·이전 사실(et-det et-fmore)·이전 날짜(et-det et-flowmore)만 허용 — 하나가 없음')
     _etsec_det = _css[_css.find('/* ── 업무 참고'):] if '/* ── 업무 참고' in _css else ''
     _det_sels = set(re.findall(r'details\.[a-z0-9-]+', _etsec_det))
     _bad_sels = sorted(_det_sels - {'details.et-mini-more', 'details.et-det'})
@@ -3823,6 +3846,8 @@ for _i, _a in enumerate(_argv):
 ET_DECL_RE = re.compile(r'[가-힣]다(?=\s*(?:[.。!?]|$))')
 ET_SIT_LABELS = ('확인된 사실', '미확인 사항', '커뮤니티 주장')
 ET_SIT_MAX = 54  # 모바일 390px에서 2줄 이내 (라이브 실측 후 확정)
+ET_FACT_TAGS = ('공식 공지', '공식 스토리', '계기', '언론', '집계', '게시판')
+ET_BRIEF3_SETS = (('결과', '지금', '여론'), ('상황', '다음 고비', '여론'))
 
 def et_norm(s):
     return re.sub(r'[\s.,·:;!?()\[\]{}「」『』"\'‘’“”…\-–—~+/]', '', str(s or ''))
@@ -4107,8 +4132,104 @@ def check_everytime(et):
             errs.append(f'{w}: 핵심 제목이 길다({len(ttl)}자) — 44자 이내로 짧게 쓸 것')
         if ET_DECL_RE.search(ttl):
             errs.append(f'{w}: 핵심 제목에 "~다." 서술형 종결 — "~함·~임·~됨" 개조식으로 쓸 것')
-        if not isinstance(sit, list) or not sit:
+        # 2026-12-25 업무 참고 카드 정돈: 3줄 요약(brief3)
+        b3 = t.get('brief3')
+        if not (isinstance(b3, list) and len(b3) == 3):
+            errs.append(f'{w}: 3줄 요약(brief3)은 {{label, text}} 3개 배열이어야 함 — 결과·지금·여론(결과 없으면 상황·다음 고비·여론)')
+        else:
+            _labs3 = tuple(str((x or {}).get('label') or '').strip() if isinstance(x, dict) else '' for x in b3)
+            if _labs3 not in ET_BRIEF3_SETS:
+                errs.append(f'{w}: 3줄 요약 이름표 {list(_labs3)} 오류 — 결과·지금·여론 또는 상황·다음 고비·여론 순서로')
+            for _k, _x in enumerate(b3):
+                if not isinstance(_x, dict) or not str(_x.get('text') or '').strip():
+                    errs.append(f'{w}: 3줄 요약 {_k + 1}번째 칸이 비어 있음')
+                    continue
+                _bt = str(_x['text']).strip()
+                _bl = str(_x.get('label') or _k + 1)
+                if len(_bt) > 40:
+                    errs.append(f'{w}: 3줄 요약 "{_bl}" 칸이 길다({len(_bt)}자) — 40자 이내(공백 포함)로 쓸 것')
+                if re.search(r'<[^>]*>', _bt):
+                    errs.append(f'{w}: 3줄 요약 "{_bl}" 칸에 HTML 태그 금지 — 평문만')
+                if ET_DECL_RE.search(_bt):
+                    errs.append(f'{w}: 3줄 요약 "{_bl}" 칸에 "~다." 서술형 종결 — 개조식(~함·~임·~됨)으로 쓸 것')
+        # 2026-12-25 업무 참고 카드 정돈: 확인된 사실 목록(facts_list) — 날짜(시각)·출처 딱지·내용, 최신이 위
+        fl = t.get('facts_list')
+        if not isinstance(fl, list) or not fl:
+            errs.append(f'{w}: 확인된 사실 목록(facts_list)이 없음 — 날짜·출처 딱지·내용으로 정리한 목록을 넣을 것')
+            fl = []
+        else:
+            _prev_dm = None
+            _jip = 0
+            for _k, _f in enumerate(fl):
+                if not isinstance(_f, dict) or not str(_f.get('date') or '').strip() or not str(_f.get('text') or '').strip():
+                    errs.append(f'{w}: facts_list {_k + 1}번째 항목은 {{date, tag, text}} 세 칸이어야 함')
+                    continue
+                _fd = str(_f['date']).strip()
+                _ft = str(_f['text']).strip()
+                _fg = str(_f.get('tag') or '').strip()
+                if _fg not in ET_FACT_TAGS:
+                    errs.append(f'{w}: facts_list {_k + 1}번째 출처 딱지 "{_fg}" 오류 — ' + '·'.join(ET_FACT_TAGS) + ' 가운데 하나')
+                if not re.search(r'\d{1,2}\s*\.\s*\d{1,2}', _fd):
+                    errs.append(f'{w}: facts_list {_k + 1}번째 날짜 "{_fd}" 형식 오류 — 예 "12.24. 20:09"')
+                if _fg == '집계':
+                    _jip += 1
+                if '확인된 사실' in _ft:
+                    errs.append(f'{w}: facts_list {_k + 1}번째 내용에 "확인된 사실" 이름표가 반복됨 — 이름표는 소제목으로 한 번만 쓸 것')
+                _pid = _f.get('post_id')
+                if _pid is not None:
+                    if not isinstance(_pid, str) or not _pid.strip():
+                        errs.append(f'{w}: facts_list {_k + 1}번째 post_id 형식 오류 — 자치 소식 게시물 ID 문자열이어야 함')
+                    elif not any(isinstance(p, dict) and p.get('id') == _pid.strip() for p in (o.get('posts') or [])):
+                        errs.append(f'{w}: facts_list {_k + 1}번째 post_id "{_pid}"가 data.js posts에 없음 — 자치 소식 게시물 ID 확인')
+                if len(_ft) < 4:
+                    errs.append(f'{w}: facts_list {_k + 1}번째 내용이 너무 짧음({len(_ft)}자)')
+                _flim = 240 if _fg == '집계' else 110
+                if len(_ft) > _flim:
+                    errs.append(f'{w}: facts_list {_k + 1}번째 내용이 길다({len(_ft)}자) — {"집계 줄 240자" if _fg == "집계" else "110자"} 이내로 줄일 것')
+                if ET_DECL_RE.search(_ft):
+                    errs.append(f'{w}: facts_list {_k + 1}번째에 "~다." 서술형 종결 — "~함·~임·~됨" 보고 문체로 쓸 것')
+                _dm = re.match(r'\s*(\d{1,2})\s*\.\s*(\d{1,2})', _fd)
+                if _dm:
+                    _dk = (int(_dm.group(1)), int(_dm.group(2)))
+                    if _prev_dm is not None and _dk > _prev_dm:
+                        errs.append(f'{w}: facts_list가 최신순이 아님 — {_k + 1}번째 "{_fd}"가 윗줄보다 최신')
+                    _prev_dm = _dk
+            if _jip > 1:
+                errs.append(f'{w}: facts_list에 "집계" 줄이 {_jip}개 — 같은 수치 공표는 집계 한 줄로 합칠 것')
+        # 2026-12-25 업무 참고 카드 정돈: 날짜별 글 흐름(daily_flow)
+        df = t.get('daily_flow')
+        if not isinstance(df, list) or not df:
+            errs.append(f'{w}: 날짜별 글 흐름(daily_flow)이 없음 — [{{date, n, gist}}] 배열을 넣을 것')
+        else:
+            _seen_dd = set()
+            for _k, _x in enumerate(df):
+                if not isinstance(_x, dict):
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 항목은 {{date, n, gist}} 객체여야 함')
+                    continue
+                _dd = str(_x.get('date') or '').strip()
+                if not (re.match(r'^\d{4}-\d{2}-\d{2}$', _dd) or re.match(r'^\d{1,2}\.\d{1,2}\.?$', _dd)):
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 date "{_dd}" 형식 오류 — YYYY-MM-DD 또는 MM.DD. 한 가지로 통일')
+                if _dd in _seen_dd:
+                    errs.append(f'{w}: daily_flow 날짜 "{_dd}" 중복')
+                _seen_dd.add(_dd)
+                _dn = _x.get('n')
+                if _dn != '-' and not (isinstance(_dn, int) and not isinstance(_dn, bool) and _dn >= 0):
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 건수(n)는 0 이상 정수 또는 "-" — 실제 집계값만 쓰고 모르면 "-"(추정 금지)')
+                _dg = str(_x.get('gist') or '').strip()
+                if not _dg:
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 흐름 요약(gist)이 비어 있음')
+                if len(_dg) > 40:
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 gist가 길다({len(_dg)}자) — 40자 이내로 쓸 것')
+                if re.search(r'<[^>]*>', _dg):
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 gist에 HTML 태그 금지')
+                if ET_DECL_RE.search(_dg):
+                    errs.append(f'{w}: daily_flow {_k + 1}번째 gist에 "~다." 서술형 종결 — 개조식으로 쓸 것')
+        # 2026-12-25: situation은 미확인 사항·커뮤니티 주장만 (확인된 사실은 facts_list로 이동)
+        if sit is None:
+            sit = []
+        if not isinstance(sit, list):
             errs.append(f'{w}: 현재 상황·주요 내용(situation)은 항목 목록([{{label, text}}, ...])이어야 함')
+            sit = []
         else:
             _labels = []
             for _k, _item in enumerate(sit):
@@ -4124,9 +4245,11 @@ def check_everytime(et):
                     elif not any(isinstance(p, dict) and p.get('id') == _pid.strip() for p in (o.get('posts') or [])):
                         errs.append(f'{w}: situation "{_lab}" post_id "{_pid}"가 data.js posts에 없음 — 자치 소식 게시물 ID 확인')
                 if _lab not in ET_SIT_LABELS:
-                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 오류 — 확인된 사실·미확인 사항·커뮤니티 주장 가운데 하나')
+                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 오류 — 미확인 사항·커뮤니티 주장 가운데 하나(확인된 사실은 facts_list로)')
+                if _lab == '확인된 사실':
+                    errs.append(f'{w}: situation에 "확인된 사실" 항목이 남음 — facts_list로 옮기고 이름표는 "확인된 사실" 소제목 한 번만 쓸 것')
                 if _lab in _labels and _lab != '확인된 사실':
-                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 중복 — 확인된 사실 외 항목은 한 번씩만')
+                    errs.append(f'{w}: situation 항목 이름 "{_lab}" 중복 — 미확인 사항·커뮤니티 주장은 한 번씩만')
                 _labels.append(_lab)
                 if len(_txt) < 8:
                     errs.append(f'{w}: situation "{_lab}" 내용이 너무 짧음({len(_txt)}자)')
@@ -4136,8 +4259,6 @@ def check_everytime(et):
                     errs.append(f'{w}: situation "{_lab}"에 "~다." 서술형 종결 — "~함·~임·~됨" 보고 문체로 쓸 것')
                 if ttl and et_norm(ttl) in et_norm(_txt):
                     errs.append(f'{w}: 핵심 제목(title)이 situation "{_lab}" 문장을 그대로 반복함')
-            if not _labels:
-                errs.append(f'{w}: 현재 상황·주요 내용(situation) 항목 없음')
         if not isinstance(t.get('priority'), (int, float)):
             errs.append(f'{w}: 업무 영향도 우선순위(priority) 숫자 없음')
         for _dk in ('from', 'to'):
@@ -4360,6 +4481,28 @@ def check_everytime(et):
         listed = len(picks) + len(more)
         if listed != rel_n:
             errs.append(f'{w}: 관련 글 {rel_n}건과 표시 목록(주요 게시글 {len(picks)} + 나머지 관련 글 {len(more)}) {listed}건이 다름 — 건수와 목록을 맞출 것')
+    # 2026-12-25 카드 정돈: daily_flow 날짜 형식 통일·' · … 추가' 이어 붙이기 금지
+    _df_styles = set()
+    for _t in T:
+        for _x in (_t.get('daily_flow') or []):
+            if isinstance(_x, dict):
+                _dd = str(_x.get('date') or '').strip()
+                if re.match(r'^\d{4}-\d{2}-\d{2}$', _dd):
+                    _df_styles.add('iso')
+                elif re.match(r'^\d{1,2}\.\d{1,2}\.?$', _dd):
+                    _df_styles.add('md')
+    if len(_df_styles) > 1:
+        errs.append('everytime: daily_flow 날짜 형식이 사안마다 다름 — YYYY-MM-DD 또는 MM.DD. 가운데 하나로 일관되게 쓸 것')
+    for _i, _t in enumerate(T):
+        _chk_fields = [('gist', _t.get('gist'))]
+        if isinstance(_t.get('cum'), dict):
+            _chk_fields.append(('cum.interp', _t.get('cum').get('interp')))
+        for _fld, _txt in _chk_fields:
+            if isinstance(_txt, str) and re.search(r'·[^·\n]{0,80}추가', _txt):
+                errs.append(f'everytime 사안 {_i + 1}: {_fld}에 " · … 추가" 이어 붙이기 — 누적 문단 대신 daily_flow에 날짜별로 고쳐 쓰기만 할 것')
+        for _x in (_t.get('daily_flow') or []):
+            if isinstance(_x, dict) and isinstance(_x.get('gist'), str) and re.search(r'·[^·\n]{0,80}추가', _x['gist']):
+                errs.append(f'everytime 사안 {_i + 1}: daily_flow gist에 " · … 추가" 이어 붙이기 금지 — 그날 줄을 고쳐 쓸 것')
     # 보고 문체(~함·~임·~됨): 산문 필드에 ~다. 종결이 남으면 실패 (2026-12-19)
     for _i, _t in enumerate(T):
         for _fld in ('reaction',):
