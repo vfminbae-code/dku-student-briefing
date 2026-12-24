@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612250131") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612250138") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--hot:#b42a20;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px;--pc-gap:22px;--card-pad:18px 20px;--card-radius:12px;--card-line:#e2e4e8;--label-size:12.5px}
 :root[data-theme]{color-scheme:only light}
@@ -1221,6 +1221,8 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime:not([hidden]).pc3:has(>.etwarn){grid-template-areas:"warn warn warn" "tab tab tab" "toc mlab sum" "toc filt sum" "toc main sum"}
   #v-special.pc3>*,#v-press.pc3>*,#v-everytime.pc3>*{max-width:none;margin-inline:0}
   #v-special.pc3>.tabh,#v-press.pc3>.tabh,#v-everytime.pc3>.tabh{grid-area:tab;margin-bottom:20px}
+  /* 2026-12-25 PC: 탭 머리 제목 줄(.thid) 높이를 카카오톡 버튼(34px)에 맞춰 네 탭 같게 — 세 탭 3단 시작 y가 절대값으로도 같아진다. */
+  #v-special.pc3>.tabh .thid,#v-press.pc3>.tabh .thid,#v-everytime.pc3>.tabh .thid,#v-schedule .tabh .thid{min-height:34px}
   .pc-mlabel{display:block;grid-area:mlab;margin:0;font-size:var(--label-size);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}
   #v-everytime.pc3>.etwarn{grid-area:warn;margin:0 0 12px}
   #v-press.pc3>.prf,#v-everytime.pc3>.et-line{grid-area:filt}

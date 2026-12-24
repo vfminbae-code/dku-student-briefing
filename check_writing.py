@@ -6709,6 +6709,7 @@ def check_pc_align():
         ('#v-special:not([hidden]).pc3{grid-template-areas:"tab tab tab" "toc mlab sum" "toc main sum"}', '특별 보고 3단 칸 배치(이름표가 가운데 칸 맨 위)'),
         ('#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{grid-template-areas:"tab tab tab" "toc mlab sum" "toc filt sum" "toc main sum"}', '언론 보도·업무 참고 3단 칸 배치(이름표 아래 필터, 그 아래 본문)'),
         ('#v-special.pc3>.tabh,#v-press.pc3>.tabh,#v-everytime.pc3>.tabh{grid-area:tab;margin-bottom:20px}', '탭 머리와 3단 사이 20px 간격'),
+        ('#v-special.pc3>.tabh .thid,#v-press.pc3>.tabh .thid,#v-everytime.pc3>.tabh .thid,#v-schedule .tabh .thid{min-height:34px}', '네 탭 탭 머리 제목 줄(.thid) 최소 34px — 세 탭 3단 시작 y를 절대값으로도 같게'),
         ('.pc-mlabel{display:block;grid-area:mlab;margin:0;font-size:var(--label-size);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}', '가운데 칸 맨 위 이름표(.pc-mlabel: --label-size 12.5px·회색 #5d6472)'),
         ('#v-press.pc3>.prf,#v-everytime.pc3>.et-line{grid-area:filt}', '언론 보도 분류 필터(.prf)·업무 참고 기간 필터(.et-line)를 가운데 칸 맨 위로 이동'),
         ('#v-press.pc3 .pc-main>article.prc{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad);margin-top:0}', '언론 보도 기사 카드 틀(흰 바탕·var(--card-line)·var(--card-radius)·var(--card-pad))'),
@@ -6832,6 +6833,9 @@ def check_pc_align():
                     if t.get('h2'): h2xs[k] = t['h2']['x']
                 if len(gaps) == 3 and (max(gaps.values()) - min(gaps.values()) > 0.6):
                     errs.append(f'PC 정렬 실측: 세 탭 3단 시작 y값(탭 머리 아래 간격)이 다름 — {gaps} (모두 20px이어야 함)')
+                ys = {k: (tab.get(k) or {}).get('toc', {}).get('y') for k in ('press', 'special', 'everytime')}
+                if all(v is not None for v in ys.values()) and (max(ys.values()) - min(ys.values()) > 0.6):
+                    errs.append(f'PC 정렬 실측: 세 탭 3단 시작 y값이 절대값으로 다름 — {ys} (탭 머리 제목 줄 .thid 높이를 같게 맞춰야 함)')
                 if len(offs) == 3 and len(set(offs.values())) > 1:
                     errs.append(f'PC 정렬 실측: 세 탭 카드 제목 시작 x 오프셋이 다름 — {offs} (카드 왼쪽 + 20px 동일)')
                 if len(h2xs) == 3 and len(set(h2xs.values())) > 1:
