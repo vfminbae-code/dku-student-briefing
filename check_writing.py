@@ -3085,7 +3085,7 @@ if os.path.exists(H):
         ('header.compact', '휴대폰 스크롤 시 상단 접기(header.compact) 스타일'),
         ('hdCompact', '휴대폰 스크롤 시 상단 접기·펼치기 스크립트'),
         ("['언론·유튜브',M.updated_press]", '언론 보도 갱신 시각 단일 참조(meta.updated_press)'),
-        ('NotoSerifKR.woff2', '서브셋 WOFF2 폰트'),
+        ('NotoSerifKR-v1.woff2', '명조체 고정본 WOFF2 폰트(v1)'),
         ('class="nb" aria-hidden="true"', '초기 메뉴 배지 aria-hidden="true"'),
         ("s.setAttribute('aria-hidden',n>0?'false':'true')", '배지 개수에 따른 aria-hidden 전환'),
         ('자료를 불러오지 못했습니다. 새로고침해 주세요', '자료(data.js) 로드 실패 안내 문구'),
@@ -3631,9 +3631,9 @@ if os.path.exists(H):
     if 'spRuleGroups' in h or 'rlCard' in h or 'rls' in h:
         out.append('index.html: 규정 확인 필요 목록에 특별 보고 사안 묶음이 남아 있음(자치 소식 게시물만 세야 함)')
     if 'assets/NotoSerifKR.ttf' in h or 'NotoSerifKR.ttf' in h:
-        out.append('원본 폰트 NotoSerifKR.ttf 참조가 남아 있음 — 서브셋 assets/NotoSerifKR.woff2만 쓴다')
-    if 'rel="preload"' in _idx and ('font' in _idx or '폰트' in _idx):
-        out.append('index.html: 폰트 preload 태그가 남아 있음')
+        out.append('원본 폰트 NotoSerifKR.ttf 참조가 남아 있음 — 명조체는 고정본 assets/NotoSerifKR-v1.woff2만 쓴다')
+    if 'NotoSerifKR.woff2' in h:
+        out.append('index.html·styles.css: 옛 서브셋 글꼴 assets/NotoSerifKR.woff2 참조가 남아 있음 — 고정본 assets/NotoSerifKR-v1.woff2?v=1만 쓴다')
     if '.tref' not in h or 'refLab' not in h:
         out.append('탭 제목 옆 자료 확인 시각(.tref·refLab) 표시가 없음')
     if 'press.updated' in h or '(M.press||{}).updated' in h:
@@ -5211,7 +5211,7 @@ def check_special_section_ui():
             errs.append(f'styles.css: 참고 자료 양식 통일(#10471) 스타일 없음 — {why}')
     if re.search(r'\.dps>h4\{[^}]*Noto Serif', css) or '.dps>h4::before{' in css:
         errs.append('styles.css: 참고 자료 옛 명조 18px 번호 소제목(.dps>h4) 규칙이 남아 있음')
-    if re.search(r'\.sg h3\{[^}]*Noto Serif', css) or 'Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}' in css and '.sg h3,' in css:
+    if re.search(r'\.sg h3\{[^}]*Noto Serif', css) or 'Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em}' in css and '.sg h3,' in css:
         errs.append('styles.css: 개별 게시물 제목(.sg h3)이 아직 명조(Noto Serif KR)로 지정돼 있음')
     _gt = _guide_text()
     if REF_GUIDE_RULE not in _gt:
@@ -8291,6 +8291,103 @@ def check_campus():
     return errs
 
 
+# ── 2026-12-25 #14652 명조체 고정본(v1) 검사 ─────────────────────────────
+FONT_V1_SHA256 = 'ef9a95fccacffeab285e7d268d0d251ab45067d6866b3da1955349d32429ce58'
+FONT_V1_FILE = 'assets/NotoSerifKR-v1.woff2'
+FONT_V1_FACE = ('@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR-v1.woff2?v=1") '
+                'format("woff2");font-weight:600 700;font-style:normal;font-display:swap}')
+FONT_V1_PRELOAD = '<link rel="preload" href="assets/NotoSerifKR-v1.woff2?v=1" as="font" type="font/woff2" crossorigin>'
+FONT_V1_FALLBACK = '"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif'
+_FONT_REPORT = ''
+
+
+def _font_is_text(c):
+    """명조체로 보여야 하는 글자 범위(한글·한자·영문·문장부호류). 이모지·장식 기호(2600~27BF)는 뺀다."""
+    o = ord(c)
+    return (0x20 <= o <= 0x7E or 0xAC00 <= o <= 0xD7A3 or 0x1100 <= o <= 0x11FF or 0x3130 <= o <= 0x318F
+            or 0x4E00 <= o <= 0x9FFF or 0x2000 <= o <= 0x206F or 0x2100 <= o <= 0x214F
+            or 0x2190 <= o <= 0x21FF or 0x2200 <= o <= 0x22FF or 0x2460 <= o <= 0x24FF
+            or 0x2500 <= o <= 0x25FF or 0x3000 <= o <= 0x303F or 0xFF00 <= o <= 0xFFEF)
+
+
+def _font_screen_text():
+    """화면에 쓰인 글자 — 두 캠퍼스 공개 자료 + 화면 코드 + 복호화한 잠금 자료(특별 보고·업무 참고·규정 판정)."""
+    chars = set()
+    for fn in ('index.html', 'styles.css', 'app.js', 'data-jukjeon.js', 'data-cheonan.js'):
+        p = os.path.join(HERE, fn)
+        if os.path.exists(p):
+            chars |= set(open(p, encoding='utf8').read())
+    if isinstance(STAFF_PAYLOAD, dict):
+        chars |= set(json.dumps(STAFF_PAYLOAD, ensure_ascii=False))
+    _cp = os.path.join(HERE, 'staff-cheonan.enc.json')
+    if os.path.exists(_cp) and _pw:
+        try:
+            chars |= set(json.dumps(_dec_staff(json.load(open(_cp, encoding='utf8'))), ensure_ascii=False))
+        except Exception:  # noqa: BLE001
+            pass
+    return {c for c in chars if _font_is_text(c)}
+
+
+def check_font_fixed():
+    """2026-12-25 #14652 명조체 고정본(v1): ① 고정본 해시·git 변경 검사 ② 화면 글자 누락 보고 ③ @font-face·preload·대체 글꼴."""
+    global _FONT_REPORT
+    errs = []
+    fp = os.path.join(HERE, FONT_V1_FILE)
+    old_fp = os.path.join(HERE, 'assets', 'NotoSerifKR.woff2')
+    if os.path.exists(old_fp):
+        errs.append('옛 서브셋 글꼴 assets/NotoSerifKR.woff2가 남아 있음 — 지우고 고정본 NotoSerifKR-v1.woff2만 둘 것')
+    if not os.path.exists(fp):
+        errs.append('명조체 고정본 assets/NotoSerifKR-v1.woff2 없음 — 고정본(v1)을 그대로 둘 것(정기 업데이트에서 재생성 금지)')
+        return errs
+    import hashlib as _hl
+    _sha = _hl.sha256(open(fp, 'rb').read()).hexdigest()
+    if _sha != FONT_V1_SHA256:
+        errs.append(f'명조체 고정본 변경: assets/NotoSerifKR-v1.woff2 내용 해시가 기준({FONT_V1_SHA256[:12]}…)과 다름 — 정기 업데이트에서 글꼴을 다시 만들지 말 것. 글꼴을 바꿀 때만 v2 새 이름·?v=2·FONT_V1_SHA256 갱신')
+    # git: 업데이트 커밋·작업 트리에서 고정본을 건드렸는지(v1 최초 생성 커밋은 내용 해시가 같아 통과)
+    try:
+        import subprocess as _sp
+        _repo = HERE if os.path.isdir(os.path.join(HERE, '.git')) else os.path.abspath(os.path.join(HERE, '..', 'work', 'dku-pages-repo'))
+        if os.path.isdir(os.path.join(_repo, '.git')):
+            def _g(*a):
+                _r = _sp.run(['git', '-C', _repo, *a], capture_output=True)
+                return _r.returncode, _r.stdout
+            _rc, _st = _g('status', '--porcelain', '--', FONT_V1_FILE)
+            if _st.decode('utf-8', 'ignore').strip() and _sha != FONT_V1_SHA256:
+                errs.append('명조체 고정본 변경: 작업 트리(커밋 전)에서 assets/NotoSerifKR-v1.woff2가 바뀜 — 고정본은 업데이트에서 건드리지 말 것')
+            if _g('rev-parse', '--verify', 'HEAD~1')[0] == 0 and _g('diff', '--name-only', 'HEAD~1', 'HEAD', '--', FONT_V1_FILE)[1].strip():
+                _rcb, _blob = _g('show', 'HEAD:' + FONT_V1_FILE)
+                if _rcb == 0 and _hl.sha256(_blob).hexdigest() != FONT_V1_SHA256:
+                    errs.append('명조체 고정본 변경: 마지막 커밋이 assets/NotoSerifKR-v1.woff2를 바꿈 — 업데이트 커밋에서 글꼴 변경 금지(v1 최초 생성만 예외)')
+    except Exception:  # noqa: BLE001
+        pass
+    # @font-face(고정 ?v=1)·preload·대체 글꼴
+    _css = open(os.path.join(HERE, 'styles.css'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'styles.css')) else ''
+    _idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read() if os.path.exists(os.path.join(HERE, 'index.html')) else ''
+    if FONT_V1_FACE not in _css:
+        errs.append('styles.css 1행 명조체 @font-face가 고정본 형식이 아님 — ' + FONT_V1_FACE)
+    if re.search(r'NotoSerifKR-v1\.woff2\?v=(?!1")', _css):
+        errs.append('styles.css: 글꼴 주소 ?v=가 1이 아님 — 글꼴은 ?v=1 고정(자료 버전 ?v=YYYYMMDDHHMM과 분리)')
+    if _css.count(FONT_V1_FALLBACK) < 15:
+        errs.append(f'styles.css: 명조체 대체 글꼴 {FONT_V1_FALLBACK} 선언이 {_css.count(FONT_V1_FALLBACK)}곳뿐 — 명조체 선언 모두에 지정할 것')
+    if 'Hahmlet' in _css:
+        errs.append('styles.css: 옛 대체 글꼴 "Hahmlet"이 남아 있음 — "Noto Serif CJK KR","Nanum Myeongjo",serif로 바꿀 것')
+    if _idx.count('rel="preload"') != 1 or FONT_V1_PRELOAD not in _idx:
+        errs.append('index.html: 명조체 고정본 preload 없음/형식 다름 — <head>에 ' + FONT_V1_PRELOAD + ' 한 줄만 둘 것')
+    # 화면 글자 가운데 고정본에 없는 글자 보고
+    try:
+        from fontTools.ttLib import TTFont
+        _cm = TTFont(fp).getBestCmap()
+        _txt = _font_screen_text()
+        _miss = sorted(c for c in _txt if ord(c) not in _cm)
+        _FONT_REPORT = (f'[명조체 고정본 v1] 화면 글자 {len(_txt)}자 중 고정본에 없는 글자 {len(_miss)}자'
+                        + ((': ' + ''.join(_miss)[:60]) if _miss else ' (한글 완성형 KS X 1001 2,350자·기호·ASCII 포함)'))
+        if _miss:
+            _WARNS.append(f'명조체 고정본 누락 글자 {len(_miss)}자: {"".join(_miss)[:40]} — 고정본에 없는 드문 글자(대체 글꼴로 표시됨). 고정본에 넣어야 하면 v2로 새로 만들 것')
+    except Exception as _exc:  # noqa: BLE001
+        errs.append(f'명조체 고정본 점검 실패: {_exc}')
+    return errs
+
+
 _igq_e = [] if _DATA_ONLY else check_ig_quick_schedule()
 out.extend(_igq_e)
 
@@ -8305,6 +8402,7 @@ out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
 out.extend(check_staff_theme())
 out.extend(check_campus())
+out.extend(check_font_fixed())
 out.extend(check_webauthn_prf())
 out.extend(check_pc3_layout())
 out.extend(check_pc_align())
@@ -8413,6 +8511,8 @@ if _VERBOSE:
         print(_wl)
     print(f"[check_writing{(' --data' if _DATA_ONLY else '')} --verbose] 검사 완료 — 실패 {len(out)}건 · 경고 {len(_WARNS)}건"
           + (' · 브라우저 구동·화면 렌더 검사 3종(배지 자동·스토리 화면·빠른 확인 시각 JS) 생략' if _DATA_ONLY else ''))
+    if _FONT_REPORT:
+        print(_FONT_REPORT)
     print('\n'.join(_FAIL_LINES) or '문장 작성 기준에 맞습니다.')
 else:
     for _wl in _WARN_LINES:

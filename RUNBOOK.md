@@ -18,7 +18,7 @@
    - 업무 참고 카드 순서: 머리 → 3줄 요약(`brief3`) → 업무상 확인사항 → 확인된 사실(`facts_list`) → 날짜별 글 흐름(`daily_flow`) → 수집 범위·관련 글.
    - 날짜별 흐름은 고쳐 쓰기, 이어 붙이기 금지 — `daily_flow` 그날 줄의 `n`·`gist`만 고치고 누적 문단에 ` · … 추가`를 덧붙이지 않는다.
 5. 검사: 자료만 바뀐 회차는 `python3 dku-student-briefing/check_writing.py --data`, `app.js`·`styles.css`·`index.html`이 바뀐 회차만 전체 `python3 dku-student-briefing/check_writing.py`. 실패·경고는 `FAIL [장] … → 고치는 법: …` 한 줄, 전체는 `--verbose`. 걸리면 고쳐 최대 3회 재점검, 그래도 걸리면 그 글만 이전 내용 유지(개인정보는 즉시 내림).
-6. `index.html`의 `?v=YYYYMMDDHHMM`(styles·app 2곳)과 `styles.css` 1행 글꼴 `?v=` 갱신(자료 `data-{campus}.js`는 app.js의 같은 `?v=`). 새 글에 서브셋 폰트에 없는 글자가 있으면 `python3 work/build_font_subset.py`.
+6. `index.html`의 `?v=YYYYMMDDHHMM`(styles·app 2곳)만 갱신(자료 `data-{campus}.js`는 app.js의 같은 `?v=`). 명조체는 고정본 `assets/NotoSerifKR-v1.woff2?v=1` 그대로 — 재생성·`?v=` 갱신 금지, 없는 글자는 대체 글꼴.
 7. 동기화·배포: `dku-student-briefing/`의 파일(`guide/` 포함, `work/dku/archive/`·비공개 캐시 복사 금지)을 `work/dku-pages-repo/`로 동기화 → 커밋·push(회차당 1회) → Pages `built`·라이브 md5 확인 → 미니앱 → GoatCounter 2줄(아침 회차만) → 사용 링크.
    - 미니앱: 자료만 바뀐 회차는 `python3 work/dku/build_mini_bundle.py --data-only`, 코드(index.html·styles.css)가 바뀐 회차만 전체. 미니앱은 json을 못 받아 암호문을 `staff-{campus}.enc.js`로 넣는다(80파일 상한: 이미지 74+코드·자료·암호문 6, 넘는 이미지는 `mini_bundle_skip.txt`).
 - **1회 1커밋**: 커밋 전 검사 1회 통과 후 커밋한다.

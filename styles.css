@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612251135") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR-v1.woff2?v=1") format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--panel-ink:#14284f;--panel-dark:#0f1f3d;--blue-dark:#1e3a8a;--accent-sm:#1d458f;--hot:#b42a20;--lv1-bg:#1d458f;--lv1-fg:#fff;--lv1-bd:#1d458f;--lv3-bg:#e7eefc;--lv3-fg:#1d458f;--lv3-bd:#c7d5f5;--on-1:#b9c6e2;--on-2:#c9d3ea;--on-3:#aebbe0;--on-4:#c7d5f5;--on-5:#dbe5ff;--on-6:#c9d4ec;--on-7:#7f93bb;--on-border:#5b6f9c;--dot-1:#9fb6ea;--dot-2:#9fb2d8;--new-blue:#1d4ed8;--newb-bg:#334155;--rnb-hover:#e0eaff;--rnb-border:#a9bdea;--rnb-press-hover:#162e6e;--link-hover:#15306f;--tint-1:#e7eefc;--tint-2:#eef1f7;--tint-3:#eef3ff;--tint-4:#eef2f9;--tint-5:#edf2fa;--tint-6:#dfe7f6;--tint-7:#e0eaff;--tint-8:#d4dff2;--tint-9:#d7e0f2;--tint-10:#dbe5ff;--tint-11:#c9d4ec;--tint-12:#e9edf4;--tint-13:#e8edf8;--tint-14:#e3eaff;--tint-15:#e7eaf1;--label-tint:#5d73a3;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px;--pc-gap:22px;--card-pad:18px 20px;--card-radius:12px;--card-line:#e2e4e8;--label-size:12.5px}
 /* 2026-12-25 천안캠퍼스 테마: 넓은 면 --panel(라즈베리)·진한 면 --panel-dark·큰 강조 --blue·작은 강조 --accent-sm(짙은 회색) */
@@ -191,10 +191,10 @@ dd{margin:0;font-weight:500}
 #man textarea{width:100%;height:200px;font:inherit;background:var(--soft);color:var(--ink);border:0;padding:12px;margin-top:10px}
 #man>div{padding:24px}
 /* 편집 지면 느낌의 마감 */
-h1,.h,#dt,#list h2,.p b,.dd h2,.day h3{font-family:"Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em}
+h1,.h,#dt,#list h2,.p b,.dd h2,.day h3{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em}
 h1{font-size:23px;font-weight:700}
 /* 제목 서체 고정: 영문 브랜드(D:briefing)는 크고 두껍게, 국문 부제(죽전 학생자치 브리핑)는 작고 가늘게(2026-12-18). */
-header h1,header h1 button{font-family:"Noto Serif KR","Hahmlet",serif;font-weight:700;font-optical-sizing:auto}
+header h1,header h1 button{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:700;font-optical-sizing:auto}
 header h1 button{font-size:inherit;line-height:inherit}
 header h1 .brand{display:inline-flex;align-items:baseline;gap:6px;max-width:100%}
 header h1 .en{font-family:"Helvetica Neue",Helvetica,"Inter",sans-serif;font-weight:700;font-size:32px;letter-spacing:-.03em;line-height:1.08;color:var(--ink)}
@@ -317,7 +317,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .dd h2{font-size:23px}}
 .tp{padding:34px 0 0!important}
 .tp+.tp{margin-top:20px}
-.tp h2{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:8px 0 0}
+.tp h2{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:8px 0 0}
 .tp .sg{margin-top:22px}
 .sg.one{grid-template-columns:minmax(0,1fr)}
 .sg.one article{max-width:760px}
@@ -341,7 +341,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .splist{list-style:none;margin:4px 0 0;padding:0 0 0 16px;border-left:1px solid #b9c1d1}
 .splist li{padding:12px 0}
 .splist li+li{border-top:1px dashed var(--line)}
-.splist b{display:block;font-family:"Noto Serif KR","Hahmlet",serif;font-weight:700;font-size:var(--fs-card);line-height:1.4;letter-spacing:-.01em}
+.splist b{display:block;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:700;font-size:var(--fs-card);line-height:1.4;letter-spacing:-.01em}
 .splist .m{display:block;font-size:var(--fs-meta);margin-top:3px}
 .splist p{margin-top:7px;font-size:var(--fs-body);line-height:1.55}
 .splist .prl{margin-top:10px}
@@ -353,7 +353,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .cr dd{font-size:var(--fs-sub);line-height:1.55;font-weight:400;color:var(--mute)}
 .spl{margin-top:24px;padding:20px 22px;border:1px solid var(--line);border-left:2px solid var(--ink);border-radius:2px;background:var(--bg)}
 .spl .sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.spl .sh b{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.01em}
+.spl .sh b{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.01em}
 .spl .sh span{font-size:var(--fs-meta);color:var(--mute);letter-spacing:.01em}
 .spl dl{margin:0;border:0}
 .spl dl div{grid-template-columns:102px minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -433,7 +433,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 article.prc{padding:24px 0 28px;border-top:1px solid var(--ink)}
 .prf+article.prc{margin-top:16px;border-top:0}
 .prc .k{gap:4px 10px}
-.prc h2{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:8px 0 0}
+.prc h2{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:8px 0 0}
 .prc .t{margin-top:10px;font-size:var(--fs-body);line-height:1.55}
 .prc .ev-pt{margin-top:14px}
 .prl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
@@ -445,7 +445,7 @@ article.prc{padding:24px 0 28px;border-top:1px solid var(--ink)}
 .sps .spc{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--soft)}
 .sps .spc:hover{border-color:var(--blue)}
 .sps .spc .k{gap:4px 9px;font-size:var(--fs-meta)}
-.sps .spc b{display:block;font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:5px 0 6px}
+.sps .spc b{display:block;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:5px 0 6px}
 .sps .spc .s{font-size:var(--fs-body);line-height:1.55;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:699px){.sps .spc{padding:12px 14px}
 .sps .spc b{font-size:var(--fs-card)}}
@@ -457,7 +457,7 @@ article.prc{padding:20px 0 22px}
 .src{margin-top:8px;font-size:var(--fs-sub);color:var(--on-1)}
 .src button{border:0;background:none;color:#fff;font-size:var(--fs-sub);font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 8px}
 #about>div{padding:26px 26px 22px}
-#about h2{font:600 25px/1.3 "Noto Serif KR","Hahmlet",serif;margin:0 0 8px}
+#about h2{font:600 25px/1.3 "Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;margin:0 0 8px}
 #about details{border-top:1px dashed var(--line)}
 #about summary{min-height:52px;padding:13px 0;font-weight:600;cursor:pointer}
 #about details p{padding:0 0 16px;color:var(--mute)}
@@ -469,7 +469,7 @@ article.prc{padding:20px 0 22px}
 /* 소식 묶음·더 보기·개별 선언문 접기·자료 출처 한 줄 목록·사진 비율 */
 .snk{margin:24px 0 0}
 .snkt{display:flex;align-items:baseline;gap:6px 12px;width:100%;text-align:start;padding:15px 0;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:none;flex-wrap:wrap;min-height:44px}
-.snkt .snkh{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-sec);font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.snkt .snkh{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-sec);font-weight:700;line-height:1.3;letter-spacing:-.02em}
 .snkt .snkh .n{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:var(--fs-meta);font-weight:500;line-height:1.55;color:var(--blue);margin-inline-start:7px;letter-spacing:0}
 .snkt .m{font-size:var(--fs-sub)}
 .snkt svg{width:18px;height:18px;margin-inline-start:auto;align-self:center;color:var(--mute)}
@@ -483,7 +483,7 @@ article.prc{padding:20px 0 22px}
 .pdc .sg{margin-top:8px}
 #about{width:min(700px,calc(100vw - 32px))}
 .abs{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink)}
-.abs h3{font:600 20px/1.3 "Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em;margin:0}
+.abs h3{font:600 20px/1.3 "Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em;margin:0}
 .abs .m{margin-top:6px}
 .abs .abg{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 2px}
 .abl{list-style:none;margin:0;padding:0}
@@ -509,12 +509,12 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .dd .ac{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){main{padding-top:0}}
 .eth{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;margin-top:28px;padding-top:14px;border-top:1px solid var(--ink)}
-.eth b{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-sec);font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.eth b{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-sec);font-weight:700;line-height:1.3;letter-spacing:-.02em}
 .eth span{font-size:var(--fs-meta);color:var(--mute);letter-spacing:-.01em}
 .et-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .et-btns{display:flex;gap:8px;flex-wrap:wrap}
 .etl{max-width:520px;padding-top:4px}
-.etl h2{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-tab);font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:8px 0 0}
+.etl h2{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-tab);font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:8px 0 0}
 .etl form{margin-top:22px;max-width:420px}
 .etl .q input[type=password]{flex:1;min-height:48px;border:0;background:none;outline:0;font-size:var(--fs-body);letter-spacing:.02em}
 .etl .q .b{min-height:46px;min-width:76px;padding:0 18px;background:var(--panel);border:0;color:#fff}
@@ -538,7 +538,7 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .etwarn{margin:0 0 18px;padding:12px 14px;border-radius:2px;background:#92400e;color:#fff;font-weight:600;font-size:var(--fs-body);line-height:1.55}
 .etx{margin-top:18px;padding:18px 20px 16px;border-radius:4px;background:var(--panel);color:#fff}
 .etx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.etx-h h2{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:0}
+.etx-h h2{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;margin:0}
 .etx ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .etx li{position:relative;padding-left:12px;font-size:var(--fs-body);line-height:1.55;color:var(--tint-13)}
 .etx li::before{content:"";position:absolute;left:1px;top:.68em;width:4px;height:4px;border-radius:50%;background:var(--dot-1)}
@@ -549,7 +549,7 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .sp .spl3 i{font-style:normal;font-size:var(--fs-meta);font-weight:500;color:var(--on-1);margin-inline-start:8px;white-space:nowrap}
 .sp .spl3 i.on{color:#ffd58a;font-weight:700}
 .dlt{margin-top:18px;padding:16px 18px 14px!important;background:var(--soft);border-radius:4px}
-.dlt h3{font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;margin:0}
+.dlt h3{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;margin:0}
 .dlt h3 span{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:var(--fs-sub);font-weight:400;line-height:1.55;color:var(--mute);margin-inline-start:6px}
 .dlt .g3{margin-top:8px;padding-top:2px}
 .dlt .m{font-size:var(--fs-sub);margin:8px 0 0}
@@ -793,7 +793,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 #about .abn{padding:0 0 14px;color:var(--mute);font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.01em}
 #about .abn strong{color:var(--ink);font-weight:600}
 #about .ab-staff{margin-top:28px;padding-top:18px;border-top:2px solid var(--ink)}
-#about .ab-staff>h3{font:600 var(--fs-sec)/1.3 "Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em;margin:0}
+#about .ab-staff>h3{font:600 var(--fs-sec)/1.3 "Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em;margin:0}
 #about .ab-staff>.m{margin-top:6px;font-size:var(--fs-sub);line-height:1.55}
 #about .ab-staff .abt-t{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);margin:14px 0 4px;padding:0;letter-spacing:-.01em}
 #about .ab-staff details .abt-t:first-child{margin-top:0}
@@ -1042,7 +1042,7 @@ html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 #v-everytime .et-range{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums;display:none}
 #v-everytime .etx{background:#f5f6f8;border:1px solid #e8ebf0;color:var(--ink);margin-top:14px;padding:16px 16px 14px!important;border-radius:4px}
 #v-everytime .etx-s{margin-left:auto;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.013em}
-#v-everytime .etx-h h2{color:var(--ink);margin:0;font-family:"Noto Serif KR","Hahmlet",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em}
+#v-everytime .etx-h h2{color:var(--ink);margin:0;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em}
 #v-everytime .etx ul{list-style:none;margin:5px 0 0;padding:0;display:grid;margin-top:8px;gap:8px}
 #v-everytime .etx li{position:relative;color:var(--ink);font-size:var(--fs-body);line-height:1.55;letter-spacing:-.011em;padding-left:15px}
 #v-everytime .etx li::before{content:"";position:absolute;left:1px;border-radius:50%;width:5px;height:5px;top:.66em;background:var(--blue)}
@@ -1056,7 +1056,7 @@ html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 #v-everytime .et-top .et-chips{display:inline-flex;flex-wrap:wrap;align-items:center;min-width:0;margin-top:0;gap:0}
 #v-everytime .et-top .lv{font-size:var(--fs-badge);flex:none;margin-top:0;padding:1px 7px}
 #v-everytime .et-tag{flex:none;font-size:var(--fs-meta);font-weight:600;line-height:1.55;letter-spacing:-.013em;color:#545c6d;margin-top:0}
-#v-everytime .et-judge{font-family:"Noto Serif KR","Hahmlet",serif;font-weight:700;color:var(--ink);margin:8px 0 0;font-size:var(--fs-card);line-height:1.4;letter-spacing:-.02em}
+#v-everytime .et-judge{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:700;color:var(--ink);margin:8px 0 0;font-size:var(--fs-card);line-height:1.4;letter-spacing:-.02em}
 #v-everytime .et-title{flex:none}
 #v-everytime .et-sit{margin:4px 0 0;color:var(--ink);margin-top:10px;font-size:var(--fs-body);line-height:1.55;letter-spacing:-.011em}
 #v-everytime dl.et-sit{display:grid;margin:10px 0 0;border-top:0;border-bottom:0;gap:0}
@@ -1215,7 +1215,7 @@ header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;
 a.stc:hover,a.stc:active{background:#eeeff1}
 .stk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute)}
 .sttag{color:#8a4a64;font-weight:600}
-.stc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:"Noto Serif KR","Hahmlet",serif;letter-spacing:-.02em;font-size:15.5px;font-weight:700;line-height:1.4;margin:6px 0 4px}
+.stc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em;font-size:15.5px;font-weight:700;line-height:1.4;margin:6px 0 4px}
 .sts{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-sub);line-height:1.5;color:var(--ink)}
 .stf{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute)}
 .str{color:#8a4a64;font-weight:700}
@@ -1404,7 +1404,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-sum .pc-h{display:none!important}
   #v-everytime.pc3 .pc-sum .pc-sec+.pc-sec{margin-top:0!important;padding-top:0!important;border-top:0!important}
   #v-everytime.pc3 .pc-sum .etx{background:#f5f6f8!important;border:1px solid #e8ebf0!important;border-radius:4px!important;margin-top:14px!important;padding:16px 16px 14px!important;color:var(--ink)!important}
-  #v-everytime.pc3 .pc-sum .etx-h h2{font-family:"Noto Serif KR","Hahmlet",serif!important;font-size:var(--fs-card)!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+  #v-everytime.pc3 .pc-sum .etx-h h2{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif!important;font-size:var(--fs-card)!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-.02em!important;color:var(--ink)!important}
   #v-everytime.pc3 .pc-sum .et-mini-list{margin:10px 0 0!important;border-top:1px solid var(--line)!important}
   #v-everytime.pc3 .pc-sum .et-mini-list>li{border-top:0!important;border-bottom:1px dashed var(--line)!important}
   #v-everytime.pc3 .pc-sum .et-mini-row,#v-everytime.pc3 .pc-sum .et-mini-li{gap:10px!important}
