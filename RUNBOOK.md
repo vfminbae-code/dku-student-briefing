@@ -1,7 +1,7 @@
 # 죽전·천안 학생자치 브리핑 운영 런북 (매 회차 먼저 읽는 요약)
 
 > 세부 규칙은 `WRITING-GUIDE.md` 목차에서 해당 장 `guide/XX-….md`만 펼쳐 읽는다.
-> **`CHANGELOG*.md`·`check_*.py`·`checks/*.py`·`work/dku/archive/`는 열지 않는다.**
+> **검사가 실패하면 커밋하지 않는다.** 실패 줄 끝 `해당 파일: checks/chXX.py`만 연다(`CHANGELOG*.md`·`check_*.py`·`work/dku/archive/`는 열지 않는다).
 
 ## 1. 실행 유형·시각 (KST)
 - 정기: 평일 07:10·16:40·22:40, 주말·공휴일 09:10·22:40, 23:30 심야(7대 중대 사안만), 07:05 야간 알림.
@@ -17,7 +17,7 @@
 4. 공개 출처(인스타그램·언론) 먼저 → 업무 참고(에브리타임) 마지막. 업무 참고는 `decrypt_et.py --both`(죽전·천안 → `staff_current.json`·`staff_cheonan_current.json`) → 수정 → `encrypt_et.py --staff …`(+ `--campus cheonan --staff …`). 암호화는 gzip 뒤 AES-GCM(`"z":"gzip"`), **`staff-*.enc.json` 150KB 초과 시 검사 실패**(목표 100KB 이하).
    - 업무 참고 카드: 머리 → 3줄 요약(`brief3`) → 업무상 확인사항 → 확인된 사실(`facts_list`) → 날짜별 글 흐름(`daily_flow`) → 수집 범위·관련 글(`more` 최근 30건, 건수 `metrics.related`). 글 시각 목록은 `cum.buckets`(하루=시간별, 여러 날=날짜별, 끝=`metrics.related`).
    - `daily_flow`는 고쳐 쓰기, 이어 붙이기 금지 — 그날 줄의 `n`·`gist`만 고친다.
-5. 검사: 자료만 바뀐 회차 → `python3 dku-student-briefing/check_data.py`(10초 이내, 실패 한 줄). `app.js`·`styles.css`·`index.html`·manifest·글꼴이 바뀐 회차 → `python3 dku-student-briefing/check_full.py`(시나리오 A~E·남색 바탕·PC 정렬·og:title·명조체 SHA-256, 약 1분). `--verbose`는 전체, 걸리면 고쳐 최대 3회 재점검, 그래도 걸리면 그 글만 이전 내용 유지(개인정보 즉시 내림).
+5. 검사: 자료만 바뀐 회차 → `python3 dku-student-briefing/check_data.py`(10초 이내, 실패 한 줄). `app.js`·`styles.css`·`index.html`·manifest·글꼴이 바뀐 회차 → `python3 dku-student-briefing/check_full.py`(약 1분). `--verbose`는 전체, 걸리면 고쳐 최대 3회 재점검, 그래도 걸리면 그 글만 이전 내용 유지(개인정보 즉시 내림).
 6. **버전 분리**: `index.html`의 `styles.css?v=`·`app.js?v=`(코드 버전)는 코드가 바뀔 때만 올린다 — **자료 갱신 때는 `index.html`을 고치지 않는다.** 자료 파일(`data-*.js`·`staff-*.enc.json`) 주소에는 `status.json`의 `data_v`가 붙는다(`encrypt_et.py`·`update_data.py`가 올림; 따로면 `status_util.py --bump`). 명조체는 고정본 `assets/NotoSerifKR-v1.woff2?v=1` 그대로 — 재생성·`?v=` 갱신 금지.
 7. 동기화·배포: `dku-student-briefing/`의 파일(`guide/`·`checks/` 포함, `work/dku/archive/`·비공개 캐시 금지)을 `work/dku-pages-repo/`로 동기화 → 커밋·push(회차당 1회) → Pages `built`·라이브 md5 확인 → 미니앱 → GoatCounter 2줄(아침만) → 사용 링크.
    - 미니앱: 자료만 바뀐 회차 `build_mini_bundle.py --data-only`, 코드가 바뀐 회차만 전체(`status.js`·`staff-*.enc.js` 포함, 80파일 상한).

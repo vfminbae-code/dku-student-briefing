@@ -5,9 +5,9 @@
   자료만 바뀐 회차  →  python3 dku-student-briefing/check_data.py      (예전: check_writing.py --data)
   코드 변경 회차    →  python3 dku-student-briefing/check_full.py      (예전: check_writing.py)
 
-검사 규칙은 checks/engine.py(장별 구획), 실행 입구는 check_data.py·check_full.py에 있습니다.
+검사 규칙은 checks/chXX.py(장별 파일, 공통은 checks/common.py), 실행 입구는 check_data.py·check_full.py에 있습니다.
 이 파일은 예전 호출 경로를 그대로 쓰기 위한 래퍼입니다: `--data`가 있으면 자료 검사, 없으면 화면·코드 검사.
-출력은 실패 항목만 한 줄씩, 통과는 `통과 ○건` 한 줄입니다. `--verbose`·`--et <파일>`은 그대로 넘깁니다.
+출력은 실패 항목만 한 줄씩(끝에 `해당 파일: checks/chXX.py`), 통과는 `통과 ○건` 한 줄입니다. `--verbose`·`--et <파일>`은 그대로 넘깁니다.
 """
 import sys
 from pathlib import Path

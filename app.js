@@ -1,14 +1,9 @@
-/* hash-wasm 4.12.0 argon2 UMD (MIT, https://github.com/Daninet/hash-wasm) — 외부 CDN 없이 로컬 번들 */
-/*!
- * hash-wasm (https://www.npmjs.com/package/hash-wasm)
- * (c) Dani Biro
- * @license MIT
- */
+/* hash-wasm 4.12.0 argon2 UMD (MIT, hash-wasm) — 로컬 번들 */
+/*! hash-wasm (c) Dani Biro — MIT License */
 
 !function(A,I){"object"==typeof exports&&"undefined"!=typeof module?I(exports):"function"==typeof define&&define.amd?define(["exports"],I):I((A="undefined"!=typeof globalThis?globalThis:A||self).hashwasm=A.hashwasm||{})}(this,(function(A){"use strict";function I(A,I,i,C){return new(i||(i=Promise))((function(g,Q){function B(A){try{e(C.next(A))}catch(A){Q(A)}}function h(A){try{e(C.throw(A))}catch(A){Q(A)}}function e(A){var I;A.done?g(A.value):(I=A.value,I instanceof i?I:new i((function(A){A(I)}))).then(B,h)}e((C=C.apply(A,I||[])).next())}))}"function"==typeof SuppressedError&&SuppressedError;var i,C={name:"argon2",data:"AGFzbQEAAAABKQVgAX8Bf2AAAX9gEH9/f39/f39/f39/f39/f38AYAR/f39/AGACf38AAwYFAAECAwQFBgEBAoCAAgYIAX8BQZCoBAsHQQQGbWVtb3J5AgASSGFzaF9TZXRNZW1vcnlTaXplAAAOSGFzaF9HZXRCdWZmZXIAAQ5IYXNoX0NhbGN1bGF0ZQAECvEyBVgBAn9BACEBAkAgAEEAKAKICCICRg0AAkAgACACayIAQRB2IABBgIB8cSAASWoiAEAAQX9HDQBB/wHADwtBACEBQQBBACkDiAggAEEQdK18NwOICAsgAcALcAECfwJAQQAoAoAIIgANAEEAPwBBEHQiADYCgAhBACgCiAgiAUGAgCBGDQACQEGAgCAgAWsiAEEQdiAAQYCAfHEgAElqIgBAAEF/Rw0AQQAPC0EAQQApA4gIIABBEHStfDcDiAhBACgCgAghAAsgAAvcDgECfiAAIAQpAwAiECAAKQMAIhF8IBFCAYZC/v///x+DIBBC/////w+DfnwiEDcDACAMIBAgDCkDAIVCIIkiEDcDACAIIBAgCCkDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgBCAQIAQpAwCFQiiJIhA3AwAgACAQIAApAwAiEXwgEEL/////D4MgEUIBhkL+////H4N+fCIQNwMAIAwgECAMKQMAhUIwiSIQNwMAIAggECAIKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACAEIBAgBCkDAIVCAYk3AwAgASAFKQMAIhAgASkDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgDSAQIA0pAwCFQiCJIhA3AwAgCSAQIAkpAwAiEXwgEUIBhkL+////H4MgEEL/////D4N+fCIQNwMAIAUgECAFKQMAhUIoiSIQNwMAIAEgECABKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACANIBAgDSkDAIVCMIkiEDcDACAJIBAgCSkDACIRfCAQQv////8PgyARQgGGQv7///8fg358IhA3AwAgBSAQIAUpAwCFQgGJNwMAIAIgBikDACIQIAIpAwAiEXwgEUIBhkL+////H4MgEEL/////D4N+fCIQNwMAIA4gECAOKQMAhUIgiSIQNwMAIAogECAKKQMAIhF8IBFCAYZC/v///x+DIBBC/////w+DfnwiEDcDACAGIBAgBikDAIVCKIkiEDcDACACIBAgAikDACIRfCAQQv////8PgyARQgGGQv7///8fg358IhA3AwAgDiAQIA4pAwCFQjCJIhA3AwAgCiAQIAopAwAiEXwgEEL/////D4MgEUIBhkL+////H4N+fCIQNwMAIAYgECAGKQMAhUIBiTcDACADIAcpAwAiECADKQMAIhF8IBFCAYZC/v///x+DIBBC/////w+DfnwiEDcDACAPIBAgDykDAIVCIIkiEDcDACALIBAgCykDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgByAQIAcpAwCFQiiJIhA3AwAgAyAQIAMpAwAiEXwgEEL/////D4MgEUIBhkL+////H4N+fCIQNwMAIA8gECAPKQMAhUIwiSIQNwMAIAsgECALKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACAHIBAgBykDAIVCAYk3AwAgACAFKQMAIhAgACkDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgDyAQIA8pAwCFQiCJIhA3AwAgCiAQIAopAwAiEXwgEUIBhkL+////H4MgEEL/////D4N+fCIQNwMAIAUgECAFKQMAhUIoiSIQNwMAIAAgECAAKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACAPIBAgDykDAIVCMIkiEDcDACAKIBAgCikDACIRfCAQQv////8PgyARQgGGQv7///8fg358IhA3AwAgBSAQIAUpAwCFQgGJNwMAIAEgBikDACIQIAEpAwAiEXwgEUIBhkL+////H4MgEEL/////D4N+fCIQNwMAIAwgECAMKQMAhUIgiSIQNwMAIAsgECALKQMAIhF8IBFCAYZC/v///x+DIBBC/////w+DfnwiEDcDACAGIBAgBikDAIVCKIkiEDcDACABIBAgASkDACIRfCAQQv////8PgyARQgGGQv7///8fg358IhA3AwAgDCAQIAwpAwCFQjCJIhA3AwAgCyAQIAspAwAiEXwgEEL/////D4MgEUIBhkL+////H4N+fCIQNwMAIAYgECAGKQMAhUIBiTcDACACIAcpAwAiECACKQMAIhF8IBFCAYZC/v///x+DIBBC/////w+DfnwiEDcDACANIBAgDSkDAIVCIIkiEDcDACAIIBAgCCkDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgByAQIAcpAwCFQiiJIhA3AwAgAiAQIAIpAwAiEXwgEEL/////D4MgEUIBhkL+////H4N+fCIQNwMAIA0gECANKQMAhUIwiSIQNwMAIAggECAIKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACAHIBAgBykDAIVCAYk3AwAgAyAEKQMAIhAgAykDACIRfCARQgGGQv7///8fgyAQQv////8Pg358IhA3AwAgDiAQIA4pAwCFQiCJIhA3AwAgCSAQIAkpAwAiEXwgEUIBhkL+////H4MgEEL/////D4N+fCIQNwMAIAQgECAEKQMAhUIoiSIQNwMAIAMgECADKQMAIhF8IBBC/////w+DIBFCAYZC/v///x+DfnwiEDcDACAOIBAgDikDAIVCMIkiEDcDACAJIBAgCSkDACIRfCAQQv////8PgyARQgGGQv7///8fg358IhA3AwAgBCAQIAQpAwCFQgGJNwMAC98aAQN/QQAhBEEAIAIpAwAgASkDAIU3A5AIQQAgAikDCCABKQMIhTcDmAhBACACKQMQIAEpAxCFNwOgCEEAIAIpAxggASkDGIU3A6gIQQAgAikDICABKQMghTcDsAhBACACKQMoIAEpAyiFNwO4CEEAIAIpAzAgASkDMIU3A8AIQQAgAikDOCABKQM4hTcDyAhBACACKQNAIAEpA0CFNwPQCEEAIAIpA0ggASkDSIU3A9gIQQAgAikDUCABKQNQhTcD4AhBACACKQNYIAEpA1iFNwPoCEEAIAIpA2AgASkDYIU3A/AIQQAgAikDaCABKQNohTcD+AhBACACKQNwIAEpA3CFNwOACUEAIAIpA3ggASkDeIU3A4gJQQAgAikDgAEgASkDgAGFNwOQCUEAIAIpA4gBIAEpA4gBhTcDmAlBACACKQOQASABKQOQAYU3A6AJQQAgAikDmAEgASkDmAGFNwOoCUEAIAIpA6ABIAEpA6ABhTcDsAlBACACKQOoASABKQOoAYU3A7gJQQAgAikDsAEgASkDsAGFNwPACUEAIAIpA7gBIAEpA7gBhTcDyAlBACACKQPAASABKQPAAYU3A9AJQQAgAikDyAEgASkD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",hash:"e4cdc523"};class g{constructor(){this.mutex=Promise.resolve()}lock(){let A=()=>{};return this.mutex=this.mutex.then((()=>new Promise(A))),new Promise((I=>{A=I}))}dispatch(A){return I(this,void 0,void 0,(function*(){const I=yield this.lock();try{return yield Promise.resolve(A())}finally{I()}}))}}const Q="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:"undefined"!=typeof window?window:global,B=null!==(i=Q.Buffer)&&void 0!==i?i:null,h=Q.TextEncoder?new Q.TextEncoder:null;function e(A,I){return(15&A)+(A>>6|A>>3&8)<<4|(15&I)+(I>>6|I>>3&8)}function w(A,I){const i=I.length>>1;for(let C=0;C<i;C++){const i=C<<1;A[C]=e(I.charCodeAt(i),I.charCodeAt(i+1))}}const t="a".charCodeAt(0)-10,o="0".charCodeAt(0);function E(A,I,i){let C=0;for(let g=0;g<i;g++){let i=I[g]>>>4;A[C++]=i>9?i+t:i+o,i=15&I[g],A[C++]=i>9?i+t:i+o}return String.fromCharCode.apply(null,A)}const n=null!==B?A=>{if("string"==typeof A){const I=B.from(A,"utf8");return new Uint8Array(I.buffer,I.byteOffset,I.length)}if(B.isBuffer(A))return new Uint8Array(A.buffer,A.byteOffset,A.length);if(ArrayBuffer.isView(A))return new Uint8Array(A.buffer,A.byteOffset,A.byteLength);throw new Error("Invalid data type!")}:A=>{if("string"==typeof A)return h.encode(A);if(ArrayBuffer.isView(A))return new Uint8Array(A.buffer,A.byteOffset,A.byteLength);throw new Error("Invalid data type!")},r="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",D=new Uint8Array(256);for(let A=0;A<r.length;A++)D[r.charCodeAt(A)]=A;function F(A,I=!0){const i=A.length,C=i%3,g=[],Q=i-C;for(let I=0;I<Q;I+=3){const i=(A[I]<<16&16711680)+(A[I+1]<<8&65280)+(255&A[I+2]),C=r.charAt(i>>18&63)+r.charAt(i>>12&63)+r.charAt(i>>6&63)+r.charAt(63&i);g.push(C)}if(1===C){const C=A[i-1],Q=r.charAt(C>>2),B=r.charAt(C<<4&63);g.push(`${Q}${B}`),I&&g.push("==")}else if(2===C){const C=(A[i-2]<<8)+A[i-1],Q=r.charAt(C>>10),B=r.charAt(C>>4&63),h=r.charAt(C<<2&63);g.push(`${Q}${B}${h}`),I&&g.push("=")}return g.join("")}function f(A){let I=Math.floor(.75*A.length);const i=A.length;return"="===A[i-1]&&(I-=1,"="===A[i-2]&&(I-=1)),I}function k(A){const I=f(A),i=A.length,C=new Uint8Array(I);let g=0;for(let I=0;I<i;I+=4){const i=D[A.charCodeAt(I)],Q=D[A.charCodeAt(I+1)],B=D[A.charCodeAt(I+2)],h=D[A.charCodeAt(I+3)];C[g]=i<<2|Q>>4,g+=1,C[g]=(15&Q)<<4|B>>2,g+=1,C[g]=(3&B)<<6|63&h,g+=1}return C}const a=16384,s=new g,S=new Map;function U(A,i){return I(this,void 0,void 0,(function*(){let C=null,g=null,Q=!1;if("undefined"==typeof WebAssembly)throw new Error("WebAssembly is not supported in this environment!");const B=()=>new DataView(C.exports.memory.buffer).getUint32(C.exports.STATE_SIZE,!0),h=s.dispatch((()=>I(this,void 0,void 0,(function*(){if(!S.has(A.name)){const I=k(A.data),i=WebAssembly.compile(I);S.set(A.name,i)}const I=yield S.get(A.name);C=yield WebAssembly.instantiate(I,{})})))),t=(A=null)=>{Q=!0,C.exports.Hash_Init(A)},o=A=>{if(!Q)throw new Error("update() called before init()");(A=>{let I=0;for(;I<A.length;){const i=A.subarray(I,I+a);I+=i.length,g.set(i),C.exports.Hash_Update(i.length)}})(n(A))},r=new Uint8Array(2*i),D=(A,I=null)=>{if(!Q)throw new Error("digest() called before init()");return Q=!1,C.exports.Hash_Final(I),"binary"===A?g.slice(0,i):E(r,g,i)},F=A=>"string"==typeof A?A.length<4096:A.byteLength<a;let f=F;switch(A.name){case"argon2":case"scrypt":f=()=>!0;break;case"blake2b":case"blake2s":f=(A,I)=>I<=512&&F(A);break;case"blake3":f=(A,I)=>0===I&&F(A);break;case"xxhash64":case"xxhash3":case"xxhash128":case"crc64":f=()=>!1}return yield(()=>I(this,void 0,void 0,(function*(){C||(yield h);const A=C.exports.Hash_GetBuffer(),I=C.exports.memory.buffer;g=new Uint8Array(I,A,a)})))(),{getMemory:()=>g,writeMemory:(A,I=0)=>{g.set(A,I)},getExports:()=>C.exports,setMemorySize:A=>{C.exports.Hash_SetMemorySize(A);const I=C.exports.Hash_GetBuffer(),i=C.exports.memory.buffer;g=new Uint8Array(i,I,A)},init:t,update:o,digest:D,save:()=>{if(!Q)throw new Error("save() can only be called after init() and before digest()");const I=C.exports.Hash_GetState(),i=B(),g=C.exports.memory.buffer,h=new Uint8Array(g,I,i),e=new Uint8Array(4+i);return w(e,A.hash),e.set(h,4),e},load:I=>{if(!(I instanceof Uint8Array))throw new Error("load() expects an Uint8Array generated by save()");const i=C.exports.Hash_GetState(),g=B(),h=4+g,w=C.exports.memory.buffer;if(I.length!==h)throw new Error(`Bad state length (expected ${h} bytes, got ${I.length})`);if(!function(A,I){if(A.length!==2*I.length)return!1;for(let i=0;i<I.length;i++){const C=i<<1;if(I[i]!==e(A.charCodeAt(C),A.charCodeAt(C+1)))return!1}return!0}(A.hash,I.subarray(0,4)))throw new Error("This state was written by an incompatible hash implementation");const t=I.subarray(4);new Uint8Array(w,i,g).set(t),Q=!0},calculate:(A,I=null,Q=null)=>{if(!f(A,I))return t(I),o(A),D("hex",Q);const B=n(A);return g.set(B),C.exports.Hash_Calculate(B.length,I,Q),E(r,g,i)},hashLength:i}}))}var c={name:"blake2b",data:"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",hash:"c6f286e6"};function G(A){return!Number.isInteger(A)||A<8||A>512||A%8!=0?new Error("Invalid variant! Valid values: 8, 16, ..., 512"):null}function p(A=512,I=null){if(G(A))return Promise.reject(G(A));let i=null,C=A;if(null!==I){if(i=n(I),i.length>64)return Promise.reject(new Error("Max key length is 64 bytes"));g=A,Q=i.length,C=g|Q<<16}var g,Q;const B=A/8;return U(c,B).then((A=>{C>512&&A.writeMemory(i),A.init(C);const I={init:C>512?()=>(A.writeMemory(i),A.init(C),I):()=>(A.init(C),I),update:i=>(A.update(i),I),digest:I=>A.digest(I),save:()=>A.save(),load:i=>(A.load(i),I),blockSize:128,digestSize:B};return I}))}new g;const y=new DataView(new ArrayBuffer(4));function J(A){return y.setInt32(0,A,!0),new Uint8Array(y.buffer)}function l(A,i,C){return I(this,void 0,void 0,(function*(){if(C<=64){const A=yield p(8*C);return A.update(J(C)),A.update(i),A.digest("binary")}const I=Math.ceil(C/32)-2,g=new Uint8Array(C);A.init(),A.update(J(C)),A.update(i);let Q=A.digest("binary");g.set(Q.subarray(0,32),0);for(let i=1;i<I;i++)A.init(),A.update(Q),Q=A.digest("binary"),g.set(Q.subarray(0,32),32*i);const B=C-32*I;let h;return 64===B?(h=A,h.init()):h=yield p(8*B),h.update(Q),Q=h.digest("binary"),g.set(Q.subarray(0,B),32*I),g}))}function u(A){return I(this,void 0,void 0,(function*(){var I;const{parallelism:i,iterations:g,hashLength:Q}=A,B=n(A.password),h=n(A.salt),e=function(A){switch(A){case"d":return 0;case"i":return 1;default:return 2}}(A.hashType),{memorySize:t}=A,o=n(null!==(I=A.secret)&&void 0!==I?I:""),[r,D]=yield Promise.all([U(C,1024),p(512)]);r.setMemorySize(1024*t+1024);const f=new Uint8Array(24),k=new DataView(f.buffer);k.setInt32(0,i,!0),k.setInt32(4,Q,!0),k.setInt32(8,t,!0),k.setInt32(12,g,!0),k.setInt32(16,19,!0),k.setInt32(20,e,!0),r.writeMemory(f,1024*t),D.init(),D.update(f),D.update(J(B.length)),D.update(B),D.update(J(h.length)),D.update(h),D.update(J(o.length)),D.update(o),D.update(J(0));const a=4*Math.floor(t/(4*i)),s=new Uint8Array(72),S=D.digest("binary");s.set(S);for(let A=0;A<i;A++){s.set(J(0),64),s.set(J(A),68);let I=A*a,i=yield l(D,s,1024);r.writeMemory(i,1024*I),I+=1,s.set(J(1),64),i=yield l(D,s,1024),r.writeMemory(i,1024*I)}const c=new Uint8Array(1024);w(c,r.calculate(new Uint8Array([]),t));const G=yield l(D,c,Q);if("hex"===A.outputType){return E(new Uint8Array(2*Q),G,Q)}return"encoded"===A.outputType?function(A,I,i){const C=[`m=${I.memorySize}`,`t=${I.iterations}`,`p=${I.parallelism}`].join(",");return`$argon2${I.hashType}$v=19$${C}$${F(A,!1)}$${F(i,!1)}`}(h,A,G):G}))}const H=A=>{var I;if(!A||"object"!=typeof A)throw new Error("Invalid options parameter. It requires an object.");if(!A.password)throw new Error("Password must be specified");if(A.password=n(A.password),A.password.length<1)throw new Error("Password must be specified");if(!A.salt)throw new Error("Salt must be specified");if(A.salt=n(A.salt),A.salt.length<8)throw new Error("Salt should be at least 8 bytes long");if(A.secret=n(null!==(I=A.secret)&&void 0!==I?I:""),!Number.isInteger(A.iterations)||A.iterations<1)throw new Error("Iterations should be a positive number");if(!Number.isInteger(A.parallelism)||A.parallelism<1)throw new Error("Parallelism should be a positive number");if(!Number.isInteger(A.hashLength)||A.hashLength<4)throw new Error("Hash length should be at least 4 bytes.");if(!Number.isInteger(A.memorySize))throw new Error("Memory size should be specified.");if(A.memorySize<8*A.parallelism)throw new Error("Memory size should be at least 8 * parallelism.");if(void 0===A.outputType&&(A.outputType="hex"),!["hex","binary","encoded"].includes(A.outputType))throw new Error(`Insupported output type ${A.outputType}. Valid values: ['hex', 'binary', 'encoded']`)};A.argon2Verify=function(A){return I(this,void 0,void 0,(function*(){(A=>{if(!A||"object"!=typeof A)throw new Error("Invalid options parameter. It requires an object.");if(void 0===A.hash||"string"!=typeof A.hash)throw new Error("Hash should be specified")})(A);const I=((A,I,i)=>{const C=I.match(/^\$argon2(id|i|d)\$v=([0-9]+)\$((?:[mtp]=[0-9]+,){2}[mtp]=[0-9]+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/);if(!C)throw new Error("Invalid hash");const[,g,Q,B,h,e]=C;if("19"!==Q)throw new Error(`Unsupported version: ${Q}`);const w={},t={m:"memorySize",p:"parallelism",t:"iterations"};for(const A of B.split(",")){const[I,i]=A.split("=");w[t[I]]=Number(i)}return Object.assign(Object.assign({},w),{password:A,secret:i,hashType:g,salt:k(h),hashLength:f(e),outputType:"encoded"})})(A.password,A.hash,A.secret);H(I);const i=A.hash.lastIndexOf("$")+1;return(yield u(I)).substring(i)===A.hash.substring(i)}))},A.argon2d=function(A){return I(this,void 0,void 0,(function*(){return H(A),u(Object.assign(Object.assign({},A),{hashType:"d"}))}))},A.argon2i=function(A){return I(this,void 0,void 0,(function*(){return H(A),u(Object.assign(Object.assign({},A),{hashType:"i"}))}))},A.argon2id=function(A){return I(this,void 0,void 0,(function*(){return H(A),u(Object.assign(Object.assign({},A),{hashType:"id"}))}))}}));
 
-/* GoatCounter 방문 통계 — count.js(ISC License) 원문을 외부 CDN 호출 없이 이 파일에 직접 번들.
-   자동 전송을 끄고(no_onload) 아래 앱 코드가 정해진 경로(/web|/app + 탭)와 이벤트 이름만 보냅니다. */
+/* GoatCounter count.js(ISC) 번들 — no_onload, 허용 경로·이벤트만 전송 */
 window.goatcounter={endpoint:'https://dku-briefing.goatcounter.com/count',no_onload:true,allow_local:false,allow_frame:true,title:'D:briefing'};
 // GoatCounter: https://www.goatcounter.com
 // This file is released under the ISC license: https://opensource.org/licenses/ISC
@@ -269,7 +264,7 @@ window.goatcounter={endpoint:'https://dku-briefing.goatcounter.com/count',no_onl
 				goatcounter.bind_events()
 		})
 })();
-/* 프라이버시 고정: 제목은 항상 'D:briefing', 쿼리(q)와 이전 주소(r)는 보내지 않습니다. */
+/* GoatCounter: 제목 'D:briefing' 고정, 쿼리(q)·이전 주소(r) 제거 */
 (function(){var g=window.goatcounter;if(!g||typeof g.get_data!=='function')return;var o=g.get_data;g.get_data=function(v){var d=o(v||{});d.t='D:briefing';delete d.q;delete d.r;return d};})();
 
 
@@ -278,14 +273,14 @@ rm=!!(q&&q('(prefers-reduced-motion: reduce)').matches),
  drop=function(){r.classList.remove('splashing');if(el&&el.parentNode)el.parentNode.removeChild(el)};
 try{
  if(!((q&&q('(pointer: coarse)').matches)||window.innerWidth<=768||(q&&q('(display-mode: standalone)').matches))){drop();return}
- /* 세션 첫 진입에서만: 새로고침(reload)이거나 이 세션에서 이미 한 번 보여줬으면 띄우지 않고 바로 걷어냅니다. */
+ 
  var seen=false,reload=false;
  try{seen=sessionStorage.getItem('dku.splash.shown')==='1'}catch(e){}
  try{var nv=performance.getEntriesByType&&performance.getEntriesByType('navigation');reload=!!(nv&&nv[0]&&nv[0].type==='reload')}catch(e){}
  if(seen||reload){drop();return}
  try{sessionStorage.setItem('dku.splash.shown','1')}catch(e){}
  el.style.display='flex';r.classList.add('splashing');
- /* 2026-12-25 #14807: 첫 화면이 떠 있는 동안 뒤에서 status.json과 캠퍼스 자료를 미리 받아 둡니다(넘어간 뒤 바로 표시). */
+ 
  try{var pc=/[?&]c=cheonan(?:&|$)/.test(location.search)?'cheonan':'jukjeon';
   var sp=fetch('status.json',{cache:'no-cache'}).then(function(x){return x.ok?x.json():null}).catch(function(){return null});
   window.__dkuStatusP=sp;
@@ -304,24 +299,23 @@ try{
 
 {
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),safe=u=>/^https:\/\//.test(u)?E(u):'#';
-/* ── 2026-12-25 천안캠퍼스 1단계: 캠퍼스 상태·주소(?c=cheonan)·테마(data-campus) ── */
+
 const CAMPUS_Q=/[?&]c=cheonan(?:&|$)/.test(location.search);
 let CAMPUS=CAMPUS_Q?'cheonan':'jukjeon';
 const CAMPUS_KO={jukjeon:'죽전',cheonan:'천안'};
 const campusKo=()=>CAMPUS_KO[CAMPUS]||'죽전';
 const campusLabel=()=>campusKo()+'캠퍼스';
 const soon=()=>!!(M&&M.coming_soon);
-/* 2026-12-25 천안캠퍼스 2단계: 자료가 아직 없는 탭은 빈 달력·필터·검색창을 그리지 않고 안내 상자 하나만 보여 줍니다(죽전 화면은 그대로). */
+
 const cheoC=()=>CAMPUS==='cheonan';
-/* 2026-12-25 3단계: 빈 탭 안내의 첫 반영 예정 시각(meta.soon_eta)은 실제 예약 작업이 있을 때만 쓰고, 그 시각이 30분 넘게 지나면 화면에서 시각을 감춘다. */
+
 const soonEta=()=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String((M&&M.soon_eta)||'').trim());if(!m)return '';const n=new Date(),cur=n.getHours()*60+n.getMinutes(),eta=+m[1]*60+ +m[2];return cur-eta>30?'':(m[1].length<2?'0'+m[1]:m[1])+':'+m[2]};
 const soonTxt=()=>'천안캠퍼스 자료를 모으는 중입니다'+(soonEta()?' · 첫 반영 예정 '+soonEta():'');
 const soonMsg=()=>soon()?'천안캠퍼스 자료 준비 중':soonTxt();
 const APP_VER=(()=>{try{const s=document.querySelector('script[src*="app.js"]'),m=s&&/[?&]v=([^&#]+)/.exec(s.getAttribute('src')||'');return m?m[1]:''}catch(e){return ''}})();
 document.documentElement.setAttribute('data-campus',CAMPUS);
 
-/* 2026-12-21 #12455 재학생 수 기준값(meta.enrollment) — ① 학생팀 확인값(staff)이 있으면 항상 ①, 없으면 ② 공시값(public)을 씁니다.
-   숫자·비율은 이 값에서 계산하고 코드·문장에 박지 않습니다. */
+/* 재학생 기준값(meta.enrollment): staff 있으면 staff, 없으면 public */
 const enr=()=>{const e=(M&&M.enrollment&&typeof M.enrollment==='object')?M.enrollment:{},p=(e.public&&typeof e.public==='object')?e.public:{},s=(e.staff&&typeof e.staff==='object'&&e.staff.undergrad)?e.staff:null,pu=p.undergrad||{},pg=p.grad||{},su=s?(s.undergrad||{}):{},sg=(s&&s.grad)||{};
  const pk=(sd,pd,k)=>(sd&&sd[k]!=null)?(+sd[k]||0):(+pd[k]||0),j=pk(su,pu,'jukjeon'),c=pk(su,pu,'cheonan'),kind=s?((s.kind==='재적')?'재적':'재학'):'재학';
  return{jukjeon:j,cheonan:c,total:s?(j+c):(+pu.total||j+c),gjukjeon:pk(sg,pg,'jukjeon'),gcheonan:pk(sg,pg,'cheonan'),source_kind:s?'staff':'public',kind:kind,as_of:String(s?(s.as_of||s.given_at||''):(p.as_of||'')),given_at:String(s?(s.given_at||''):''),checked_at:String(p.checked_at||''),source:String(s?(s.source||'학생팀 확인(포털)'):(p.source||''))}};
@@ -332,9 +326,7 @@ const enrPct=(n,basis='jukjeon')=>{const d=enr()[basis]||0,v=Number(String(n).re
 const enrCap=(n,basis='jukjeon')=>{const p=enrPct(n,basis);return p?`${enrLabel(basis)}의 약 ${p}%`:''};
 const ENR_CTX=/(참여|참석|서명|투표|응답|참가|동의|희망|총의조사|수요조사|설문|개회\s*기준)/,ENR_SKIP=/(학칙|규정|제\s*\d+\s*조|집회\s*시)/;
 const ENR_FULL=/^(?:(?:죽전|천안|양\s*캠퍼스)\s+)?(?:학부|대학원)\s*(?:재학|재적)생의\s*약\s*\d+(?:\.\d+)?\s*%$/,ENR_SHORT=/^약\s*\d+(?:\.\d+)?\s*%$/;
-/* 참여·서명·참석·투표·응답 인원 'N명'의 비율을 meta.enrollment(활성 기준값)로 맞춥니다.
-   - 비율이 없으면 계산해 붙이고, 이미 있으면 기준값이 바뀐 만큼 다시 계산합니다(전체형 '죽전 학부 재학생의 약 8.4%'·짧은형 '약 6.2%').
-   - 다른 출처의 퍼센트(찬성률 등)는 그대로 둡니다. */
+/* 'N명' 참여·인원 비율을 활성 기준값으로 계산·갱신 */
 const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;let last=basis||'jukjeon';
  return t.replace(/(\d[\d,]*)(?:\s*\/\s*\d[\d,]*)?\s*명(\s*\([^()]*\))?/g,(m,num,par,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+30);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const head=par?m.slice(0,m.length-par.length):m,b=enrBasis(b4,enrBasis(af.slice(0,30),last));
   if(par){const seg=((par.match(/\(([^()]*)\)/)||['',''])[1]||'').trim();if(seg.includes('%')){
@@ -343,29 +335,28 @@ const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;let last=basis|
     return m}return m}
   if(af.split('(')[0].includes('%'))return m;
   const c=enrCap(num.replace(/,/g,''),b);if(c)last=b;return c?m+'('+c+')':m})};
-/* PC 3단 요약 칸 맨 아래 기준 줄 — ① 있으면 '죽전 학부 재학생 N명 · 학생팀 확인(YYYY.MM.DD 기준)',
-   ①이 없을 때만 '죽전 학부 재학생 N명 · YYYY.M.D 공시 기준' (meta.enrollment에서 읽음, 숫자를 코드에 박지 않음) */
+/* PC 요약 칸 기준 줄: 재학생 수·출처(학생팀 확인/공시) */
 const enrStamp=d=>{const s=String(d||''),m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?`${m[1]}.${m[2]}.${m[3]}`:s};
 const enrBaseLine=()=>{const e=enr();if(!e.jukjeon)return '';const lab=enrLabel('jukjeon',e);
  if(e.source_kind==='staff'){const st=enrStamp(e.as_of||e.given_at);return `${lab} ${e.jukjeon.toLocaleString('en-US')}명${st?` · 학생팀 확인(${st} 기준)`:''}`}
  const d=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.as_of);return `${lab} ${e.jukjeon.toLocaleString('en-US')}명${d?` · ${+d[1]}.${+d[2]}.${+d[3]} 공시 기준`:''}`};
 const enrRefHtml=()=>{const l=enrBaseLine();return l?`<p class="enr-ref">${E(l)}</p>`:''};
-/* 이용 안내 한 줄 — 활성 기준값의 출처에 따라 바뀝니다(공시 / 학생팀 확인(포털)). */
+
 const enrAboutLine=()=>{const e=enr();if(e.source_kind==='staff'){const st=enrStamp(e.as_of||e.given_at),lab=e.kind==='재적'?'학부 재적생':'학부 재학생';return `인원 비율은 학생팀 확인(포털)의 ${lab} 수${st?`(${st} 기준)`:''}로 계산합니다.`}return '인원 비율은 단국대 홈페이지 대학현황의 학부 재학생 수(고등교육통계 기준)로 계산합니다.'};
 const enrAboutApply=()=>{const el=$('#ab-enr');if(el)el.textContent=enrAboutLine()};
-/* 규정 실제 수치 — 활성 기준값(죽전 학부)으로 환산한 회원 1/10(소집 요구)·1/8(개회)·33.3%(선거)·출석 2/3 예시와 공지 기준 비교. */
+/* 규정 실제 수치(회원 1/10·1/8·33.3%·출석 2/3)를 기준값으로 계산 */
 const enrQuorum=()=>{const e=enr(),n=e.jukjeon||0,cd=Math.ceil;if(!n)return null;
  const sosip=cd(n/10),gaehui=cd(n/8),election=cd(n*333/1000),ex=cd(1000*2/3),gex=cd(gaehui*2/3),chn=e.cheonan||0,cref=chn?cd(chn/8):0;
  return{members:n,basis:enrLabel('jukjeon',e),sosip:sosip,gaehui:gaehui,election:election,chulseok:{ex_att:1000,ex:ex,gaehui_att:gaehui,gaehui_yes:gex},
   notice:[{label:'죽전 소집 조건',notice:1000,rule:'회원 1/10',ref:sosip,diff:sosip-1000,pct:enrPct(1000,'jukjeon')},{label:'천안 개회 기준',notice:1250,rule:'천안 회원 1/8',ref:cref,diff:cref-1250,pct:enrPct(1250,'cheonan')}]}};
-/* 규정 조문 요지(회원 1/10·1/8·33.3%·출석인원 2/3)에 활성 기준값으로 계산한 실제 인원을 덧붙입니다. */
+
 const enrRuleNote=txt=>{const t=String(txt??'');if(!t||/명 기준:/.test(t))return t;const q=enrQuorum();if(!q)return t;const add=[],k=`죽전 학부 ${enr().kind==='재적'?'재적생':'재학생'}`;
  if(/회원\s*1\/10/.test(t))add.push(`회원 1/10 약 ${q.sosip.toLocaleString('en-US')}명`);
  if(/회원\s*1\/8/.test(t))add.push(`회원 1/8 약 ${q.gaehui.toLocaleString('en-US')}명`);
  if(/33\.3\s*%/.test(t))add.push(`33.3% 약 ${q.election.toLocaleString('en-US')}명`);
  if(/출석인원\s*2\/3|출석\s*2\/3/.test(t))add.push(`1,000명 출석 시 2/3는 ${q.chulseok.ex.toLocaleString('en-US')}명`);
  return add.length?`${t} (${k} ${q.members.toLocaleString('en-US')}명 기준: ${add.join(' · ')})`:t};
-/* 규정 쟁점 표 아래 기준 줄 — 이 사안이 인용한 조문에 관련된 실제 인원과 공지 기준 차이를 활성 기준값으로 계산해 보여 줍니다. */
+
 const enrRuleRef=t=>{const q=enrQuorum();if(!q||!t)return '';const D=(t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];const hay=JSON.stringify([RT,RD.map(x=>(x&&x.articles)||[])]),all=JSON.stringify(t),out=[];
  if(/1\/10/.test(hay))out.push(`회원 1/10 약 ${q.sosip.toLocaleString('en-US')}명`);
  if(/1\/8/.test(hay))out.push(`회원 1/8 약 ${q.gaehui.toLocaleString('en-US')}명`);
@@ -374,17 +365,10 @@ const enrRuleRef=t=>{const q=enrQuorum();if(!q||!t)return '';const D=(t.report&&
  if(/1\/8/.test(hay)&&/1,250명/.test(all)){const x=q.notice[1];if(x.ref)out.push(`천안 개회 기준 1,250명은 ${x.rule}(약 ${x.ref.toLocaleString('en-US')}명)보다 ${Math.abs(x.diff).toLocaleString('en-US')}명 ${x.diff>0?'적음':'많음'}`)}
  return out.length?`기준: ${q.basis} ${q.members.toLocaleString('en-US')}명 — ${out.join(' · ')}`:''};
 let P=[],M={accounts:[]},A={},cat='전체',hit=null,hitUrl='',day='',sel='',mon=null,shown=[];
-let ST_=[];/* 2026-12-20 스토리·하이라이트 시험 운영: 공개 data.js stories[](요약 글·게시 시각·계정만) */
+let ST_=[];/* 스토리·하이라이트 시험 운영: 공개 stories[] */
 let T_=[];let etP='all';let prCat='전체';let selSp='',selPost=null,deOpen=false;const LV=['긴급','주의','관심','평시'],news=p=>(p.news||[]).length?`<div class="nl"><b>관련 언론 보도</b>${p.news.map(n=>`<a href="${safe(n.u)}" target="_blank" rel="noopener">${E(n.t)}<span>${E([n.s,n.d].filter(Boolean).join(' · '))}</span></a>`).join('')}</div>`:'';
 
-/* ── GoatCounter 방문 통계(2026-12-19) ────────────────────────────────────────
-   - 보내는 페이지 경로는 환경 접두어(웹 github.io=/web, 피클 미니앱 등 그 밖=/app)와
-     아래 5개 탭 이름만으로 만든다. 게시물 id(#p-…), 사안 이름, 업무 참고 내용,
-     주소 # 뒤 내용, 검색어(q)·이전 주소(r)는 절대 보내지 않는다.
-   - 제목(t)은 항상 'D:briefing'으로 고정한다. 이벤트(e=true)는 정해진 이름 4개만 보낸다.
-   - 주소 해시가 #nocount면 localStorage.skipgc='t'로 이 기기 집계를 제외하고,
-     #count면 지우고 다시 집계한다. skipgc==='t'이면 페이지뷰·이벤트 모두 보내지 않는다.
-   - 화면·이용 안내에는 통계 관련 문구를 두지 않는다. */
+/* GoatCounter: 경로=환경 접두어(/web|/app)+탭 이름, 이벤트 4종, 쿼리·이전 주소 제거 */
 const GC_TITLE='D:briefing';
 const GC_TABS=['feed','schedule','special','press','everytime'];
 const GC_ENV=location.hostname==='vfminbae-code.github.io'?'web':'app';
@@ -399,7 +383,7 @@ function gcHash(){
  }catch(e){}
  return '';
 }
-/* 경로는 환경 접두어(/web 또는 /app) + 탭 이름 화이트리스트로만 만든다. */
+
 const gcPath=tab=>GC_TABS.includes(tab)?'/'+GC_ENV+'/'+tab:null;
 function gcRaw(path,event){
  if(!path||gcSkip())return;
@@ -407,21 +391,21 @@ function gcRaw(path,event){
 }
 const gcPage=tab=>{const p=gcPath(tab);if(p)gcRaw(p,false)};
 const gcEvent=name=>{if(Object.values(GC_EVENTS).includes(name))gcRaw(name,true)};const C={'행사':'#1d458f','공간·생활':'#1f6b60','모집':'#69408f','회계·의결':'#545c6d','학사':'#8a4b12','시국선언':'#a8281f'},tc=c=>C[c]||'var(--mute)',EC={'학업·시험':'#8a4b12','캠퍼스 생활':'#1f6b60','학교 위상':'#1d458f','학생회·회비':'#69408f','시설·서비스':'#545c6d','정치·사회':'#a8281f','시설·학사행정':'#545c6d','대외·집단행동':'#a8281f'},SEVC={'긴급':'l0','주의':'l1','관심':'l3','평시':'l2'},sev=t=>SEVC[t]||'l2',modeLabel=m=>m||'평시',etc=t=>EC[t]||'var(--mute)',ar=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,L_='m15 5-7 7 7 7',R_='m9 5 7 7-7 7',X_='M6 6l12 12M18 6 6 18',dd=k=>{const n=Math.round((dt(k)-dt(today()))/864e5);return n==0?'오늘':n==1?'내일':'D-'+n};
-/* ── 행정 보고 문체 자동 정리 ── 기준은 WRITING-GUIDE.md. 새 글이 옛 문체(…습니다, 4.3천, 지켜보면 됨)로 들어와도 화면과 복사 문구는 여기서 개조식으로 맞춥니다. */
+/* 행정 보고 문체 자동 정리(기준 WRITING-GUIDE.md) */
 const ADM_V=[[/(24시간|야간과 주말에|주말에|강의실을) 엽니다/g,'$1 개방함'],[/엽니다/g,'개최함'],[/(?:나눠 줍니다|나눠 줬습니다|나눕니다|나눴습니다|배부합니다)/g,'배부함'],[/뒤풀이합니다|뒷풀이합니다/g,'뒤풀이 진행함'],[/뽑습니다/g,'선발함'],[/찍습니다/g,'촬영함'],[/폼으로 받습니다/g,'폼으로 접수함'],[/링크로 신청받습니다/g,'링크로 신청 접수함']];
 const ADM_P=[[/(?:만)?\s*(?:지켜보면|확인하면)\s*(?:됨|된다|됩니다)/g,' 추가 확인'],[/(?:만)?\s*참고하면\s*(?:됨|된다|됩니다)/g,' 참고 필요'],[/(?:학교(?:가|에서| 차원의| 차원에서)?\s*)?(?:직접\s*)?대응(?:할|해야 할)?\s*사안은\s*아님/g,'학교 차원의 별도 대응 필요성은 현 단계에서 낮은 것으로 판단됨'],[/사과대/g,'사회과학대학'],[/미커학부/g,'미디어커뮤니케이션학부'],[/공감이 확산됨/g,'게시물 반응 다수 확인'],[/(\d+(?:\.\d+)?)천(?=[)\s·,.]|$)/g,(m,n)=>'약 '+Math.round(+n*1000).toLocaleString('ko-KR')+'건'],[/뒷풀이/g,'뒤풀이'],[/타단과대학생/g,'타 단과대학 학생']];
 const admEnd=s=>s.replace(/([가-힣])니다(?=[.!?)\s'"’”]|$)/g,(m,c)=>{const n=c.charCodeAt(0)-44032;if(c=='습')return '\u0001';return n%28==17?String.fromCharCode(44032+n-1):m})
  .replace(/([가-힣])\u0001/g,(m,c)=>{const n=c.charCodeAt(0)-44032,j=n%28;if(j!=20)return c+'음';const i=Math.floor(n/588),v=Math.floor(n%588/28);
   if(c=='었'||c=='았'||c=='였')return '\u0002';if(c=='있')return '있음';
   const V={6:20,14:13,9:8,1:0,10:11}[v]??v;return String.fromCharCode(44032+i*588+V*28+16)}).replace(/([가-힣])\u0002/g,(m,c)=>{const j=(c.charCodeAt(0)-44032)%28;return j?c+'음':String.fromCharCode(c.charCodeAt(0)+16)});
-/* 따옴표 안 글(행사명·선언문 제목·인용 발언)은 원문 그대로 둡니다(WRITING-GUIDE 3장). */
+
 const ADM_Q=/(「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"|'[^']*')/g;
 const adm=s=>{if(typeof s!='string'||!s)return s;const keep=[];let x=s.replace(ADM_Q,m=>{keep.push(m);return '\u0003'+(keep.length-1)+'\u0003'});ADM_V.forEach(([a,b])=>x=x.replace(a,b));x=admEnd(x);ADM_P.forEach(([a,b])=>x=x.replace(a,b));return x.replace(/\u0003(\d+)\u0003/g,(m,i)=>keep[+i]).replace(/[ \t]{2,}/g,' ').trim()};
 const admKeys=(o,ks)=>{if(!o)return o;ks.forEach(k=>{if(typeof o[k]=='string')o[k]=adm(o[k]);else if(Array.isArray(o[k]))o[k]=o[k].map(x=>typeof x=='string'?adm(x):Array.isArray(x)?x.map(adm):x)});return o};
 const admSp=m=>{(m.special?.topics||[]).forEach(t=>{admKeys(t,['title','short','gist','spread','impact','note','brief','rows']);admKeys(t.verdict,['judgment','action','next_check']);(t.deep?.sec||[]).forEach(s=>admKeys(s,['p','li','tl']));});};
 const admAll=(p,m)=>{p.forEach(x=>{admKeys(x,['sum']);(x.news||[]).forEach(n=>admKeys(n,['t']));(x.ev||[]).forEach(e=>admKeys(e,['t']))});admSp(m);(m.press?.items||[]).forEach(x=>admKeys(x,['summary','points']))};
 const admEt=d=>{if(!d)return d;admKeys(d,['summary','lead','exec_summary','brief']);if(d.summary_by_period&&typeof d.summary_by_period==='object')Object.keys(d.summary_by_period).forEach(k=>{if(Array.isArray(d.summary_by_period[k]))d.summary_by_period[k]=d.summary_by_period[k].map(x=>adm(x))});(d.topics||[]).forEach(t=>{if(!t)return;admKeys(t,['judgment','title','situation','gist','spread','action_note','confirm']);if(Array.isArray(t.situation))t.situation.forEach(s=>{if(s&&typeof s.text==='string')s.text=adm(s.text)});['brief3','facts_list'].forEach(k=>{(t[k]||[]).forEach(x=>{if(x&&typeof x.text==='string')x.text=adm(x.text)})});(t.daily_flow||[]).forEach(x=>{if(x&&typeof x.gist==='string')x.gist=adm(x.gist)});['picks','more'].forEach(k=>(t[k]||[]).forEach(x=>{if(x&&typeof x.title==='string')x.title=adm(x.title)}))});return d};
-/* ── 문체 정리 끝 ── */
+
 const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
 dt=k=>{const[y,m,d]=k.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)},add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)},
 W='일월화수목금토',fd=k=>{const d=dt(k);return `${d.getMonth()+1}.${d.getDate()}.(${W[d.getDay()]})`},today=()=>{const d=new Date(Date.now()+9*36e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())},
@@ -434,9 +418,7 @@ const copy=async(t,m,ms)=>{
  try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(e);e.select();e.setSelectionRange(0,t.length);const ok=document.execCommand('copy');e.remove();if(ok){toast(m,ms);return}}catch{}
  $('#man textarea').value=t;$('#man').showModal();$('#man textarea').select()
 };
-/* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지(버튼)를 누르면 한 줄 설명을 작은 말풍선(#lv-tip)으로 띄웁니다.
-   단계 정의는 출처와 관계없이 같게 두고 확인 주기 꼬리는 그 화면의 실제 점검 간격에 맞춥니다(업무 참고=3·2·1시간, 공개 탭=정기 갱신 때마다).
-   업무 참고처럼 잠긴 탭의 단계 딱지는 잠금을 푼 화면에서만 버튼(말풍선)으로 바꿉니다. */
+/* 단계·상태 딱지 말풍선(#lv-tip): 누르면 한 줄 설명, 잠긴 탭은 해제 후만 버튼 */
 const TIP_STAGE={'평시':'평소 상태','관심':'지켜볼 동향 있음','주의':'집단행동이 준비되는 중','긴급':'실제 행동·사고 발생'};
 const TIP_STAGE_IV={'평시':'정기 갱신 때마다 확인','관심':'3시간마다 확인','주의':'2시간마다 확인','긴급':'1시간마다 확인'};
 const TIP_STAT={'신규':'직전 보고에 없던 새 사안','추가 동향':'직전 보고 이후 새 게시물·보도·수치 변화가 있음','변동 없음':'직전 보고 이후 새 소식이나 변동 없음','종결':'마무리된 사안으로 곧 목록에서 내려감'};
@@ -455,7 +437,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&tipOn){e.stopPropagation();t
 addEventListener('scroll',tipKeep,true);
 addEventListener('resize',tipKeep);
 const terms=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-/* 검색은 소식뿐 아니라 특별보고(사안 요약·심층 분석)까지 찾습니다(2026-12-18). */
+
 const spHay=t=>[t.title,t.short,t.gist,t.spread,t.impact,t.area,t.kind,(t.brief||[]).join(' '),
  (t.deep?.sec||[]).flatMap(s=>[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>r.join(' ')),...(s.link||[]).map(l=>l[0])])].join(' ').toLowerCase();
 const spCard=t=>`<a class="spc" href="#${spAnchor(t)}"${NEW.special.has(spKey(t))?` data-nid="${E(NBK.special(spKey(t)))}"`:''}><span class="k">${NEW.special.has(spKey(t))?NEWB:''}<span class="lv ${sev(t.level)}" title="${E(stageTip(t.level,'정기 갱신 때마다 확인',t.stage_reason))}">${E(t.level)}${t.kind?' · '+E(t.kind):''}</span>${stgDefHtml(t.level)}${E(t.area||'')}</span><b>${E(t.title)}</b><span class="s">${jd(t.gist||'')}</span></a>`;
@@ -467,7 +449,7 @@ const jd=s=>{const[k,x]=jdParts(s);return jdFill(E(x),k)};
 const hl=(s,T)=>{const[k,x]=jdParts(s);if(!T.length)return jdFill(E(x),k);const r=new RegExp('('+T.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return jdFill(x.split(r).map((q,i)=>i%2?'<mark>'+E(q)+'</mark>':E(q)).join(''),k)};
 const JDSPLIT=s=>{const x=String(s??''),i=x.search(/\[(이상 없음|확인 필요|기한 초과 의심)\]/);return i<0?[x,'']:[x.slice(0,i).trim(),x.slice(i).trim()]};
 const RJ_UC={'즉시':'u0','이번 주 확인':'u1','지켜보기':'u2'};
-/* 규정 확인 4항목(근거·소관·권장 대응·시급도): 카드 상세(모달)와 특별 보고 심층 분석 판정 아래에 순서대로 표시. 위 칸(근거·소관)과 아래 칸(권장 대응·시급도)을 점선 구분선으로 나누고, 점선 한가운데 '검토 의견' 라벨을 얹습니다(2026-12-19 개편). */
+/* 규정 확인 4항목(근거·소관·권장 대응·시급도) 표시 */
 const rjHtml=d=>{if(!d||typeof d!=='object'||!d.basis)return '';
  const urs=d.urgency_reason?` — ${E(d.urgency_reason)}`:'';
  const rjrow=([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -475,42 +457,36 @@ const rjHtml=d=>{if(!d||typeof d!=='object'||!d.basis)return '';
  const rjbot=[['권장 대응',E(d.response)],['시급도',`<span class="urg ${RJ_UC[d.urgency]||''}">${E(d.urgency)}</span>${urs}`]].map(rjrow).join('');
  return `<div class="rjw" role="group" aria-label="규정 확인 근거·소관·검토 의견"><dl class="rj rj-t">${rjtop}</dl><div class="rj-div"><span class="rj-h">검토 의견</span></div><p class="rj-s">확인 결과에 따라 달라질 수 있음</p><dl class="rj rj-o">${rjbot}</dl></div>`};
 const RULE_NEED_RE=/\[(확인 필요|기한 초과 의심)\]/;
-/* 게시물에 붙은 규정 확인 라벨('확인 필요' 또는 '기한 초과 의심'): '회칙 준수' 사실표 판정을 먼저 보고, 없으면 요약 끝 판정을 봅니다. */
+/* 게시물 규정 확인 라벨: 사실표 판정 → 요약 끝 판정 순 */
 const postRuleLabel=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');const m=RULE_NEED_RE.exec(f?String(f[1]||''):'');if(m)return m[1];const m2=RULE_NEED_RE.exec(String(p.sum||''));return m2?m2[1]:''};
 const ruleNeed=p=>!!postRuleLabel(p);
 const ev=()=>P.flatMap(p=>(p.ev||[]).map((e,i)=>({...e,p,_i:e.id!=null?String(e.id):String(i)})));
-/* ── 메뉴별 신규 개수 배지·카드 신규 표시 (2026-12-18 · 2026-12-19 키 기준 재설계) ──
-   localStorage 'dku.seen.v1'에 마지막으로 본 항목 기준을 저장합니다.
-   - '신규'는 새 게시물·새 일정·새 보도·새 사안·새 관련 글·단계 상승일 때만. 점검 시각, 조회수·반응 숫자, 문구 수정은 신규가 아닙니다.
-   - 첫 방문자와 키 체계를 바꾼 첫 배포(v3 이전 기준)는 지금 올라와 있는 모든 항목을 본 것으로 다시 잡아 배지가 한꺼번에 뜨지 않게 합니다.
-   - 항목 키: 자치 소식=게시물 id, 일정=게시물 id+일정 순번(같은 키의 날짜 변경은 '일정 변경'), 특별 보고=사안 key·last 날짜·단계 상승, 언론 보도=정규화한 기사·영상 URL, 업무 참고=사안 key(새 관련 글 시각 또는 단계 상승만).
-   - 카드가 화면에 절반 이상 1초 넘게 보이거나(IntersectionObserver threshold 0.5 + 1000ms), 카드를 눌러 상세·원문·심층 분석을 열면 '봤음'으로 기록해 탭 배지가 바로 줄어듭니다.
-   - 기준 없는 신규 항목은 발견 시점 또는 게시 시점부터 7일이 지나면 자동으로 뺍니다. 값은 이 기기의 localStorage에만 저장됩니다. */
+/* 신규 배지·카드(new): localStorage 'dku.seen.v1', 새 항목·관련 글·단계 상승만 */
 const SEENK='dku.seen.v1',NEWB='<span class="newb">신규</span>',CHGB='<span class="newb chgb">일정 변경</span>',EXPIRE_MS=7*24*3600*1000,SEEN_MS=1000;
 let SEEN_OK=true,SEEN=null;
 const NEW={feed:new Set(),schedule:new Set(),schedChg:new Set(),special:new Set(),press:new Set(),etNew:new Set()};
 const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
-/* 일정 키: 제목이 아니라 게시물 id + 일정 순번(일정 자체에 id가 있으면 그 id). 같은 키의 날짜(s/e) 변경은 '일정 변경'으로 구분합니다. */
+/* 일정 키: 게시물 id+일정 순번(또는 일정 id), 날짜 변경은 '일정 변경' */
 const evKey=e=>[e.p.id,e._i].join('#');
 const evSig=e=>String(e.s||'')+'~'+String(e.e||'');
 const spKey=t=>String(t.key||t.short||t.title);
-/* 특별 보고 버전: 마지막 관련 게시물·보도 날짜(last)만. change_detail·조회수·문구 수정은 신규가 아닙니다. 단계(평시→관심→주의→긴급) 상승도 신규로 봅니다. */
+/* 특별 보고 버전: last 날짜·단계 상승만 신규 */
 const SPLV={'평시':0,'관심':1,'주의':2,'긴급':3};
 const spLvRank=t=>Object.prototype.hasOwnProperty.call(SPLV,String((t&&t.level)||''))?SPLV[String(t.level)]:0;
 const spVer=t=>String(t.last||'');
 const spVNew=t=>{const k=spKey(t);if(!SEEN||!has(SEEN.sp,k)||t.closed)return false;if(has(SEEN.spv,k)&&String(SEEN.spv[k]||'')!==spVer(t))return true;const prev=has(SEEN.spl,k)?SEEN.spl[k]:spLvRank(t);return spLvRank(t)>prev};
-/* 언론 보도 키: 제목이 아니라 기사·영상 URL(정규화·정렬한 조합). */
+/* 언론 보도 키: 기사·영상 URL 조합 */
 const prNormUrl=u=>{const s=String(u||'').trim();try{const x=new URL(s),h=x.hostname.toLowerCase().replace(/^www\./,''),p=x.pathname.replace(/\/+$/,''),q=[];x.searchParams.forEach((v,k)=>{if(!/^(utm_|fbclid$|gclid$|igshid$)/i.test(k))q.push([k,v])});q.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);return h+p+(q.length?'?'+q.map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&'):'')}catch{return s.replace(/[?#].*$/,'').replace(/\/+$/,'')}};
 const prKey=x=>{const us=(x.links||[]).map(l=>l&&l.url).filter(Boolean).map(prNormUrl).filter(Boolean).sort();return us.length?us.join(' '):'nourl|'+String(x.date||'')};
 const etTopics=()=>((M.everytime&&Array.isArray(M.everytime.topics))?M.everytime.topics:[]).filter(Boolean);
-/* 업무 참고: 자료 안에 넣은 사안별 고정 key로 비교합니다(제목 아님). */
+/* 업무 참고: 사안별 고정 key 비교 */
 const etKey=t=>String((t&&(t.key||t.title||t.judgment))||'');
 const ETLV={'평시':0,'관심':1,'주의':2,'긴급':3};
 const etLvRank=v=>Object.prototype.hasOwnProperty.call(ETLV,String(v||''))?ETLV[String(v||'')]:0;
 const etTopicLv=t=>etLvRank(t&&t.level?t.level:(M.everytime&&M.everytime.mode));
 const etSeenOf=t=>{const k=etKey(t);return (SEEN&&SEEN.et&&SEEN.et.t&&typeof SEEN.et.t==='object'&&has(SEEN.et.t,k))?SEEN.et.t[k]:null};
 function etMarkSeen(t,now){if(!SEEN)return;if(!SEEN.et||typeof SEEN.et!=='object')SEEN.et={s:'',t:{}};if(!SEEN.et.t||typeof SEEN.et.t!=='object'||Array.isArray(SEEN.et.t))SEEN.et.t={};SEEN.et.t[etKey(t)]={p:etLatestMs(t),l:etTopicLv(t),t:now}}
-/* 같은 사안: 새 관련 글(관련 글 최신 시각이 본 시점보다 뒤)이거나 단계(level)가 올라간 경우만 신규. 점검 시각·숫자·문구 변경은 신규 아님. */
+/* 같은 사안: 새 관련 글·단계 상승만 신규 */
 const etTopicNew=t=>{const st=etSeenOf(t);if(!st||typeof st!=='object')return true;const lv=etTopicLv(t);if(etLatestMs(t)>(st.p!=null?+st.p:0))return true;const sl=(st.l!=null&&st.l!=='')?+st.l:-1;if(lv>sl)return true;return false};
 const NBK={feed:id=>'f:'+id,schedule:k=>'e:'+k,special:k=>'s:'+k,press:k=>'p:'+k,everytime:k=>'t:'+k};
 const isNewEt=t=>NEW.etNew.has(etKey(t));
@@ -528,9 +504,9 @@ function baselineSeen(){
 }
 function validSeen(s){return !!(s&&typeof s==='object'&&s.v===4&&s.feed&&s.ev&&s.sp&&s.spv&&s.spl&&s.pr&&s.et&&typeof s.et==='object'&&s.et.t&&typeof s.et.t==='object'&&s.nw)}
 function lsSeenSet(v){try{localStorage.setItem(SEENK,JSON.stringify(v));return true}catch{return false}}
-/* 키 체계를 바꾼 첫 배포 마이그레이션: 기존 기준(v2 이전)을 이어 쓰지 않고 지금 올라와 있는 모든 항목을 '본 것'으로 다시 잡습니다. */
+/* 키 체계 변경 첫 배포: 현재 항목 전부 '본 것'으로 기준 저장 */
 function migrateSeen(){return baselineSeen()}
-/* 업무 참고는 잠금을 풀어 자료가 있을 때만 기준을 맞춥니다. 점검 시각(updated_et)이 바뀌어도 본 기록(et.t)은 지우지 않습니다. */
+
 function etNormalize(){
  if(!SEEN||!M.everytime)return false;
  const cur=String(M.updated_et||M.everytime.updated||'');
@@ -547,7 +523,7 @@ function etNormalize(){
  }
  return changed;
 }
-/* 특별 보고: 처음 잠금을 풀 때 현재 사안을 '본 것'으로 기준을 잡고, 이후 새 사안·새 last·단계 상승만 신규로 봅니다. */
+/* 특별 보고: 잠금 해제 때 기준 저장, 이후 새 사안·last·단계 상승만 신규 */
 function spNormalize(){
  if(!SEEN||!T_.length)return false;if(!SEEN.sp||typeof SEEN.sp!=='object')SEEN.sp={};if(!SEEN.spv||typeof SEEN.spv!=='object')SEEN.spv={};if(!SEEN.spl||typeof SEEN.spl!=='object')SEEN.spl={};
  if(Object.keys(SEEN.sp).length)return false;const now=Date.now();T_.forEach(t=>{const k=spKey(t);SEEN.sp[k]=now;SEEN.spv[k]=spVer(t);SEEN.spl[k]=spLvRank(t)});return true;
@@ -596,14 +572,14 @@ function collect(stamp){
 function initSeen(){
  let raw=null;try{raw=localStorage.getItem(SEENK)}catch{SEEN_OK=false;return}
  let s=null;try{s=raw==null?null:JSON.parse(raw)}catch{}
- if(!validSeen(s)){SEEN=(s&&typeof s==='object')?migrateSeen(s):baselineSeen();SEEN_OK=lsSeenSet(SEEN);return}  /* 첫 방문·키 체계 변경 첫 배포: 지금 올라와 있는 항목을 모두 본 것으로 기준 저장 */
+ if(!validSeen(s)){SEEN=(s&&typeof s==='object')?migrateSeen(s):baselineSeen();SEEN_OK=lsSeenSet(SEEN);return}  
  SEEN=s;
  if(M.everytime)etNormalize();
  const R=collect(true);
  NEW.feed=R.feed;NEW.schedule=R.schedule;NEW.schedChg=R.schedChg;NEW.special=R.special;NEW.press=R.press;NEW.etNew=R.everytime;
  lsSeenSet(SEEN);
 }
-function etUnlocked(){   /* 잠금 해제 직후: 기준을 맞추고 새 주제를 이번 화면의 '신규'로 표시 */
+function etUnlocked(){   
  if(!SEEN_OK||!SEEN)return;
  etNormalize();const R=collect(true);NEW.etNew=R.everytime;lsSeenSet(SEEN);
 }
@@ -637,7 +613,7 @@ function markSeenNid(nid){
  delete SEEN.nw[nid];lsSeenSet(SEEN);paintBadges();
  if(kind=='e'){NEW.schedule.delete(id);NEW.schedChg.delete(id);schedule()}
 }
-/* 날짜 칸을 눌러 그날 일정을 열면 그날의 새 일정·일정 변경을 봤음으로 기록하고 달력 배지도 지웁니다(2026-12-20). */
+
 function markDaySeen(d){
  if(!SEEN_OK||!SEEN)return;
  let ch=false;const now=Date.now();
@@ -662,7 +638,7 @@ function markAllSeen(tab){
  if(tab=='schedule')schedule();
  if(typeof toast==='function')toast('모두 읽음 처리했습니다.');
 }
-/* 카드가 화면에 절반 이상 1초 넘게 보이면 봤음으로 기록합니다. 빠르게 지나가면 타이머를 취소합니다. */
+
 let NI_OBS=null;const NI_T=new Map(),NI_W=new WeakSet();
 function observeNew(){
  if(!('IntersectionObserver' in window))return;
@@ -687,7 +663,7 @@ document.addEventListener('toggle',e=>{
 const next=p=>(p.ev||[]).filter(e=>e.e>=today()).map(e=>({...e,k:e.s>=today()?e.s:e.e,run:e.s<today()})).sort((a,b)=>a.k<b.k?-1:1)[0];
 const card=(p,T=[])=>{const n=next(p),[sm,jg]=JDSPLIT(p.sum);return `<button class="p" data-id="${E(p.id)}"${NEW.feed.has(p.id)?` data-nid="${E(NBK.feed(p.id))}"`:''}><span class="i"><img loading="lazy" alt="" src="${src(p)}" onerror="this.closest('.i').classList.add('noimg')"></span><span class="x"><span class="k">${NEW.feed.has(p.id)?NEWB:''}<span class="tag" style="--t:${tc(p.cat)}">${E(p.cat)}</span>${E(org(p))}</span><b>${hl(p.title,T)}</b><span class="s">${hl(sm,T)}</span>${jg?`<span class="jr">${hl(jg,T)}</span>`:''}${p.check?`<span class="ck">내용 불일치: ${E(p.check)}</span>`:''}${p.news?.length?`<span class="im">관련 보도 ${p.news.length}건</span>`:''}${n?`<span class="due"><i>${dd(n.k)}</i>${E(n.t)}${n.run?' 종료':''}</span>`:''}${T.length&&T.some(t=>p.img.toLowerCase().includes(t)&&!(p.title+p.sum+org(p)).toLowerCase().includes(t))?`<span class="im">이미지 속 글자: ${hl(p.img,T)}</span>`:''}</span></button>`};
 document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.i img')&&Math.abs(i.naturalHeight/i.naturalWidth-1.25)>.02){i.parentNode.classList.add('fit');i.parentNode.style.backgroundImage=`url("${i.src}")`}},true);
-/* 소식 기본 보기: 최신 날짜 기준 최근 7일만 먼저 보여 주고, 간식·야식 행사는 한 카드로 묶습니다. 검색·분류·기구·기간 필터가 걸리면 전체에서 찾습니다. */
+/* 소식 기본 보기: 최근 7일, 간식·야식 행사 묶음. 필터가 걸리면 전체에서 찾음 */
 const SNKW=/간식|야식|조식|밤샘|점심|밥차|라면·음료/,isSnack=p=>p.cat=='행사'&&SNKW.test(p.title),CH_D='m6 9 6 6 6-6',CH_U='m18 15-6-6-6 6';
 let recentOnly=true,snkOpen=false,ruleOnly=false;
 function feed(){
@@ -695,7 +671,7 @@ function feed(){
  const fv=$('#v-feed');if(fv)fv.classList.remove('soononly');
  if(soon()||(cheoC()&&!P.length)){shown=[];const s=$('#st');if(s){s.style.display='none';s.innerHTML=''}const rnb=$('#rnb');if(rnb){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}if(fv&&!soon())fv.classList.add('soononly');$('#list').innerHTML=`<p class="soon">${soonMsg()}</p>`;return}
  const T=terms(),o=$('#org').value,n=+$('#per').value,min=n?add(today(),1-n):'';
- /* 필터(기간·기구·분류·검색)를 먼저 적용한 목록(B)에서 규정 확인이 붙은 게시물 수를 세어 버튼 숫자로 씁니다(2026-12-18 밤). */
+ 
  const B=P.filter(p=>(cat=='전체'||p.cat==cat)&&(!o||p.acc.includes(o)||(o[0]=='@'&&p.acc.some(a=>A[a]?.lv==o.slice(1))))&&p.at.slice(0,10)>=min&&T.every(t=>hay(p).includes(t)));
  const rc=B.filter(ruleNeed).length;
  const rnb=$('#rnb');if(rnb){if(!STAFF||!rc){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title');if(ruleOnly){ruleOnly=false}}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
@@ -704,7 +680,7 @@ function feed(){
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
  if(hit){const L=hit.map(h=>h.p);s.innerHTML=`<img alt="찾는 이미지" src="${hitUrl}"><span>${hit[0]?.s>.9?'가장 비슷한 게시물입니다.':'똑같은 이미지는 없습니다. 비슷한 순서로 보여 드립니다.'}</span><button class="b" id="hx">지우기</button>`;$('#list').innerHTML='<div class="c" style="margin-top:14px">'+L.map(p=>card(p)).join('')+'</div>';observeNew();return}
  const on=T.length||cat!='전체'||o||n||ruleOnly;
- /* 규정 확인 필터는 자치 소식 게시물에 붙은 판정만 모아 날짜순으로 전부 펼쳐 보여 줍니다(특별 보고 사안은 섞지 않음, 2026-12-18 밤). */
+ 
  const PM=T.length?prItems().filter(x=>T.every(t=>prHay(x).includes(t))):[];
  const SPM=T.length?T_.filter(t=>T.every(x=>spHay(t).includes(x))):[];
  const cut=add(today(),-6);
@@ -712,7 +688,7 @@ function feed(){
  const L=on||!recentOnly?F:recent;
  shown=L;
  const sn=on?[]:L.filter(isSnack),snacks=sn.length>1?sn:[],rest=on?L:L.filter(p=>!snacks.includes(p));
- /* 규정 확인 필터만 단독으로 켰을 때는 '규정 확인 ○건 [초기화]' 상태줄을 두지 않습니다(버튼의 ✓·✕로 켜고 끔). 다른 필터·검색어가 함께 걸리면 일반 건수만 보여 줍니다(2026-12-18 밤 9차). */
+ 
  if(ruleOnly&&!(T.length||cat!='전체'||o||n)){s.innerHTML=''}
  else s.innerHTML=`<span>${on?'찾은 글':recentOnly?'최근 7일':'전체'} ${L.length}건${!on&&recentOnly&&old.length?` · 이전 소식 ${old.length}건`:''}${SPM.length?` · 특별 보고 ${SPM.length}건`:''}${PM.length?` · 언론 보도 ${PM.length}건`:''}${SS.length?` · 스토리 ${SS.length}건`:''}</span>`+(on?'<button class="b" id="rs">초기화</button>':'');
  if(!F.length&&!PM.length&&!SPM.length&&!SS.length){$('#list').innerHTML='<p style="padding:40px 0">조건에 맞는 게시물이 없습니다. 검색어를 줄이거나 기간을 넓혀 보세요.</p>';return}
@@ -727,7 +703,7 @@ function feed(){
  $('#list').innerHTML=html;observeNew();
 }
 const stHay=s=>stExpired(s)?'':[s.title,s.sum,s.kind,stOrg(s),...stAccList(s)].join(' ').toLowerCase();
-/* 스토리 카드(2026-12-20 개편·2026-12-21 만료 숨김): '스토리' 딱지+기구명 / 제목 2줄 / 요약 3줄 / 남은 시간 · '원문은 게시 후 24시간 뒤 사라짐' 안내. 만료(expired:true 또는 24시간 경과) 스토리는 자치 소식에 그리지 않으므로(stExpired로 거름) 이 카드는 살아 있는 스토리에만 쓰이고, url이 없으면 <article tabindex="0">로 보여 줍니다. */
+/* 스토리 카드: 딱지·기구명·제목·요약·남은 시간. 만료 스토리는 숨김 */
 const stCard=(s,T=[],i=0,n=0)=>{const exp=stExpired(s),lk=!exp&&s.url&&/^https?:\/\//.test(String(s.url)),rawSum=String(s.sum||''),ttl=s.title||oneL(rawSum,70),stx=s.title?rawSum:(ttl&&rawSum.length>ttl.length?rawSum.replace(ttl,'').replace(/^[\s.…—–-]+/,'').trim():''),left=stLeftTxt(s),aria=`스토리 ${n||1}건 중 ${i+1}번째${ttl?' · '+rpt(ttl):''}${left?' · '+left:''}`,inner=`<span class="stk"><span class="tag sttag">스토리</span><span class="sto">${E(stOrg(s))}</span>${s.kind&&s.kind!=='스토리'?`<span class="m">${E(s.kind)}</span>`:''}</span><b>${hl(ttl,T)}</b><span class="sts">${hl(stx,T)}</span><span class="stf">${left?`<strong class="str${exp?' exp':''}">${E(left)}</strong>`:''}<span class="stn">${left?'· ':''}원문은 게시 후 24시간 뒤 사라짐</span></span>`;return lk?`<a class="stc" href="${prSafe(s.url)}" target="_blank" rel="noopener" aria-label="${E(aria)}">${inner}</a>`:`<article class="stc" tabindex="0" aria-label="${E(aria)}">${inner}</article>`};
 const spJ=p=>{const L=spOf(p);return L.length?`<a class="spj" href="#${spAnchor(L[0])}">특별 보고 보기</a>`:''};
 const evTitle=e=>e.end?e.t+' 종료':e.t;
@@ -739,32 +715,32 @@ function week(){const t=today();day=day||t;$('#ds').innerHTML=[0,1,2,3,4,5,6].ma
 function schedule(){
  if(soon()||(cheoC()&&!ev().length)){$('#v-schedule').innerHTML=tabHead('schedule','일정')+`<p class="soon">${soonMsg()}</p>`;return}
  const t=today();sel=sel||t;mon=mon||sel.slice(0,7);const[y,m]=mon.split('-').map(Number),f=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),isT=sel==t,go=(isT?ev().filter(e=>e.s<t&&e.e>=t):ev().filter(e=>e.s<=sel&&e.e>=sel&&(e.s<sel||e.e>sel))).sort((a,b)=>a.e<b.e?-1:1);
- /* 2026-12-20 달력 배지: 날짜 칸 오른쪽 위 'N'(새 일정·#1d4ed8)/'변'(일정 변경·#d97706), 한 날에 둘 다 있으면 'N' 우선. 넓은 화면은 일정 이름 앞에 '신규'/'변경' 딱지. */
+ /* 달력 배지: 새 일정 'N' / 일정 변경 '변'(둘 다면 N 우선) */
  const evTag=e=>{const id=evKey(e);return NEW.schedule.has(id)?'N':NEW.schedChg.has(id)?'C':''};
  const cells=[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')+'<div></div>'.repeat(f.getDay())+Array.from({length:n},(_,i)=>{const k=`${mon}-${pad(i+1)}`,d=dt(k),L=on(k);let nN=0,nC=0;L.forEach(e=>{const id=evKey(e);if(NEW.schedule.has(id))nN++;else if(NEW.schedChg.has(id))nC++});const bdg=nN?'<span class="cbdg n" aria-hidden="true">N</span>':nC?'<span class="cbdg c" aria-hidden="true">변</span>':'';const al=`${d.getMonth()+1}월 ${d.getDate()}일 일정 ${L.length}건${nN?`, 새 일정 ${nN}건`:''}${nC?`, 변경 ${nC}건`:''}`;return `<button data-s="${k}" class="${L.length?'y':''} ${(f.getDay()+i)%7?'':'su'} ${k==t?'td':''}" aria-pressed="${k==sel}" aria-label="${al}"><i>${i+1}</i>${bdg}${L.slice(0,2).map(e=>{const tg=evTag(e);return `<u style="--t:${tc(e.p.cat)}">${tg=='N'?'<span class="newb ctag">신규</span>':tg=='C'?'<span class="newb chgb ctag">변경</span>':''}${E(evTitle(e))}</u>`}).join('')}${L.length>2?`<em>+${L.length-2}건</em>`:''}</button>`}).join('');
- /* 이전/다음 달 화살표 옆 파란 점: 지금 보는 달보다 이전 달·다음 달에 새 일정(NEW.schedule)이 있을 때 */
+ 
  const nMon=[...new Set(ev().filter(e=>NEW.schedule.has(evKey(e))).map(e=>String(e.s||'').slice(0,7)).filter(Boolean))],hasP=nMon.some(x=>x<mon),hasN=nMon.some(x=>x>mon);
- /* 달 제목 아래 요약 한 줄: 다른 달까지 모두 합산한 새 일정·변경 건수. 누르면 가장 가까운 새 일정(없으면 변경 일정) 날짜로 이동 */
+ 
  const totN=NEW.schedule.size,totC=NEW.schedChg.size,near=set=>{const ds=ev().filter(e=>set.has(evKey(e))&&e.s).map(e=>e.s);if(!ds.length)return '';const fu=ds.filter(x=>x>=t).sort()[0],pa=ds.filter(x=>x<t).sort().pop();if(fu&&pa)return(dt(fu)-dt(t))<=(dt(t)-dt(pa))?fu:pa;return fu||pa},jump=totN?near(NEW.schedule):(totC?near(NEW.schedChg):'');
  const sum=totN+totC?`<button type="button" class="csum"${jump?` data-jump="${jump}"`:''}><span class="cn">새 일정 ${totN}건</span><span class="csl">·</span><span class="cc">변경 ${totC}건</span>${jump?'<span class="cg" aria-hidden="true">›</span>':''}</button>`:'';
  const L=on(sel);$('#v-schedule').innerHTML=`${tabHead('schedule','일정',arBtn('schedule'))}<div class="sc"><div><div class="ch"><button class="b" data-m="-1" aria-label="이전 달${hasP?', 새 일정 있음':''}">${ar(L_)}${hasP?'<span class="mdot" aria-hidden="true"></span>':''}</button><h3 class="h">${y}년 ${m}월</h3><button class="b" data-m="1" aria-label="다음 달${hasN?', 새 일정 있음':''}">${ar(R_)}${hasN?'<span class="mdot" aria-hidden="true"></span>':''}</button><button class="b" data-m="0">오늘</button></div>${sum}<div class="cal">${cells}</div></div><div><div class="day"><h3>${fd(sel)} ${sel>=t?`<span class="m">${dd(sel)}</span>`:''}</h3>${L.map(e=>row(e)).join('')||'<p class="m">이날 시작·마감하는 일정 없음</p>'}</div>${go.length?`<div class="day"><h3 class="a1">${isT?'지금 진행 중':'이날 진행 중'}</h3>${go.map(e=>row(e,fd(e.e)+'까지')).join('')}</div>`:''}</div></div>`;
  observeNew();
 }
-/* 보고용 문구 정돈: 이모지·과한 기호·날것의 표기를 걷어내고 한 줄 보고 문장으로 다듬습니다. */
+
 const RPEMO=/[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{25A0}-\u{25FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u203B]/gu;
 const rpt=s=>String(s??'').replace(RPEMO,' ').replace(/[ \t\u00A0]+/g,' ').replace(/\s+([,.;:·)\]}])/g,'$1').replace(/\(\s+/g,'(').replace(/\s+\)/g,')').replace(/^\(\s*/,'(').trim();
 const rdate=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return '-';const d=dt(s.slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})${s.length>=16?' '+s.slice(11,16):''}`};
 const decl=s=>rpt(adm(s));
 const oneL=(s,cap=160)=>{const x=rpt(s);if(!x)return '';const ss=x.match(/[^.!?]+[.!?]/g)||[x];let t='';for(const q of ss){if(t&&(t.length+q.length)>cap)break;t+=q}return (t||ss[0]).trim()};
-/* 특별보고 항목명: 사안 성격에 따라 t.labels 또는 t.rows로 바꿀 수 있습니다. */
+
 const SPL={gist:'주요 내용',spread:'주요 동향',impact:'대학 영향 및 검토사항'};
 const spRows=t=>(t.rows&&t.rows.length?t.rows:['gist','spread','impact'].map(k=>[(t.labels||{})[k]||SPL[k],t[k]])).filter(r=>r&&r[1]);
 const spUpd=t=>[t.last||t.first||'',...(t.PL||[]).map(x=>x.date||'')].sort().pop();
 const spBase=()=>add(String(M.updated).slice(0,10),-1);
 const spNew=t=>{const b=spBase();return (t.first||'')>=b?'신규':spUpd(t)>=b?'추가 동향':'변동 없음'};
-/* 전일 대비 분류는 직전 정상 보고 스냅샷과 비교해 data.js에 적어 둔 status_change를 먼저 씁니다. */
+
 const spStat=t=>t.closed?'종결':(t.status_change||spNew(t));
-/* 화면·복사 문구의 공식 변동 딱지는 '공식 변동 없음'·'공식 추가 동향'으로 적어 여론 추이와 구분합니다(2026-12-20). */
+/* 공식 변동 딱지 문구: '공식 변동 없음'·'공식 추가 동향' */
 const SPSTAT_LABEL={'변동 없음':'공식 변동 없음','추가 동향':'공식 추가 동향'};
 const spStatLabel=t=>SPSTAT_LABEL[spStat(t)]||spStat(t);
 const spBadge=t=>{const s=spStat(t),c=s=='신규'?'sx':s=='추가 동향'?'sa':'sz';return tipBtn(c,spStatLabel(t),TIP_STAT[s])};
@@ -774,31 +750,27 @@ const buildTopics=()=>((M.special&&Array.isArray(M.special.topics))?M.special.to
 const rdateKo=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}/.test(s))return '-';const d=dt(s.slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
 const srcTimes=()=>[['인스타그램',M.updated_ig||M.updated],['언론·유튜브',M.updated_press],['특별보고',M.updated_special],['에브리타임',M.updated_et]].filter(x=>x[1]);
 const stampS=v=>{const x=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'.'+(x.slice(11,16)?' '+x.slice(11,16):''):x};
-/* 마지막 확인 시각: 계정별 확인 기록(collection_status.checked_at)과 인스타 확인 시각(updated_ig) 중 늦은 값. 자료를 고친 시각(updated)은 확인 시각이 아니므로 쓰지 않습니다. */
-/* ── 2026-12-20 인스타그램 스토리·하이라이트 시험 운영(WRITING-GUIDE.md 29장) ──
-   공개 stories[]는 요약 글·게시 시각·계정만(스토리 원문 문구 없음). 원문은 게시 후 24시간 뒤 사라져
-   만료된 스토리(expired:true 또는 24시간 경과)는 자치 소식 화면에 그리지 않습니다(데이터는 7일 보관). */
+/* 마지막 확인 시각: collection_status.checked_at·updated_ig 중 늦은 값 */
+/* 인스타그램 스토리·하이라이트 시험 운영(29장): 공개 stories[], 만료 스토리는 화면에서 숨김 */
 const ST_EXP_MS=24*3600*1000;
 const stMs=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v||''));return m?new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`).getTime():NaN};
 const stExpired=s=>!!s&&(s.expired===true||(isFinite(stMs(s.at))&&Date.now()-stMs(s.at)>ST_EXP_MS));
-/* 스토리 기구 표시: acc가 배열(여러 핸들)이거나 '총학 외 6곳'·쉼표 구분 문자열이면 '○개 기구'로 셉니다. */
+
 const stAccList=s=>{const v=s&&s.acc;if(Array.isArray(v))return v.map(x=>String(x).trim()).filter(Boolean);const t=String(v||'').trim();if(!t)return [];const m=/^(.*?)\s*외\s*(\d+)\s*(?:곳|개)(?:$|\s)/.exec(t);if(m)return [m[1],...Array.from({length:+m[2]},(_,k)=>'+'+(k+1))];return t.split(/[\s,·\/]+/).map(x=>x.trim()).filter(Boolean)};
 const stOrg=s=>{const L=stAccList(s);if(L.length>1)return `${L.length}개 기구`;if(!L.length)return '';return A[L[0]]?A[L[0]].n:L[0]};
 const stLeftMs=s=>{const t=stMs(s&&s.at);return isFinite(t)?t+ST_EXP_MS-Date.now():NaN};
-/* 남은 시간: 게시 후 24시간 기준. 1시간 미만은 '곧 사라짐'. 만료 스토리는 자치 소식에 그리지 않으므로 만료 문구를 쓰지 않습니다. */
+
 const stLeftTxt=s=>{if(stExpired(s))return '';const ms=stLeftMs(s);if(!isFinite(ms))return '';if(ms<3600*1000)return '곧 사라짐';return `${Math.min(24,Math.floor(ms/3600000))}시간 남음`};
 const stWhen=s=>{const x=String((s&&s.at)||'');return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x)?x.slice(5,7)+'.'+x.slice(8,10)+'. '+x.slice(11,16):String(x||'')};
 const stRefTxt=s=>`${srcLabel('스토리')} · 게시 ${stWhen(s)} 확인 · 원문 보기`;
 const sprStoryRef=s=>`<a class="spsref" href="${prSafe(s.url)}" target="_blank" rel="noopener">${E(stRefTxt(s))}</a>`;
 const sprStoryLive=s=>{const e=stExpired(s);return !e&&!!s.url&&/^https?:\/\//.test(String(s.url))};
-/* 근거 줄 '원문 ○건 ›'은 살아 있는 스토리만 셉니다. 모두 만료되면 아무것도 표시하지 않습니다(통합 경과의 스토리 항목은 출처 '인스타그램 스토리'만 남김). */
+
 const sprStoryRefs=v=>{const L=Array.isArray(v&&v.story_refs)?v.story_refs:[];if(!L.length)return '';
  const live=L.filter(sprStoryLive);
  if(!live.length)return '';
  return `<button type="button" class="sprmore" aria-expanded="false" data-n="${live.length}">· 원문 ${live.length}건 ›</button><span class="sprefs" hidden>${live.map(sprStoryRef).join('')}</span>`};
-/* 자치 소식 스토리는 만료(expired:true 또는 게시 후 24시간 경과)되면 그리지 않습니다.
-   화면을 켜 둔 채 만료를 맞아도 사라지도록 가장 먼저 만료되는 스토리의 시각에 다시 그리고(setTimeout, 32비트 상한 2147483647ms로 자름),
-   탭이 다시 보일 때(visibilitychange)에도 만료된 스토리가 있으면 다시 그립니다. */
+/* 만료 스토리는 그리지 않고, 만료 시각·visibilitychange 때 다시 그림 */
 let ST_TMR=null,ST_LIVEK='';
 const stLiveList=()=>ST_.filter(s=>!stExpired(s));
 const stLiveKey=()=>stLiveList().map(s=>String(s.id||s.at||'')).join('|');
@@ -808,44 +780,43 @@ const stRefresh=()=>{const k=stLiveKey();if(k!==ST_LIVEK){ST_LIVEK=k;try{feed()}
 function stCheck(){ST_TMR=null;stRefresh()}
 const stVis=()=>{if(!document.hidden)stRefresh()};
 const kst=v=>{const s=String(v||'');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return new Date(s+':00+09:00');if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s))return new Date(s.slice(0,19)+'+09:00');return null};
-/* 인스타그램 확인 시각 후보: 계정별 확인 기록(collection_status.checked_at)·인스타 확인 시각(updated_ig)·출처 상태(source_status.instagram.last_check)·자료 갱신 시각(updated) 가운데 빠른 점검에서 갱신된 가장 늦은 값을 씁니다(2026-12-21). */
+/* 인스타그램 확인 시각: checked_at·updated_ig·source_status.instagram.last_check 중 늦은 값 */
 const igStampList=()=>{const c=M.collection_status||{},ig=(M.source_status||{}).instagram||{};return [c.checked_at,M.updated_ig,ig.last_check,M.updated].map(v=>String(v||'')).filter(v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v))};
 const lastCheck=()=>{const L=igStampList().map(kst).filter(x=>x&&!isNaN(x));if(L.length)return new Date(Math.max(...L.map(d=>d.getTime())));return null};
-/* 기준 시각: 인스타그램을 마지막으로 확인한 시각(collection_status.checked_at·updated_ig·source_status.instagram.last_check 중 가장 늦은 값). 빠른 점검에서 인스타그램 확인 시각이 갱신되면 머리말과 자치 소식·일정·특별 보고의 확인 시각도 함께 바뀝니다. 자료 수정 시각(meta.updated)은 상단에 표시하지 않습니다(2026-12-18 운영 개편). */
+/* 기준 시각: 인스타그램 마지막 확인 시각(위 후보 중 가장 늦은 값) */
 const chkAt=()=>{const L=igStampList();return L.length?L.reduce((a,b)=>a>b?a:b):String(M.updated||'')};
-/* 2026-12-20(#11621): 시각 말투 — 오늘이면 '오늘', 어제면 '어제', 그 전이면 '12.19.(토)'. 시각은 12시간제 '오전/오후 H:MM'. */
+
 const krHm=hm=>{const m=/^(\d{2}):(\d{2})$/.exec(String(hm||''));if(!m)return String(hm||'');const h=+m[1];return `${h<12?'오전':'오후'} ${h%12||12}:${m[2]}`};
 const dayLab=k=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return k===cur?'오늘':k===add(cur,-1)?'어제':fd(k)};
 const refLab=v=>{const s=String(v||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return '';return `${dayLab(s.slice(0,10))} <strong>${krHm(s.slice(11,16))}</strong>`};
 const TREF_WORD={schedule:'확인',press:'확인',special:'정리',everytime:'확인'};
 const TDESC={schedule:'학생자치기구 공식 계정에 올라온 행사·모집·마감 일정',press:'단국대 학생자치기구·재학생 관련 언론·학내 매체·유튜브 보도',special:'학생자치 주요 사안을 인스타그램·언론·에브리타임·규정과 함께 정리한 보고',everytime:'에브리타임 자유게시판·HOT 글로 본 학생 반응과 확산 흐름'};
-/* 대한민국 법정공휴일·대체공휴일 2026~2027 (인사척신처 공휴일 규정·우주항공청 월력요항 기준). */
+
 const HOL=new Set(('2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25 '+'2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27').split(/\s+/));
 const kstNow=()=>{const d=new Date(Date.now()+9*36e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}};
-/* 평일(비공휴일) 07:10·16:40·22:40, 주말·공휴일 09:10·22:40 — 실제 예약 실행 시각과 같습니다(2026-12-18).
-   방학 기간에는 meta.vacation({from,to,weekday,weekend})이 있으면 그 시간표를 따릅니다(2026-12-19 업데이트 단계 체계). */
+/* 정기 갱신: 평일 07:10·16:40·22:40, 주말·공휴일 09:10·22:40, 방학 meta.vacation */
 const vacOf=k=>{const v=M.vacation;return (v&&v.from&&v.to&&k>=v.from&&k<=v.to)?v:null};
 const updSlots=k=>{const w=dt(k).getDay(),rest=(w==0||w==6||HOL.has(k)),v=vacOf(k);if(v){const a=rest?(v.weekend||v.holiday||['09:10','22:40']):(v.weekday||['09:10','16:40','22:40']);return a.slice()}return rest?['09:10','22:40']:['07:10','16:40','22:40']};
-/* 기준 시각 이후 도래하는 바로 다음 정기 예정 시각과 그 시각의 타임스탬프(ms). */
+
 const refAt=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(v||''));return m?{k:`${m[1]}-${m[2]}-${m[3]}`,m:+m[4]*60+ +m[5]}:null};
 const nextRegAfter=v=>{const r=refAt(v);if(!r)return null;for(let i=0;i<10;i++){const k=add(r.k,i);for(const t of updSlots(k)){const[a,c]=t.split(':').map(Number);if(i>0||a*60+c>r.m)return{k,t,ms:new Date(`${k}T${t}:00+09:00`).getTime(),kind:'regular'}}}return null};
 const LATE_MS=30*60*1000;
-/* 빠른 확인(에브리타임·인스타그램 동시): 매일 01·03·07·09·11·13·15·17·19·21·23시(2시간 간격). 정기 갱신 시각(평일 07:10·16:40·22:40, 주말·공휴일 09:10·22:40, 23:30 포함)과 ±30분 안에 겹치는 회차는 check.sh와 같은 규칙으로 건너뜁니다. 사용량 절약(usage_saver)이면 빠른 확인 없이 정기 갱신만 봅니다(2026-12-21). */
+/* 빠른 확인: 01~23시 홀수(2시간), 정기·23:30 ±30분 겹침은 건너뜀, usage_saver면 끔 */
 const QUICK_H=[1,3,7,9,11,13,15,17,19,21,23];
 const QUICK_SKIP_WD=[7*60+10,16*60+40,22*60+40,23*60+30],QUICK_SKIP_WE=[9*60+10,22*60+40,23*60+30];
 const quickOK=(k,h)=>{const w=dt(k).getDay(),regs=(w===0||w===6||HOL.has(k))?QUICK_SKIP_WE:QUICK_SKIP_WD;const m=h*60;return !regs.some(x=>Math.abs(m-x)<=30)};
 const nextEtAfter=(v,saver)=>{const r=refAt(v);if(!r)return null;let best=null;const put=c=>{if(!best||c.ms<best.ms)best=c};for(let i=0;i<8;i++){const k=add(r.k,i);for(const t of updSlots(k)){const[a,c]=t.split(':').map(Number);if(i>0||a*60+c>r.m)put({k,t,ms:new Date(`${k}T${t}:00+09:00`).getTime(),kind:'regular'})}if(!saver)for(const h of QUICK_H){if(!quickOK(k,h))continue;if(i>0||h*60>r.m)put({k,t:pad(h)+':00',ms:new Date(`${k}T${pad(h)}:00+09:00`).getTime(),kind:'quick'})}}return best};
 const quickPaused=()=>!!(((M.source_status||{}).everytime||{}).usage_saver);
-/* 다음 확인 시각: 정기 갱신과 빠른 확인 가운데 더 이른 예정 시각(인스타그램·업무 참고 공통). 지연 판정도 이 시각 + 30분(LATE_MS)을 씁니다. */
+/* 다음 확인 시각: 정기와 빠른 확인 중 이른 쪽, 지연은 +30분 */
 const nextPubAfter=v=>nextEtAfter(v,quickPaused());
 const nextSlot=()=>nextPubAfter(chkAt());
-/* 업데이트 단계 체계(2026-12-19): 출처별 단계는 meta.source_status, 에브리타임 단계는 everytime.mode로 관리합니다. */
+/* 출처별 단계: meta.source_status, 에브리타임 단계: everytime.mode */
 const STG_R={'평시':0,'관심':1,'주의':2,'긴급':3};
 const stgLv=v=>Object.prototype.hasOwnProperty.call(STG_R,String(v))?String(v):'평시';
 const IV_LV={'긴급':'1시간 간격','주의':'2시간 간격','관심':'3시간 간격'};
 const ivWord=lv=>IV_LV[lv]||'정기 갱신 때마다';
 const stgInfo=()=>{const s=M.source_status||{},e=M.everytime||{},ig=s.instagram||{},pr=s.press||{},et=s.everytime||{};return{instagram:{level:stgLv(ig.level),reason:String(ig.stage_reason||ig.reason||'')},press:{level:stgLv(pr.level),reason:String(pr.stage_reason||pr.reason||'')},everytime:{level:stgLv(et.level||(e&&e.mode)||'평시'),reason:String(et.stage_reason||et.reason||(e&&typeof e.stage_reason==='string'?e.stage_reason:'')||(e&&typeof e.reason==='string'?e.reason:'')||''),new_posts:(et.new_posts!=null?et.new_posts:(e&&e.new_posts)),usage_saver:!!et.usage_saver,collected_at:String((e&&e.collected_at)||et.collected_at||''),last_check:String(et.last_check||M.updated_et||''),last_check_note:String(et.last_check_note||''),checked_count:(et.checked_count!=null?et.checked_count:(e&&e.checked_count!=null?e.checked_count:null)),new_related_posts:(et.new_related_posts!=null?et.new_related_posts:(e&&e.new_related_posts!=null?e.new_related_posts:null))}}};
-/* 특별 보고 공개 단계는 공개 출처(인스타그램·언론 보도)만 본다 — 비밀번호로 잠긴 업무 참고(에브리타임)의 단계·다음 시각·이유는 공개 탭에 드러내지 않는다(2026-12-19 11:03). */
+/* 특별 보고 공개 단계는 공개 출처(인스타그램·언론 보도)만 */
 const spStage=()=>{const S=stgInfo(),src=[{key:'instagram',...S.instagram,next:nextPubAfter(chkAt())},{key:'press',...S.press,next:nextRegAfter(M.updated_press||M.updated)}];let top=src[0];src.forEach(x=>{const a=STG_R[x.level],b=STG_R[top.level];if(a>b||(a===b&&x.next&&(!top.next||x.next.ms<top.next.ms)))top=x});return{...top,iv:'정기 갱신 때마다 확인'}};
 const tabState=()=>{const S=stgInfo(),igRef=chkAt(),prRef=M.updated_press||M.updated,spRef=[String(M.updated_special||''),igRef].sort().pop(),etRef=M.updated_et||M.updated;
  const igNext=nextPubAfter(igRef),prNext=nextRegAfter(prRef),etNext=nextEtAfter(etRef,S.everytime.usage_saver);
@@ -855,21 +826,20 @@ const tabState=()=>{const S=stgInfo(),igRef=chkAt(),prRef=M.updated_press||M.upd
 };
 const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?`<strong>${krHm(n.t)}</strong>`:`${n.k===add(cur,1)?'내일':fd(n.k)} <strong>${krHm(n.t)}</strong>`};
 const spRuleTxt=()=>{const rc=spRuleNeedN();return rc>0?`<button type="button" class="trule" id="sp-rc" aria-label="규정 확인 필요 ${rc}건, 첫 해당 사안으로 이동">규정 확인 필요 ${rc}건</button>`:''};
-/* 2026-12-25(#14506): 자료가 없는 '준비 중' 탭(천안 업무 참고·특별 보고 0건)에서는 시각 줄과 업데이트 지연 표시를 그리지 않습니다. */
+/* 자료 없는 '준비 중' 탭은 시각 줄·지연 표시를 그리지 않음 */
 const etEmptyNow=()=>{const e=M.everytime||{};return !(e.topics&&e.topics.length)&&!(e.brief&&e.brief.length)};
 const tabSoon=k=>cheoC()&&((k==='everytime'&&etEmptyNow())||(k==='special'&&!T_.length));
 const trefHtml=k=>{if(soon()||tabSoon(k))return '';const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';const rl=k==='special'&&spRuleNeedN()>0?' · '+spRuleTxt():'';return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};
-/* 2026-12-20 #11788: 네 탭 머리말은 ① 제목(+오른쪽 버튼) → ② 설명 한 줄(.tdesc) → ③ 시각 한 줄(.tref) 세 줄입니다. 단계 딱지는 사안 카드(특별 보고·업무 참고)에만 둡니다. */
+/* 네 탭 머리말: ① 제목 → ② 설명(.tdesc) → ③ 시각(.tref), 단계 딱지는 사안 카드만 */
 const tabHead=(k,title,right='')=>`<div class="tabh"><div class="thid"><h2 class="h">${E(title)}</h2>${right}</div><p class="tdesc" data-tdesc="${k}">${E(TDESC[k]||'')}</p><p class="tref" data-tref="${k}">${trefHtml(k)}</p></div>`;
 const spKkBtn=`<button type="button" class="sp-kk" id="sp-kk" aria-label="카카오톡 보고 복사" title="카카오톡 보고 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 3v-4.2A8.5 8.5 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg></button>`;
-/* ② 설명·③ 시각 줄(.tref)을 1분마다 다시 그립니다(2026-12-20 #11788). */
+
 const paintTrefs=()=>{document.querySelectorAll('[data-tref]').forEach(el=>{const h=trefHtml(el.getAttribute('data-tref'));if(el._h!==h){el.innerHTML=h;el._h=h}});if(tipOn&&!tipOn.isConnected)tipClose()};
-/* 상단 부제: 700px 이상 `학생팀 · 인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`, 휴대폰 `인스타그램 오늘 오후 4:40 확인 · 다음 오후 10:40`. 어제면 '어제', 그 전이면 `12.19.(토)`. 다음 예정 시각이 다른 날이면 날짜를 붙이고, 예정 시각을 30분 넘겨도 확인 시각이 갱신되지 않았으면 빨간 '업데이트 지연'(2026-12-20 #11621 말투 정리). */
+/* 상단 부제: '학생팀 · 인스타그램 … 확인 · 다음 …', 30분 지나면 업데이트 지연 */
 const paintUpd=()=>{const u=$('#upd');if(!u)return;if(soon()){u.textContent='단국대학교 학생팀';return}if(!M||!M.updated)return;const rf=refLab(chkAt())||'-',ns=nextSlot(),now=Date.now(),mob=innerWidth<700;let nx='';
  if(ns){if(now>ns.ms+LATE_MS)nx='<span class="late">업데이트 지연</span>';else nx=`다음 ${nextLab(ns)}`}
  u.innerHTML=mob?`인스타그램 ${rf} 확인${nx?' · '+nx:''}`:`학생팀 · 인스타그램 ${rf} 확인${nx?' · '+nx:''}`};
-/* 마지막 확인에서 14시간이 지나면 페이지 맨 위에 "○월 ○일 이후 갱신되지 않음"을 빨간색으로 표시하고,
-   같은 상태에서는 첫 화면의 '오늘 새로 올라온 글 없음'(신규 게시물 0건) 표시를 감춥니다(2026-12-18). */
+/* 14시간 넘게 갱신 없으면 경고 표시, '새 글 없음' 표시는 감춤 */
 const STALE_MS=14*3600*1000;
 const isStale=()=>{const t=lastCheck();return !!(t&&Date.now()-t.getTime()>STALE_MS)};
 let leadTick=null,LEAD=null;
@@ -880,9 +850,7 @@ stale();setInterval(stale,600000);document.addEventListener('visibilitychange',(
 setInterval(()=>{paintUpd();paintTrefs()},60000);addEventListener('resize',()=>paintUpd());
 const spBrief=t=>(t.brief&&t.brief.length?t.brief:[oneL(t.gist||t.note,90),oneL(t.impact,90)]).map(x=>rpt(enrEnsure(x))).filter(Boolean).slice(0,4);
 const home=()=>location.href.split('#')[0];
-/* 카카오톡 보고(2026-12-20 보고자료 형식): [번호. 사안명] (추이 · 공식 변동) / 결론·상황·여론(잠금 해제 시만)·규정 / 다음 고비 / 학교가 할 일.
-   사안별 report는 화면 사안(T_)과 잠금 해제 페이로드(STAFF.special.topics) 양쪽에서 찾습니다 — 잠금 해제 직후·세션 복원(새로고침) 뒤
-   어느 쪽에 있어도 report를 읽고, report가 비면 brief·gist로 채워 사안 제목 줄만 나오는 문구를 막습니다. */
+/* 카카오톡 보고: [번호. 사안명] (추이·공식 변동) / 결론·상황·여론·규정 / 다음 고비 / 할 일 */
 const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  const out=['[학생자치기구 주요 동향 보고]',`${fd(d)} 작성`],unlocked=!LOCKED&&!!STAFF;
  const ST=(STAFF&&STAFF.special&&Array.isArray(STAFF.special.topics))?STAFF.special.topics:[];
@@ -909,15 +877,12 @@ const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  });
  out.push(...ruleFooter());
  out.push('','※ 세부 내용',home()+'#special');return out.join('\n')+'\n'};
-/* 규정 확인 항목(확인 필요·기한 초과 의심): 특별보고 심층 판정과 자치 소식 '회칙 준수' 판정을 사안 단위로 묶습니다.
-   특별보고 사안의 posts에 연결된 게시물은 같은 사안이므로 1건으로 셉니다(2026-12-18).
-   2026-12-18 저녁: 보고 줄은 `- [판정] 사안명: 문제 요지 → 확인할 곳` 형식, [기한 초과 의심]을 [확인 필요]보다 앞에 정렬. */
+/* 규정 확인: 심층 판정과 게시물 '회칙 준수'를 사안 단위로 묶음, [기한 초과 의심] 먼저 */
 const RULE_JUDGE_RE=/^\s*\[(확인 필요|기한 초과 의심)\]/;
 const RULE_RANK={'기한 초과 의심':0,'확인 필요':1};
 const ruleJudge=s=>{const m=RULE_JUDGE_RE.exec(String(s??''));return m?m[1]:''};
 const ruleWhere=s=>{const m=/확인\s*:\s*([^\n]+)$/.exec(String(s??'').trim());return m?rpt(m[1]).replace(/[.\s]+$/,''):''};
-/* 문제 요지: data.js의 rule_point(짧은 한 줄)를 쓰고, 없으면 판정 이유 첫 문장에서 앞말을 덜어냄.
-   70자를 넘으면 문장 끝(마침표)을 우선 쓰고, 없으면 쉼표·절 경계나 어절 경계에서 잘라 문장 중간에서 끊기지 않게 함(2026-12-19). */
+/* 문제 요지: rule_point, 없으면 판정 이유 첫 문장(70자, 문장 끝 우선) */
 const ruleClamp=(x,cap=70)=>{const t=rpt(x).replace(/[.\s]+$/,'');if(t.length<=cap)return t;
  let acc='';for(const q of t.split(/(?<=[.!?])\s+/)){if(acc&&(acc.length+q.length+1)>cap)break;if(q.length>cap)break;acc+=(acc?' ':'')+q}
  if(acc)return acc.replace(/[.\s]+$/,'');
@@ -930,26 +895,25 @@ const rulePoint=(s,ov)=>{const o=String(ov??'').trim();if(o)return ruleClamp(o);
 const ruleItem=(x,ov)=>({label:ruleJudge(x),point:rulePoint(x,ov),where:ruleWhere(x)});
 const ruleSort=L=>{L.forEach(g=>g.items.sort((a,b)=>(RULE_RANK[a.label]??9)-(RULE_RANK[b.label]??9)));L.sort((a,b)=>Math.min(...a.items.map(i=>RULE_RANK[i.label]??9))-Math.min(...b.items.map(i=>RULE_RANK[i.label]??9)));return L};
 const spRuleTexts=t=>((t.deep&&t.deep.sec)||[]).flatMap(s=>[...(s.p||[]),...(s.li||[]),...((s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):''))]).filter(x=>ruleJudge(x));
-/* 특별 보고 규정 확인 항목(2026-12-20 #10581): 보고자료 형식은 규정 쟁점 표(ruleTable)에서 판정이 '확인 필요'·'기한 초과 의심'인 행만 씁니다.
-   문제 요지는 rule_point(확인 필요 칸 순서), 확인할 곳은 규정 상세(rule_detail)의 권장 대응(response). 옛 형식은 deep.sec 판정 항목입니다. */
+/* 특별 보고 규정 확인: 규정 쟁점 표의 확인 필요·기한 초과 의심 행만 */
 const spRuleItems=t=>{const R=(t&&t.report)||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[],ov=t.rule_point;
  if(RT.length){const needs=RT.map((r,i)=>({r,i})).filter(x=>x.r&&/^(확인 필요|기한 초과 의심)$/.test(String(x.r.judge||'').trim()));
   return needs.map((x,k)=>{const d=(RD[x.i]&&typeof RD[x.i]==='object')?RD[x.i]:{},pt=Array.isArray(ov)?ov[k]:(typeof ov==='string'?ov:'');return{label:String(x.r.judge).trim(),point:ruleClamp(String(pt||d.reason||'').replace(/[.\s]+$/,'')),where:String(d.response||'').replace(/[.\s]+$/,'')}})}
  const xs=spRuleTexts(t);return xs.map((x,i)=>ruleItem(x,Array.isArray(ov)?ov[i]:ov))};
 const postRuleText=p=>{const f=(p.facts||[]).find(f=>Array.isArray(f)&&String(f[0])=='회칙 준수');return f&&ruleJudge(f[1])?String(f[1]):''};
-/* 현재 특별 보고 탭에 게시 중인 사안만 규정 확인 집계에 포함(종결·마감 지난 사안 제외, 2026-12-19). */
+/* 규정 확인 집계는 게시 중인 특별 보고 사안만 */
 const spActive=()=>T_.filter(t=>!t.closed&&(!t.until||t.until>=today()));
 const ruleIssues=()=>{const out=[],cov=new Set();
  spActive().forEach(t=>{const xs=spRuleItems(t);if(!xs.length)return;out.push({key:t.key||t.short||t.title,name:rpt(t.rule_short||t.short||t.title),items:xs});(t.posts||[]).forEach(id=>cov.add(id))});
  P.forEach(p=>{if(cov.has(p.id)||!ruleNeed(p))return;const x=postRuleText(p)||String(p.sum||'');out.push({key:'',name:rpt(p.rule_short||p.title),items:[ruleItem(x,p.rule_point)]})});
  return ruleSort(out)};
-/* 자치 소식 게시물에 붙은 규정 확인([확인 필요]·[기한 초과 의심]) 건수 — 자치 소식 필터 버튼과 첫 화면 요약의 같은 숫자. */
+/* 게시물 규정 확인 건수(필터 버튼·첫 화면 요약 공통) */
 const ruleCount=()=>P.filter(ruleNeed).length;
-/* 규정 확인 건수의 출처별 내역: 자치 소식 게시물 수·특별 보고 사안 수·중복(특별 보고 사안에 연결된 게시물) 수. 총계 = 자치 소식 + 특별 보고 − 중복. */
+/* 규정 확인 출처별 내역: 자치 소식 + 특별 보고 − 중복 */
 const ruleSourceCounts=()=>{const SPA=spActive(),SP=SPA.filter(t=>spRuleItems(t).length),FD=P.filter(ruleNeed),OV=FD.filter(p=>SP.some(t=>(t.posts||[]).includes(p.id)));return{feed:FD.length,sp:SP.length,ov:OV.length}};
-/* 보고 문안(카카오톡·상세 보고) 끝에 붙는 '규정 확인 ○건' 블록. key를 주면 그 사안만. 건수 옆에 출처별 건수와 중복 건수를 적는다. */
+/* 보고 문안 끝 '규정 확인 ○건' 블록 */
 const ruleFooter=key=>{const L=ruleIssues().filter(g=>key===undefined||g.key===key);if(!L.length)return [];const c=key===undefined?ruleSourceCounts():null;const out=['',`※ 규정 확인 필요 ${L.length}건`+(c?` (${srcLabel('자치 소식')} ${c.feed}·특별 보고 ${c.sp}, 중복 ${c.ov})`:'')];L.forEach(g=>g.items.forEach(it=>out.push(`- [${it.label}] ${g.name}: ${it.point?it.point+' ':''}→ ${it.where}`)));return out};
-/* 상세 보고 한 사안분: 같은 주소는 문서 전체에서 한 번만 넣습니다. */
+/* 상세 보고 한 사안분: 같은 주소는 한 번만 */
 const spBody=(t,used)=>{
  const out=[],put=u=>{if(!u||used.has(u))return false;used.add(u);return true};
  const m=[rpt(t.area),t.closed?'종결':'',t.until?fd(t.until)+'까지 게시':''].filter(Boolean).join(' · ');
@@ -974,25 +938,25 @@ const spBody=(t,used)=>{
  if(t.legal){const g=t.legal;out.push('     - 법적 참고:');if(g.basis)out.push('       · 관련 법령: '+rpt(g.basis));if(g.issues)out.push('       · 법적 쟁점: '+rpt(g.issues));if(g.response)out.push('       · 대응 방향: '+rpt(g.response));if(g.note)out.push('       · 유의: '+rpt(g.note))}
  return out;
 };
-/* 상세 보고 전체 복사: 사안마다 번호를 붙이고, 같은 주소는 한 번만 넣습니다. */
+/* 상세 보고 전체 복사: 사안별 번호, 주소는 한 번만 */
 const spText=()=>{
  const out=[`[단국대 ${campusKo()} 학생자치 특별보고]`,`ㅇ 보고서 작성: ${rdateKo(M.report_date||M.updated)}`,...srcTimes().map(([k,v])=>`ㅇ ${k} 자료 기준: ${rdate(v)}`)],used=new Set();
  T_.forEach((t,i)=>{out.push('',`${i+1}. [${rpt(t.level)||'평시'}] ${rpt(t.title)}`);out.push(`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`);out.push(...spBody(t,used))});
  out.push(...ruleFooter());
  return out.join('\n')+'\n';
 };
-/* 이 사안 상세 복사: 고른 사안 한 건만 담습니다. */
+/* 이 사안 상세 복사 */
 const spTextOne=t=>{
  const used=new Set();
  return [`[단국대 ${campusKo()} 학생자치 특별보고]`,`ㅇ 보고서 작성: ${rdateKo(M.report_date||M.updated)}`,...srcTimes().map(([k,v])=>`ㅇ ${k} 자료 기준: ${rdate(v)}`),'',`[${rpt(t.level)||'평시'}] ${rpt(t.title)}`,`     - 전일 대비: ${spStatLabel(t)}${t.change_detail?' · '+rpt(t.change_detail):''}`,...spBody(t,used),...ruleFooter(t.key||t.short||t.title)].join('\n')+'\n';
 };
-/* 법적 분쟁 참고자료: meta.special.topics 항목에 legal이 있을 때만 사안 하단에 참고자료를 붙입니다. */
+/* 법적 분쟁 참고자료: t.legal 있을 때만 */
 const legalBox=l=>{if(!l||!(l.basis||l.issues||l.response))return '';return `<div class="spl"><div class="sh"><b>법적 분쟁 참고자료</b><span>실무 참고 · 공식 법률 자문 아님</span></div><dl>${l.basis?`<div><dt>관련 법령</dt><dd>${E(l.basis)}</dd></div>`:''}${l.issues?`<div><dt>법적 쟁점</dt><dd>${E(l.issues)}</dd></div>`:''}${l.response?`<div><dt>대응·해결 방향</dt><dd>${E(l.response)}</dd></div>`:''}</dl>${l.note?`<p class="fn">${E(l.note)}</p>`:''}</div>`};
-/* 요지 중심 3단 표: 요지 · 확산·현황 · 학교 관련성(또는 확인 포인트)을 단정한 행으로 묶습니다. */
+
 const g3=rows=>{const R=(rows||[]).filter(r=>r&&r[1]);return R.length?`<dl class="g3">`+R.map(([k,v])=>`<div><dt>${E(k)}</dt><dd>${jd(v)}</dd></div>`).join('')+`</dl>`:''};
-/* 심층 분석 및 검토사항: 사안별로 실제 확인된 항목만 1~9번으로 묶어 접이식으로 보여줍니다. */
+
 const dpSec=t=>(t.deep&&t.deep.sec||[]).filter(s=>s&&s.t&&((s.p&&s.p.length)||(s.li&&s.li.length)||(s.tl&&s.tl.length)||(s.link&&s.link.length)));
-/* 특별 보고 맨 위 3줄 결론: 판단 / 조치 / 다음 확인일 (data.js verdict, 2026-12-18) */
+/* 특별 보고 3줄 결론(판단·조치·다음 확인일) — verdict */
 const vdBlock=t=>{const v=t.verdict;if(!v||!(v.judgment||v.action||v.next_check))return '';
  return `<dl class="vd" aria-label="판단·조치·다음 확인일">`+[['판단',v.judgment],['조치',v.action],['다음 확인일',v.next_check]].filter(r=>r[1]).map(([k,x])=>`<div><dt>${E(k)}</dt><dd>${jd(x)}</dd></div>`).join('')+`</dl>`};
 const dpInner=t=>{const S=dpSec(t);if(!S.length)return '';
@@ -1005,30 +969,26 @@ const dpInner=t=>{const S=dpSec(t);if(!S.length)return '';
   (s.link&&s.link.length?`<ul class="lk">${s.link.map(l=>`<li><a href="${prSafe(l[1])}" target="_blank" rel="noopener">${E(l[0])}</a></li>`).join('')}</ul>`:'')+
   `</div>`).join('')+(t.deep&&t.deep.note?`<p class="dpn">${E(t.deep.note)}</p>`:'')};
 const dpBlock=t=>{const b=dpInner(t);return b?`<details class="dp"><summary data-lbl="심층 분석 및 검토사항 펼쳐 보기" data-lbl-open="심층 분석 및 검토사항 접기">심층 분석 및 검토사항 펼쳐 보기</summary><div class="dpb">${b}</div></details>`:''};
-/* 사안 카드 안에 붙는 관련 언론·유튜브 보도 목록 (매체·날짜 / 제목 / 요약 / 원문 링크) */
+
 const prBlock=L=>{
  if(!L||!L.length)return '';
  return `<div class="sppr"><p class="sppr-h">관련 언론·유튜브 보도<span>${L.length}건</span></p><ul class="splist">`+L.map(x=>{const lk=(x.links||[]).filter(l=>l&&l.url);return `<li><b>${E(x.title)}</b><span class="m">${E([x.outlet,fd(x.date)].filter(Boolean).join(' · '))}</span>${x.summary?`<p>${E(x.summary)}</p>`:''}${lk.length?`<div class="prl">${lk.map(l=>`<a class="b" href="${prSafe(l.url)}" target="_blank" rel="noopener">${E(l.label||'원문')}</a>`).join('')}</div>`:''}</li>`}).join('')+`</ul></div>`;
 };
-/* 2026-12-19 15:49: 사안 번호(1, 2, …)는 카카오톡 보고·첫 화면 목록·특별 보고 탭이 모두 T_ 순서를 씁니다. */
+
 const spNo=t=>T_.indexOf(t)+1;
 const spNamed=t=>`${spNo(t)}. ${t.short||t.title}`;
-/* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식 ──
-   사안 첫 화면: 사안 머리(단계·추이·전일 대비 딱지 + 번호·제목 + 배경 한 줄) → 한 줄 결론 상자(남색) →
-   핵심 3줄(상황·여론·규정, 줄 끝 출처 딱지) → 다음 고비(D-day 카드) → 학교가 할 일(번호 목록) → 4개 독립 펼침 상세(경과·규정·경우별 대응·참고 자료). */
+/* 특별 보고 '보고자료': 머리 → 결론 → 핵심 3줄 → 다음 고비 → 할 일 → 4개 펼침 */
 const SPR_TR={up:'확산',flat:'유지',down:'진정'},SPR_TR_AR={up:'↑',flat:'→',down:'↓'};
-/* 추이 딱지: 무엇의 추이인지 밝힘(↑ 여론 확산·→ 언론 유지·↓ 여론 진정). report.trend_subject 없으면 '여론'(2026-12-20). */
+/* 추이 딱지: trend_subject 없으면 '여론' */
 const sprTrend=t=>{const R=(t&&t.report)||{},w=SPR_TR[R.trend];if(!w)return '';return `${SPR_TR_AR[R.trend]} ${rpt(R.trend_subject||'여론')} ${w}`};
-/* 다음 고비에는 실제 일정만 둡니다 — '정기 갱신' 같은 안내 일정은 넣지 않습니다(2026-12-20). */
+
 const sprDeadlines=t=>((t&&t.report&&t.report.deadlines)||[]).filter(x=>x&&!/정기\s*갱신/.test(String(x.event||'')));
 const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규정':'rule','스토리':'story'};
-/* 2026-12-20 #11865 특별 보고·카카오톡 보고 출처 표시 실명화: 저장 자료 값(src: '자치 소식'·'업무 참고'·'스토리')은 그대로 두고 화면·문안 출력 때만 실제 출처 이름으로 바꿉니다. 메뉴·다른 탭 이름(자치 소식·업무 참고)은 그대로입니다. */
+/* 출처 실명화: '자치 소식'→'인스타그램', '업무 참고'→'에브리타임', '스토리'→'인스타그램 스토리' */
 const SRC_LABEL={'자치 소식':'인스타그램','업무 참고':'에브리타임','스토리':'인스타그램 스토리'};
 const srcLabel=s=>{const t=String(s??'');return SRC_LABEL[t]||t};
 const sprRich=x=>E(x).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
-/* 2026-12-25 #14857 특별 보고 개요 — 신문 기사형(제목 head·첫 문장 lead·본문 body): t.overview(또는 report.overview)를 읽습니다.
-   예전 문자열 overview는 body로 읽고, 이전 개요 prev_overview는 문자열 또는 {text, updated_at} 객체를 지원합니다.
-   문장 나누기는 check_writing.py sents와 같은 규칙으로 날짜(12.10.)를 문장 경계로 보지 않습니다. */
+/* 특별 보고 개요(신문 기사형): {head, lead, body, updated_at} */
 const sprOvParts=t=>{if(!t)return null;let v=t.overview;if(v==null&&t.report&&typeof t.report==='object')v=t.report.overview;if(!v)return null;
  if(typeof v==='string'){const b=enrEnsure(String(v).trim());return b?{head:'',lead:'',body:b,updated_at:''}:null}
  const head=enrEnsure(String(v.head||'').trim()),lead=enrEnsure(String(v.lead||'').trim()),body=enrEnsure(String(v.body||'').trim());
@@ -1040,18 +1000,18 @@ const sprTag=x=>`<span class="spsrc">${E(x)}</span>`;
 const sprDay=k=>{const d=dt(String(k).slice(0,10));return `${pad(d.getMonth()+1)}.${pad(d.getDate())}.(${W[d.getDay()]})`};
 const sprDday=k=>{const a=today().split('-').map(Number),b=String(k).slice(0,10).split('-').map(Number),n=Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)};
 const sprJudge=t=>{const m=/^\[(이상 없음|확인 필요|기한 초과 의심)\]/.exec(String((t.verdict||{}).judgment||''));return m?m[1]:''};
-/* 2026-12-20 C-4 '판단 / 근거' 표: report.conclusion은 {next, school} 객체이고, 옛 한 문장 문자열은 '→' 앞뒤로 자동 분리한다. */
+/* C-4 판단/근거 표: conclusion {next, school}, 옛 문자열은 '→'로 분리 */
 const sprConcl=t=>{const R=(t&&t.report)||{},c=R.conclusion;if(c&&typeof c==='object')return{next:String(c.next||'').trim(),school:String(c.school||'').trim()};
  const s=String(c||'').trim();if(!s)return{next:'',school:''};const i=s.indexOf('→');if(i<0)return{next:s,school:''};
  return{next:s.slice(0,i).trim(),school:s.slice(i+1).trim().replace(/^학교는\s*/,'')}};
-/* 날짜 딱지: 옅은 회색 바탕에 D-day 빨강 굵게 + 날짜·시각 + 일정 이름(따로 있던 다음 고비 상자 .spdue 는 없앰). */
+
 const sprChips=t=>{const D=sprDeadlines(t).slice(0,3);if(!D.length)return '';
  return `<ol class="spdl">`+D.map(x=>`<li><span class="spdd">${sprDday(x.date)}</span><b class="spdt">${sprDay(x.date)}${x.time?' '+E(x.time):''}</b><span class="spev">${E(x.event||'')}</span></li>`).join('')+`</ol>`};
-/* C-4 한 표: [판단] 앞으로·학교는 → [근거] 상황·여론·규정. 다섯 줄 모두 같은 이름 칸(48px)에 맞춘다. */
-/* 핵심 3줄: 상황·여론·규정. 규정 줄에는 판정 딱지(노란 확인 필요 등)를, 각 줄 끝에는 출처 딱지를 붙입니다. */
-/* 2026-12-20: 출처 글자와 '· 원문 ○건 ›'를 한 덩어리(.sprmeta·inline-block·nowrap)로 묶어 같은 줄에 붙이고, 줄이 넘칠 때는 출처째 함께 다음 줄로 내립니다. */
+
+
+
 const sprMeta=(src,srf)=>(src||srf)?` <span class="sprmeta">${[src,srf].filter(Boolean).join(' ')}</span>`:'';
-/* 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 펼침 내용 유무 판정 도우미. */
+
 const spDetOf=t=>(t&&t.report&&t.report.detail&&typeof t.report.detail==='object')?t.report.detail:{};
 const spTimelineOf=t=>(spDetOf(t).timeline||[]).filter(x=>x&&(x.src||[]).some(sprSrcVis));
 const spHasTl=t=>spTimelineOf(t).length>0||!!sprPrevOv(t);
@@ -1065,21 +1025,14 @@ const sprLines=t=>{const R=t.report||{},j=sprJudge(t),C=sprConcl(t),A=(R.todos||
  const judge=(nxt||sch)?`<p class="spgrp">판단</p><dl class="sp3">${nxt}${sch}</dl>`:'';
  const ground=row('상황',R.situation)+row('여론',R.opinion)+row('규정',R.rule);
  return `<div class="spc4">${judge}${ground?`<p class="spgrp spgrp-b">근거</p><dl class="sp3">${ground}</dl>`:''}</div>`};
-/* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편 ──
-   펼치면 ① 통합 경과(날짜순 한 줄 타임라인·줄 끝 출처 딱지·최근 핵심 사건 빨간 점)
-   ② 규정 쟁점 표(쟁점·근거(조문)·현재 상태·판정) + 접힌 '규정 상세'(근거·소관·검토 의견)
-   ③ 경우별 대응 카드 ④ 접힌 '참고 자료(원문·출처)' ⑤ 출처 딱지 범례 순서입니다.
-   업무 참고 줄은 잠금 해제 상태(!LOCKED && STAFF)에서만 그립니다(자료는 staff_enc 안에만 있음). */
+/* 특별 보고 2단계 '자세히 보기': 경과·규정 쟁점·경우별 대응·참고 자료 */
 const SPR_LEG=['인스타그램','언론','에브리타임','규정','인스타그램 스토리'];
 const sprUnlocked=()=>!LOCKED&&!!STAFF;
 const sprSrcVis=s=>s!=='업무 참고'||sprUnlocked();
 const sprTags=v=>{const L=(v.src||[]).filter(sprSrcVis);return L.length?sprTag(L.map(srcLabel).join('·')):''};
 const sprTLD=x=>{const s=String(x.date||'');const d=/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(5,7)+'.'+s.slice(8,10)+'.':E(s);return d+(x.time?' '+E(x.time):'')};
 const spRuleLead=x=>/^\s*\[(이상 없음|확인 필요|기한 초과 의심)\]/.test(String(x??'').trim());
-/* 규정 상세(2026-12-20 #10581): 위 '규정 쟁점' 표(ruleTable)와 1:1 — 같은 수·순서·제목·판정.
-   칸 맨 위 '쟁점 이름 + 판정 딱지'(spru-t) → 판단 이유 한두 줄(spru-r) → 조문 요지 조문별 한 줄 목록(spru-a: 12.5px --fs-meta) → 소관 한 줄.
-   검토 의견(점선 '검토 의견' + 권장 대응·시급도, rjw)은 '확인 필요'·'기한 초과 의심' 칸에만 두고 '이상 없음' 칸은 생략합니다.
-   옛 형식(보고자료 없음) 사안은 심층 분석 판정 항목(rjHtml)을 그대로 씁니다. */
+/* 규정 상세(rule_detail): 규정 쟁점 표와 1:1 */
 const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArray(D.ruleTable)?D.ruleTable:[],RD=Array.isArray(t.rule_detail)?t.rule_detail:[];
  if(!RT.length){let ri=0;const out=[];dpSec(t).forEach(s=>{const xs=[...(s.p||[]),...(s.li||[]),...(s.tl||[]).map(r=>Array.isArray(r)?String(r[1]||''):'')];xs.forEach(x=>{if(!spRuleLead(x))return;const d=RD[ri++];out.push(`<div class="spru"><p class="spru-t">${jd(x)}</p>${rjHtml(d)}</div>`)})});return out.join('')}
  return RT.map((r,i)=>{const d=RD[i];if(!d||typeof d!=='object')return '';const iss=d.issue||r.issue,j=d.judge||r.judge,need=j!=='이상 없음',arts=Array.isArray(d.articles)?d.articles:[];
@@ -1087,11 +1040,8 @@ const spRuleBoxes=t=>{const D=(t&&t.report&&t.report.detail)||{},RT=Array.isArra
   return `<div class="spru"><p class="spru-t"><b class="spru-i">${E(iss)}</b><span class="jd ${JDK[j]||'jd-warn'}">${E(j)}</span></p>`+
    (d.reason?`<p class="spru-r">${E(d.reason)}</p>`:'')+
    `<div class="rjw"><dl class="rj rj-t"><div><dt>조문 요지</dt><dd><ul class="spru-a">${arts.map(x=>`<li>${E(enrRuleNote(x))}</li>`).join('')}</ul></dd></div><div><dt>소관</dt><dd>${E(d.owner||'')}</dd></div></dl>${rev}</div></div>`}).join('')};
-/* 참고 자료(원문·출처): 위 칸(1단계·통합 경과·규정 쟁점 표·경우별 대응)에 없는 정보만. 심층 분석에서 규정 판단 항목(→ 규정 상세)과
-   옛 '주요 경과'(→ 통합 경과)를 뺀 나머지이고, 판정 라벨 항목만 든 절은 걸러져 참고 자료에 그리지 않는다. */
-/* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목은 위 칸 소제목(.spv2-h: 고딕 14px·굵게·왼쪽 막대·번호 없음),
-   본문·목록은 15px·행간 1.55, 글머리 목록은 '학교가 할 일'(.sptl)과 같은 남색 동그라미 번호,
-   근거·출처는 출처 딱지(.spsrc) + 매체 (날짜)(회색) + 제목을 한 줄 14px 촘촘한 목록(.sprl)으로 그린다. */
+/* 참고 자료: 위 칸에 없는 정보만 */
+/* 참고 자료 양식: 소제목·본문·출처 목록 통일 */
 const sprRefKind=u=>/rule\.dankook\.ac\.kr/.test(String(u))?'규정':/instagram\.com/.test(String(u))?'자치 소식':'언론';
 const sprRefTitle=s=>{const x=String(s||'').replace(/^\s*\d+\s*[.)]\s*/,'').trim();return x==='관련 근거 및 자료 출처'?'근거·출처':x};
 const sprRefRow=l=>{const s=String(l[0]||'').trim(),u=String(l[1]||''),k=sprRefKind(u);
@@ -1112,10 +1062,7 @@ const dpInnerRaw=t=>{const note=String((t.deep&&t.deep.note)||'').trim(),S=dpSec
   (s.li&&s.li.length?`<ol class="sptl">${s.li.map(x=>`<li>${jd(x)}</li>`).join('')}</ol>`:'')+
   (s.tl&&s.tl.length?`<table><tbody>${s.tl.map(r=>`<tr><td>${E(r[0])}</td><td>${jd(r[1])}</td></tr>`).join('')}</tbody></table>`:'')+
   (s.link&&s.link.length?sprRefList(s.link):'')+pn+`</div>`}).join('')+(note&&!noteDone?`<p class="dpn">${E(note)}</p>`:'')};
-/* 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 바깥 통합 details.dp.spd('자세히 보기' 통합 펼침)를 없애고
-   ① 경과(.spx-tl) ② 규정(.spx-rl) ③ 경우별 대응(.spx-br) ④ 참고 자료(원문·출처)(.spx-ref) 네 형제 펼침을 나란히 둔다.
-   처음에는 모두 닫힘, 내용이 없는 펼침은 그리지 않는다. 규정 상세(spRuleBoxes)는 표 바로 아래 펼친 채로 둔다(이중 펼침 없음).
-   summary 문구는 data-lbl(닫힘)/data-lbl-open(열림)으로 syncDetails가 바꾼다. */
+/* 특별 보고 상세 4개 독립 펼침: ① 경과 ② 규정 ③ 경우별 대응 ④ 참고 자료 */
 const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')?R.detail:{},L=[...(t.L||[])].sort((a,b)=>(b.likes||0)-(a.likes||0));
  const df=(p,k)=>p.prev&&p.prev[k]!=null&&p[k]!=null&&p[k]!=p.prev[k]?` (${p[k]>p.prev[k]?'+':''}${p[k]-p.prev[k]})`:'';
  const TL=spTimelineOf(t);
@@ -1141,9 +1088,9 @@ const spDetail=t=>{const R=t.report||{},D=(R.detail&&typeof R.detail==='object')
  const refD=raw?`<details class="dp spx-i spx-ref"><summary data-lbl="참고 자료(원문·출처)" data-lbl-open="참고 자료(원문·출처) 접기">참고 자료(원문·출처)</summary><div class="dpb">${raw}</div></details>`:'';
  if(!tlD&&!rlD&&!brD&&!refD)return '';
  return `<div class="spx">${tlD}${rlD}${brD}${refD}</div>`};
-/* 특별 보고 중 [확인 필요]·[기한 초과 의심] 판정 항목이 있는 사안 수(첫 화면 상단 표시) */
+
 const spRuleNeedN=()=>T_.filter(t=>spRuleItems(t).length>0).length;
-/* 2026-12-19 15:49 특별 보고 따라오는 제목줄(S2): 헤더/메뉴 높이를 --sticky-top으로 두고, 사안 제목(h2)이 헤더 아래로 지나가면 각 사안 안에서 sticky 제목줄을 보여 줍니다. */
+
 let stRaf=0,stGoT=0,spStickyRO=null;
 const spHeadH=()=>{const hd=document.querySelector('header');return hd?Math.round(hd.getBoundingClientRect().height):0};
 const spSticky=()=>{stRaf=0;const H=pcTopSync();const v=$('#v-special');if(!v||v.hidden)return;document.documentElement.style.setProperty('--sticky-top',H+'px');
@@ -1154,20 +1101,20 @@ const spGoTop=sec=>{if(!sec)return;const go=()=>{const y=Math.max(0,sec.getBound
 };
 addEventListener('scroll',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)},{passive:true});
 addEventListener('resize',()=>{if(!stRaf)stRaf=requestAnimationFrame(spSticky)});
-/* 2026-12-21 특별 보고 상세 펼침으로 이동: 해당 펼침을 열고 따라오는 제목줄(머리말 높이 + 사안 제목줄 높이)만큼 위를 띄워 부드럽게 스크롤합니다. */
+
 let spJumpT=0;
 const spReveal=(sec,sel)=>{if(!sec)return;const d=sec.querySelector(sel);if(!d)return;if(!d.open)d.open=true;
  const offNow=()=>spHeadH()+(()=>{const bar=sec.querySelector('.tps-b');return bar?Math.round(bar.getBoundingClientRect().height):0})()+8;
  const go=()=>{const y=Math.max(0,d.getBoundingClientRect().top+(window.scrollY||0)-offNow());try{window.scrollTo({top:y,behavior:swReduce()?'auto':'smooth'})}catch{window.scrollTo(0,y)}};
  go();clearTimeout(spJumpT);spJumpT=setTimeout(()=>{const dy=d.getBoundingClientRect().top-offNow();if(dy<-2)window.scrollTo(0,Math.max(0,(window.scrollY||0)+dy));spSticky()},520);
 };
-/* 인쇄 화면(@media print)에서는 네 펼침(과 이전 개요)을 모두 펼쳐서 찍히게 합니다 — 인쇄 매체 전환·beforeprint 모두 처리. */
+
 let spPrintPrev=null;
 const spPrintAll=on=>{const ds=document.querySelectorAll('#v-special .spx details');if(on){if(spPrintPrev===null){spPrintPrev=[...ds].map(x=>x.open);ds.forEach(x=>{x.open=true})}}else if(spPrintPrev!==null){ds.forEach((x,i)=>{if(i<spPrintPrev.length)x.open=!!spPrintPrev[i]});spPrintPrev=null;spSticky()}};
 try{const pm=matchMedia('print');if(pm.addEventListener)pm.addEventListener('change',()=>spPrintAll(pm.matches));else if(pm.addListener)pm.addListener(()=>spPrintAll(pm.matches))}catch(e){}
 addEventListener('beforeprint',()=>spPrintAll(true));
 addEventListener('afterprint',()=>spPrintAll(false));
-/* ── 2026-12-21 PC 1200px 이상 3단(목차|본문|요약): sticky 높이(--pc-top = 머리말 높이+12px)·목차 현재 사안 표시(IntersectionObserver) ── */
+
 const pcTopSync=()=>{const H=spHeadH();document.documentElement.style.setProperty('--pc-top',(H+12)+'px');return H};
 const pcMq=matchMedia('(min-width:1200px)');
 let pcObs=null,pcObsV=null,pcVis=new Set(),pcTRaf=0;
@@ -1180,7 +1127,7 @@ const pcTick=()=>{pcTRaf=0;const v=pcObsV||$('#v-special.pc3,#v-press.pc3,#v-eve
 const pcObserve=v=>{if(pcObs){pcObs.disconnect();pcObs=null}pcObsV=v||null;pcVis=new Set();if(!v||!pcMq.matches)return;const items=pcTocItems(v);if(!items.length)return;if('IntersectionObserver' in window){const H=spHeadH();pcObs=new IntersectionObserver(es=>{if(pcObsV!==v)return;es.forEach(e=>{if(e.isIntersecting)pcVis.add(e.target.id);else pcVis.delete(e.target.id)});pcTick()},{rootMargin:`-${H}px 0px -55% 0px`,threshold:0});items.forEach(b=>{const el=pcEl(v,b.dataset.pcGo);if(el)pcObs.observe(el)})}pcTick()};
 addEventListener('scroll',()=>{if(!pcTRaf)pcTRaf=requestAnimationFrame(pcTick)},{passive:true});
 if(pcMq.addEventListener)pcMq.addEventListener('change',()=>{pcTopSync();const v=pcObsV||$('#v-special.pc3,#v-press.pc3,#v-everytime.pc3');if(pcMq.matches){if(v&&!v.hidden)pcObserve(v)}else if(pcObs){pcObs.disconnect();pcObs=null;pcVis=new Set()}});
-/* 특별 보고 요약 칸: ① 다음 고비(앞으로 줄의 D-날짜 일정, 지난 일정 제외, 날짜순 최대 5개) ② 규정 확인 필요(근거의 규정 줄에 '확인 필요' 딱지가 붙은 사안만). 자료가 없으면 그 상자를 그리지 않는다. */
+
 const spSumHtml=()=>{const tk=today(),dues=[],rules=[];
  T_.forEach((t,i)=>{sprDeadlines(t).forEach(x=>{const d=String((x&&x.date)||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<tk)return;dues.push({date:d,time:String((x&&x.time)||'').trim(),event:String((x&&x.event)||'').trim()})});
   if(sprJudge(t)!=='확인 필요')return;const R=t.report||{},tx=String((R.rule&&R.rule.text)||'').trim();if(!tx)return;rules.push({no:i+1,name:t.short||t.title,text:tx,key:spAnchor(t)})});
@@ -1215,7 +1162,7 @@ function special(){
  if(!v.hidden)pcObserve(v);
  observeNew();
 }
-/* 업무용 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
+/* 업무용 잠금: staff_enc를 Argon2id → AES-GCM 256bit로 복호화(키 유도 hash-wasm 번들) */
 const ETK='dku.et.unlocked.v1',ETK_P='dku.et.unlocked.v1.',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
 let ET_SRC='단국대학교 죽전캠퍼스 에브리타임 자유게시판·HOT 게시글';
 let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='',ET_RAWKEY=null,FP_SUP=null;
@@ -1224,21 +1171,19 @@ const ENC_BY={},ENC_LOAD_BY={},ENC_ERR_BY={},ET_WARM_BY={};
 const PBASE=new Map(),RULE_K=['rule_short','rule_point','rule_detail','rule_dup_of'];
 const etB=s=>{const b=atob(String(s)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const etFp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'-'+s.length};
-/* 2026-12-25(#14506): 세션 저장을 캠퍼스별 키(dku.et.unlocked.v1.jukjeon / .cheonan)로 분리합니다. 옛 키(dku.et.unlocked.v1)는 죽전 키로 옮깁니다. */
+
 const etSKey=c=>ETK_P+(c||CAMPUS);
 try{const _old=sessionStorage.getItem(ETK);if(_old){if(!sessionStorage.getItem(etSKey('jukjeon')))sessionStorage.setItem(etSKey('jukjeon'),_old);sessionStorage.removeItem(ETK)}}catch(e){}
 const etSaved=(c)=>{const cc=c||CAMPUS,E=ENC_BY[cc]||ENC;if(!E)return null;try{const r=JSON.parse(sessionStorage.getItem(etSKey(cc))||'null');return r&&r.fp==etFp(E.ct)&&r.d?r.d:null}catch{return null}};
 const etSave=(d,c)=>{const cc=c||CAMPUS,E=ENC_BY[cc]||ENC;if(!E)return;try{sessionStorage.setItem(etSKey(cc),JSON.stringify({fp:etFp(E.ct),d}))}catch{}};
 const etClear=()=>{try{for(const c of ['jukjeon','cheonan'])sessionStorage.removeItem(etSKey(c));sessionStorage.removeItem(ETK)}catch{}};
-/* '이 기기에서 기억하기'는 웹 주소(github.io)에서만 켭니다. 피클 미니앱은 localStorage가 서버 공유 저장값으로 동기화되어 비밀번호가 그대로 노출될 수 있으므로, 미니앱에서는 체크박스를 숨기고 읽기·쓰기를 모두 막습니다. */
+/* '이 기기에서 기억하기'는 웹(github.io)에서만 — 미니앱은 숨기고 막음 */
 const ET_CAN_KEEP=location.host.endsWith('github.io');
 const etPwGet=()=>{if(!ET_CAN_KEEP)return '';try{return localStorage.getItem(ETP)||''}catch{return ''}};
 const etPwSet=v=>{if(!ET_CAN_KEEP)return;try{v?localStorage.setItem(ETP,v):localStorage.removeItem(ETP)}catch{}};
 const etCan=()=>!!(globalThis.crypto&&crypto.subtle&&crypto.subtle.importKey&&crypto.subtle.decrypt&&globalThis.hashwasm&&typeof hashwasm.argon2id==='function');
 const etKdfOK=()=>!!ENC&&ENC.kdf===ET_KDF;
-/* 2026-12-25 2차 최적화: 암호문은 data.js 안이 아니라 캠퍼스별 별도 파일(staff-{campus}.enc.json)에 둡니다. 잠금 해제를 시도할 때만 불러옵니다(공개 첫 화면 방문자는 요청 0건).
-   웹(GitHub Pages)은 fetch(staff-{campus}.enc.json?v=<data.js 쿼리 버전>), 미니앱은 json 파일을 싣지 못하므로(허용 확장자 아님) 같은 이름의 staff-{campus}.enc.js(window.STAFF_ENC)를 script로 불러옵니다.
-   2026-12-25(#14506): 두 캠퍼스 암호문은 같은 비밀번호·같은 Argon2id salt·파라미터, 파일별 별도 iv라 키를 한 번만 파생해 둘 다 풉니다. */
+/* 암호문은 캠퍼스별 staff-{campus}.enc.json — 잠금 해제 때만 불러옴 */
 const encVer=()=>{const v=dataVer();return v?'?v='+v:''};
 const encLoadJs=u=>new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=String(u).replace(/\.json(\?.*)?$/,'.js');s.onload=()=>res(window.STAFF_ENC||null);s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)}catch(e){rej(e)}});
 const encUrlOf=c=>{const B=DATA_BY[c];let u=(B&&typeof B.staff_enc_url==='string'&&B.staff_enc_url)?B.staff_enc_url:(c==='cheonan'?'staff-cheonan.enc.json':'staff-jukjeon.enc.json');return u+(u.indexOf('?')<0?encVer():'')};
@@ -1254,14 +1199,13 @@ function encLoad(c){
 }
 const staffNorm=p=>{if(!p||typeof p!=='object')return p;if(p.everytime)admEt(p.everytime);if(p.special)admSp(p);return p};
 const otherCamp=c=>c==='cheonan'?'jukjeon':'cheonan';
-/* Argon2id 키(raw 32바이트) 파생은 비밀번호당 한 번만 — 두 캠퍼스 암호문은 같은 salt라 같은 키로 풀고 파일별 iv로만 다르게 복호화합니다. */
+
 async function etDerive(pw){
  if(typeof hashwasm==='undefined'||typeof hashwasm.argon2id!=='function'){const e=new Error('암호화 도구를 불러오지 못했습니다');e.code='ET_LIB';throw e}
  const key=await hashwasm.argon2id({password:new TextEncoder().encode(pw),salt:etB(ENC.s),parallelism:ET_PAR,iterations:ET_TIME,memorySize:ET_MEM,hashLength:ET_HLEN,outputType:'binary'});
  return key instanceof Uint8Array?key:new Uint8Array(key);
 }
-/* 2026-12-25 3차 최적화: 암호화 전 gzip 압축한 암호문(z:"gzip")은 AES-GCM 복호화 뒤 DecompressionStream('gzip')으로 풉니다.
-   z가 없는 이전 암호문은 그대로 JSON으로 읽습니다. */
+/* z:"gzip" 암호문은 AES-GCM 복호화 뒤 DecompressionStream('gzip')으로 풂 */
 const etPlainOf=async(enc,u8)=>{let b=u8;if(enc&&enc.z==='gzip'){if(typeof DecompressionStream==='undefined')throw new Error('압축 해제를 지원하지 않습니다');const ds=new DecompressionStream('gzip');const ab=await new Response(new Blob([b]).stream().pipeThrough(ds)).arrayBuffer();b=new Uint8Array(ab)}return JSON.parse(new TextDecoder().decode(b))};
 async function etDecKey(enc,key){
  const k=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
@@ -1277,8 +1221,7 @@ async function etOpen(pw){
  ET_RAWKEY=key;
  return data;
 }
-/* 한 번 잠금을 풀면 다른 캠퍼스 자료도 화면이 그려진 뒤 백그라운드에서 받아 같은 키로 풀어 캐시(UNLOCKED_BY)하고 세션에 저장합니다.
-   공개 방문자(LOCKED)는 이 함수를 부르지 않으므로 다른 캠퍼스 업무용 자료를 요청하지 않습니다(요청 0건). */
+/* 잠금 해제 뒤 다른 캠퍼스 자료도 백그라운드로 받아 같은 키로 풂 */
 function etWarmCampus(c){
  if(!ET_RAWKEY||!ENC)return Promise.resolve(null);
  if(UNLOCKED_BY[c])return Promise.resolve(UNLOCKED_BY[c]);
@@ -1294,7 +1237,7 @@ async function etOtherReady(c){
  if(ET_RAWKEY)return await etWarmCampus(c);
  return null;
 }
-/* 잠금을 풀면 페이로드의 특별 보고·업무 참고·게시물 회칙 확인 표시를 화면 자료에 합칩니다. 잠그면 이 함수들이 넣은 것을 모두 지웁니다. */
+
 function applyStaff(S){
  if(!S||typeof S!=='object')return;
  STAFF=S;
@@ -1370,7 +1313,7 @@ function lockDialog(target,notice){
  };
 }
 const lockDlgEl=$('#lockdlg');if(lockDlgEl)lockDlgEl.addEventListener('close',()=>{if(LOCKED){const h=location.hash;STAFF_PENDING='';if(h==='#special'||h==='#everytime'||h==='#et'||h.startsWith('#sp-')){try{history.replaceState(null,'','#feed')}catch{};go('feed')}}});
-/* 이 기기에서 기억하기(선택): 저장된 비밀번호로 자동 복호화. 항상 ENC.s로 Argon2id 키를 유도합니다(같은 비밀번호면 encrypt_et.py가 salt를 유지해 지문으로 감싼 키도 그대로 유효). */
+/* 이 기기에서 기억하기: 저장 비밀번호로 자동 복호화(ENC.s로 키 유도) */
 let etAutoBusy=false,etAutoDone=false;
 async function etAuto(){
  if(!ENC||etAutoBusy||etAutoDone)return;
@@ -1383,8 +1326,7 @@ async function etAuto(){
  if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();etWarmOther();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});fpOffer()}
  else if(STAFF_PENDING)lockDialog(STAFF_PENDING);
 }
-/* 같은 창(세션) 안에서 새로고침해도 잠금 해제 상태를 유지합니다: 잠금을 풀 때 복호화한 페이로드를 sessionStorage(dku.et.unlocked.v1)에
-   저장해 두고(etSave), 새로고침하면 비밀번호를 다시 묻지 않고 그 페이로드로 바로 연결합니다. data.js 암호문이 바뀌면(지문 불일치) 버립니다. */
+/* 같은 창 새로고침은 sessionStorage(dku.et.unlocked.v1) 페이로드로 잠금 상태 유지 */
 function etRestoreSession(repaint){
  if(!ENC||!etCan()||!etKdfOK()||etAutoBusy||etAutoDone||!LOCKED)return false;
  const d=etSaved();if(!d)return false;
@@ -1393,12 +1335,9 @@ function etRestoreSession(repaint){
  if(repaint)staffAfterUnlock();else staffSeenSync();
  return true;
 }
-/* 지문으로 열기(WebAuthn 패스키 + PRF): 비밀번호로 파생한 Argon2id 복호화 키(raw 32바이트)를
-   PRF 출력 32바이트에서 HKDF-SHA-256으로 파생한 AES-GCM 256비트 래핑 키로 감싸 이 기기 localStorage에만
-   저장합니다(credential id · PRF salt · iv · 감싼 키). 비밀번호 자체는 저장하지 않습니다.
-   PRF를 지원하지 않는 브라우저·기기·미니앱 iframe/sandbox 환경에서는 안내·배너·버튼을 아예 만들지 않습니다. */
+/* 지문으로 열기(WebAuthn PRF): Argon2id 키를 PRF 파생 키로 감싸 저장 */
 const FP_STORE='dku.et.prf.v1',FP_DECLINE='dku.et.prf.decline.v1',FP_NOSUP='dku.et.prf.nosup.v1',FP_LABEL='지문으로 열기';
-/* 지문으로 열기는 휴대폰·태블릿에서만 지원합니다 — 모바일 UA(userAgentData.mobile===true, 없으면 UA에 Android|iPhone|iPad)이면서 기본 포인터가 굵은 손가락(pointer: coarse)일 때만 참. PC·노트북(터치 노트북 포함)은 거짓입니다. */
+
 const fpIsMobile=()=>{let m=false,c=false;try{m=navigator.userAgentData?navigator.userAgentData.mobile===true:/Android|iPhone|iPad/i.test(navigator.userAgent||'')}catch{}try{c=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)}catch{}return m&&c};
 const fpB64u=b=>{const u=b instanceof Uint8Array?b:new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const fpUnb64u=s=>{const t=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);return u};
@@ -1560,17 +1499,16 @@ const etTrigKey=label=>{let w=String(label||'').replace(/[()\[\],]/g,' ').trim()
 const etNormTrig=t=>{let a=[];if(t&&Array.isArray(t.triggers))a=t.triggers.filter(x=>x&&(typeof x==='string'||x.at||x.label)).map(x=>typeof x==='string'?{full:String(x).trim()}:{at:String(x.at||'').trim(),label:String(x.label||'').trim(),short:String(x.short||'').trim()});if(!a.length&&t&&t.trigger)a=[{full:String(t.trigger).trim()}];return a.map(o=>{const full=o.full||((o.at?o.at+' ':'')+o.label).trim(),at=o.at||etTrigShort(full),label=o.label||full.replace(at,'').trim();return {at,label,full,short:o.short||etTrigKey(label)}}).filter(o=>o.full)};
 const etTrigs=(t,start)=>{const a=etNormTrig(t);a.forEach(o=>o.ms=etTriggerMs(o.at||o.full,start));a.sort((x,y)=>x.ms-y.ms);return a.slice(0,ET_TRIG_MAX)};
 const etTrigParts=(trigs,W,x0,x1,y1,mode)=>{if(!trigs||!trigs.length)return {line:'',pill:'',note:''};const mid=x0+(x1-x0)*0.62;let line='',pill='',note='';trigs.forEach((g,r)=>{if(!isFinite(g.tx))return;const tx=g.tx,right=tx>mid,row=r===1?1:0,top=2+row*ET_TRIG_GAP,topB=ET_TRIG_TOP+row*ET_TRIG_GAP;const txt=mode>=2?(g.at||g.short||g.full):mode===1?((g.at?g.at+' ':'')+(g.short||g.label||g.full)).trim():('계기 '+(g.full||g.label||g.at));const pos=right?`right:${(W-tx).toFixed(1)}px`:`left:${tx.toFixed(1)}px`;line+=`<line x1="${tx.toFixed(1)}" y1="${topB}" x2="${tx.toFixed(1)}" y2="${y1}" stroke="#b42a20" stroke-width="1.2" stroke-dasharray="3 3"/>`;pill+=`<span class="et-trig" data-row="${row}" data-mode="${mode}" style="top:${top}px;${pos}">${E(txt)}</span>`;if(mode>=1)note+=`<li class="et-trig-note">계기: ${E(g.full)}</li>`});return {line,pill,note:note?`<ul class="et-trig-notes" aria-label="계기 설명">${note}</ul>`:''}};
-/* 누적선 자료: 2026-12-25 3차 최적화부터 cum.buckets([{t,n}] — 하루 안 사안은 시간별 'YYYY-MM-DDTHH', 여러 날 사안은 날짜별 'YYYY-MM-DD'). 예전 cum.times도 읽습니다. */
+/* 누적선 자료: cum.buckets([{t,n}]), 예전 cum.times도 읽음 */
 const etCumList=c=>{if(!c)return [];if(Array.isArray(c.buckets)&&c.buckets.length){const o=[];for(const b of c.buckets){const ts=String((b&&b.t)||'');const dt=ts.length>=13?etPts(ts+':00'):etDay(ts);const n=Math.max(0,+((b&&b.n)||0));if(dt&&n)o.push({ms:dt.getTime(),n})}return o.sort((a,b)=>a.ms-b.ms)}const times=(c.times||[]).map(etPts).filter(Boolean).sort((a,b)=>a-b);return times.map(x=>({ms:x.getTime(),n:1}))};
-/* 2026-12-25 #15144 그래프 글자 폭 측정·천 단위 쉼표·날짜 솎기 공통 */
+/* 그래프 글자 폭 측정·천 단위 쉼표·날짜 솎기 */
 let etMeasT=null;const etWcache={};
 const etTextW=s=>{s=String(s);if(s in etWcache)return etWcache[s];
  if(!etMeasT){const d=document.createElement('div');d.id='et-meas';d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;left:-9999px;top:0;width:0;height:0;visibility:hidden;pointer-events:none';d.innerHTML='<svg style="display:block;width:300px;height:40px;overflow:visible" aria-hidden="true"><text style="font-size:var(--fs-meta);letter-spacing:-.013em;font-variant-numeric:tabular-nums"></text></svg>';document.body.appendChild(d);etMeasT=d.querySelector('text')}
  etMeasT.textContent=s;let w=0;try{w=etMeasT.getComputedTextLength()}catch(e){}
  if(!(w>0))return s.length*7;etWcache[s]=w;return w};
 const etNumS=v=>Number(v||0).toLocaleString('ko-KR');
-/* 날짜 칸 라벨 — 칸 간격이 '글자 폭+8px' 이상이면 모든 날 '12.18', 좁으면 ceil(필요/하루)일마다 솎고 첫·마지막은 항상 표시.
-   첫 표시 '12.12', 같은 달 다음 표시 '14일', 달이 바뀌면 '1.3'. 마지막 바로 앞 표시가 마지막과 겹치면 뺀다. */
+/* 날짜 라벨: 겹치면 솎고 첫·마지막 항상 표시(같은 달 'D일', 달 바뀜 'M.D') */
 const etDateLabels=(d0,n,slot)=>{const dAt=i=>new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate()+i)),md=d=>(d.getUTCMonth()+1)+'.'+d.getUTCDate();
  const need=Math.max(...Array.from({length:n},(_,i)=>{const d=dAt(i);return Math.max(etTextW(md(d)),etTextW(d.getUTCDate()+'일'))}))+8;
  const idx=[];let all=false;
@@ -1618,7 +1556,7 @@ const etDrawGraph=(el,t,w,hm)=>{const k=el.dataset.kind==='like'?'like':'cum',S=
 const etFitCums=(v,retried)=>{if(!v||v.hidden)return;const so=etCur.so,els=v.querySelectorAll('.et-cum[data-ci]');let need=false;els.forEach(el=>{const t=so[+el.dataset.ci],k=el.dataset.kind||'cum';if(!t||(k==='cum'&&!t.cum)||(k==='like'&&!t.likesline))return;const w=Math.round(el.clientWidth);if(w<160){need=true;return}if(el.dataset.w===String(w)&&el.dataset.trig!==undefined&&el.dataset.narrow===(innerWidth<500?'1':'0'))return;el.dataset.w=String(w);etDrawGraph(el,t,w,etCur.hm)});if(need&&!retried&&!etFitCums._q){etFitCums._q=requestAnimationFrame(()=>{etFitCums._q=0;const vv=$('#v-everytime');if(vv&&!vv.hidden)etFitCums(vv,true)})}};
 const etObserveCums=v=>{if(etCumRO){etCumRO.disconnect();etCumRO=null}if(typeof ResizeObserver!=='function')return;const els=v.querySelectorAll('.et-cum[data-ci]');if(!els.length)return;etCumRO=new ResizeObserver(()=>{const vv=$('#v-everytime');if(vv&&!vv.hidden)etFitCums(vv,true)});els.forEach(el=>etCumRO.observe(el))};
 addEventListener('resize',()=>{const v=$('#v-everytime');if(v&&!v.hidden)etFitCums(v)});
-/* 2026-12-25 #15144 그래프 검사용 훅 — 검사에서 합성(14~20일) 그래프를 그려 볼 때만 씀 */
+
 window.__etChartTest={etCumSvg,etLikeSvg,etTextW};
 const etPost=(p,withTime)=>`<li><span class="et-l">${withTime&&p.t?`<span class="et-tm">${E(p.t)}</span>`:''}<span class="et-ttl">${E(p.title)}</span></span><span class="et-num">공감 ${+p.likes||0} · 댓글 ${+p.comments||0}</span></li>`;
 const etRich=s=>E(s).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
@@ -1691,7 +1629,7 @@ function everytime(){
  const rng={all:'전체',today:`오늘(${md(base)})`,week:`최근 7일(${md(wk0)}~${md(base)})`};
  const inP=(t,k)=>{const f=String(t.from||''),to=String(t.to||'');if(!f||!to)return k==='all';if(k==='today')return f<=base&&base<=to;if(k==='week')return to>=wk0&&f<=base;return true};
  const so=[...T].sort(etSort);
- /* 건수 칩은 실제 화면에 그리는 사안 카드 수 — 하단 기타 동향 카드(1장)를 포함해 목록 카드 수와 맞춘다(2026-12-19). */
+ 
  const etcN=B.length?1:0;
  const cnt={all:so.length+etcN,today:so.filter(t=>inP(t,'today')).length+etcN,week:so.filter(t=>inP(t,'week')).length+etcN};
  const sl=((e.summary_by_period||{})[etP]||(etP==='all'?(Array.isArray(e.summary)?e.summary:[]):[])).map(x=>String(x||'').trim()).filter(Boolean).slice(0,3);
@@ -1754,7 +1692,7 @@ function everytime(){
  v.innerHTML=warn+hd+`<p class="pc-mlabel">주요 동향 ${cnt[etP]}건 · 반응 큰 순</p>`+fline+`<div class="pc3w">`+tocL+`<div class="pc-main">`+body+etc+crit+note+foot+`</div>`+(psum?`<div class="pc-sum" aria-label="업무 참고 요약">${psum}</div>`:'')+`</div>`;
  bindEt(v);etFitCums(v);etObserveCums(v);pcTopSync();if(!v.hidden)pcObserve(v);
 }
-/* 자료 출처: 인스타그램 계정 + meta.press의 언론·학내 매체·유튜브 채널을 자동 집계합니다. */
+/* 자료 출처: 인스타그램 계정 + meta.press 언론·학내 매체·유튜브 */
 const HOMEPR=new Set(['단국대학교 뉴스','The Dankook Herald','DKBS']);
 const prSources=()=>{
  const map={},ORD=['언론사','학내 매체','유튜브'];
@@ -1773,7 +1711,7 @@ const prSources=()=>{
    const own=(x.links||[]).find(l=>l&&l.url&&String(l.label||'').includes(name));
    add(name,yt,x,own?own.url:'');
   });
-  /* outlet에 적히지 않고 링크에만 나오는 매체(예: 아시아엔)도 출처로 잡습니다. */
+  
   (x.links||[]).filter(l=>l&&l.url&&l.label).forEach(l=>{
    const lab=String(l.label);
    const hit=Object.keys(map).find(n=>lab.includes(n));
@@ -1807,8 +1745,7 @@ function accounts(){
  renderAboutStaff();
 }
 /* about-public:end */
-/* 잠금 해제 안내: 잠금을 풀면 staff_enc 안 STAFF.about의 제목·본문·표를 #about 맨 아래에 그립니다.
-   문구 데이터는 암호화 페이로드에만 있고 여기에는 렌더러만 둡니다. 잠그면 즉시 지웁니다. */
+
 const abTimeOf=k=>({ig:chkAt(),press:M.updated_press,special:[String(M.updated_special||''),chkAt()].sort().pop(),et:M.updated_et}[k]||'');
 const abStagesHtml=()=>{const S=stgInfo(),sp=spStage(),rows=[['자치 소식',S.instagram.level,S.instagram.reason],['일정',S.instagram.level,S.instagram.reason],['언론 보도',S.press.level,S.press.reason],['특별 보고',sp.level,sp.reason],['업무 참고',S.everytime.level,S.everytime.reason]];return `<dl class="ab-dl ab-stages">`+rows.map(([k,lv,rs])=>`<div><dt>${E(k)}</dt><dd><span class="lv ${sev(lv)}">${E(lv)}</span> <span class="ab-stgdef">${E(TIP_STAGE[lv]||'')}</span>${rs?`<span class="ab-stgre"> — ${E(rs)}</span>`:''}</dd></div>`).join('')+`</dl>`};
 const abBlockHtml=b=>{if(!b||typeof b!=='object')return '';const t=String(b.type||'');
@@ -1834,10 +1771,10 @@ function renderAboutStaff(){
  if(fpShow)box.innerHTML+=`<div class="ab-fp" id="ab-fp"><h4 class="abt-t">${FP_LABEL}</h4><p class="ab-fp-st">이 휴대폰: <strong>${fpOn?'켜짐':'꺼짐'}</strong></p>${fpOn?`<p class="m">자물쇠를 누르면 지문을 확인한 뒤 바로 엽니다. 패스키와 감싼 키는 이 기기에만 저장됩니다.</p><button type="button" class="b" id="fp-off">지문으로 열기 끄기</button>`:''}</div>`;
 }
 
-/* 언론 보도: meta.press 공개 목록 (학생·학생자치기구 관련 주요 언론·학내 매체 보도). */
+
 const PRC={'학생자치':'#1d458f','학생·캠퍼스':'#1f6b60'},prc=c=>PRC[c]||'var(--mute)',PCATS=['전체','학생자치','학생·캠퍼스'];
 const prItems=()=>((M.press&&Array.isArray(M.press.items))?M.press.items:[]).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
-/* 특별보고 사안(meta.special.topics)의 press 키를 meta.press 항목과 연결합니다. 문자열은 제목 일부·전체, {date,title}은 날짜까지 맞춥니다. */
+
 const prHit=keys=>{
  const L=((M.press&&Array.isArray(M.press.items))?M.press.items:[]);
  if(!keys||!keys.length)return [];
@@ -1862,7 +1799,7 @@ const prText=()=>{
  });
  return out.join('\n')+'\n';
 };
-/* 언론 보도 요약 칸: ① 분류별 건수(실제 목록에서 센 숫자·지금 적용된 필터 기준 표시) ② 최근 매체(최근 순·중복 없이 최대 10개) */
+
 const prSumHtml=L=>{
  if(!L||!L.length)return '';
  const all=prItems(),cnt={},order=[];
@@ -1876,21 +1813,27 @@ const prSumHtml=L=>{
  if(MM.length)out+=`<section class="pc-sec"><p class="pc-h">최근 매체</p><ul class="pc-ml">`+MM.map(nm=>`<li>${E(nm)}</li>`).join('')+`</ul></section>`;
  return `<div class="pc-sum" aria-label="언론 보도 요약">${out}${enrRefHtml()}</div>`;
 };
+let PR_OLD=null,PR_OLD_OPEN=false;
+const prOldLoad=async()=>{const u=(M.press||{}).archive_url;if(!u)return null;try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)return null;const j=await r.json();PR_OLD=Array.isArray(j)?j:(Array.isArray(j.items)?j.items:[]);return PR_OLD}catch{return null}};
 function press(){
  if(soon()||(cheoC()&&!prItems().length)){$('#v-press').innerHTML=tabHead('press','언론 보도')+`<p class="soon">${soonMsg()}</p>`;return}
  const v=$('#v-press'),all=prItems(),L=prCat=='전체'?all:all.filter(x=>x.cat==prCat),ps=M.press||{};
  const fl=`<div class="f prf" id="pr-f" role="group" aria-label="분류 선택">${PCATS.map(c=>`<button type="button" data-pc="${E(c)}" aria-pressed="${c==prCat}">${E(c)}</button>`).join('')}</div>`;
  const listHtml=all.length?(L.length?L.map((x,i)=>prCard(x,i)).join(''):'<p class="t m" style="padding:26px 0">이 분류에 해당하는 언론 보도가 없습니다.</p>'):'<p class="t m" style="padding:26px 0">현재 수록된 언론 보도가 없습니다.</p>';
+ const arcU=ps.archive_url||'',arcN=Number(ps.archive_count)||0,oldN=(PR_OLD_OPEN&&Array.isArray(PR_OLD))?PR_OLD.length:0;
+ const moreHtml=(arcU&&(arcN||oldN))?`<p class="pr-more-w"><button type="button" class="b" id="pr-more" aria-expanded="${PR_OLD_OPEN}">${PR_OLD_OPEN?'이전 보도 접기':`이전 보도 더 보기 (${arcN}건)`}</button></p>`:'';
+ const oldHtml=oldN?`<p class="pc-mlabel">이전 보도 ${oldN}건</p>`+PR_OLD.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).map(x=>prCard(x,null)).join(''):'';
  const tocL=L.length?`<nav class="pc-toc" aria-label="언론 보도 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+L.map((x,i)=>`<li><button type="button" class="pc-toc-a" data-pc-go="prc-${i}"><span class="pc-toc-top"><span class="pc-toc-n">보도 ${i+1}</span></span><span class="pc-toc-t pc-toc-2l">${E(x.title)}</span></button></li>`).join('')+`</ol></nav>`:'';
  v.classList.toggle('pc3',all.length>0);
- v.innerHTML=tabHead('press','언론 보도',arBtn('press'))+(all.length?`<p class="pc-mlabel">보도 ${L.length}건 · 최신순</p>`:'')+fl+(all.length?`<div class="pc3w">`+tocL+`<div class="pc-main">`+listHtml+`</div>`+prSumHtml(L)+`</div>`:listHtml);
+ v.innerHTML=tabHead('press','언론 보도',arBtn('press'))+(all.length?`<p class="pc-mlabel">보도 ${L.length}건 · 최신순</p>`:'')+fl+(all.length?`<div class="pc3w">`+tocL+`<div class="pc-main">`+listHtml+moreHtml+oldHtml+`</div>`+prSumHtml(L)+`</div>`:listHtml+moreHtml+oldHtml);
  v.querySelectorAll('#pr-f button').forEach(b=>b.onclick=()=>{prCat=b.dataset.pc;press()});
+ const mb=v.querySelector('#pr-more');if(mb)mb.onclick=async()=>{if(PR_OLD_OPEN){PR_OLD_OPEN=false;press();return}if(PR_OLD===null){mb.disabled=true;const r=await prOldLoad();if(r===null){toast('이전 보도를 불러오지 못했습니다.');mb.disabled=false;return}}PR_OLD_OPEN=true;press()};
  v.querySelectorAll('.pc-toc [data-pc-go]').forEach(b=>b.onclick=()=>{const el=pcEl(v,b.dataset.pcGo);if(!el)return;const hd=document.querySelector('header');el.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+14)+'px';try{el.scrollIntoView({block:'start',behavior:swReduce()?'auto':'smooth'})}catch{el.scrollIntoView()};pcSetActive(pcTocItems(v),b.dataset.pcGo)});
  observeNew();pcTopSync();if(!v.hidden)pcObserve(v);
 }
 const link=p=>p?ig(p):location.href.split('#')[0];
 function open(p,fromHist){
- if(NEW && NEW.feed && NEW.feed.has(p.id))markSeenNid(NBK.feed(p.id));   /* 자세히(모달)로 연 게시물은 봤음으로 */
+ if(NEW && NEW.feed && NEW.feed.has(p.id))markSeenNid(NBK.feed(p.id));   
  const d=$('#dlg'),S=shown.includes(p)?shown:P,i=S.indexOf(p);d.innerHTML=`<div class="dd"><img alt="${E(p.img)}" src="${src(p)}" onerror="this.closest('.dd').classList.add('noimg')"><div><div class="dx"><button class="b" id="dp" aria-label="이전 게시물" ${i?'':'hidden'}>${ar(L_)}</button><button class="b" id="dn" aria-label="다음 게시물" ${i<S.length-1?'':'hidden'}>${ar(R_)}</button><button class="b" id="dx" aria-label="닫기">${ar(X_)}</button></div><span class="k"><span class="tag" style="--t:${tc(p.cat)}">${E(p.cat)}</span>${E(org(p))} · ${fd(p.at)}${p.at.slice(11)=='00:00'?'':' '+p.at.slice(11)}</span><h2>${E(p.title)}</h2><p>${jd(p.sum)}</p>${rjHtml(p.rule_detail)}${p.check?`<p class="ckb"><b>내용 불일치</b>${E(p.check)}</p>`:''}<dl>${(p.facts||[]).map(f=>`<div><dt>${E(f[0])}</dt><dd>${jd(f[1])}</dd></div>`).join('')}${kpi(p)?`<div><dt>반응</dt><dd>${kpi(p)}</dd></div>`:''}</dl>${news(p)}<div class="ac"><a class="b go" href="${ig(p)}" target="_blank" rel="noopener">인스타그램 원문</a>${spOf(p).length?`<a class="b" id="dsp" href="#${spAnchor(spOf(p)[0])}">특별 보고 보기</a>`:''}</div></div></div>`;
  $('#dx').onclick=()=>closeDlg();$('#dp').onclick=()=>open(S[i-1],true);$('#dn').onclick=()=>open(S[i+1],true);d.onkeydown=e=>{if(e.key=='ArrowLeft'&&i)open(S[i-1],true);if(e.key=='ArrowRight'&&i<S.length-1)open(S[i+1],true)};
  const dsp=$('#dsp');if(dsp)dsp.onclick=e=>{e.preventDefault();const u=dsp.getAttribute('href');dlgPushed=false;d.close();location.hash=u};
@@ -1910,11 +1853,10 @@ function head(){
  if(soon()){const l=$('#lead');if(l)l.innerHTML=''}
  paintLead();
 }
-/* 첫 화면 요약 한 줄(2026-12-18): 날짜 아래에 규정 확인·새 글·오늘 일정 순으로 바로가기 버튼을 두고, 0건인 항목은 감춥니다.
-   오늘 일정이 0건이면 다음 일정이 있는 날을 "12.20.(일) 일정 ○건"으로 보여 주고, 14시간 넘게 갱신이 멈춘 상태에서는 '새 글'을 감춥니다. */
-/* 2026-12-18 밤 9차: 휴대폰(700px 미만)은 `특별 보고 3 › · 규정 4 › · 새 글 2 › · 일정 7 ›`처럼 짧게 한 줄에, 700px 이상은 전체 문구를 한 줄에 보여 줍니다. 숫자만 굵게 표시합니다. */
+/* 첫 화면 요약 한 줄: 규정 확인·새 글·오늘 일정 바로가기(0건 감춤) */
+
 const leadItems=()=>{if(!LEAD)return [];const{t,n,td,nx,N}=LEAD,out=[];
- /* 2026-12-19: 바로 아래 .sp 박스에 특별 보고가 이미 있어 첫 화면 요약 줄에서는 뺀다. */
+ 
  const rc=ruleCount();if(rc)out.push({k:'rule',n:rc,lf:'규정 확인 필요',ls:'규정 확인 필요'});
  if(!isStale()&&n)out.push({k:'new',n,lf:'새 글',ls:'새 글'});
  if(td)out.push({k:'sched',n:td,lf:'오늘 일정',ls:'오늘 일정',d:t});
@@ -1925,7 +1867,7 @@ const leadText=()=>leadItems().map(leadItemFull).join(' · ');
 const leadHtml=()=>{const I=leadItems();return I.map((x,i)=>`<span class="lw"><button type="button" class="lk" data-lk="${x.k}"${x.d?` data-d="${x.d}"`:''}><span class="lf">${E(x.lf)} <b>${x.n}</b>건</span><span class="ls">${E(x.ls)} <b>${x.n}</b>건</span><span class="la" aria-hidden="true">›</span></button>${i<I.length-1?'<span class="lsep" aria-hidden="true">·</span>':''}</span>`).join('')};
 const paintLead=()=>{const l=$('#lead');if(!l||!LEAD)return;const h=leadHtml();if(l.dataset.h===h)return;l.dataset.h=h;l.innerHTML=h};
 leadTick=()=>paintLead();
-/* 2026-12-25 #15112 공유 링크 정리 — 공개 화면은 그 화면 주소, 잠긴 화면(특별 보고·업무 참고·#sp-사안·#et)은 첫 화면 주소로 공유하고 소개 문구를 함께 붙인다(비밀번호·잠금 값은 넣지 않는다). */
+/* 공유 링크: 공개 화면은 그 주소, 잠긴 화면은 첫 화면 주소 + 소개 문구 */
 const SHARE_TITLE='단국 학생자치 브리핑',SHARE_DESC='단국대 죽전·천안 학생자치기구의 공식 인스타그램 소식과 행사 일정, 관련 언론 보도를 매일 한 화면에 정리해 보여 드립니다.',SHARE_BASE='https://vfminbae-code.github.io/dku-student-briefing/';
 const shareHome=()=>SHARE_BASE+(cheoC()?'?c=cheonan':'');
 const shareIntro=()=>`[${SHARE_TITLE}]\n${SHARE_DESC}`;
@@ -1937,7 +1879,7 @@ const dayText=()=>{const t=String(M.report_date||M.updated).slice(0,10),k=P[0]?P
  const line=t=>{const s=spStat(t),d=t.change_detail&&s!='변동 없음'?t.change_detail:(spBrief(t)[0]||'');return `- ${rpt(t.short||t.title)} (${spStatLabel(t)})${d?': '+decl(d):''}`};
  return [`[${campusKo()} 학생자치 브리핑] ${rdateKo(t)}`,`ㅇ 자료 기준: ${srcTimes().map(([k,v])=>`${k} ${stamp(v)}`).join(' · ')}`,...(T_.length?['','1. 주요 변동사항',...T_.map(line)]:[]),'',`${T_.length?2:1}. 신규 게시물${np.length?' ('+fd(k)+')':''}`,...(np.length?np.map(p=>`- ${org(p)}: ${p.title}`):[`- 없음 (최근 게시 ${fd(k)})`]),'',`${T_.length?3:2}. 오늘·내일 일정`,...(U.length?U.map(e=>`- ${fd(e.s)}${e.time?' '+e.time:''} ${e.t}`):['- 해당 없음']),'','※ 세부 내용',home()].join('\n')+'\n'};
 if($('#cs'))$('#cs').onclick=()=>copy(dayText(),'요약을 복사했습니다. 카카오톡이나 메일에 붙여 넣으세요.');
-/* 이미지 검색: 작은 색상 격자를 비교 */
+
 const N=14,cv=document.createElement('canvas');cv.width=cv.height=N;const cx=cv.getContext('2d',{willReadFrequently:true});
 const sig=(b,x,y,w,h)=>{cx.imageSmoothingQuality='high';cx.drawImage(b,x,y,w,h,0,0,N,N);const d=cx.getImageData(0,0,N,N).data,v=[];for(let i=0;i<d.length;i+=4)v.push(d[i],d[i+1],d[i+2]);const m=[0,1,2].map(c=>v.reduce((s,q,i)=>i%3==c?s+q:s,0)/(N*N));let z=0;const r=v.map((q,i)=>{const t=q-m[i%3];z+=t*t;return t});z=Math.sqrt(z)||1;return{r:r.map(t=>t/z),m}};
 const sim=(a,b)=>a.r.reduce((s,t,i)=>s+t*b.r[i],0)-Math.hypot(...a.m.map((t,i)=>t-b.m[i]))/600;
@@ -1961,10 +1903,10 @@ $('#q').oninput=()=>{hit=null;saveFilt();feed()};$('#org').onchange=$('#per').on
 const cats=()=>$('#cats').innerHTML=['전체',...['행사','공간·생활','모집','회계·의결','학사'].filter(c=>P.some(p=>p.cat==c))].map(c=>`<button aria-pressed="${c==cat}" data-c="${E(c)}">${E(c)}</button>`).join('');
 const reset=()=>{hit=null;cat='전체';$('#q').value=$('#org').value='';$('#per').value='0';recentOnly=true;snkOpen=false;ruleOnly=false;saveFilt();cats();feed()};
 const menu=o=>{$('#menu').hidden=!o;$('#sh').setAttribute('aria-expanded',o)};addEventListener('keydown',e=>e.key=='Escape'&&menu(false));
-/* 첫 화면 요약 바로가기(2026-12-18): 누르면 해당 탭으로 가고, 필터를 켠 뒤에는 목록·선택한 날짜가 보이도록 스크롤합니다. */
+
 const scrollUnderHeader=el=>{if(!el)return;const hd=document.querySelector('header');el.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+12)+'px';el.scrollIntoView({block:'start'})};
 const scrollToList=()=>requestAnimationFrame(()=>scrollUnderHeader(document.querySelector('#v-feed .col')));
-/* 규정 확인 필터를 켜거나 첫 화면 요약에서 들어오면 목록 맨 위로 부드럽게 이동하고 목록 위쪽을 잠깐 강조합니다(2026-12-18 밤 9차). */
+
 let hlT=0;
 const flashList=()=>{const l=$('#list');if(!l)return;l.classList.remove('hl');void l.offsetWidth;l.classList.add('hl');clearTimeout(hlT);hlT=setTimeout(()=>l.classList.remove('hl'),1300)};
 const smoothToListTop=()=>requestAnimationFrame(()=>{const l=document.querySelector('#v-feed .col');if(!l)return;const hd=document.querySelector('header');l.style.scrollMarginTop=Math.round((hd?hd.getBoundingClientRect().height:0)+10)+'px';try{l.scrollIntoView({block:'start',behavior:swReduce()?'auto':'smooth'})}catch{l.scrollIntoView()}});
@@ -1983,7 +1925,7 @@ const leadGo=(k,d)=>{
   requestAnimationFrame(()=>{const H=Math.round((document.querySelector('header')?.getBoundingClientRect().height||0)+12);
    const cell=document.querySelector('#v-schedule [data-s="'+t+'"]'),day=document.querySelector('#v-schedule .day');
    const absTop=el=>el.getBoundingClientRect().top+scrollY;
-   /* 날짜 선택과 그날 일정 목록이 함께 보이면 날짜 칸을, 아니면 일정 목록 머리를 기준으로 스크롤합니다. */
+   
    const yCell=cell?absTop(cell)-H:0,dayTop=day?absTop(day)-yCell:0;
    scrollUnderHeader((cell&&day&&dayTop>0&&dayTop<innerHeight-180)?cell:(day||cell))});
  }
@@ -2011,7 +1953,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?
  else if(b.dataset.org){const d=$('#about');if(d.open)d.close();reset();$('#org').value=b.dataset.org;feed();go('feed');try{history.replaceState(null,'','#feed')}catch{}}
  else if(b.id=='rs'||b.id=='hx')reset()});
 const V=['feed','schedule','press','special','everytime'];
-/* 탭 전환 애니메이션과 스와이프 터치 피드백. 화면·디자인은 그대로 두고 transform·opacity만 잠깐 씁니다. */
+
 const SW_MS=240,SW_EASE='cubic-bezier(0.22, 1, 0.36, 1)';
 let swAnim=null,swAnimEl=null,swTimer=0,swSeq=0,swInit=false;
 const swReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2039,12 +1981,12 @@ function swSnap(el){
  swResetEl(el);
  swPlay(el,[{transform:from},{transform:'translate3d(0,0,0)'}],220);
 }
-/* 접기·펼치기 문구: 열림/닫힘에 따라 '접기'/'펼쳐 보기'로 바뀝니다. */
+
 const syncDetails=()=>{document.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary');if(!sm)return;if(sm.hasAttribute('data-fixed'))return;if(!sm.dataset.base&&!sm.dataset.lbl){sm.dataset.base=sm.textContent.trim()}
  if(sm.dataset.lbl){const a=sm.dataset.lbl,o=sm.dataset.lblOpen||a.replace('펼쳐 보기','접기').replace('펼치기','접기');sm.textContent=(d.open&&!(spPrintPrev!==null&&d.closest('#v-special .spx')))?o:a}
  else if(sm.dataset.base){sm.textContent=sm.dataset.base+(d.open?' · 접기':' · 펼쳐 보기')}})};
 document.addEventListener('toggle',e=>{if(e.target&&e.target.tagName=='DETAILS')syncDetails()},true);
-/* 탭·스크롤 위치 기억: 새로고침해도 보던 화면(탭·위치) 그대로 */
+
 const LASTTAB='dku.lastTab',POSKEY='dku.pos';
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
 const ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
@@ -2056,7 +1998,7 @@ const restorePos=()=>{if(pendingY==null)return;const y=pendingY;pendingY=null;le
  const put=()=>{window.scrollTo(0,y);if(Math.abs((window.scrollY||0)-y)>2&&++n<12)setTimeout(put,120);else savePos()};
  put()};
 addEventListener('scroll',()=>{if(posT)return;posT=setTimeout(()=>{posT=0;savePos()},180)},{passive:true});
-/* 휴대폰(≤760px): 아래로 스크롤하면 상단 로고·기준 시각·이용 안내/공유 줄을 접고 메뉴 탭 줄만 남깁니다. 위로 스크롤하거나 최상단 근처(y≤16)로 오면 펼치고, 토글 직후 180ms 동안은 다시 토글하지 않아 떨림·무한 토글을 막습니다(2026-12-18). */
+/* 휴대폰(≤760px) 아래로 스크롤 시 머리말 접기, 위로 가면 펼침(180ms 디바운스) */
 const hdMq=matchMedia('(max-width:760px)');
 let hdLastY=window.scrollY||0,hdRaf=0,hdCool=0;
 const hdCompact=on=>{const hd=document.querySelector('header');if(!hd||hd.classList.contains('compact')===on)return;hd.classList.toggle('compact',on);hdCool=Date.now();if(on)menu(false);if(!stRaf)stRaf=requestAnimationFrame(spSticky)};
@@ -2088,7 +2030,7 @@ function go(h){
  if(gcFirst||old!==v||gcForceNext){gcFirst=false;gcForceNext=false;gcPage(v)}
  if(pendingY!=null)restorePos();
 }
-/* 모바일 좌우 스와이프: 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭. */
+
 const navb=t=>document.querySelector('nav button[data-tab="'+t+'"]');
 const vTabs=()=>V.filter(t=>{const b=navb(t);return b&&!b.hidden});
 const swOver=()=>!!document.querySelector('dialog[open]')||!$('#menu').hidden||!!document.getElementById('splash');
@@ -2136,13 +2078,13 @@ document.addEventListener('touchend',e=>{
  swEnd();if(el)swSnap(el);
 },{passive:true});
 let firstRoute=true;
-/* 이용 안내 안의 자료 출처 섹션으로 연결합니다(예전 #accounts 주소 포함). */
+
 const openAbout=src=>{const d=$('#about');if(!d.open){gcEvent(GC_EVENTS.about);d.showModal()}d.scrollTop=0;if(src)requestAnimationFrame(()=>{const el=$('#ab-src');if(el)d.scrollTop+=el.getBoundingClientRect().top-d.getBoundingClientRect().top-14})};
 function route(){
  gcHash();
  const prevMode=histMode;histMode='none';
  try{
- const raw=location.hash.slice(1),h=raw=='et'?'everytime':raw;  /* #et는 내부 참고 탭의 짧은 주소 */
+ const raw=location.hash.slice(1),h=raw=='et'?'everytime':raw;  
  const dlgEl=$('#dlg');if(dlgEl&&dlgEl.open&&!h.startsWith('p-')){dlgPushed=false;dlgEl.close()}
  if(h=='accounts'){postHash=false;go('feed');openAbout(true);return}
  const spHash=h.startsWith('sp-')?h:'';
@@ -2163,7 +2105,7 @@ function route(){
   firstRoute=false;
   const target=V.includes(t)&&(t!='special'||T_.length||!LOCKED)?t:'feed';
   let p=null;try{p=JSON.parse(ssGet(POSKEY)||'null')}catch(e){}
-  /* 같은 탭으로 돌아오는 경우(새로고침 포함)에만 저장해 둔 스크롤 위치를 되돌립니다. */
+  
   if(p&&typeof p.y=='number'&&p.t===target&&p.y>0)pendingY=Math.round(p.y);
  }
  postHash=h.startsWith('p-');
@@ -2180,23 +2122,23 @@ const _onHist=()=>{const k=location.href,n=Date.now();if(k===_rtHref&&n-_rtAt<15
 const _histScroll=()=>{const h=location.hash.slice(1);if(V.includes(h)||h=='et'||h.startsWith('sp-'))scrollTo(0,0)};
 addEventListener('hashchange',()=>{_onHist();_histScroll()});
 addEventListener('popstate',()=>{_onHist();_histScroll()});
-/* 제목을 누르면 소식 탭 첫 화면으로 */
+
 const toTop=()=>{try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 const goHome=()=>{const c=swCur();if(!c||c.id!='v-feed')go('feed');try{if(location.hash&&location.hash!='#feed')history.replaceState(null,'','#feed')}catch{}ssSet(LASTTAB,'feed');setPos('feed',0);toTop()};
 const homeEl=$('#homebtn');
 if(homeEl){homeEl.addEventListener('click',goHome)}
 const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt']){const e=$(id);if(e)e.innerHTML=''}const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
-/* ── 2026-12-25 천안캠퍼스 1단계: 캠퍼스 전환 버튼(스크롤 숨김·토스트)·캠퍼스별 자료 동적 로드 ── */
+
 let CSW_BUSY=false,cswHid=false,cswAcc=0,cswLastY=0,cswLastH=0,cswStopT=0,cswToastT=0,cswProgT=null;
 const cswEl=()=>$('#csw');
 const cswBtns=()=>{const b=cswEl();return b?[...b.querySelectorAll('button[data-c]')]:[]};
 const cswBlocked=()=>{try{return !!(document.querySelector('dialog[open]')||($('#menu')&&!$('#menu').hidden)||($('#lv-tip')&&!$('#lv-tip').hidden)||(document.activeElement&&document.activeElement.id==='q'))}catch(e){return false}};
 const cswPaint=()=>{const b=cswEl();if(!b)return;const off=cswBlocked()||cswHid;b.classList.toggle('csw-off',off);b.setAttribute('aria-hidden',off?'true':'false');cswBtns().forEach(x=>{x.tabIndex=off?-1:0});};
 const cswToast=t=>{const e=$('#csw-toast');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(cswToastT);cswToastT=setTimeout(()=>{e.hidden=true},1500);};
-/* 2026-12-25(#14506): 다른 캠퍼스 자료를 받는 중 0.3초 이상 걸릴 때만 머리말 바로 아래에 얇은 진행선을 보여 줍니다. */
+
 const cswProg=on=>{const e=$('#csw-prog');if(!e)return;if(on){if(cswProgT!==null)return;cswProgT=setTimeout(()=>{cswProgT=null;const el=$('#csw-prog');if(el)el.hidden=false},300)}else{if(cswProgT!==null){clearTimeout(cswProgT);cswProgT=null}e.hidden=true}};
 addEventListener('scroll',()=>{const y=window.scrollY||0,hd=document.querySelector('header'),hh=hd?Math.round(hd.getBoundingClientRect().height):0;
- const dy=y-cswLastY,dh=cswLastH?hh-cswLastH:0,adj=dy-dh;cswLastY=y;cswLastH=hh;   /* 머리말 접힘·펼침으로 문서가 밀린 양(dh)은 사용자 스크롤에서 뺀다 */
+ const dy=y-cswLastY,dh=cswLastH?hh-cswLastH:0,adj=dy-dh;cswLastY=y;cswLastH=hh;   
  if(y<=0){cswHid=false;cswAcc=0;clearTimeout(cswStopT);cswPaint();return}
  if(adj>0){cswAcc+=adj;if(cswAcc>=80){cswHid=true;cswPaint()}}
  else if(adj<0){cswAcc=0;if(cswHid){cswHid=false;cswPaint()}}
@@ -2205,13 +2147,11 @@ addEventListener('scroll',()=>{const y=window.scrollY||0,hd=document.querySelect
 try{new MutationObserver(()=>cswPaint()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','hidden']})}catch(e){}
 document.addEventListener('focusin',()=>cswPaint());
 document.addEventListener('focusout',()=>setTimeout(cswPaint,0));
-/* 사진 로드 실패(캡처 단계) — 깨진 그림 대신 회색 자리 표시 */
+
 document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;const box=i.closest('.i')||i.closest('.dd');if(box)box.classList.add('noimg')},true);
 
 const DATA_BY={},UNLOCKED_BY={};
-/* 2026-12-25 3차 최적화: 확인 시각·자료 버전(data_v)은 status.json 한 파일에 둡니다(캠퍼스별, 시각만).
-   첫 화면은 status.json을 짧은 캐시(cache:'no-cache')로 먼저 받아 data_v로 자료 주소(?v=data_v)를 정하고,
-   실패하면(미니앱·오프라인) status.js(window.BRIEFING_STATUS)로 넘어갑니다. 둘 다 없으면 시각 없이 자료만 그립니다. */
+/* status.json(확인 시각·data_v) 먼저 받고 실패하면 status.js, 자료 ?v=data_v */
 let STATUS=null,DATA_V='';
 const stCampus=()=>{const s=STATUS&&STATUS.campus;return (s&&s[CAMPUS])||{}};
 const loadStatusJs=()=>new Promise((res,rej)=>{try{const sc=document.createElement('script');sc.src='status.js';sc.onload=()=>res(window.BRIEFING_STATUS||null);sc.onerror=()=>rej(new Error('script'));document.head.appendChild(sc)}catch(e){rej(e)}});
@@ -2224,7 +2164,7 @@ const applyStatus=()=>{const c=stCampus();if(!c||!c.updated)return;['updated','u
  if(lc.instagram||lc.press){M.source_status=M.source_status||{};if(lc.instagram){(M.source_status.instagram=M.source_status.instagram||{}).last_check=lc.instagram}if(lc.press){(M.source_status.press=M.source_status.press||{}).last_check=lc.press}}
  if(lc.everytime&&M.source_status&&M.source_status.everytime)M.source_status.everytime.last_check=lc.everytime};
 const dataVer=()=>DATA_V||APP_VER;
-/* 2026-12-25(#14720·#14807): 링크·창 이름과 첫 화면 제목은 '단국 학생자치 브리핑' 하나로 고정하고, 머리말(h1) 제목만 캠퍼스명을 붙인다. */
+
 const SITE_TITLE='단국 학생자치 브리핑',SITE_DESC='단국대학교 죽전·천안캠퍼스 학생자치기구 소식·일정 브리핑';
 function applyCampusChrome(){
  document.documentElement.setAttribute('data-campus',CAMPUS);
@@ -2260,7 +2200,7 @@ async function switchCampus(nextCampus){
  const wasUnlocked=!LOCKED;
  try{
   if(!LOCKED)UNLOCKED_BY[CAMPUS]=STAFF||{};
-  /* 잠금을 풀어 둔 상태라면 다른 캠퍼스 자료도 준비한다(백그라운드 로드가 끝나기 전이면 이때 바로 받아 같은 키로 푼다). */
+  
   if(wasUnlocked)await etOtherReady(next);
   let B;try{B=await loadCampusData(next)}catch(e){toast('자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
   if(!validData(B)){toast('자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
@@ -2274,8 +2214,8 @@ async function switchCampus(nextCampus){
  }finally{cswProg(false);btns.forEach(x=>{x.disabled=false;x.removeAttribute('aria-busy')});CSW_BUSY=false}
 }
 function bootApp(B){
- P=[];M={accounts:[]};A={};ST_=[];T_=[];PBASE.clear();STAFF=null;ENC=null;ENC_URL='';ENC_LOAD=null;ENC_ERR=false;LOCKED=true;etAutoDone=false;etAutoBusy=false;
- /* 2026-12-25(#14506): 잠금 해제 때 M(meta)과 게시물에 합쳐 넣는 잠금 자료가 캐시(DATA_BY)를 오염시키지 않도록 작업용 복사본으로 그립니다. */
+ P=[];M={accounts:[]};A={};ST_=[];T_=[];PBASE.clear();PR_OLD=null;PR_OLD_OPEN=false;STAFF=null;ENC=null;ENC_URL='';ENC_LOAD=null;ENC_ERR=false;LOCKED=true;etAutoDone=false;etAutoBusy=false;
+ 
  try{B=JSON.parse(JSON.stringify(B))}catch(e){}
  cat='전체';hit=null;day='';sel='';mon=null;shown=[];selSp='';selPost=null;ruleOnly=false;deOpen=false;snkOpen=false;recentOnly=true;etP='all';prCat='전체';LEAD=null;S=undefined;
  try{
@@ -2293,13 +2233,13 @@ function bootApp(B){
    enrAboutApply();paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
    if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()})};
   let encSaved=false;try{encSaved=!!(sessionStorage.getItem(etSKey(CAMPUS))||etPwGet())}catch(e){encSaved=!!etPwGet()}
-  /* 세션 복원(같은 창 새로고침)이나 '이 기기에서 기억하기'가 있을 때만 암호문을 미리 불러온다 — 공개 첫 화면은 불러오지 않는다. */
+  /* 세션 복원·기기 기억 있을 때만 암호문 미리 받기(공개 첫 화면은 안 받음) */
   if(ENC||!ENC_URL||!encSaved){initUI();return Promise.resolve()}
   return encLoad().then(initUI);
  }catch(e){dataFail();return Promise.resolve()}
 }
 applyCampusChrome();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('csw-ready')));
-/* 선택한 캠퍼스 자료만 내려받는다: 죽전은 data-cheonan.js를, 천안은 data-jukjeon.js를 불러오지 않는다. */
+
 loadStatus().then(()=>loadCampusData(CAMPUS)).then(B=>{if(validData(B)){window.BRIEFING_DATA=B;bootApp(B)}else dataFail()}).catch(()=>dataFail());
 }

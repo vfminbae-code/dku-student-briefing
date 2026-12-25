@@ -1,7 +1,7 @@
 @font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR-v1.woff2?v=1") format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--panel-ink:#14284f;--panel-dark:#0f1f3d;--blue-dark:#1e3a8a;--accent-sm:#1d458f;--hot:#b42a20;--lv1-bg:#1d458f;--lv1-fg:#fff;--lv1-bd:#1d458f;--lv3-bg:#e7eefc;--lv3-fg:#1d458f;--lv3-bd:#c7d5f5;--on-1:#b9c6e2;--on-2:#c9d3ea;--on-3:#aebbe0;--on-4:#c7d5f5;--on-5:#dbe5ff;--on-6:#c9d4ec;--on-7:#7f93bb;--on-border:#5b6f9c;--dot-1:#9fb6ea;--dot-2:#9fb2d8;--new-blue:#1d4ed8;--newb-bg:#334155;--rnb-hover:#e0eaff;--rnb-border:#a9bdea;--rnb-press-hover:#162e6e;--link-hover:#15306f;--tint-1:#e7eefc;--tint-2:#eef1f7;--tint-3:#eef3ff;--tint-4:#eef2f9;--tint-5:#edf2fa;--tint-6:#dfe7f6;--tint-7:#e0eaff;--tint-8:#d4dff2;--tint-9:#d7e0f2;--tint-10:#dbe5ff;--tint-11:#c9d4ec;--tint-12:#e9edf4;--tint-13:#e8edf8;--tint-14:#e3eaff;--tint-15:#e7eaf1;--label-tint:#5d73a3;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px;--pc-gap:22px;--card-pad:18px 20px;--card-radius:12px;--card-line:#e2e4e8;--label-size:12.5px;--chart-fill:#dfe7f6;--chart-grid:#e4e9f2;--chart-axis:#c6d0e0}
-/* 2026-12-25 천안캠퍼스 테마: 넓은 면 --panel(라즈베리)·진한 면 --panel-dark·큰 강조 --blue·작은 강조 --accent-sm(짙은 회색) */
+/* 천안 테마 색 변수: --panel·--panel-dark·--blue·--accent-sm */
 html[data-campus="cheonan"]{--panel:#a68d5e;--panel-ink:#7a6440;--panel-dark:#8a744c;--blue:#7a6440;--blue-dark:#7a6440;--accent-sm:#1f2430;--lv1-bg:#5e4d2c;--lv1-fg:#fff;--lv1-bd:#5e4d2c;--lv3-bg:#f5eee2;--lv3-fg:#5e4d2c;--lv3-bd:#e9dcc5;--on-1:#fff;--on-2:#fff;--on-3:#fff;--on-4:#e9dcc5;--on-5:#fff;--on-6:#fff;--on-7:#fff;--on-border:#f4ecdd;--dot-1:#fff;--dot-2:#fff;--new-blue:#7a6440;--newb-bg:#5e4d2c;--rnb-hover:#f7f2ea;--rnb-border:#d9c9aa;--rnb-press-hover:#5e4d2c;--link-hover:#5e4d2c;--tint-1:#f5eee2;--tint-2:#f7f2ea;--tint-3:#f7f2ea;--tint-4:#f7f2ea;--tint-5:#f7f2ea;--tint-6:#efe3cf;--tint-7:#f7f2ea;--tint-8:#e9dcc5;--tint-9:#e9dcc5;--tint-10:#f4ecdd;--tint-11:#efe4d0;--tint-12:#f7f2ea;--tint-13:#f7f2ea;--tint-14:#f7f2ea;--tint-15:#f1e9da;--label-tint:#7a6440;--chart-fill:#efe3cf;--chart-grid:#f0e7d7;--chart-axis:#d9c9aa}
 :root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +28,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 html.splashing{overflow:hidden}
 h1#home button{display:block;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:start;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#splash,#splash p{transition:none}}
-/* 마지막 확인 후 14시간이 지나면 맨 위에 빨간색으로 알립니다(2026-12-18). */
+/* 14시간 넘게 갱신 없으면 맨 위 빨간 경고 */
 #stale{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;background:var(--hot);color:#fff;font-size:14.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;text-align:center}
 @media(max-width:699px){#stale{min-height:38px;font-size:13.5px;padding:8px 12px}}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -63,7 +63,7 @@ header nav svg{width:15px;height:15px}}
 @media(max-width:340px){header h1{white-space:normal}
 header h1 button{overflow:visible}}
 main{padding-block:24px 72px;min-height:70vh;overflow-x:clip}
-/* 2026-12-18 밤 23:50: 5개 탭 공통 7단계 타이포그래피(--fs-tab/sec/card/body/sub/meta/badge) 기본값 */
+/* 5개 탭 공통 7단계 타이포그래피(--fs-*) 기본값 */
 #v-feed,#v-schedule,#v-special,#v-press,#v-everytime{font-size:var(--fs-body);line-height:1.55}
 #v-schedule .ch .h{font-size:var(--fs-sec)}
 #v-special .sg>article>p,#v-special .tp .t{font-size:var(--fs-body);line-height:1.55}
@@ -190,10 +190,10 @@ dd{margin:0;font-weight:500}
 #toast{position:fixed;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:13px 20px;z-index:9;width:max-content;max-width:calc(100vw - 32px);font-weight:500}
 #man textarea{width:100%;height:200px;font:inherit;background:var(--soft);color:var(--ink);border:0;padding:12px;margin-top:10px}
 #man>div{padding:24px}
-/* 편집 지면 느낌의 마감 */
+
 h1,.h,#dt,#list h2,.p b,.dd h2,.day h3{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em}
 h1{font-size:23px;font-weight:700}
-/* 제목 서체 고정: 영문 브랜드(D:briefing)는 크고 두껍게, 국문 부제(죽전 학생자치 브리핑)는 작고 가늘게(2026-12-18). */
+/* 제목 서체: 영문 브랜드 크고 굵게, 국문 부제 작고 가늘게 */
 header h1,header h1 button{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:700;font-optical-sizing:auto}
 header h1 button{font-size:inherit;line-height:inherit}
 header h1 .brand{display:inline-flex;align-items:baseline;gap:6px;max-width:100%}
@@ -209,11 +209,11 @@ header h1 .ko{font-size:12.5px}}
 header h1 .en{font-size:21.5px}
 header h1 .bsep{font-size:14px}
 header h1 .ko{font-size:11px}}
-/* 휴대폰 375px 미만: 영문 로고와 국문 부제가 한 줄에 들어가지 않아 부제를 둘째 줄로 내리고 구분선을 숨깁니다. 375px 이상은 영문 오른쪽에 구분선과 함께 한 줄로 둡니다(2026-12-20). */
+
 @media(max-width:374px){header h1 .brand{flex-wrap:wrap;gap:0 4px}
 header h1 .bsep{display:none}
 header h1 .ko{flex:1 0 100%;line-height:1.25}}
-/* 상단 부제(기준 시각·다음 업데이트)는 휴대폰 360px에서도 한 줄에 들어가야 하므로 줄바꿈 없이 표시하고 좁은 화면에서는 글자를 줄입니다. 예정 시각을 30분 넘기면 빨간 '업데이트 지연'(2026-12-18). */
+/* 상단 부제: 360px에서도 한 줄, 지연 시 빨간 '업데이트 지연' */
 #upd .late{color:var(--hot);font-weight:700}
 #upd strong{color:var(--accent-sm);font-weight:700}
 @media(max-width:699px){header h1 small{font-size:10px;letter-spacing:-.03em}}
@@ -334,7 +334,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .nl a+a{border-top:1px dashed var(--line)}
 .nl a:hover{text-decoration:underline}
 .nl span{display:block;font-size:var(--fs-sub);font-weight:400;color:var(--mute)}
-/* 특별보고 사안에 붙는 언론·유튜브 보도 */
+
 .tp .sppr{margin-top:26px;padding-top:15px;border-top:1px solid var(--ink)}
 .tp .sppr-h{font-weight:600;font-size:var(--fs-sub);line-height:1.55;margin:0 0 3px}
 .tp .sppr-h span{font-weight:500;font-size:var(--fs-meta);color:var(--mute);margin-inline-start:6px}
@@ -361,7 +361,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .spl dt{font-size:var(--fs-meta);font-weight:600;color:var(--mute);line-height:1.6}
 .spl dd{font-size:var(--fs-body);font-weight:400;line-height:1.55;color:var(--ink);word-break:keep-all}
 .spl .fn{margin:12px 0 0;padding-top:11px;border-top:1px dashed var(--line);font-size:var(--fs-sub);line-height:1.55;color:var(--mute)}
-/* 요지 중심 3단 표(요지·확산·확인) — 특별보고·내부 참고 공통 */
+/* 요지 중심 3단 표 — 특별보고·내부 참고 공통 */
 .g3{margin:15px 0 0;padding-top:11px;border-top:1px dashed var(--line)}
 .g3>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:10px 0}
 .g3>div+div{border-top:1px dashed var(--line)}
@@ -371,7 +371,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .g3>div{grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0}
 .g3 dt{font-size:var(--fs-meta)}
 .g3 dd{font-size:var(--fs-body);line-height:1.55}}
-/* 특별 보고 맨 위 3줄 결론: 판단 / 조치 / 다음 확인일 (2026-12-18) */
+/* 특별 보고 3줄 결론(verdict) */
 .vd{margin:14px 0 0;padding:12px 0 13px;border-top:1px solid var(--ink);border-bottom:1px dashed var(--line);display:grid;gap:7px}
 .vd>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;align-items:start}
 .vd dt{font-size:var(--fs-meta);font-weight:700;line-height:1.55;color:var(--mute);letter-spacing:-.01em}
@@ -381,7 +381,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .vd>div{grid-template-columns:68px minmax(0,1fr);gap:10px}
 .vd dt{font-size:var(--fs-meta)}
 .vd dd{font-size:var(--fs-body);line-height:1.55}}
-/* 심층 분석 및 검토사항: 사안 요약 아래 접이식. 기본 접힘. */
+/* 심층 분석·검토사항 접이식(기본 접힘) */
 .dp{margin-top:16px;border-top:1px solid var(--ink)}
 .dp>summary{min-height:44px;padding:13px 0;display:flex;align-items:center;gap:9px;font-weight:600;font-size:var(--fs-body);cursor:pointer;list-style:none}
 .dp>summary::-webkit-details-marker{display:none}
@@ -389,7 +389,7 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .dp[open]>summary::before{content:"－"}
 .dp>summary::after{content:"확인된 항목만 표시";margin-inline-start:auto;font-size:var(--fs-meta);font-weight:500;color:var(--mute)}
 .dp .dpb{padding:2px 0 4px}
-/* 2026-12-20 참고 자료(원문·출처) 양식 통일(#10471): 소제목 .spv2-h·본문 15px·위 칸 목록(.sptl)·촘촘한 근거 목록(.sprl)·개별 게시물(.sg) */
+/* 참고 자료(원문·출처): 소제목·본문·목록·근거 목록(.sprl) */
 .dps{padding:13px 0 15px;border-top:1px dashed var(--line)}
 .dps p{margin:5px 0 0;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
 .dps ol.sptl{margin:6px 0 0}
@@ -410,11 +410,9 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .dp>summary::after{display:none}
 .dps p,.dps li{font-size:var(--fs-body);line-height:1.55}
 .dps td:first-child{width:74px;font-size:var(--fs-meta)}}
-/* 화면 하단 푸터: 규정·학생회칙 등 자료 출처 표기 (2026-12-18) */
+
 .ft{margin-top:56px;padding:18px 0 24px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--mute);word-break:keep-all}
 .ft a{text-decoration:underline;text-underline-offset:2px}
-.fts{margin-top:8px;line-height:1.55}
-.fts a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:699px){.ft{margin-top:36px;padding:15px 0 20px;font-size:12.5px}}
 @media(max-width:699px){.tp{padding-top:24px!important}
 .tp .sppr{margin-top:20px;padding-top:13px}
@@ -426,8 +424,6 @@ dialog#dlg{border-radius:10px 10px 0 0}
 .spl dl div{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 0}
 .spl dt{font-size:var(--fs-meta)}}
 /* 언론 보도 */
-.prh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.pr-lead{margin-top:8px}
 .prf{position:relative;margin-top:12px}
 .prf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);pointer-events:none}
 article.prc{padding:24px 0 28px;border-top:1px solid var(--ink)}
@@ -438,8 +434,9 @@ article.prc{padding:24px 0 28px;border-top:1px solid var(--ink)}
 .prc .ev-pt{margin-top:14px}
 .prl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .prl .b::after{content:"\2197"}
+.pr-more-w{margin:20px 0 4px;text-align:center}
 #list .prc:first-of-type{margin-top:18px}
-/* 검색 결과의 특별보고 카드 */
+
 .sps{margin-bottom:6px}
 .sps .spl{display:grid;gap:8px;margin-top:12px}
 .sps .spc{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--soft)}
@@ -466,7 +463,7 @@ article.prc{padding:20px 0 22px}
 #about .ac{padding:16px 0 0;border-top:1px dashed var(--line);position:static}
 #about .abj{border:0;background:none;padding:0;font:inherit;font-size:15px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0}
 @media(max-width:699px){.src{margin-top:2px}}
-/* 소식 묶음·더 보기·개별 선언문 접기·자료 출처 한 줄 목록·사진 비율 */
+/* 소식 묶음·더 보기·자료 출처 목록·사진 비율 */
 .snk{margin:24px 0 0}
 .snkt{display:flex;align-items:baseline;gap:6px 12px;width:100%;text-align:start;padding:15px 0;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:none;flex-wrap:wrap;min-height:44px}
 .snkt .snkh{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-sec);font-weight:700;line-height:1.3;letter-spacing:-.02em}
@@ -479,8 +476,6 @@ article.prc{padding:20px 0 22px}
 .snkl .e:first-child,.snkl .e:nth-child(2){border-top:0}
 .snkl .e b{font-size:var(--fs-card);font-weight:700;line-height:1.4}
 .more{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink);display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
-.pdc{margin-top:22px;border-top:1px dashed var(--line)}
-.pdc .sg{margin-top:8px}
 #about{width:min(700px,calc(100vw - 32px))}
 .abs{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink)}
 .abs h3{font:600 20px/1.3 "Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;letter-spacing:-.02em;margin:0}
@@ -530,7 +525,7 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .etl{padding-top:0}
 .etl form{margin-top:18px}
 .etl .q .b{width:auto;min-width:76px;padding:0 16px}}
-/* 2026-12-20 #11641 단계 색 공통 규칙: 평시 #f3f4f6/#525968 · 관심 var(--tint-1)/#1d458f · 주의 #1d458f/#fff · 긴급 #b42318/#fff */
+/* 단계 색 공통: 평시 #f3f4f6 · 관심 var(--tint-1)/#1d458f · 주의 #1d458f · 긴급 #b42318 */
 .lv.l0{background:#b42318;color:#fff;border-color:#b42318}
 .lv.l1{background:var(--lv1-bg);color:var(--lv1-fg);border-color:var(--lv1-bd)}
 .lv.l3{background:var(--lv3-bg);color:var(--lv3-fg);border-color:var(--lv3-bd)}
@@ -548,17 +543,12 @@ main{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)
 .sp .spl3 b{display:block;color:#fff;font-family:Pretendard,sans-serif;font-size:var(--fs-body);font-weight:700;line-height:1.55}
 .sp .spl3 i{font-style:normal;font-size:var(--fs-meta);font-weight:500;color:var(--on-1);margin-inline-start:8px;white-space:nowrap}
 .sp .spl3 i.on{color:#ffd58a;font-weight:700}
-.dlt{margin-top:18px;padding:16px 18px 14px!important;background:var(--soft);border-radius:4px}
-.dlt h3{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;margin:0}
-.dlt h3 span{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:var(--fs-sub);font-weight:400;line-height:1.55;color:var(--mute);margin-inline-start:6px}
-.dlt .g3{margin-top:8px;padding-top:2px}
-.dlt .m{font-size:var(--fs-sub);margin:8px 0 0}
 .ck{display:block;margin-top:6px;font-size:var(--fs-sub);line-height:1.55;font-weight:600;color:#8a5a00}
 .ckb{margin-top:12px!important;padding:11px 13px;border-inline-start:3px solid #b45309;background:var(--soft);font-size:var(--fs-body)!important;line-height:1.55}
 .ckb b{display:block;color:var(--hot);font-size:var(--fs-badge)}
 @media(max-width:860px){.sp{align-items:flex-start;flex-wrap:wrap}
 .sp>span:first-child{flex:1 0 100%;margin-bottom:-4px}}
-/* 2026-12-18 완성도 개선: 첫 화면 요약·날짜 크기·배지·게시물 수별 배치·자료 출처 상태 */
+
 #dt{font-size:clamp(30px,4.05vw,49px)}
 aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .wk{gap:24px 56px}
@@ -567,7 +557,7 @@ aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .tp .k .lv{letter-spacing:-.01em}
 .chg{margin:2px 0 0;font-size:var(--fs-sub);line-height:1.55;color:var(--mute)}
 .chg b{color:var(--ink);font-weight:600;margin-inline-end:6px}
-/* 일별 게시물은 개수와 무관하게 일정한 카드 폭(기본 4열 그리드) 유지 */
+/* 일별 게시물은 일정한 카드 폭(기본 4열) */
 .pw{display:flex;flex-direction:column;gap:9px;min-width:0}
 .spj{align-self:flex-start;font-size:var(--fs-sub);font-weight:600;color:var(--blue);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;line-height:1.55}
 .spj:hover{color:var(--ink)}
@@ -578,19 +568,18 @@ aside{padding-top:34px;padding-bottom:30px;margin-bottom:28px}
 .cs .sum{display:block;margin-top:3px;font-size:var(--fs-body);font-weight:400}
 .cs .mt{display:block;margin-top:4px;font-size:var(--fs-sub);line-height:1.55;color:var(--mute)}
 .ev-pt li b[data-sp]{margin-inline-end:0}
-.dlt .ev-pt li b{margin-inline-end:7px}
 .dd .ac{flex-wrap:wrap}
 @media(max-width:699px){.dd .ac .b{flex:1 1 calc(50% - 4px)}
 .dd .ac .b.go{flex:1 1 100%}}
 @media(max-width:860px){aside{padding-top:28px;padding-bottom:22px}
 .wk{gap:18px 32px}}
-/* ── 심플·고시인성 버튼 리파인 (본문 강조 배지와 형태·색상 분리) ── */
+
 .lv{border-radius:4px;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;background:var(--tint-5);color:var(--panel-ink);border:1px solid var(--tint-8)}
-/* 단계 색 사용 금지 — 상태·건수 딱지 전용 중립색(2026-12-20 #11641) */
+/* 단계 색 사용 금지 — 상태·건수 딱지 전용 중립색 */
 .lv.sx{background:var(--tint-12);color:#243047;border-color:#b9c2d3}
 .lv.sa{background:#fff;color:#243047;border-color:#8f99ab;box-shadow:none}
 .lv.sz{background:#eceef1;color:#5b6472;border-color:#d9dde4}
-/* 2026-12-19: 단계·상태 딱지 설명 말풍선 — 딱지 모양은 그대로 두고 button 기본 모양만 없앤 뒤, 누르면 #lv-tip 말풍선을 띄웁니다. */
+/* 딱지 말풍선 #lv-tip: button 기본 모양만 제거 */
 button.lv.lvtip{appearance:none;-webkit-appearance:none;font-family:inherit;letter-spacing:inherit;text-align:center;vertical-align:baseline;cursor:pointer}
 button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wk .lv.lvtip:focus-visible{outline-color:#fff}
@@ -622,15 +611,14 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .dx .b:hover{background:#e7eaf0}
 @media(max-width:760px){.ha .abh{min-height:32px;padding:0 9px;font-size:12.5px}}
 @media(max-width:699px){.q .b{width:38px;min-height:38px;padding:0}}
-/* 2026-12-18 저녁: 규정 확인 색 딱지(이상 없음 회색·확인 필요 노랑·기한 초과 의심 빨강) · 자치 소식 규정 확인 필터 */
+/* 규정 확인 딱지 색(이상 없음·확인 필요·기한 초과 의심)·필터 */
 .jd{display:inline-block;font-weight:700;font-size:var(--fs-badge);line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;letter-spacing:-.01em;white-space:nowrap;vertical-align:baseline;margin-inline-end:4px}
 .jd-ok{background:#f3f4f6;color:#525968;border-color:#dfe2e8}
 .jd-warn{background:#fff4c7;color:#6b4a00;border-color:#e3c35a}
 .jd-bad{background:#fdf0ef;color:#b42a20;border-color:#f1bdb8}
 .s .jd{font-size:var(--fs-badge);padding:1px 7px;margin-inline-end:3px}
 .jr{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:var(--fs-sub);line-height:1.55;color:var(--ink)}
-/* 2026-12-19: 규정 확인 4항목(근거·소관·권장 대응·시급도) — 카드 상세(모달)와 특별 보고 심층 분석의 판정 아래에만 표시하고 접힌 카드에는 두지 않습니다.
-   위 칸(근거·소관, #fafbfc)과 아래 칸(권장 대응·시급도, #fff)을 점선 구분선으로 나누고, 점선 한가운데 '검토 의견' 라벨을 얹습니다. 노란 딱지와 상자 밑 각주는 없앴습니다. */
+/* 규정 확인 4항목 상자 — 위 칸 #fafbfc·아래 칸 #fff·점선 '검토 의견' 라벨 */
 .rjw{margin:8px 0 2px;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
 .rj{margin:0;padding:7px 11px 8px;border:0;border-radius:0;background:transparent}
 .rj-t{padding-bottom:10px;background:#fafbfc}
@@ -653,7 +641,7 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .rjw .rj-s{padding:0 9px}
 .rj-o{padding:0 9px 8px}
 .dd .rjw{order:3}}
-/* 2026-12-18 밤 9차: 규정 확인 필터 버튼을 '모든 기구'·'전체 기간' 선택 칸 옆(.g)에 같은 높이로 두고, 켜면 ✓·✕ 표시와 함께 목록 맨 위로 부드럽게 이동해 잠깐 강조합니다 */
+
 .g>select{flex:none}
 .rnb{display:inline-flex;align-items:center;gap:5px;flex:none;height:36px;min-height:36px;box-sizing:border-box;padding:0 10px;border-radius:4px;border:1px solid var(--on-4);background:var(--tint-3);color:var(--blue-dark);font-size:var(--fs-sub);font-weight:700;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
 .rnb b{font-weight:800;font-variant-numeric:tabular-nums}
@@ -673,7 +661,7 @@ button.lv.lvtip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .g #st span{white-space:nowrap}
 .g #st .b{min-height:36px;padding:0 11px;font-size:var(--fs-sub)}
 .rnb{height:36px;min-height:36px;padding:0 10px;font-size:var(--fs-sub);margin-inline-end:auto}}
-/* 2026-12-18: 메뉴별 신규 개수 배지·카드 신규 표시 (기존 레이아웃 위에 절대 배치) */
+/* 메뉴별 신규 개수 배지·카드 신규 표시 */
 nav button .nb{position:absolute;top:1px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--new-blue);color:#fff;font:700 10.5px/17px Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;text-align:center;box-sizing:border-box;box-shadow:0 0 0 1.5px var(--bg);display:none;pointer-events:none;font-variant-numeric:tabular-nums;z-index:1}
 nav button .nb.on{display:block}
 .newb{display:inline-block;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:var(--fs-badge);line-height:1.55;letter-spacing:.01em;padding:1px 7px;border-radius:3px;background:var(--newb-bg);color:#fff;vertical-align:baseline;white-space:nowrap;flex:none}
@@ -682,13 +670,13 @@ nav button .nb.on{display:block}
 .prc .k .newb,.tp .k .newb,.evs .k .newb,.spc .k .newb{margin-inline-end:2px}
 .newb.chgb{background:#5b6472}
 @media(max-width:430px){nav button .nb{min-width:16px;height:16px;font-size:10px;line-height:16px;padding:0 3.5px;top:0;right:0}}
-/* 메뉴 상단 '모두 읽음' 버튼(안 본 신규 항목이 있을 때만 보임) */
+
 .arw{display:flex;justify-content:flex-end;margin:0 0 8px}
 .arw:has(.arbtn[hidden]){display:none}
 .arbtn{min-height:30px;padding:0 10px;border-radius:4px;font-size:var(--fs-sub);font-weight:500;flex:none}
 .arbtn[hidden]{display:none}
 @media(max-width:699px){.arbtn{min-height:36px;padding:0 11px;font-size:var(--fs-sub)}}
-/* 2026-12-18: 첫 화면 요약 한 줄 바로가기(특별 보고·규정 확인·새 글·오늘 일정) — 날짜 아래 버튼, 누르면 해당 화면으로 이동 */
+/* 첫 화면 요약 한 줄 바로가기 버튼 */
 #lead{display:flex;flex-wrap:wrap;align-items:center;margin:6px -9px 0;font-size:var(--fs-body);font-weight:600;line-height:1.55;color:var(--tint-14);letter-spacing:-.01em}
 #lead .lw{display:inline-flex;align-items:center;white-space:nowrap}
 #lead .lk{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-weight:400;letter-spacing:inherit;white-space:nowrap;cursor:pointer;transition:background-color .14s,color .14s}
@@ -708,9 +696,7 @@ nav button .nb.on{display:block}
 @media(max-width:370px){#lead{font-size:var(--fs-body)}
 #lead .lk{padding:8px 5px}}
 .rj dd .urs{font-weight:500}
-/* 2026-12-18 밤: 전 화면 폭에서 상단 메뉴바 5개 탭과 마지막 '업무 참고'(신규 배지 포함)가 잘리지 않게 정비.
-   - 761~1080px(태블릿·폴드 펼침): 로고·유틸은 첫 줄, 5개 탭은 둘째 줄(2단)로 내려 탭이 줄어들거나 잘리지 않게 함
-   - 320~760px(휴대폰): 가로 스크롤 없이 5개 탭이 한 줄에 다 들어오고 오른쪽 끝에 여유를 둠 */
+/* 상단 메뉴 5개 탭: 761~1080px 2단, ≤760px 한 줄(가로 스크롤 없음) */
 @media(min-width:761px) and (max-width:1080px){header .w{flex-wrap:wrap;height:auto;min-height:0;padding-block:12px 0;justify-content:space-between;gap:10px 16px;align-items:center}
 header .ttl{flex:1 1 0;min-width:0}
 header h1 button{display:block;width:100%;overflow:hidden}
@@ -726,34 +712,32 @@ header nav button{padding:0 6px;font-size:13.5px}}
 header nav button{padding:0 4px;font-size:12.5px}}
 @media(max-width:375px){header nav button{padding:0 3px;font-size:12.5px}}
 @media(max-width:340px){header nav button{padding:0 2px;font-size:12px}}
-/* ==== 2026-12-18 밤 10차: 모바일 상단 기준 줄 12px·탭 기준 시각·PC 읽기 너비 760px·출처 링크 44px·배지 접근성 ==== */
-/* 휴대폰(700px 미만): 제목 줄(브랜드+이용 안내·공유) 아래에 '인스타그램 16:50 기준 · 다음 22:40' 줄이 전체 너비 한 줄로 들어갑니다. */
+
+/* 휴대폰(700px 미만) 기준 줄은 제목 아래 전체 너비 한 줄 */
 @media(max-width:699px){header .ttl{display:contents}
 header h1{order:1;flex:1 1 0;min-width:0}
 header .ha{order:2;margin-inline-start:auto}
 header #upd{order:3;flex:1 0 100%;display:block;margin-top:0;font-size:12px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip}
 header nav{order:4}}
-/* 탭 제목 옆 자료 기준 시각 */
+
 .dth{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
 .ch .h{flex:none}
-/* PC 긴 글 읽기 너비 최대 760px (목록 카드 그리드·달력은 그대로) */
+/* PC 긴 글 읽기 너비 최대 760px */
 #v-special>*,#v-press>*,#v-everytime>*,#list .sps .spl,#list .prc{max-width:760px}
 @media(max-width:699px){#v-special>*,#v-press>*,#v-everytime>*{max-width:none}}
-/* 2026-12-18 밤 11차: PC(1200px 이상)에서 760px 본문 탭을 가운데 정렬하고, 특별 보고 전일 대비 변동이 모두 '변동 없음'이면 한 줄로 접습니다. */
+
 @media(min-width:1200px){#v-special>*,#v-press>*,#v-everytime>*{margin-inline:auto}}
-.dlt.dlt1{padding:12px 18px}
-.dlt.dlt1 h3 span{font-size:var(--fs-sub);font-weight:400;color:var(--ink);margin-inline-start:8px}
-/* 출처·원문 링크 버튼 터치/클릭 높이 44px 이상 */
+
 .prl .b{min-height:44px;padding:0 14px;font-size:var(--fs-sub)}
 .go2 .b,.ac .b{min-height:44px}
 .dps ul.lk a{display:flex;align-items:center;min-height:44px}
 .spj{display:inline-flex;align-items:center;min-height:44px}
-/* ==== 2026-12-18 밤 13차: 휴대폰(≤760px) 아래로 스크롤 시 상단 로고·기준 시각·이용 안내/공유 줄을 접고 메뉴 탭 줄만 고정 ==== */
-/* app.js가 휴대폰에서 아래로 스크롤할 때 header에 .compact를 붙이고, 위로 스크롤하거나 최상단 근처에서 떼면 펼칩니다. 761px 이상은 기존과 같습니다. */
+
+/* 휴대폰(≤760px) 아래로 스크롤 시 header.compact(로고·기준 시각 접고 탭 줄만 고정) */
 @media(max-width:760px){header.compact .ttl,header.compact .ha{display:none}
 header.compact .w{padding-block:0;gap:0;min-height:0}
 header.compact nav{order:0;flex:1 0 100%}}
-/* 2026-12-20 #11788: 네 탭 머리말 3줄 — ① 제목(+오른쪽 버튼) → ② 설명(.tdesc) → ③ 시각(.tref). 간격: 메뉴 아래~제목 12px·①~② 4px·②~③ 3px·③ 아래~본문 18px */
+/* 네 탭 머리말 3줄(.tdesc·.tref) 간격: 12px·4px·3px·18px */
 .tabh{display:block;margin:0 0 18px}
 .thid{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .thid h2{flex:1;min-width:0}
@@ -765,20 +749,20 @@ header.compact nav{order:0;flex:1 0 100%}}
 .tref .trule{margin:0;padding:0;border:0;background:none;font:inherit;color:#7a5200;font-weight:600;letter-spacing:inherit;line-height:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tref .trule:hover{color:#5e3f00}
 .sp-act{display:flex;align-items:center;gap:8px;flex:none}
-/* 2026-12-20 #11800: 특별 보고 제목 오른쪽 카카오톡 보고 복사 — 머리말 자물쇠·공유와 같은 34px 동그라미, 일반 말풍선 선 아이콘 18px, 44px 터치 영역(::after) */
+/* 특별 보고 카카오톡 복사 동그라미(.sp-kk) 34px·44px 터치 영역 */
 .sp-kk{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid #c9ced8;border-radius:50%;background:#ffffff;color:var(--panel-ink);flex:0 0 auto;box-shadow:none}
 .sp-kk::after{content:"";position:absolute;inset:-5px;border-radius:50%}
 .sp-kk svg{display:block;width:18px;height:18px;stroke:currentColor}
 .sp-kk:hover{background:var(--soft);border-color:#9aa3b2}
 .sp-kk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .day h3 .m{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:var(--fs-sub);font-weight:400;line-height:1.55}
-/* ==== 2026-12-19: 업데이트 단계 체계 — 단계 딱지(.stg)·지연(.late)·이용 안내 표 (2026-12-20 #11788: 탭 제목 주변 단계 딱지·이유 줄 삭제) ==== */
+/* 단계 딱지(.stg)·지연(.late)·이용 안내 표 */
 .stg{border-radius:4px;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border:1px solid transparent;letter-spacing:-.01em;display:inline-block;white-space:nowrap}
 .stg.s0{background:#b42318;color:#fff;border-color:#b42318}
 .stg.s1{background:var(--lv1-bg);color:var(--lv1-fg);border-color:var(--lv1-bd)}
 .stg.s3{background:var(--lv3-bg);color:var(--lv3-fg);border-color:var(--lv3-bd)}
 .stg.s2{background:#f3f4f6;color:#525968;border-color:#e2e4e8}
-/* 이용 안내: 업데이트 주기·단계 기준·방학 시간표 표 */
+
 #about .abt-t{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);margin:14px 0 4px;padding:0;letter-spacing:-.01em}
 #about details .abt-t:first-of-type{margin-top:0}
 .abtw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px}
@@ -813,7 +797,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 .ab-ul li+li{margin-top:4px}
 @media(max-width:480px){.ab-dl>div{grid-template-columns:1fr;gap:1px}}
 @media(max-width:699px){.abt th,.abt td{padding:6px 5px}.abt thead th,.abt tbody th{white-space:normal}.abt td:first-child{white-space:normal}}
-/* ==== 2026-12-20 특별 보고 사안 카드 F안(남색 머리띠): 흰 카드·남색 머리띠·띠 아래 딱지 줄·따라오는 제목줄 ==== */
+/* 특별 보고 사안 카드: 흰 카드·남색 머리띠·딱지 줄·따라오는 제목줄 */
 #v-special .tabh{margin-bottom:18px}
 #v-special .tp{padding:0!important;margin-top:0;overflow:clip;background:#fff;border:1px solid #e2e4e8;border-radius:12px}
 #v-special .tp+.tp{margin-top:24px}
@@ -821,7 +805,7 @@ header.compact nav{order:0;flex:1 0 100%}}
 #v-special .tp .tpband .tplab{display:block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;color:var(--label-tint);letter-spacing:-.01em}
 #v-special .tp .tpband h2{margin:3px 0 0;color:var(--panel-ink)}
 #v-special .tp .tpband .spbg{margin:4px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);letter-spacing:-.01em}
-/* 2026-12-25 #14857·#14918 특별 보고 개요 — 신문 기사형: 제목(.spov-h, 명조 700·var(--fs-card)) → 첫 문장(.spov-l, 400·#161a22) → 본문(.spov-p, 400·#6b7280·var(--fs-body)) */
+/* 특별 보고 개요(신문 기사형): .spov-h·.spov-l·.spov-p */
 #v-special .tp .spov{margin:12px 0 0}
 #v-special .tp .spov .spov-k{display:block;font-size:12px;font-weight:700;line-height:1.55;color:var(--accent-sm);letter-spacing:-.01em}
 #v-special .tp .spov .spov-h{margin:3px 0 0;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-size:var(--fs-card);font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--panel-ink);word-break:keep-all}
@@ -836,15 +820,15 @@ header.compact nav{order:0;flex:1 0 100%}}
 #v-special .tp .tps-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp .spl3 .spn{margin-inline-end:5px;font-size:var(--fs-body);font-weight:700;color:var(--on-1)}
 @media(max-width:699px){#v-special .tp .tps-b{padding:8px 14px}}
-/* ── 2026-12-20 업무용 잠금: 머리말 자물쇠 버튼·비밀번호 대화상자 ── */
-/* 2026-12-20 15:4x: 머리말 오른쪽 위 자물쇠(#lock)·공유(#sh)를 같은 모양의 34px 동그라미 아이콘 버튼(사이 6px, 아이콘 16px, 글자 없음)으로 두고, ::after로 44×44px 터치 영역을 확보한다. 잠긴 자물쇠=흰 바탕·#cfd4dc 테두리·진회색 아이콘 / 잠금 해제=남색(--panel) 바탕·흰 열린 자물쇠 아이콘. */
+
+/* 머리말 자물쇠(#lock)·공유(#sh) 34px 동그라미 버튼, ::after 44px 터치 영역 */
 .ha #lock,.ha #sh{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;gap:0;border:1px solid #cfd4dc;border-radius:50%;background:#fff;color:#4b5563;font-size:0;line-height:0;font-weight:400;box-shadow:none;flex:0 0 auto}
 .ha #lock::after,.ha #sh::after{content:"";position:absolute;inset:-6px;border-radius:6px}
 .ha #lock svg,.ha #sh svg{display:block;width:16px;height:16px}
 .ha #lock:hover,.ha #sh:hover{background:var(--soft);border-color:#9aa3b2;color:var(--ink)}
 .ha #lock.on{background:var(--panel);border-color:var(--panel);color:#fff}
 .ha #lock.on:hover{background:var(--panel-dark);border-color:var(--panel-dark);color:#fff}
-/* 2026-12-20: 375~419px 머리말 — 영문 D:briefing(21px) 오른쪽에 구분선과 한글 제목(11px)을 한 줄로 두고, 머리말 가로 간격 10px·이용 안내 좌우 여백 0으로 맞춥니다(동그라미 버튼 2개가 들어가도 제목이 잘리지 않게). */
+
 @media(min-width:375px) and (max-width:419px){
 header .w{column-gap:10px}
 header h1 .en{font-size:21px}
@@ -855,14 +839,13 @@ header h1 .ko{font-size:11px}
 #lockdlg .etl{padding:0;max-width:none}
 #lockdlg .etl-dlg .ac{display:flex;justify-content:flex-end;position:static;padding:14px 0 0;margin-top:16px;border-top:1px dashed var(--line)}
 #lockdlg .etl-dlg .ac .b{min-height:44px;padding:0 16px;font-size:var(--fs-sub);border-radius:4px;flex:0 0 auto}
-/* ── 2026-12-20 특별 보고 1단계 '보고자료' 형식: 사안 머리·한 줄 결론 상자·핵심 3줄·다음 고비·학교가 할 일 ── */
+/* 특별 보고 1단계 보고자료: 사안 머리·결론 상자·핵심 3줄·다음 고비·할 일 */
 #v-special .tp .sphd>.k{margin:12px 0 0;gap:5px 6px}
 #v-special .tp .sptrend{display:inline-block;font-size:var(--fs-badge);font-weight:700;line-height:1.55;padding:1px 7px;border-radius:4px;border:1px solid #dfe2e8;background:#f3f4f6;color:#525968;white-space:nowrap;letter-spacing:-.01em}
 #v-special .tp .sptrend.up{color:#b45309;border-color:#ecc98a;background:#fdf4e3}
 #v-special .tp .sptrend.down{color:#1f6b60;border-color:#a9d0c8;background:#e8f3f0}
 #v-special .tp .spchg{margin:5px 0 0;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);white-space:normal;word-break:keep-all}
-/* 2026-12-20 사안 카드 '판단 / 근거' 표(C-4): 개요 아래 옅은 점선 1px 하나 → [판단] 앞으로·학교는 → 옅은 실선 1px + [근거] 상황·여론·규정.
-   다섯 줄 이름 칸 48px·12.5px 굵게 #1d458f·칸 사이 10px. 옛 결론 문장(.spone)·다음 고비 상자(.spdue)·학교가 할 일 묶음(.sptodo)은 없앤다. */
+/* C-4 판단/근거 표: 이름 칸 48px */
 #v-special .tp .spc4{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 #v-special .tp .spgrp{margin:0;font-size:11.5px;font-weight:700;line-height:1.55;color:#8a909b;letter-spacing:-.01em}
 #v-special .tp .spgrp-b{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -885,8 +868,7 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sptl li{counter-increment:spt;position:relative;padding:1px 0 1px 21px;font-size:var(--fs-body);line-height:1.55;word-break:keep-all}
 #v-special .tp .sptl li::before{content:counter(spt);position:absolute;left:0;top:4px;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--blue-dark);color:#fff;font-size:var(--fs-badge);font-weight:700;line-height:1}
 #v-special .tp .spfn{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}
-/* 2026-12-21 특별 보고 상세 4개 독립 펼침(#12664): 경과(.spx-tl)·규정(.spx-rl)·경우별 대응(.spx-br)·참고 자료(.spx-ref)
-   네 형제 details — 네모 +/− 아이콘 줄, 높이 44px 이상, 줄 사이 6px·옅은 구분선(가운데), 처음엔 모두 닫힘. */
+/* 특별 보고 상세 4개 독립 펼침(.spx-tl·.spx-rl·.spx-br·.spx-ref) — 44px, 처음엔 닫힘 */
 #v-special .tp .spx{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 #v-special .tp .spx-i{margin:0;border-top:0}
 #v-special .tp .spx-i+.spx-i{position:relative}
@@ -904,10 +886,8 @@ header h1 .ko{font-size:11px}
 #v-special .tp .spdlg .sg article{gap:5px}
 #v-special .tp .spdlg .sg h3{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:var(--fs-body);font-weight:700;line-height:1.4;letter-spacing:-.01em;color:var(--ink)}
 #v-special .tp .spdlg .sg .sgm{margin:0;font-size:var(--fs-meta);font-weight:400;line-height:1.55;color:var(--mute)}
-/* ── 2026-12-20 특별 보고 2단계 '자세히 보기' 개편: 통합 경과·규정 쟁점 표·규정 상세·경우별 대응·원문·세부 자료·출처 범례 ── */
-#v-special .tp .spv2w{margin:6px 0 2px}
+/* 특별 보고 2단계: 통합 경과·규정 쟁점 표·규정 상세·경우별 대응·참고 자료 */
 #v-special .tp .spv2{margin-top:16px}
-#v-special .tp .spv2-tl{margin-top:4px}
 #v-special .tp .spv2-h{margin:0 0 6px;display:flex;align-items:center;gap:6px;font-size:var(--fs-sub);font-weight:700;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
 #v-special .tp .spv2-h::before{content:"";width:3px;height:13px;border-radius:1px;background:var(--panel);flex:0 0 auto}
 #v-special .tp .sptl2{list-style:none;margin:0;padding:0}
@@ -959,11 +939,7 @@ header h1 .ko{font-size:11px}
 #v-special .tp .sprt2 th,#v-special .tp .sprt2 td{padding:6px 3px}
 #v-special .tp .spru-r{padding:8px 9px 3px}}
 @media(max-width:380px){#v-special .tp .sprt2 td .jd{padding:1px 4px}}
-/* 2026-12-20 일정 달력 새 일정(N)·변경(변) 배지 및 월 요약 줄
-   - 날짜 칸 오른쪽 위 작은 배지: 새 일정 N(var(--new-blue)) / 일정 변경 변(#d97706), 둘 다 있으면 N 우선(같은 NEW.schedule·NEW.schedChg 기준)
-   - 달 제목 아래 요약 한 줄(.csum): 다른 달까지 합산한 '새 일정 ○건 · 변경 ○건', 누르면 가장 가까운 날짜로 이동
-   - 이전/다음 달 화살표 옆 파란 점(.mdot): 그 방향 다른 달에 새 일정이 있을 때
-   - 넓은 화면(일정 이름이 칸 안에 보일 때) 일정 이름 앞 '신규'/'변경' 딱지(.ctag) */
+/* 일정 달력 배지 N(새 일정)·변(일정 변경) 및 월 요약 줄(.csum) */
 #v-schedule .cal>button{position:relative}
 #v-schedule .cbdg{position:absolute;top:4px;right:4px;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:3px;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:700;font-size:10.5px;line-height:16px;letter-spacing:0;box-sizing:border-box;pointer-events:none}
 #v-schedule .cbdg.n{background:var(--new-blue)}
@@ -983,16 +959,14 @@ header h1 .ko{font-size:11px}
 #v-schedule .cbdg{top:0;right:0;min-width:12px;height:12px;padding:0 1px;border-radius:2px;font-size:10px;line-height:12px}
 #v-schedule .ch .mdot{top:8px;right:7px}}
 
-/* ==== 2026-12-25 천안캠퍼스 1단계: 전환 버튼·토스트·업데이트 지연 알약·준비 중·사진 자리 표시 ==== */
-/* 업데이트 지연 알약(두 캠퍼스 공통): 흰 바탕 + 빨간 글씨 #b42a20 + 앞 '!' 아이콘, 12px 굵게 */
+/* 천안 1단계: 전환 버튼·토스트·업데이트 지연 알약·준비 중·사진 자리 표시 */
+/* 업데이트 지연 알약: 흰 바탕 + 빨간 글씨 #b42a20 */
 #upd .late,.tref .late,body.unlocked header #upd .late{display:inline-flex;align-items:center;gap:3px;background:#fff;color:#b42a20;border:1px solid #e6b7b2;border-radius:999px;height:17px;box-sizing:border-box;padding:0 7px 0 2px;font-size:var(--fs-badge);font-weight:700;line-height:1;white-space:nowrap;vertical-align:baseline;box-shadow:0 1px 2px #0000001f}
 #upd .late::before,.tref .late::before{content:"!";display:inline-grid;place-items:center;width:12px;height:12px;border-radius:50%;background:#b42a20;color:#fff;font-size:9px;font-weight:800;line-height:1;flex:none}
 body.unlocked header #upd .late{color:#b42a20;border-color:#fff}
-/* 가림 방지: 페이지 맨 아래 72px 여백 */
+
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-/* 2026-12-25(#14938) 캠퍼스 전환 미니 토글 — 오른쪽 아래 두 칸([죽전|천안])
-   바깥 틀: 흰 바탕·1px #d6d9df·알약·안쪽 여백 4px·그림자 0 4px 14px rgba(0,0,0,.15). 칸: 높이 34px·좌우 14px·14px 600·알약·칸 사이 2px.
-   칠해진 칸은 ::before 배경 알약(thumb)이 0.2초 동안 옆 칸으로 이동한다(죽전 남색 #14284f · 천안 샌드 골드 #a68d5e, 천안 화면 남색은 글자에만). */
+/* 캠퍼스 전환 미니 토글([죽전|천안]) — 칸 34px, ::before 알약 0.2초 이동 */
 .csw{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;box-sizing:border-box;padding:4px;border-radius:999px;border:1px solid #d6d9df;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);font-family:inherit;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s;will-change:transform}
 .csw::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 5px);border-radius:999px;background:#14284f;pointer-events:none}
 html.csw-ready .csw::before{transition:transform .2s ease,background-color .2s ease}
@@ -1005,7 +979,7 @@ html[data-campus="cheonan"] .csw::before{transform:translateX(calc(100% + 2px));
 .csw button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .csw.csw-off{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
 @media(min-width:700px){.csw{right:24px;bottom:24px}}
-/* 2026-12-25(#14506): 전환 안내 토스트는 전환 버튼 바로 위(오른쪽 정렬)에 띄우고, 자료를 받는 동안(0.3초 이상)은 머리말 바로 아래에 얇은 진행선을 보여 줍니다. */
+/* 전환 토스트는 버튼 바로 위, 로드 진행선은 머리말 아래 */
 .csw-toast{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:41;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:var(--fs-sub);font-weight:600;line-height:1.5;max-width:calc(100vw - 32px);width:max-content;box-shadow:0 4px 14px #0000002e}
 .csw-toast[hidden]{display:none}
 @media(min-width:700px){.csw-toast{right:24px;bottom:76px}}
@@ -1014,16 +988,16 @@ html[data-campus="cheonan"] .csw::before{transform:translateX(calc(100% + 2px));
 .csw-prog[hidden]{display:none}
 body.unlocked header .csw-prog i{background:#fff}
 @keyframes cswprog{0%{transform:translateX(-105%)}100%{transform:translateX(270%)}}
-/* 천안캠퍼스 자료 준비 중 안내 */
+
 .spjoint{display:inline-block;font-size:var(--fs-meta);font-weight:700;line-height:1.5;padding:0 7px;margin-right:4px;border-radius:999px;background:var(--lv3-bg);color:var(--lv3-fg);border:1px solid var(--lv3-bd);letter-spacing:-.01em}
 #v-feed.soononly aside,#v-feed.soononly .col>.q,#v-feed.soononly .col>.f,#v-feed.soononly .col>.g,#v-feed.soononly .col>.arw{display:none}
 .soon{margin:28px 0;padding:38px 18px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:var(--fs-body);font-weight:600;line-height:1.6;text-align:center;letter-spacing:-.01em}
-/* 사진이 없거나 로드에 실패한 게시물: 깨진 그림 대신 깔끔한 회색 자리 표시 */
+/* 사진 로드 실패 시 회색 자리 표시 */
 .i.noimg{background:#e9ecef}
 .i.noimg img{visibility:hidden}
 .i.noimg::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8afbb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m5 17 5-5 3 3 3-3 4 4'/%3E%3C/svg%3E") center/34px no-repeat}
 .dd.noimg>img{visibility:hidden}
-/* 2026-12-25 천안 샌드 골드 보완: 샌드 바탕 위 노란 글씨는 흰 바탕 작은 상자(글씨는 주황 계열 유지), 샌드 바탕 위 작은 글씨는 굵게 */
+/* 천안 샌드 골드: 샌드 바탕 위 작은 글씨 흰색·굵게 */
 html[data-campus="cheonan"] .sp .spl3 i.on{display:inline-block;background:#fff;color:#b45309;border-radius:4px;padding:0 5px;line-height:1.5}
 html[data-campus="cheonan"] body.unlocked header #upd,
 html[data-campus="cheonan"] body.unlocked header h1 .ko,
@@ -1031,9 +1005,8 @@ html[data-campus="cheonan"] body.unlocked header .abh,
 html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 
 
-/* ── 업무 참고(에브리타임 동향) 통합 규칙 — 2026-12-19 중복 제거·병합 ── */
+/* ── 업무 참고 통합 규칙 ── */
 #v-everytime .et-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
-#v-everytime .et-h .thx .h{font-size:var(--fs-tab)}
 #v-everytime .et-line{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end}
 #v-everytime .et-fl{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:4px 20px}
 #v-everytime .et-fl button{background:none;white-space:nowrap;min-height:44px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:var(--fs-sub);line-height:1.55;font-weight:500;letter-spacing:-.011em;color:var(--mute)}
@@ -1104,7 +1077,6 @@ html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 #v-everytime .et-trig-notes .et-trig-note{margin:0}
 #v-everytime .et-chip.et-rx b{color:var(--accent-sm);font-weight:700}
 #v-everytime .ettp.et-hl{animation:etHl 1.5s ease-out}
-#v-everytime .et-scope{margin:2px 0 0;color:var(--mute);margin-top:6px;font-size:var(--fs-meta);line-height:1.55;letter-spacing:-.013em}
 #v-everytime .et-lab{margin:16px 0 6px;font-size:var(--fs-meta);font-weight:700;line-height:1.55;letter-spacing:-.013em;color:var(--mute)}
 #v-everytime .et-pk ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #v-everytime .et-cf ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
@@ -1171,14 +1143,13 @@ html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 #v-everytime .et-mini-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:44px;padding:0;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.011em;color:var(--blue)}
 #v-everytime .et-mini-more>summary::-webkit-details-marker{display:none}
 #v-everytime .et-mini-more .et-mini-list{margin-top:0}
-.cr>summary,.pdc>summary{display:flex;align-items:center;gap:9px;min-height:44px;list-style:none;cursor:pointer;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.011em;padding:13px 0;color:var(--mute)}
+.cr>summary{display:flex;align-items:center;gap:9px;min-height:44px;list-style:none;cursor:pointer;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.011em;padding:13px 0;color:var(--mute)}
 #about details>summary{display:flex;align-items:center;gap:9px;min-height:44px;list-style:none;cursor:pointer;font-weight:600;line-height:1.55;letter-spacing:-.011em;color:var(--ink);font-size:var(--fs-body);padding:13px 0}
 #v-everytime details.et-mini-more>summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;list-style:none;cursor:pointer;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.011em;color:var(--blue)}
 #v-everytime details.et-det>summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;list-style:none;cursor:pointer;font-size:var(--fs-sub);font-weight:600;line-height:1.55;letter-spacing:-.011em;color:var(--ink)}
-.pdc>summary:hover,.pdc[open]>summary{color:var(--ink)}
-.cr>summary::-webkit-details-marker,.pdc>summary::-webkit-details-marker,#about details>summary::-webkit-details-marker,#v-everytime details.et-mini-more>summary::-webkit-details-marker,#v-everytime details.et-det>summary::-webkit-details-marker{display:none}
-.cr>summary::before,.pdc>summary::before,#about details>summary::before,#v-everytime details.et-mini-more>summary::before,#v-everytime details.et-det>summary::before,#v-everytime .et-mini-more>summary::before{content:"+";display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid var(--mute);border-radius:2px;font-size:var(--fs-meta);font-weight:400;line-height:1;color:var(--mute);flex:0 0 auto;margin:0}
-.cr[open]>summary::before,.pdc[open]>summary::before,#about details[open]>summary::before,#v-everytime details.et-mini-more[open]>summary::before,#v-everytime details.et-det[open]>summary::before,#v-everytime .et-mini-more[open]>summary::before,#v-everytime .et-det[open]>summary::before{content:"－"}
+.cr>summary::-webkit-details-marker,#about details>summary::-webkit-details-marker,#v-everytime details.et-mini-more>summary::-webkit-details-marker,#v-everytime details.et-det>summary::-webkit-details-marker{display:none}
+.cr>summary::before,#about details>summary::before,#v-everytime details.et-mini-more>summary::before,#v-everytime details.et-det>summary::before,#v-everytime .et-mini-more>summary::before{content:"+";display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid var(--mute);border-radius:2px;font-size:var(--fs-meta);font-weight:400;line-height:1;color:var(--mute);flex:0 0 auto;margin:0}
+.cr[open]>summary::before,#about details[open]>summary::before,#v-everytime details.et-mini-more[open]>summary::before,#v-everytime details.et-det[open]>summary::before,#v-everytime .et-mini-more[open]>summary::before,#v-everytime .et-det[open]>summary::before{content:"－"}
 #v-everytime .et-sit dt::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--blue);box-sizing:border-box}
 #v-everytime .et-sit dt[data-k=unknown]::before{background:transparent;border:1.5px solid #7d8594}
 #v-everytime .et-sit dt[data-k=claim]::before{width:6px;height:6px;border-radius:1px;background:#7d8594;transform:rotate(45deg)}
@@ -1200,17 +1171,14 @@ html[data-campus="cheonan"] body.unlocked header nav button{font-weight:600}
 #v-schedule .ch .b[data-m="-1"]{margin-inline-start:-13px}
 #v-schedule .ch+.cal{margin-top:2px}
 
-/* 2026-12-20: 머리말 메뉴 줄 양끝 맞춤 — 첫 메뉴 글자 왼쪽 끝을 .w 기준선(16px)에, 마지막 메뉴 글자 오른쪽 끝을 업무용/잠그기 버튼 오른쪽 끝에 맞추고(space-between), 선택된 메뉴 밑줄은 글자 폭에 맞추며, 메뉴 버튼 터치 영역은 가로·세로 44px 이상 유지 */
+/* 머리말 메뉴 줄 양끝 맞춤(space-between), 메뉴 터치 영역 44px */
 @media(max-width:760px){header nav{justify-content:space-between;gap:0;padding-inline:0;scroll-padding-inline:0}
 header nav button{flex:0 0 auto;padding:0;justify-content:center;min-width:44px;min-height:44px}
 header nav button .ntx{position:relative;display:inline-flex;align-items:center;min-height:44px}
 header nav button[aria-current]::after{display:none}
 header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel)}}
 
-/* 2026-12-20 인스타그램 스토리·하이라이트 시험 운영(WRITING-GUIDE.md 29장) — 옅은 회색 바탕 카드 가로 넘기기 개편
-   모바일(≤760px): 한 줄 가로 스크롤 스냅·카드 폭 78%(1건은 100%)·스크롤 막대 숨김 / 761px 이상: 한 줄 3열 그리드
-   2026-12-20 18:24 사용자 요청 #11085: 점선 테두리 제거 → 옅은 회색 바탕 var(--soft) #f5f5f6·테두리 없음 border:0·모서리 10px·hover/active #eeeff1
-   제목(.stc b) 15.5px·여백 6px 0 4px / 요약(.sts) 14px·줄 간격 1.5 / 딱지(.stk)·남은 시간(.stf) 12.5px / 카드 안쪽 여백 12px 13px 11px */
+/* 인스타그램 스토리 카드 가로 넘기기(≤760px 78% 스냅 / 761px+ 3열), 옅은 회색 바탕 */
 .stsec h2{margin-bottom:14px}
 .stlist{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 4px;max-width:100%}
 .stlist::-webkit-scrollbar{display:none}
@@ -1231,7 +1199,7 @@ a.stc:hover,a.stc:active{background:#eeeff1}
 }
 #v-special .tp .sprmore{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:400;line-height:1.55;color:#8a909b;white-space:nowrap;letter-spacing:-.01em;cursor:pointer}
 #v-special .tp .sprmore:hover{text-decoration:underline}
-/* 2026-12-20: 출처 글자와 '· 원문 ○건 ›'를 한 덩어리(inline-block·nowrap)로 묶어 같은 줄에 붙이고, 줄이 넘치면 출처째 함께 다음 줄로 내린다. 펼친 원문 목록(.sprefs)은 이 덩어리 안에서 줄바꿈을 허용한다. */
+/* 출처 글자와 '· 원문 ○건 ›' 한 덩어리(nowrap) */
 #v-special .tp .sprmeta{display:inline-block;max-width:100%;white-space:nowrap;vertical-align:baseline}
 #v-special .tp .sprmeta .spsrc{white-space:nowrap}
 #v-special .tp .sprmeta .sprefs{white-space:normal}
@@ -1240,12 +1208,7 @@ a.stc:hover,a.stc:active{background:#eeeff1}
 #v-special .tp .spsref{display:block;margin-top:3px;font-size:var(--fs-meta);line-height:1.55;color:var(--mute);word-break:keep-all}
 #v-special .tp a.spsref{color:var(--blue);text-decoration:underline}
 
-/* 2026-12-20 17:15: 업무용 잠금 해제 상태('업무용 모드 색' 안 G 보완) — body.unlocked일 때만 머리말 전체를 남색(#14284b)으로 바꾼다. 잠긴 상태(흰 머리말)는 그대로 둔다.
-   - 'D:briefing'·한글 제목·구분선 #fff / 기준 시각 줄·이용 안내 var(--on-2) / 메뉴 글자 var(--on-3), 선택된 메뉴(aria-current) #fff 굵게
-   - 자물쇠(#lock.on) 흰 바탕·남색 열린 자물쇠 / 공유(#sh) 투명 바탕·흰 아이콘·var(--on-border) 테두리 / 메뉴 줄 아래 옅은 흰 선 rgba(255,255,255,.14) 1px
-   - 선택 밑줄(nav button[aria-current] .ntx::after) 흰색 1.5px·border-radius 2px·메뉴 줄 맨 아래에서 6px 위(데스크톱·모바일 공통)
-   - 자치 소식(#v-feed) 남색 첫 화면 상자 위 14px 흰 틈을 없애고 안쪽 여백을 14px 늘려 내용 위치는 그대로 둔다(699px 이하)
-   - 2026-12-20 17:5x 화면 위쪽 빈 공간 정리: 699px 이하에서 자치 소식 상자 안쪽 위 여백을 잠긴 상태 28px→12px, 업무용 상태 42px→26px로 각각 16px 줄여 날짜(#dt)를 머리말 아래 26px로 올린다 */
+/* body.unlocked 업무용 모드 남색 머리말(#14284b) 색 규칙 */
 body.unlocked header{background:var(--panel);border-bottom-color:rgba(255,255,255,.14)}
 body.unlocked header h1 .en,body.unlocked header h1 .ko,body.unlocked header h1 .bsep{color:#fff}
 body.unlocked header #upd{color:var(--on-2)}
@@ -1265,7 +1228,7 @@ body.unlocked header nav button .ntx{position:relative;display:inline-flex;align
 body.unlocked header nav button[aria-current]::after{display:none}
 body.unlocked header nav button[aria-current] .ntx::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:#fff;border-radius:2px}
 @media(max-width:699px){#v-feed aside{padding-top:12px}body.unlocked #v-feed aside{margin-top:-14px;padding-top:26px}}
-/* 2026-12-21 지문으로 열기(WebAuthn PRF) 안내 배너·업무용 안내 상태·로그인 양식 숨은 아이디 칸 */
+/* 지문으로 열기 안내 배너·업무용 안내 상태·로그인 숨은 아이디 칸 */
 #fpb{position:fixed;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:8;width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:8px;background:var(--panel);color:#fff;box-shadow:0 12px 36px #0003;display:flex;flex-direction:column;gap:10px}
 #fpb p{margin:0;font-size:var(--fs-body);font-weight:600;line-height:1.45;letter-spacing:-.01em}
 #fpb .fpb-a{display:flex;gap:8px;justify-content:flex-end}
@@ -1279,7 +1242,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
 #about .ab-fp .ab-fp-st{font-size:var(--fs-sub);line-height:1.55;color:var(--ink)}
 #about .ab-fp .m{font-size:var(--fs-meta);line-height:1.55;color:var(--mute);margin-top:4px}
 #about .ab-fp .b{margin-top:10px;min-height:44px;padding:0 16px;font-size:var(--fs-sub)}
-/* ==== 2026-12-21 PC 1200px 이상 3단(목차|본문|요약) — 특별 보고·언론 보도·업무 참고 ==== */
+/* PC 1200px 이상 3단(목차|본문|요약) */
 .prf+.pc3w .pc-main>article.prc:first-child{margin-top:16px;border-top:0}
 @media(max-width:1199px){
   #v-special.pc3 .pc-toc,#v-special.pc3 .pc-sum,#v-press.pc3 .pc-toc,#v-press.pc3 .pc-sum{display:none}
@@ -1290,7 +1253,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-main{order:2}
   #v-everytime.pc3 .pc-sum .pc-h{display:none}
 }
-/* 2026-12-25 PC 레이아웃 통일: 세 탭 모두 탭 머리 20px 아래에서 3단 시작, 가운데 칸 맨 위 이름표 한 줄(.pc-mlabel) 아래에 필터, 가운데 카드·좌우 상자는 :root 공통값(--pc-gap·--card-pad·--card-radius·--card-line·--label-size)만 쓴다. 1199px 이하와 인쇄는 그대로. */
+/* PC 3단 통일: 세 탭 같은 시작 위치·공통값(--pc-gap·--card-pad·--card-radius·--card-line·--label-size) */
 .pc-mlabel,.spno{display:none}
 @media(min-width:1200px){
   #v-special:not([hidden]).pc3,#v-press:not([hidden]).pc3,#v-everytime:not([hidden]).pc3{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;column-gap:var(--pc-gap);align-items:start}
@@ -1299,7 +1262,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime:not([hidden]).pc3:has(>.etwarn){grid-template-areas:"warn warn warn" "tab tab tab" "toc mlab sum" "toc filt sum" "toc main sum"}
   #v-special.pc3>*,#v-press.pc3>*,#v-everytime.pc3>*{max-width:none;margin-inline:0}
   #v-special.pc3>.tabh,#v-press.pc3>.tabh,#v-everytime.pc3>.tabh{grid-area:tab;margin-bottom:20px}
-  /* 2026-12-25 PC: 탭 머리 제목 줄(.thid) 높이를 카카오톡 버튼(34px)에 맞춰 네 탭 같게 — 세 탭 3단 시작 y가 절대값으로도 같아진다. */
+  
   #v-special.pc3>.tabh .thid,#v-press.pc3>.tabh .thid,#v-everytime.pc3>.tabh .thid,#v-schedule .tabh .thid{min-height:34px}
   .pc-mlabel{display:block;grid-area:mlab;margin:0;font-size:var(--label-size);font-weight:600;line-height:1.55;color:#5d6472;letter-spacing:-.01em}
   #v-everytime.pc3>.etwarn{grid-area:warn;margin:0 0 12px}
@@ -1360,8 +1323,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-sum .et-mini-li{gap:6px}
   #v-everytime.pc3 .pc-sum .et-mini-more>summary{font-size:var(--fs-sub)}
   #v-everytime.pc3 .pc-sum .et-minis .et-mini-list .lv{font-size:var(--fs-badge)}
-  /* 2026-12-25 PC 가운데 칸 카드 틀 통일: 흰 바탕·1px var(--card-line)·var(--card-radius)·var(--card-pad)·카드 사이 14px.
-     카드 안 순서 ① 작은 정보 줄 ② 제목 ③ 본문. 특별 보고는 옅은 남색 머리띠 유지(띠 안 제목 시작 = 카드 왼쪽 + 20px). */
+  /* PC 가운데 칸 카드 틀 통일: 흰 바탕·1px var(--card-line)·var(--card-radius)·var(--card-pad) */
   #v-press.pc3 .pc-main>article.prc{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad);margin-top:0}
   #v-press.pc3 .pc-main>article.prc+article.prc{margin-top:14px}
   #v-everytime.pc3 .eth{display:none}
@@ -1379,7 +1341,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-special.pc3 .pc-main>.tp>.tpbody>*:not(.sphd){order:3;margin-left:20px;margin-right:20px}
   #v-special.pc3 .pc-main>.tp>.tpbody>*:last-child{margin-bottom:18px}
   #v-special.pc3 .pc-main>.tp .tps-b{padding:8px 20px}
-  /* 2026-12-25 PC 일정 탭: 월 이동 줄은 달력 칸 맨 위 이름표 자리(탭 머리+20px), 오른쪽 목록은 요약 칸과 같은 상자 */
+  /* PC 일정 탭: 월 이동 줄·오른쪽 목록 상자 */
   #v-schedule .tabh{margin-bottom:20px}
   #v-schedule .sc .ch{margin-top:0}
   #v-schedule .sc>div:last-child{background:#fff;border:1px solid var(--card-line);border-radius:var(--card-radius);padding:var(--card-pad)}
@@ -1414,7 +1376,7 @@ body.unlocked header nav button[aria-current] .ntx::after{content:"";position:ab
   #v-everytime.pc3 .pc-sum .et-mini-row,#v-everytime.pc3 .pc-sum .et-mini-li{gap:10px!important}
 }
 
-/* 2026-12-21 #12266 PC 3단 요약 칸 맨 아래 재학생 수 기준 줄(meta.enrollment) — 1200px 이상에서만 작은 회색 글씨로 표시 */
+/* PC 요약 칸 맨 아래 재학생 수 기준 줄 */
 .enr-ref{display:none}
 @media(min-width:1200px){
   .pc-sum .enr-ref{display:block;margin:12px 0 0;padding-top:10px;border-top:1px solid #eef0f3;font-size:var(--fs-badge);font-weight:400;line-height:1.55;color:var(--mute);letter-spacing:-.01em}
