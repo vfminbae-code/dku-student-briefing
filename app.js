@@ -1963,7 +1963,7 @@ const leadGo=(k,d)=>{
  }
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');menu(b?.id=='sh'&&$('#menu').hidden);if(!b)return;
- if(b.id=='csw'){switchCampus();return}
+ const _sb=b.closest('#csw');if(_sb){if(b.dataset.c&&b.dataset.c!==CAMPUS)switchCampus(b.dataset.c);return}
  if(b.dataset.lk){leadGo(b.dataset.lk,b.dataset.d);return}
  if(b.id=='lock'){if(soon()){if(LOCKED)lockDialog('');else lockNow();return}if(LOCKED){const op=()=>{if(fpIsMobile()&&fpRec())fpTryUnlock('');else{if(!fpIsMobile())fpClear();lockDialog('')}};if(ENC||!ENC_URL)op();else encLoad().then(op)}else lockNow();return}
  if(b.id=='fp-off'){fpDisable();return}
@@ -2163,8 +2163,9 @@ const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hi
 /* ── 2026-12-25 천안캠퍼스 1단계: 캠퍼스 전환 버튼(스크롤 숨김·토스트)·캠퍼스별 자료 동적 로드 ── */
 let CSW_BUSY=false,cswHid=false,cswAcc=0,cswLastY=0,cswLastH=0,cswStopT=0,cswToastT=0,cswProgT=null;
 const cswEl=()=>$('#csw');
+const cswBtns=()=>{const b=cswEl();return b?[...b.querySelectorAll('button[data-c]')]:[]};
 const cswBlocked=()=>{try{return !!(document.querySelector('dialog[open]')||($('#menu')&&!$('#menu').hidden)||($('#lv-tip')&&!$('#lv-tip').hidden)||(document.activeElement&&document.activeElement.id==='q'))}catch(e){return false}};
-const cswPaint=()=>{const b=cswEl();if(!b)return;const off=cswBlocked()||cswHid;b.classList.toggle('csw-off',off);b.setAttribute('aria-hidden',off?'true':'false');b.tabIndex=off?-1:0;};
+const cswPaint=()=>{const b=cswEl();if(!b)return;const off=cswBlocked()||cswHid;b.classList.toggle('csw-off',off);b.setAttribute('aria-hidden',off?'true':'false');cswBtns().forEach(x=>{x.tabIndex=off?-1:0});};
 const cswToast=t=>{const e=$('#csw-toast');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(cswToastT);cswToastT=setTimeout(()=>{e.hidden=true},1500);};
 /* 2026-12-25(#14506): 다른 캠퍼스 자료를 받는 중 0.3초 이상 걸릴 때만 머리말 바로 아래에 얇은 진행선을 보여 줍니다. */
 const cswProg=on=>{const e=$('#csw-prog');if(!e)return;if(on){if(cswProgT!==null)return;cswProgT=setTimeout(()=>{cswProgT=null;const el=$('#csw-prog');if(el)el.hidden=false},300)}else{if(cswProgT!==null){clearTimeout(cswProgT);cswProgT=null}e.hidden=true}};
@@ -2214,9 +2215,7 @@ function applyCampusChrome(){
  document.querySelectorAll('h1 .ko').forEach(el=>{el.textContent=nm});
  document.querySelectorAll('#about .in').forEach(el=>{if(el.dataset.campusTxt==null)el.dataset.campusTxt=el.innerHTML;el.innerHTML=el.dataset.campusTxt.replace(/죽전/g,campusKo())});
  try{ET_SRC='단국대학교 '+campusLabel()+' 에브리타임 자유게시판·HOT 게시글'}catch(e){}
- const sw=$('#csw');if(sw){const now=campusKo(),to=CAMPUS==='cheonan'?'죽전':'천안';
-  const a=sw.querySelector('.csw-now'),b=sw.querySelector('.csw-to');if(a)a.textContent=now;if(b)b.textContent=to;
-  sw.setAttribute('aria-label',to+'캠퍼스로 바꾸기');sw.setAttribute('title',to+'캠퍼스로 바꾸기');}
+ const sw=$('#csw');if(sw){sw.querySelectorAll('button[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CAMPUS?'true':'false'));}
 }
 const loadCampusData=c=>new Promise((res,rej)=>{
  const B=DATA_BY[c];if(B)return res(B);
@@ -2227,9 +2226,10 @@ const loadCampusData=c=>new Promise((res,rej)=>{
  document.head.appendChild(s);
 });
 const validData=B=>!!(B&&typeof B==='object'&&Array.isArray(B.posts)&&B.meta&&typeof B.meta==='object'&&Array.isArray(B.meta.accounts));
-async function switchCampus(){
- if(CSW_BUSY)return;const next=otherCamp(CAMPUS);CSW_BUSY=true;
- const btn=cswEl();if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+async function switchCampus(nextCampus){
+ const next=nextCampus||otherCamp(CAMPUS);
+ if(CSW_BUSY||next===CAMPUS)return;CSW_BUSY=true;
+ const btns=cswBtns();btns.forEach(x=>{x.disabled=true;x.setAttribute('aria-busy','true')});
  cswProg(true);
  const wasUnlocked=!LOCKED;
  try{
@@ -2245,7 +2245,7 @@ async function switchCampus(){
   cswHid=false;cswAcc=0;cswPaint();
   cswToast(campusLabel()+'로 바뀌었습니다');
   if(wasUnlocked&&LOCKED&&!['special','everytime'].includes(tabNow())){if(fpIsMobile()&&fpRec())fpTryUnlock('');else lockDialog('')}
- }finally{cswProg(false);if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}CSW_BUSY=false}
+ }finally{cswProg(false);btns.forEach(x=>{x.disabled=false;x.removeAttribute('aria-busy')});CSW_BUSY=false}
 }
 function bootApp(B){
  P=[];M={accounts:[]};A={};ST_=[];T_=[];PBASE.clear();STAFF=null;ENC=null;ENC_URL='';ENC_LOAD=null;ENC_ERR=false;LOCKED=true;etAutoDone=false;etAutoBusy=false;
@@ -2273,6 +2273,7 @@ function bootApp(B){
  }catch(e){dataFail();return Promise.resolve()}
 }
 applyCampusChrome();
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('csw-ready')));
 /* 선택한 캠퍼스 자료만 내려받는다: 죽전은 data-cheonan.js를, 천안은 data-jukjeon.js를 불러오지 않는다. */
 loadStatus().then(()=>loadCampusData(CAMPUS)).then(B=>{if(validData(B)){window.BRIEFING_DATA=B;bootApp(B)}else dataFail()}).catch(()=>dataFail());
 }

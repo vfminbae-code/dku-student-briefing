@@ -7940,6 +7940,13 @@ def _cheonan_navy_bg_check():
         const cs=getComputedStyle(el);const bg=parse(cs.backgroundColor);
         if(isNavy(bg)) out.push([el.tagName,String(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className).slice(0,28),cs.backgroundColor,(el.innerText||'').trim().slice(0,20)]);
       }
+      for(const el of document.querySelectorAll('#csw, #csw *')){
+        for(const ps of ['::before','::after']){
+          const cs=getComputedStyle(el,ps);if(!cs||cs.content==='none'||cs.content==='')continue;
+          const bg=parse(cs.backgroundColor);
+          if(isNavy(bg)) out.push([el.tagName,(String(el.className||'')+ps).slice(0,28),cs.backgroundColor,(el.innerText||'').trim().slice(0,20)]);
+        }
+      }
       return out;
     }"""
 
@@ -7986,7 +7993,7 @@ def _cheonan_navy_bg_check():
                 pg.click('#lock-f button[type=submit]')
                 pg.wait_for_function("()=>document.querySelector('#lock').classList.contains('on')", timeout=30000)
                 pg.wait_for_timeout(700)
-                pg.click('#csw')
+                pg.click('#csw button[data-c="cheonan"]')
                 pg.wait_for_timeout(800)
                 _scan(pg, '잠금 후', ['feed', 'schedule', 'press', 'special', 'everytime'])
                 ctx.close()
@@ -8044,7 +8051,10 @@ def _campus_switch_scenarios():
       toastHidden: (document.querySelector('#csw-toast')||{}).hidden,
       late: document.querySelectorAll('.late').length,
       bodyText: document.body.innerText,
-      cswDisabled: document.querySelector('#csw').disabled,
+      csw: [...document.querySelectorAll('#csw button[data-c]')].map(b=>({c:b.dataset.c,pressed:b.getAttribute('aria-pressed'),disabled:b.disabled,busy:b.getAttribute('aria-busy'),txt:b.textContent.trim()})),
+      cswThumb: (()=>{const e=document.querySelector('#csw');if(!e)return null;const cs=getComputedStyle(e,'::before');return {bg:cs.backgroundColor,transform:cs.transform,dur:cs.transitionDuration}})(),
+      cswDisabled: [...document.querySelectorAll('#csw button[data-c]')].length===2 && [...document.querySelectorAll('#csw button[data-c]')].every(b=>b.disabled),
+      cswBusy: [...document.querySelectorAll('#csw button[data-c]')].map(b=>b.getAttribute('aria-busy')),
       progHidden: document.querySelector('#csw-prog') ? document.querySelector('#csw-prog').hidden : null,
       progBg: (()=>{const i=document.querySelector('#csw-prog i');return i?getComputedStyle(i).backgroundColor:null})(),
       rects: (()=>{const t=document.querySelector('#csw-toast').getBoundingClientRect(),b=document.querySelector('#csw').getBoundingClientRect();return {tTop:t.top,tBottom:t.bottom,tRight:t.right,bTop:b.top,bRight:b.right,bLeft:b.left,vw:innerWidth}})(),
@@ -8074,8 +8084,8 @@ def _campus_switch_scenarios():
             pg.wait_for_function("()=>document.querySelector('#lock').classList.contains('on')", timeout=30000)
             pg.wait_for_timeout(900)
             pg.click('nav button[data-tab="special"]'); pg.wait_for_timeout(800)
-            # 시나리오 A: 죽전 잠금 해제 → 특별 보고 → 천안 전환
-            pg.click('#csw')
+            # 시나리오 A: 죽전 잠금 해제 → 특별 보고 → 천안 전환(두 칸 토글의 '천안' 칸 클릭)
+            pg.click('#csw button[data-c="cheonan"]')
             pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
             pg.wait_for_timeout(280)
             s = pg.evaluate(ST_JS)
@@ -8086,6 +8096,8 @@ def _campus_switch_scenarios():
             _chk(s['active'] == 'special' and s['vis'] == ['v-special'], f"시나리오 A: 보던 탭(특별 보고)을 유지하지 않음 — active={s['active']} vis={s['vis']} url={s['url']}")
             _chk(s['hasTaekhae'] and s['hasSpjoint'] and '단국대 학생총회 소집 추진' in s['spText'], f"시나리오 A: 천안 특별 보고(taekhae·양 캠퍼스 공동)가 그려지지 않음 — {s['spText'][:80]}")
             _chk(s['toast'] == '천안캠퍼스로 바뀌었습니다' and not s['toastHidden'], f"시나리오 A: 전환 안내 토스트가 보이지 않음 — '{s['toast']}' hidden={s['toastHidden']}")
+            _chk([b['pressed'] for b in s['csw']] == ['false', 'true'], f"시나리오 A: 천안 전환 뒤 두 칸 aria-pressed가 맞지 않음 — {s['csw']}")
+            _chk(s['cswThumb'] and s['cswThumb']['bg'] == 'rgb(166, 141, 94)', f"시나리오 A: 천안 화면 칠해진 칸이 샌드 골드(#a68d5e)가 아님 — {s['cswThumb']}")
             rc = s['rects']
             _chk(rc['tBottom'] <= rc['bTop'] + 1 and rc['bTop'] - rc['tBottom'] <= 24, f"시나리오 A: 전환 토스트가 전환 버튼 바로 위가 아님 — toast bottom {rc['tBottom']:.0f}, button top {rc['bTop']:.0f}")
             _chk(abs(rc['tRight'] - rc['bRight']) <= 2 and rc['tRight'] <= rc['vw'], f"시나리오 A: 전환 토스트가 전환 버튼 오른쪽에 맞춰져 있지 않음 — toast right {rc['tRight']:.0f}, button right {rc['bRight']:.0f}")
@@ -8109,7 +8121,7 @@ def _campus_switch_scenarios():
             _chk(s['active'] == 'special' and s['hasTaekhae'], f"시나리오 B: 천안 새로고침 뒤 특별 보고 화면이 복원되지 않음 — active={s['active']}")
 
             # 시나리오 C: 다시 죽전 전환 → 잠금 해제 유지·보던 탭(특별 보고) 유지
-            pg.click('#csw')
+            pg.click('#csw button[data-c="jukjeon"]')
             pg.wait_for_function("()=>!location.search.includes('cheonan')", timeout=15000)
             pg.wait_for_timeout(900)
             s = pg.evaluate(ST_JS)
@@ -8118,13 +8130,14 @@ def _campus_switch_scenarios():
             _chk(s['tabs'] == FIVE, f"시나리오 C: 죽전 전환 뒤 메뉴가 5개가 아님 — {s['tabs']}")
             _chk(s['active'] == 'special' and s['vis'] == ['v-special'] and s['hasTaekhae'], f"시나리오 C: 전환 뒤 보던 탭(특별 보고)이 유지되지 않음 — active={s['active']} vis={s['vis']}")
             _chk(s['toast'] == '죽전캠퍼스로 바뀌었습니다', f"시나리오 C: 죽전 전환 토스트 문구가 다름 — '{s['toast']}'")
+            _chk([b['pressed'] for b in s['csw']] == ['true', 'false'] and s['cswThumb'] and s['cswThumb']['bg'] == 'rgb(20, 40, 79)', f"시나리오 C: 죽전 전환 뒤 aria-pressed·칠해진 칸 색이 맞지 않음 — {s['csw']} {s['cswThumb']}")
 
             # 시나리오 D: 잠그기 → 두 캠퍼스 모두 잠김(천안 전환해도 잠김, 업무용 탭 없음)
             pg.click('#lock'); pg.wait_for_timeout(700)
             s = pg.evaluate(ST_JS)
             _chk((not s['lockOn']) and (not s['unlocked']) and s['tabs'] == ['feed', 'schedule', 'press'], f"시나리오 D: 잠그기 직후 죽전이 잠긴 3탭 상태가 아님 — {s['tabs']}")
             _chk(not any(k.endswith('.cheonan') for k in s['ss']) and not any(k.endswith('.jukjeon') for k in s['ss']), f"시나리오 D: 잠그기 뒤 캠퍼스 세션 저장 키가 남아 있음 — {s['ss']}")
-            pg.click('#csw')
+            pg.click('#csw button[data-c="cheonan"]')
             pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
             pg.wait_for_timeout(900)
             s = pg.evaluate(ST_JS)
@@ -8143,7 +8156,7 @@ def _campus_switch_scenarios():
             pg.goto(base, wait_until='load', timeout=60000)
             pg.wait_for_timeout(1100)
             pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
-            pg.click('#csw')
+            pg.click('#csw button[data-c="cheonan"]')
             pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
             pg.wait_for_timeout(900)
             s = pg.evaluate(ST_JS)
@@ -8166,15 +8179,17 @@ def _campus_switch_scenarios():
             pg.goto(base, wait_until='load', timeout=60000)
             pg.wait_for_timeout(1100)
             pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
-            pg.click('#csw')
+            pg.click('#csw button[data-c="cheonan"]')
             pg.wait_for_timeout(180)
             s0 = pg.evaluate(ST_JS)
-            _chk(s0['cswDisabled'] is True, '진행선: 자료를 받는 동안 캠퍼스 전환 버튼이 disabled가 아님')
+            _chk(s0['cswDisabled'] is True, '진행선: 자료를 받는 동안 두 칸 버튼이 disabled가 아님')
+            _chk(s0['cswBusy'] == ['true', 'true'], f"진행선: 자료를 받는 동안 두 칸 aria-busy=true가 아님 — {s0['cswBusy']}")
             _chk(s0['progHidden'] is True, '진행선: 0.3초가 지나기 전에 진행선이 보임')
             pg.wait_for_timeout(520)
             s1 = pg.evaluate(ST_JS)
             _chk(s1['progHidden'] is False, '진행선: 다른 캠퍼스 자료를 받는 중(0.3초 이상)인데 진행선(#csw-prog)이 보이지 않음')
-            _chk(s1['cswDisabled'] is True, '진행선: 진행선이 떠 있는 동안 전환 버튼이 disabled가 아님')
+            _chk(s1['cswDisabled'] is True, '진행선: 진행선이 떠 있는 동안 두 칸 버튼이 disabled가 아님')
+            _chk(s1['cswBusy'] == ['true', 'true'], f"진행선: 전환 중 두 칸 aria-busy=true가 아님 — {s1['cswBusy']}")
             if s1['progBg'] and s1['campus'] == 'cheonan':
                 m_bg = re.match(r'rgba?\(([^)]+)\)', s1['progBg'])
                 if m_bg:
@@ -8192,7 +8207,276 @@ def _campus_switch_scenarios():
             pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
             pg.wait_for_timeout(500)
             s2 = pg.evaluate(ST_JS)
-            _chk(s2['progHidden'] is True and s2['cswDisabled'] is False, f"진행선: 전환이 끝난 뒤 진행선·전환 버튼 잠금이 풀리지 않음 — hidden={s2['progHidden']} disabled={s2['cswDisabled']}")
+            _chk(s2['progHidden'] is True and s2['cswDisabled'] is False and s2['cswBusy'] == [None, None], f"진행선: 전환이 끝난 뒤 진행선·두 칸 잠금이 풀리지 않음 — hidden={s2['progHidden']} disabled={s2['cswDisabled']} busy={s2['cswBusy']}")
+            ctx.close()
+        finally:
+            b.close()
+            srv.shutdown()
+    return errs
+
+
+def _csw_toggle_check():
+    """2026-12-25 #14938 캠퍼스 전환 두 칸 미니 토글 — 모양·색·44px 누르는 영역·현재 칸 클릭 무동작·0.2초 슬라이드·움직임 줄이기·aria-pressed·스크롤/대화상자 숨김·잠금 해제 상태 동일 모양 실측."""
+    errs = []
+    try:
+        import functools, http.server, socketserver, threading
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'캠퍼스 토글: Playwright를 불러오지 못함 — {exc}']
+    chrome = '/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome'
+    ldp = '/workspace/deps/root/usr/lib/x86_64-linux-gnu'
+    if not os.path.exists(chrome):
+        return ['캠퍼스 토글: Chromium 실행 파일 없음 — ' + chrome]
+
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    class _QS(socketserver.TCPServer):
+        allow_reuse_address = True
+        def handle_error(self, request, client_address):
+            pass
+    try:
+        srv = _QS(('127.0.0.1', 0), functools.partial(_Q, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return [f'캠퍼스 토글: 로컬 서버를 열지 못함 — {exc}']
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    env = dict(os.environ)
+    env['LD_LIBRARY_PATH'] = ldp + ((':' + env['LD_LIBRARY_PATH']) if env.get('LD_LIBRARY_PATH') else '')
+
+    TOG_JS = """()=>{
+      const w=document.getElementById('csw');if(!w)return null;
+      const cs=getComputedStyle(w);const ps=getComputedStyle(w,'::before');
+      const bs=[...w.querySelectorAll('button[data-c]')];
+      const r=e=>{const b=e.getBoundingClientRect();return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,w:Math.round(b.width),h:Math.round(b.height)}};
+      const hit=bs.map(b=>{const q=b.getBoundingClientRect();const x=q.left+q.width/2;
+        return {up:document.elementFromPoint(x,q.top-4)===b,down:document.elementFromPoint(x,q.bottom+4)===b};});
+      const rx=r(w);
+      return {
+        campus: document.documentElement.getAttribute('data-campus')||'jukjeon',
+        ready: document.documentElement.classList.contains('csw-ready'),
+        off: w.classList.contains('csw-off'), ariaHidden: w.getAttribute('aria-hidden'),
+        box: {w:rx.w,h:rx.h,right:innerWidth-rx.right,bottom:innerHeight-rx.bottom},
+        bg: cs.backgroundColor, border: cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor,
+        radius: cs.borderTopLeftRadius, pad: cs.paddingTop+' '+cs.paddingLeft, gap: cs.columnGap, shadow: cs.boxShadow,
+        thumb: {bg: ps.backgroundColor, transform: ps.transform, dur: ps.transitionDuration, w: ps.width, left: ps.left, top: ps.top, bottom: ps.bottom},
+        btns: bs.map(b=>{const c=getComputedStyle(b);const q=b.getBoundingClientRect();
+          return {c:b.dataset.c, pressed:b.getAttribute('aria-pressed'), disabled:b.disabled, busy:b.getAttribute('aria-busy'),
+            txt:b.textContent.trim(), h:Math.round(q.height), w:Math.round(q.width), bg:c.backgroundColor, color:c.color,
+            fs:c.fontSize, fw:c.fontWeight, pad:c.paddingLeft+' '+c.paddingRight, radius:c.borderTopLeftRadius, tabIndex:b.tabIndex};}),
+        hit,
+        active: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.c || null : null
+      };
+    }"""
+
+    def _chk(cod, msg):
+        if not cod:
+            errs.append(msg)
+
+    def _txe(tr):
+        """matrix(a,b,c,d,tx,ty)에서 tx(px)를 꺼낸다 — none이면 0."""
+        m = re.match(r'matrix\(([^)]*)\)', tr or '')
+        if not m:
+            return 0.0
+        try:
+            return float(m.group(1).split(',')[4])
+        except Exception:  # noqa: BLE001
+            return 0.0
+
+    def _dur_ok(dur, want='0.2s'):
+        return all(x.strip() == want for x in str(dur or '').split(','))
+
+    def _shape(t, where, unlocked=False):
+        """두 칸 토글 모양·색 기준 — 잠금 전·후 같은 모양(머리말 색과 무관)."""
+        if not t:
+            errs.append(f'캠퍼스 토글({where}): #csw 없음')
+            return
+        b = t['box']
+        _chk(len(t['btns']) == 2 and [x['c'] for x in t['btns']] == ['jukjeon', 'cheonan'], f"캠퍼스 토글({where}): #csw 안 버튼 2개(data-c jukjeon·cheonan)가 아님 — {[x['c'] for x in t['btns']]}")
+        _chk(t['bg'] == 'rgb(255, 255, 255)', f"캠퍼스 토글({where}): 바깥 틀 바탕이 흰색이 아님 — {t['bg']}")
+        _chk(t['border'] == '1px solid rgb(214, 217, 223)', f"캠퍼스 토글({where}): 바깥 틀 테두리가 1px solid #d6d9df가 아님 — {t['border']}")
+        _chk(t['radius'] == '999px', f"캠퍼스 토글({where}): 바깥 틀 둥글기가 999px가 아님 — {t['radius']}")
+        _chk(t['pad'] == '4px 4px', f"캠퍼스 토글({where}): 바깥 틀 안쪽 여백이 4px이 아님 — {t['pad']}")
+        _chk(t['gap'] == '2px', f"캠퍼스 토글({where}): 칸 사이 간격이 2px가 아님 — {t['gap']}")
+        _chk('rgba(0, 0, 0, 0.15) 0px 4px 14px' in t['shadow'], f"캠퍼스 토글({where}): 그림자가 0 4px 14px rgba(0,0,0,.15)가 아님 — {t['shadow']}")
+        _chk(b['h'] >= 42, f"캠퍼스 토글({where}): 바깥 틀 포함 높이가 42px 미만 — {b['h']}px")
+        _chk(b['h'] == 44, f"캠퍼스 토글({where}): 바깥 틀 높이가 44px(34+4*2+border 2)가 아님 — {b['h']}px")
+        for i, x in enumerate(t['btns']):
+            _chk(x['h'] == 34, f"캠퍼스 토글({where}): {x['c']} 칸 높이가 34px가 아님 — {x['h']}px")
+            _chk(x['w'] >= 44, f"캠퍼스 토글({where}): {x['c']} 칸 너비가 44px 미만 — {x['w']}px")
+            _chk(x['fs'] == '14px' and x['fw'] == '600', f"캠퍼스 토글({where}): {x['c']} 칸 글자가 14px·600이 아님 — {x['fs']}·{x['fw']}")
+            _chk(x['pad'] == '14px 14px', f"캠퍼스 토글({where}): {x['c']} 칸 좌우 여백이 14px가 아님 — {x['pad']}")
+            _chk(x['radius'] == '999px', f"캠퍼스 토글({where}): {x['c']} 칸 둥글기가 999px가 아님 — {x['radius']}")
+            _chk(x['bg'] == 'rgba(0, 0, 0, 0)', f"캠퍼스 토글({where}): {x['c']} 칸 자체 바탕이 투명(바깥 틀 흰색)이 아님 — {x['bg']}")
+            _chk(t['hit'][i]['up'] and t['hit'][i]['down'], f"캠퍼스 토글({where}): {x['c']} 칸 ::after 누르는 영역이 세로 44px(위·아래 ±5px)까지 닿지 않음 — {t['hit'][i]}")
+        _chk(t['btns'][0]['txt'] == '죽전' and t['btns'][1]['txt'] == '천안', f"캠퍼스 토글({where}): 칸 글자가 죽전·천안이 아님 — {[x['txt'] for x in t['btns']]}")
+        if t['campus'] == 'jukjeon':
+            _chk([x['pressed'] for x in t['btns']] == ['true', 'false'], f"캠퍼스 토글({where}): 죽전 화면 aria-pressed가 [true,false]가 아님 — {[x['pressed'] for x in t['btns']]}")
+            _chk(t['thumb']['bg'] == 'rgb(20, 40, 79)', f"캠퍼스 토글({where}): 죽전 화면 칠해진 칸 바탕이 남색 #14284f가 아님 — {t['thumb']['bg']}")
+            _chk(t['btns'][0]['color'] == 'rgb(255, 255, 255)', f"캠퍼스 토글({where}): 죽전 화면 [죽전] 글자가 흰색이 아님 — {t['btns'][0]['color']}")
+            _chk(t['btns'][1]['color'] == 'rgb(122, 100, 64)', f"캠퍼스 토글({where}): 죽전 화면 [천안] 글자가 #7a6440이 아님 — {t['btns'][1]['color']}")
+            _chk(t['thumb']['transform'] in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), f"캠퍼스 토글({where}): 죽전 화면 thumb가 왼쪽 칸에 있지 않음 — {t['thumb']['transform']}")
+        else:
+            _chk([x['pressed'] for x in t['btns']] == ['false', 'true'], f"캠퍼스 토글({where}): 천안 화면 aria-pressed가 [false,true]가 아님 — {[x['pressed'] for x in t['btns']]}")
+            _chk(t['thumb']['bg'] == 'rgb(166, 141, 94)', f"캠퍼스 토글({where}): 천안 화면 칠해진 칸 바탕이 샌드 골드 #a68d5e가 아님 — {t['thumb']['bg']}")
+            _chk(t['btns'][1]['color'] == 'rgb(255, 255, 255)', f"캠퍼스 토글({where}): 천안 화면 [천안] 글자가 흰색이 아님 — {t['btns'][1]['color']}")
+            _chk(t['btns'][0]['color'] == 'rgb(20, 40, 79)', f"캠퍼스 토글({where}): 천안 화면 [죽전] 글자가 #14284f가 아님 — {t['btns'][0]['color']}")
+            _chk(_txe(t['thumb']['transform']) > 0, f"캠퍼스 토글({where}): 천안 화면 thumb가 오른쪽 칸으로 이동하지 않음 — {t['thumb']['transform']}")
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, env=env)
+        try:
+            # ── 휴대폰 412px: 잠금 전 두 칸 토글 ──
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            reqs = []
+            pg.on('request', lambda r: reqs.append(r.url.split('/')[-1].split('?')[0]))
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+            t = pg.evaluate(TOG_JS)
+            _shape(t, '412 잠금 전 죽전')
+            _chk(t['box']['right'] == 16 and t['box']['bottom'] == 20, f"캠퍼스 토글(412): 위치가 오른쪽 16px·아래 20px가 아님 — right {t['box']['right']} bottom {t['box']['bottom']}")
+            _chk(_dur_ok(t['thumb']['dur']), f"캠퍼스 토글(412): 칠해진 칸 이동 시간이 0.2s가 아님 — {t['thumb']['dur']}")
+
+            # 지금 캠퍼스 칸([죽전]) 클릭 → 아무것도 하지 않음
+            before = pg.url
+            pg.click('#csw button[data-c="jukjeon"]')
+            pg.wait_for_timeout(500)
+            t2 = pg.evaluate(TOG_JS)
+            _chk(pg.url == before and t2['campus'] == 'jukjeon' and 'data-cheonan.js' not in reqs, f"캠퍼스 토글: 지금 캠퍼스 칸([죽전]) 클릭에 반응함 — url={pg.url} campus={t2['campus']}")
+            _chk(t2['off'] is False, '캠퍼스 토글: 현재 칸 클릭 뒤 토글이 숨겨짐')
+            toast_hidden = pg.evaluate("()=>document.querySelector('#csw-toast').hidden")
+            _chk(toast_hidden is True, '캠퍼스 토글: 지금 캠퍼스 칸 클릭에 토스트가 뜸')
+
+            # 반대 칸([천안]) 클릭 → 전환: 0.2초 슬라이드 표본
+            pg.click('#csw button[data-c="cheonan"]')
+            samples = pg.evaluate("""()=>new Promise(res=>{
+              const w=document.getElementById('csw');const grab=()=>getComputedStyle(w,'::before').transform;
+              const out={before:grab(),s:[]};
+              const mo=new MutationObserver(()=>{
+                if(document.documentElement.getAttribute('data-campus')==='cheonan'){
+                  mo.disconnect();
+                  out.at0=grab();
+                  [30,70,130,320].forEach(ms=>setTimeout(()=>out.s.push([ms,grab(),getComputedStyle(w,'::before').transitionDuration]),ms));
+                  setTimeout(()=>res(out),380);
+                }
+              });
+              mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-campus']});
+              setTimeout(()=>{mo.disconnect();res(out)},6000);
+            })""")
+            _chk(samples.get('at0') is not None, f"캠퍼스 토글: [천안] 칸 클릭으로 data-campus가 천안으로 바뀌지 않음 — {samples}")
+            if samples.get('at0') is not None:
+                final_tx = None
+                for ms, tr, dur in samples['s']:
+                    if ms == 320:
+                        final_tx = tr
+                _chk(final_tx and final_tx != samples.get('before') and final_tx != 'none', f"캠퍼스 토글: 전환 뒤 thumb가 옆 칸으로 이동하지 않음 — before {samples.get('before')} → {final_tx}")
+                mid = [tr for ms, tr, dur in samples['s'] if ms in (30, 70, 130)]
+                _chk(any(tr not in ('none', samples.get('before'), final_tx) for tr in mid), f"캠퍼스 토글: 0.2초 슬라이드 중간값이 보이지 않음(즉시 이동) — at0 {samples.get('at0')} mid {mid} final {final_tx}")
+                _chk(any(_dur_ok(dur) for ms, tr, dur in samples['s']), f"캠퍼스 토글: thumb transition-duration이 0.2s가 아님 — {[d for _,_,d in samples['s']]}")
+            pg.wait_for_timeout(400)
+            t = pg.evaluate(TOG_JS)
+            _shape(t, '412 잠금 전 천안')
+            _chk(_dur_ok(t['thumb']['dur']), f"캠퍼스 토글(412 천안): 이동 시간이 0.2s가 아님 — {t['thumb']['dur']}")
+
+            # 아래로 스크롤 → 숨김, 멈추면 다시 보임
+            pg.evaluate("()=>window.scrollTo(0,700)")
+            pg.wait_for_timeout(250)
+            th = pg.evaluate(TOG_JS)
+            _chk(th['off'] is True and th['ariaHidden'] == 'true', f"캠퍼스 토글: 아래로 스크롤했는데 숨겨지지 않음 — off={th['off']} ariaHidden={th['ariaHidden']}")
+            _chk(all(x['tabIndex'] == -1 for x in th['btns']), f"캠퍼스 토글: 숨김 상태에서 두 칸 탭 순서가 남음 — {[x['tabIndex'] for x in th['btns']]}")
+            pg.wait_for_timeout(800)
+            ts = pg.evaluate(TOG_JS)
+            _chk(ts['off'] is False and ts['ariaHidden'] == 'false', f"캠퍼스 토글: 스크롤을 멈췄는데 다시 보이지 않음 — off={ts['off']}")
+            # 창(이용 안내 대화상자)이 열려 있으면 숨김
+            pg.evaluate("()=>window.scrollTo(0,0)")
+            pg.wait_for_timeout(120)
+            pg.click('button[data-about]')
+            pg.wait_for_timeout(250)
+            td = pg.evaluate(TOG_JS)
+            _chk(td['off'] is True, '캠퍼스 토글: 이용 안내 창이 열려 있는데 숨겨지지 않음')
+            pg.click('#ax')
+            pg.wait_for_timeout(300)
+            td2 = pg.evaluate(TOG_JS)
+            _chk(td2['off'] is False, '캠퍼스 토글: 창을 닫았는데 다시 보이지 않음')
+
+            # 키보드 초점(:focus-visible) — Tab으로 토글 칸에 초점이 가면 테두리(outline)가 보임
+            pg.evaluate("()=>{document.querySelector('#csw button[data-c=\"cheonan\"]').focus()}")
+            pg.keyboard.press('Shift+Tab')
+            pg.wait_for_timeout(80)
+            fo = pg.evaluate("()=>{const a=document.activeElement;const c=getComputedStyle(a);return {c:a.dataset?a.dataset.c:null,ow:c.outlineWidth,os:c.outlineStyle,oc:c.outlineColor}}")
+            _chk(fo['c'] in ('jukjeon', 'cheonan'), f"캠퍼스 토글: 키보드 초점이 두 칸 버튼으로 가지 않음 — {fo}")
+            ctx.close()
+
+            # ── 휴대폰 412px: 잠금 해제 상태도 같은 모양 ──
+            if not _pw:
+                errs.append('캠퍼스 토글: EVERYTIME_TAB_PASSWORD 환경변수 없음 — 잠금 해제 상태 실측 불가')
+            else:
+                ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+                pg = ctx.new_page()
+                pg.route('**/goatcounter.com/**', lambda r: r.abort())
+                pg.goto(base, wait_until='load', timeout=60000)
+                pg.wait_for_timeout(1000)
+                pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+                pg.click('#lock'); pg.wait_for_timeout(450)
+                pg.fill('#lock-pw', _pw); pg.click('#lock-f button[type=submit]')
+                pg.wait_for_function("()=>document.querySelector('#lock').classList.contains('on')", timeout=30000)
+                pg.wait_for_timeout(700)
+                pg.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                tu = pg.evaluate(TOG_JS)
+                _chk(pg.evaluate("()=>document.body.classList.contains('unlocked')"), '캠퍼스 토글: 잠금 해제 상태 확인 실패(body.unlocked 아님)')
+                _shape(tu, '412 잠금 해제(업무용) 죽전', unlocked=True)
+                pg.click('#csw button[data-c="cheonan"]')
+                pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+                pg.wait_for_timeout(500)
+                tc = pg.evaluate(TOG_JS)
+                _shape(tc, '412 잠금 해제(업무용) 천안', unlocked=True)
+                _chk(pg.evaluate("()=>document.body.classList.contains('unlocked')"), '캠퍼스 토글: 천안 전환 뒤 잠금 해제가 유지되지 않음')
+                ctx.close()
+
+            # ── PC 1440px ──
+            ctx = b.new_context(viewport={'width': 1440, 'height': 900}, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+            tp = pg.evaluate(TOG_JS)
+            _shape(tp, '1440 죽전')
+            _chk(tp['box']['right'] == 24 and tp['box']['bottom'] == 24, f"캠퍼스 토글(1440): 위치가 오른쪽 24px·아래 24px가 아님 — right {tp['box']['right']} bottom {tp['box']['bottom']}")
+            ctx.close()
+
+            # ── 움직임 줄이기(prefers-reduced-motion: reduce): 애니메이션 없이 즉시 이동 ──
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul', reduced_motion='reduce')
+            pg = ctx.new_page()
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            tr = pg.evaluate(TOG_JS)
+            _chk(_dur_ok(tr['thumb']['dur'], '0s'), f"캠퍼스 토글(움직임 줄이기): transition-duration이 0s가 아님 — {tr['thumb']['dur']}")
+            pg.click('#csw button[data-c="cheonan"]')
+            rs = pg.evaluate("""()=>new Promise(res=>{
+              const w=document.getElementById('csw');const grab=()=>getComputedStyle(w,'::before').transform;
+              const mo=new MutationObserver(()=>{
+                if(document.documentElement.getAttribute('data-campus')==='cheonan'){
+                  mo.disconnect();const at0=grab();
+                  requestAnimationFrame(()=>res({at0:at0,raf:grab(),dur:getComputedStyle(w,'::before').transitionDuration}));
+                }
+              });
+              mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-campus']});
+              setTimeout(()=>{mo.disconnect();res(null)},6000);
+            })""")
+            _chk(rs and rs.get('at0') == rs.get('raf') and _dur_ok(rs.get('dur'), '0s'), f"캠퍼스 토글(움직임 줄이기): 전환 순간 이미 최종 위치가 아니거나 transition이 남음 — {rs}")
+            if rs:
+                _chk(_txe(rs.get('at0')) > 0, f"캠퍼스 토글(움직임 줄이기): thumb가 천안 칸이 아님 — {rs.get('at0')}")
+            pg.wait_for_timeout(400)
+            trem = pg.evaluate(TOG_JS)
+            _chk(trem['campus'] == 'cheonan' and [x['pressed'] for x in trem['btns']] == ['false', 'true'], f"캠퍼스 토글(움직임 줄이기): 전환이 끝나지 않았거나 aria-pressed가 안 바뀜 — {trem['campus']} {[x['pressed'] for x in trem['btns']]}")
             ctx.close()
         finally:
             b.close()
@@ -8333,15 +8617,25 @@ def check_campus():
         except Exception as exc:  # noqa: BLE001
             errs.append(f'staff-cheonan.enc.json 읽기 실패: {exc}')
 
-    # ② index.html — 자료 스크립트는 app.js 하나뿐(선택 캠퍼스 자료만 동적 로드), 전환 버튼·토스트
+    # ② index.html — 자료 스크립트는 app.js 하나뿐(선택 캠퍼스 자료만 동적 로드), 캠퍼스 두 칸 미니 토글·토스트
     for need, why in (
-        ('<button type="button" class="csw" id="csw"', '캠퍼스 전환 버튼(.csw, type=button)'),
-        ('aria-label="천안캠퍼스로 바꾸기"', '전환 버튼 초기 접근성 이름'),
+        ('<div id="csw" class="csw" role="group" aria-label="캠퍼스 선택">', '캠퍼스 선택 두 칸 토글(#csw, role=group, aria-label="캠퍼스 선택")'),
+        ('<button type="button" data-c="jukjeon" aria-pressed="true">죽전</button>', '죽전 칸 버튼(data-c="jukjeon" · aria-pressed="true")'),
+        ('<button type="button" data-c="cheonan" aria-pressed="false">천안</button>', '천안 칸 버튼(data-c="cheonan" · aria-pressed="false")'),
         ('id="csw-toast"', '캠퍼스 전환 안내 토스트(#csw-toast)'),
         ('<script defer src="app.js?v=', 'app.js defer 로드'),
     ):
         if need not in idx:
             errs.append(f'index.html: {why} 없음 — {need}')
+    _msw = re.search(r'<div id="csw"[^>]*>(.*?)</div>', idx, re.S)
+    _swb = re.findall(r'<button[^>]*data-c="(jukjeon|cheonan)"[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)</button>', _msw.group(1)) if _msw else []
+    if _swb != [('jukjeon', 'true', '죽전'), ('cheonan', 'false', '천안')]:
+        errs.append(f'index.html: #csw 안에 aria-pressed 버튼 2개(data-c jukjeon·cheonan)가 아님 — {_swb}')
+    # 2026-12-25(#14938): 옛 전환 버튼 구성(csw-now·csw-to·csw-ico·⇄)이 코드/HTML/CSS에 남으면 실패
+    for _fn_, _txt_ in (('index.html', idx), ('app.js', app), ('styles.css', css)):
+        for _rx_, _what_ in ((r'csw-now', 'csw-now'), (r'csw-to(?![0-9A-Za-z-])', 'csw-to'), (r'csw-ico', 'csw-ico'), (r'⇄', '⇄')):
+            if re.search(_rx_, _txt_):
+                errs.append(f'{_fn_}: 캠퍼스 토글 옛 구성 "{_what_}" 이 남아 있음 — 두 칸 토글(data-c 버튼 2개)로 교체할 것')
     if re.search(r'<script[^>]*src="data[^"]*"', idx):
         errs.append('index.html: data 스크립트를 정적으로 불러옴 — 선택 캠퍼스 자료만 동적 로드해야 함(data-cheonan.js는 죽전 방문자가 받지 않음)')
     if re.search(r'data-cheonan|data-jukjeon', idx):
@@ -8408,7 +8702,14 @@ def check_campus():
         ("if(!STAFF||!rc){rnb.hidden=true;rnb.innerHTML='';", '자치 소식 규정 확인 필터 버튼 0건일 때 숨김(0건 표시 제거)'),
         ("const v=V.includes(h)&&(h!='special'||T_.length||soon()||!LOCKED)?h:'feed';", '잠금 해제 시 특별 보고 탭(빈 안내)으로 이동 유지'),
         ('if(wasUnlocked)await etOtherReady(next);', '전환 시 다른 캠퍼스 자료 준비를 기다림(백그라운드 미완이면 즉시 로드)'),
-        ('const btn=cswEl();if(btn){btn.disabled=true;btn.setAttribute(\'aria-busy\',\'true\')}', '전환 중 캠퍼스 전환 버튼 disabled 처리'),
+        ("const _sb=b.closest('#csw');if(_sb){if(b.dataset.c&&b.dataset.c!==CAMPUS)switchCampus(b.dataset.c);return}", '두 칸 토글: 지금 캠퍼스가 아닌 칸 클릭 → switchCampus(클릭 칸)·지금 캠퍼스 칸은 아무것도 안 함'),
+        ("const cswBtns=()=>{const b=cswEl();return b?[...b.querySelectorAll('button[data-c]')]:[]};", '두 칸 버튼 목록(cswBtns)'),
+        ("const next=nextCampus||otherCamp(CAMPUS);", 'switchCampus(클릭 칸) 대상 캠퍼스 계산'),
+        ("btns.forEach(x=>{x.disabled=true;x.setAttribute('aria-busy','true')});", '전환 중 두 칸 모두 disabled·aria-busy="true"'),
+        ("btns.forEach(x=>{x.disabled=false;x.removeAttribute('aria-busy')});", '전환 끝나면 두 칸 disabled·aria-busy 해제'),
+        ("sw.querySelectorAll('button[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CAMPUS?'true':'false'));", '현재 캠퍼스에 맞춰 aria-pressed 갱신'),
+        ("cswBtns().forEach(x=>{x.tabIndex=off?-1:0});", '숨김 상태에서 두 칸 탭 순서 제외'),
+        ("requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('csw-ready')));", '첫 화면에서는 토글 thumb가 미끄러지지 않게 csw-ready 지연'),
         ('const cswProg=on=>{const e=$(\'#csw-prog\');if(!e)return;', '머리말 아래 진행선(#csw-prog) 표시 함수'),
         ('cswProgT=setTimeout(()=>{cswProgT=null;const el=$(\'#csw-prog\');if(el)el.hidden=false},300)', '다른 캠퍼스 자료를 받는 중 0.3초 이상 걸릴 때만 진행선 표시'),
         ('await bootApp(B);', '캠퍼스 전환에서 앱 재구성 완료를 기다림(bootApp Promise)'),
@@ -8427,7 +8728,7 @@ def check_campus():
         ('@media(min-width:700px){.csw-toast{right:24px;bottom:76px}}', '전환 토스트 PC 위치(전환 버튼 바로 위 right 24px·bottom 76px)'),
         ('.csw-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;', '머리말 아래 얇은 진행선(.csw-prog 2px)'),
         ('background:var(--panel-ink);animation:cswprog', '진행선 색은 테마 변수 var(--panel-ink)(남색 리터럴 금지)'),
-        ('.csw:disabled{cursor:default;opacity:.65}', '전환 중 전환 버튼 disabled 모양'),
+        ('.csw button:disabled{cursor:default;opacity:.6}', '전환 중 두 칸 disabled 모양'),
     ):
         if _need not in css:
             errs.append(f'styles.css: {_why} 없음 — {_need[:70]}')
@@ -8456,14 +8757,17 @@ def check_campus():
     for need, why in (
         ('html[data-campus="cheonan"]{--panel:#a68d5e;--panel-ink:#7a6440;--panel-dark:#8a744c;--blue:#7a6440;--blue-dark:#7a6440;--accent-sm:#1f2430;', '천안 샌드 골드 테마(--panel #a68d5e·--panel-ink #7a6440·--panel-dark #8a744c·--blue #7a6440·작은 강조 #1f2430)'),
         ('--panel:#14284f;--panel-ink:#14284f;--panel-dark:#0f1f3d;--blue-dark:#1e3a8a;--accent-sm:#1d458f;--hot:#b42a20;', '죽전 색 변수(--panel·--panel-ink·--panel-dark·--blue-dark·--accent-sm)'),
-        ('.csw{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));', '전환 버튼 휴대폰 위치(right 16px·bottom 20px+안전영역)'),
-        ('height:44px;', '전환 버튼 높이 44px'),
-        ('border:1.5px solid #7a6440;', '전환 버튼 테두리 1.5px·진한 샌드(#7a6440)'),
-        ('@media(min-width:700px){.csw{right:24px;bottom:24px}}', '전환 버튼 PC 위치(right 24px·bottom 24px)'),
-        ('.csw.csw-off{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}', '전환 버튼 스크롤 숨김(.csw-off)'),
-        ('.csw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}', '전환 버튼 초점 테두리'),
-        ('html[data-campus="cheonan"] .csw{border-color:#14284f}', "천안 화면 전환 버튼 테두리·'죽전' 글자 #14284f"),
-        ('html:not([data-campus="cheonan"]) .csw .csw-to{color:#7a6440}', "죽전 화면 전환 버튼 '천안' 글자 #7a6440"),
+        ('.csw{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;box-sizing:border-box;padding:4px;border-radius:999px;border:1px solid #d6d9df;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);', '미니 토글 바깥 틀(휴대폰 위치·두 칸 그리드·칸 사이 2px·안쪽 여백 4px·테두리 1px #d6d9df·흰 바탕·그림자 0 4px 14px rgba(0,0,0,.15)·알약 999px)'),
+        ('.csw::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 5px);border-radius:999px;background:#14284f;pointer-events:none}', '칠해진 칸 배경 알약(::before thumb) — 죽전 화면 남색 #14284f'),
+        ('html.csw-ready .csw::before{transition:transform .2s ease,background-color .2s ease}', 'thumb 0.2초 슬라이드(움직임 줄이기에서는 전역 transition:none 규칙으로 즉시 이동)'),
+        ('html[data-campus="cheonan"] .csw::before{transform:translateX(calc(100% + 2px));background:#a68d5e}', '천안 화면 thumb — 샌드 골드 #a68d5e로 옆 칸 이동(천안 남색 바탕 금지)'),
+        ('.csw button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:34px;min-width:44px;box-sizing:border-box;padding:0 14px;border:0;border-radius:999px;background:transparent;font-family:inherit;font-size:14px;font-weight:600;line-height:1;color:#7a6440;', "각 칸: 높이 34px·좌우 여백 14px·14px 600·알약·최소 너비 44px(천안 글자 #7a6440)"),
+        ('.csw button[data-c="jukjeon"]{color:#14284f}', "죽전 칸 글자 #14284f(천안 화면에서도 글자에만 남색)"),
+        ('.csw button[aria-pressed="true"]{color:#fff}', '칠해진 칸(aria-pressed=true) 글자 흰색'),
+        ('.csw button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px;border-radius:999px}', '각 칸 누르는 영역 ::after 세로 ±5px 확장(높이 34+10=44px)'),
+        ('.csw button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}', '각 칸 키보드 초점 테두리'),
+        ('.csw.csw-off{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}', '토글 스크롤 숨김(.csw-off)'),
+        ('@media(min-width:700px){.csw{right:24px;bottom:24px}}', '토글 PC 위치(right 24px·bottom 24px)'),
         ('#upd .late,.tref .late,body.unlocked header #upd .late{display:inline-flex;align-items:center;gap:3px;background:#fff;color:#b42a20;border:1px solid #e6b7b2;border-radius:999px;height:17px;box-sizing:border-box;', '업데이트 지연 알약(흰 바탕·빨간 글씨·알약·줄 높이 유지 17px)'),
         ('#upd .late::before,.tref .late::before{content:"!";display:inline-grid;place-items:center;width:12px;height:12px;border-radius:50%;background:#b42a20;color:#fff;', "지연 알약 앞 '!' 아이콘"),
         ('body.unlocked header #upd .late{color:#b42a20;border-color:#fff}', '업무용 머리말 위 지연 알약 가독성'),
@@ -8504,6 +8808,7 @@ def check_campus():
     if not _DATA_ONLY:
         errs.extend(_cheonan_navy_bg_check())
         errs.extend(_campus_switch_scenarios())
+        errs.extend(_csw_toggle_check())
     # 색 변수 치환 — 테마 색(#14284f·#1d458f·#1e3a8a·#0f1f3d·#14284b) 직접 지정이 단계 딱지 밖에 남지 않았는지
     fixed_sel = ('.lv.l0', '.lv.l1', '.lv.l2', '.lv.l3', '.stg.s0', '.stg.s1', '.stg.s2', '.stg.s3',
                  '#v-everytime .lv.l1', '#v-everytime .lv.l3')
