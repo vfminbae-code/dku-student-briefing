@@ -36,7 +36,7 @@
 - 기본 죽전(`?c=cheonan`이면 천안). 오른쪽 아래 `⇄`로 전환 — 주소·테마(`data-campus`)·제목만 바뀌고 탭·잠금 상태는 유지, 마지막 선택 저장 안 함.
 - 자료는 캠퍼스별: 공개 `data-jukjeon.js`/`data-cheonan.js`, 잠금 `staff-jukjeon.enc.json`/`staff-cheonan.enc.json`. 두 암호문은 같은 비밀번호·같은 salt·파일별 iv라 한 번 잠금 해제로 둘 다 풀린다(공개 방문자 업무용 파일 요청 0건). 선택 캠퍼스 공개 자료만 받고, 스크립트는 `--campus jukjeon|cheonan`.
 - 천안은 `data-cheonan.js`/`staff-cheonan.enc.json` 분리 구조. 자료가 0건인 탭은 빈 달력·필터·검색창 없이 안내 상자 하나만 띄운다.
-- 천안 2단계(2026-12-25): 공식 계정 17개(활성 15·휴면 2) 수집 — 게시물 73, 스토리 3, 일정 30, 언론 5. `staff-cheonan.enc.json`에는 공용 사안 `taekhae`(`joint:true`, 천안 회칙 확인 전)만, `everytime`은 3단계 전까지 비운다. 자료 0건 탭은 `천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정 ○○:○○`(`meta.soon_eta`) 상자만.
+- 천안 2단계(2026-12-25): 공식 계정 17개(활성 15·휴면 2) 수집 — 게시물 73, 스토리 3, 일정 42, 언론 5. `staff-cheonan.enc.json`에는 공용 사안 `taekhae`(`joint:true`, 천안 회칙 확인 전)만, `everytime`은 3단계 전까지 비운다. 자료 0건 탭은 `천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정 ○○:○○`(`meta.soon_eta`) 상자만.
 - **천안 갱신 포함**: 정기 갱신에 천안 활성 15개 계정 피드·공지성 스토리를 항상 확인하고, 천안에 `주의` 이상 사안이 있으면 빠른 점검에도 넣는다. 변동이 없으면 `meta.updated`·`updated_ig`·`updated_press`·`checked_at`·`last_check`·`staff-cheonan` `status_asof`만 현재 시각으로 갱신한다.
 - 천안 색은 샌드 골드(`--panel #a68d5e`·`--panel-dark #8a744c`·`--blue #7a6440`, 작은 강조 #1f2430), 주의 #5e4d2c·관심 #f5eee2. **천안 화면 남색 바탕 금지**(전환 버튼 #14284f 글자·테두리만 허용), 샌드 위 작은 글씨 흰색·600.
 
