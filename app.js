@@ -325,18 +325,18 @@ document.documentElement.setAttribute('data-campus',CAMPUS);
 const enr=()=>{const e=(M&&M.enrollment&&typeof M.enrollment==='object')?M.enrollment:{},p=(e.public&&typeof e.public==='object')?e.public:{},s=(e.staff&&typeof e.staff==='object'&&e.staff.undergrad)?e.staff:null,pu=p.undergrad||{},pg=p.grad||{},su=s?(s.undergrad||{}):{},sg=(s&&s.grad)||{};
  const pk=(sd,pd,k)=>(sd&&sd[k]!=null)?(+sd[k]||0):(+pd[k]||0),j=pk(su,pu,'jukjeon'),c=pk(su,pu,'cheonan'),kind=s?((s.kind==='재적')?'재적':'재학'):'재학';
  return{jukjeon:j,cheonan:c,total:s?(j+c):(+pu.total||j+c),gjukjeon:pk(sg,pg,'jukjeon'),gcheonan:pk(sg,pg,'cheonan'),source_kind:s?'staff':'public',kind:kind,as_of:String(s?(s.as_of||s.given_at||''):(p.as_of||'')),given_at:String(s?(s.given_at||''):''),checked_at:String(p.checked_at||''),source:String(s?(s.source||'학생팀 확인(포털)'):(p.source||''))}};
-const enrLabel=(basis,e)=>{const a=e||enr(),k=a.kind==='재적'?'재적':'재학';return({jukjeon:`죽전 학부 ${k}생`,cheonan:`천안 학부 ${k}생`,total:`학부 ${k}생`,gjukjeon:'죽전 대학원 재학생',gcheonan:'천안 대학원 재학생'})[basis]||`죽전 학부 ${k}생`};
-const enrLabelBasis=seg=>{const t=String(seg||'');if(/대학원/.test(t))return /천안/.test(t)?'gcheonan':'gjukjeon';if(/천안/.test(t))return 'cheonan';if(/죽전/.test(t))return 'jukjeon';if(/학부/.test(t))return 'total';return ''};
+const enrLabel=(basis,e)=>{const a=e||enr(),k=a.kind==='재적'?'재적':'재학';return({jukjeon:`죽전 학부 ${k}생`,cheonan:`천안 학부 ${k}생`,total:`양 캠퍼스 학부 ${k}생`,gjukjeon:'죽전 대학원 재학생',gcheonan:'천안 대학원 재학생'})[basis]||`죽전 학부 ${k}생`};
+const enrLabelBasis=seg=>{const t=String(seg||'');if(/대학원/.test(t))return /천안/.test(t)?'gcheonan':'gjukjeon';if(/(두|양)\s*캠퍼스|양캠|학부\s*합계|전체\s*학부/.test(t))return 'total';if(/천안/.test(t))return 'cheonan';if(/죽전/.test(t))return 'jukjeon';if(/학부/.test(t))return 'total';return ''};
 const enrBasis=(txt,def='jukjeon')=>{const t=String(txt||'');if(/대학원/.test(t))return /천안/.test(t)?'gcheonan':'gjukjeon';if(/천안/.test(t)&&!/죽전/.test(t))return 'cheonan';if(/(두|양)\s*캠퍼스|양캠|학부\s*합계|전체\s*학부/.test(t))return 'total';return def};
 const enrPct=(n,basis='jukjeon')=>{const d=enr()[basis]||0,v=Number(String(n).replace(/,/g,''));return d&&v>0?(v/d*100).toFixed(1):''};
 const enrCap=(n,basis='jukjeon')=>{const p=enrPct(n,basis);return p?`${enrLabel(basis)}의 약 ${p}%`:''};
 const ENR_CTX=/(참여|참석|서명|투표|응답|참가|동의|희망|총의조사|수요조사|설문|개회\s*기준)/,ENR_SKIP=/(학칙|규정|제\s*\d+\s*조|집회\s*시)/;
-const ENR_FULL=/^(?:(?:죽전|천안)\s+)?(?:학부|대학원)\s*(?:재학|재적)생의\s*약\s*\d+(?:\.\d+)?\s*%$/,ENR_SHORT=/^약\s*\d+(?:\.\d+)?\s*%$/;
+const ENR_FULL=/^(?:(?:죽전|천안|양\s*캠퍼스)\s+)?(?:학부|대학원)\s*(?:재학|재적)생의\s*약\s*\d+(?:\.\d+)?\s*%$/,ENR_SHORT=/^약\s*\d+(?:\.\d+)?\s*%$/;
 /* 참여·서명·참석·투표·응답 인원 'N명'의 비율을 meta.enrollment(활성 기준값)로 맞춥니다.
    - 비율이 없으면 계산해 붙이고, 이미 있으면 기준값이 바뀐 만큼 다시 계산합니다(전체형 '죽전 학부 재학생의 약 8.4%'·짧은형 '약 6.2%').
    - 다른 출처의 퍼센트(찬성률 등)는 그대로 둡니다. */
 const enrEnsure=(s,basis)=>{const t=String(s??'');if(!t)return t;let last=basis||'jukjeon';
- return t.replace(/(\d[\d,]*)\s*명(\s*\([^()]*\))?/g,(m,num,par,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+30);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const head=par?m.slice(0,m.length-par.length):m,b=enrBasis(b4,enrBasis(af.slice(0,30),last));
+ return t.replace(/(\d[\d,]*)(?:\s*\/\s*\d[\d,]*)?\s*명(\s*\([^()]*\))?/g,(m,num,par,off,str)=>{const b4=str.slice(Math.max(0,off-18),off),af=str.slice(off+m.length,off+m.length+30);if(ENR_SKIP.test(b4)||!(ENR_CTX.test(b4)||ENR_CTX.test(af.slice(0,30))))return m;const head=par?m.slice(0,m.length-par.length):m,b=enrBasis(b4,enrBasis(af.slice(0,30),last));
   if(par){const seg=((par.match(/\(([^()]*)\)/)||['',''])[1]||'').trim();if(seg.includes('%')){
     if(ENR_FULL.test(seg)){const k=enrLabelBasis(seg)||b,capv=enrCap(num.replace(/,/g,''),k);last=k;return capv?head+'('+capv+')':m}
     if(ENR_SHORT.test(seg)){const p=enrPct(num.replace(/,/g,''),last||b);return p?head+'(약 '+p+'%)':m}

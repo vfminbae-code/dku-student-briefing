@@ -5470,8 +5470,8 @@ def check_special_section_ui():
         (r'#v-special \.tp \.spov\{[^}]*margin:12px 0 0', '개요 상자(.spov: 머리띠 아래 흰 바탕 첫머리)'),
         (r'#v-special \.tp \.spov \.spov-k\{[^}]*font-size:12px;[^}]*font-weight:700;[^}]*color:var\(--accent-sm\)', '개요 이름표(.spov-k: 12px·굵게 700·var(--accent-sm))'),
         (r'#v-special \.tp \.spov \.spov-h\{[^}]*font-family:"Noto Serif KR"[^}]*font-size:var\(--fs-card\)[^}]*font-weight:700', '개요 제목(.spov-h: 명조 Noto Serif KR·700·var(--fs-card))'),
-        (r'#v-special \.tp \.spov \.spov-l\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:700', '개요 첫 문장(.spov-l: 700)'),
-        (r'#v-special \.tp \.spov \.spov-p\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:400[^}]*line-height:1\.7;[^}]*color:#2b3140', '개요 본문(.spov-p: 400·var(--fs-body)·줄 간격 1.7·#2b3140)'),
+        (r'#v-special \.tp \.spov \.spov-l\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:400[^}]*line-height:1\.65;[^}]*color:#161a22', '개요 첫 문장(.spov-l: 400·var(--fs-body)·줄 간격 1.65·#161a22)'),
+        (r'#v-special \.tp \.spov \.spov-p\{[^}]*font-size:var\(--fs-body\)[^}]*font-weight:400[^}]*line-height:1\.7;[^}]*color:#6b7280', '개요 본문(.spov-p: 400·var(--fs-body)·줄 간격 1.7·#6b7280)'),
         (r'#v-special \.tp \.spx-tl \.spovd\{[^}]*border-top:1px dashed', '이전 개요 접힌 칸(.spx-tl .spovd: details)'),
     ]:
         if not re.search(pat, css):
@@ -7361,7 +7361,7 @@ def _enr_active(enr):
 
 def _enr_label(basis, a):
     k = '재적' if a.get('kind') == '재적' else '재학'
-    return {'jukjeon': f'죽전 학부 {k}생', 'cheonan': f'천안 학부 {k}생', 'total': f'학부 {k}생',
+    return {'jukjeon': f'죽전 학부 {k}생', 'cheonan': f'천안 학부 {k}생', 'total': f'양 캠퍼스 학부 {k}생',
             'gjukjeon': '죽전 대학원 재학생', 'gcheonan': '천안 대학원 재학생'}.get(basis, f'죽전 학부 {k}생')
 
 
@@ -7610,6 +7610,55 @@ def check_enrollment_ratio():
         except Exception as e:  # noqa: BLE001
             errs.append(f'카카오톡 보고 문구 비율 검사 실패: {e}')
     return errs, warns
+
+
+# ── 2026-12-25 #14918 공동 사안(양 캠퍼스 합산) 인원에 단일 캠퍼스 분모 비율 금지 ──
+# 12.22. 전체학생총회처럼 죽전·천안 공동 총회의 합산 인원(3,232·3,242·3,204·2,684명 등)에
+# '죽전 학부 재학생의 약 …%'·'천안 학부 재학생의 약 …%'를 붙이면 exit 1(양 캠퍼스 학부 재학생 기준으로 고칠 것).
+JOINT_RATIO_COUNTS = frozenset({
+    3242, 3232, 3204, 3120, 3105, 2829, 2684, 2628, 2600, 2542, 2418, 2312, 2101, 2013,
+    1909, 1850, 1610, 1444, 1144, 1001,
+})
+CAMPUS_RATIO_RE = re.compile(r'(\d[\d,]*)(?:\s*/\s*(\d[\d,]*))?\s*명\s*,?\s*\(?\s*(?:죽전|천안)\s*학부\s*재학생의\s*약\s*(\d+(?:\.\d+)?)\s*%')
+_CN_STAFF_CACHE = {}
+
+
+def _joint_ratio_scan(label, obj, errs):
+    for path, text in iter_data_strings(obj, ''):
+        for m in CAMPUS_RATIO_RE.finditer(text):
+            try:
+                nums = {int(x.replace(',', '')) for x in (m.group(1), m.group(2)) if x}
+            except ValueError:
+                continue
+            if nums & JOINT_RATIO_COUNTS:
+                ctx = text[max(0, m.start() - 16):m.end() + 8].replace('\n', ' ')
+                errs.append(f'{label} {path}: 공동(양 캠퍼스) 합산 인원에 한 캠퍼스 분모 비율 — "{m.group(0)}" ({ctx[:80]}) → 양 캠퍼스 학부 재학생 기준으로 고칠 것')
+
+
+def check_joint_ratio():
+    """공동 총회(양 캠퍼스 합산) 인원에 단일 캠퍼스 분모 비율이 붙은 문장 검사(죽전·천안 잠금 자료 + 공개 자료)."""
+    errs = []
+    if isinstance(STAFF_PAYLOAD, dict):
+        _joint_ratio_scan('죽전 특별 보고·업무 참고', STAFF_PAYLOAD, errs)
+    _joint_ratio_scan('data-jukjeon.js', o_pub, errs)
+    try:
+        _cp = os.path.join(HERE, 'staff-cheonan.enc.json')
+        if os.path.exists(_cp) and _pw:
+            _ce = _CN_STAFF_CACHE.get('j')
+            if _ce is None:
+                _ce = _dec_staff(json.load(open(_cp, encoding='utf8')))
+                _CN_STAFF_CACHE['j'] = _ce
+            _joint_ratio_scan('천안 특별 보고·업무 참고', _ce, errs)
+    except Exception:  # noqa: BLE001 - 복호화 실패는 check_campus가 보고
+        pass
+    try:
+        _dc = os.path.join(HERE, 'data-cheonan.js')
+        if os.path.exists(_dc):
+            _dt = open(_dc, encoding='utf8').read()
+            _joint_ratio_scan('data-cheonan.js', json.loads(_dt[_dt.index('=') + 1:].strip().rstrip(';')), errs)
+    except Exception:  # noqa: BLE001
+        pass
+    return errs
 
 
 # ── 2026-12-21 빠른 점검(에브리타임·인스타그램 동시 확인) — 머리말 '다음' 시각·지연 판정·이용 안내 주기 표 검사 ──
@@ -8759,6 +8808,7 @@ _WARNS.extend(_sr_w)
 _enr_e, _enr_w = check_enrollment_ratio()
 out.extend(_enr_e)
 _WARNS.extend(_enr_w)
+out.extend(check_joint_ratio())
 out.extend(check_staff_lock_plaintext())
 _csl_e, _csl_w = check_special_source_labels()
 out.extend(_csl_e)
