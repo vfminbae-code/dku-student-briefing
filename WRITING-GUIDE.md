@@ -37,7 +37,7 @@
 - 27. 업무용 잠금·통합 암호화 — `guide/27-lock-encryption.md`
 - 28. 특별 보고 표준 양식 — `guide/28-special-standard.md`
 - 29. 인스타그램 스토리·하이라이트 시험 운영 규칙(1~15번) — `guide/29-instagram-story.md`
-- 30. 특별 보고 사안별 이야기형 '개요' 문단 — `guide/30-special-overview.md`
+- 30. 특별 보고 개요 — 신문 기사형(제목·첫 문장·본문) — `guide/30-special-overview.md`
 - 31. 단계 기준 — `guide/31-stage-criteria.md`
 - 32. 재학생 수 기준값(enrollment)과 인원 비율 표시 — `guide/32-enrollment.md`
 - 33. 캠퍼스(죽전·천안) — `guide/33-campus.md`
