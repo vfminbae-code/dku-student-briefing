@@ -8484,6 +8484,250 @@ def _csw_toggle_check():
     return errs
 
 
+def _share_link_check():
+    """2026-12-25 #15112 공유 링크 정리 — 공개 화면은 그 화면 주소, 잠긴 화면(특별 보고·업무 참고·#sp-사안·#et)은 첫 화면 주소 + 소개 문구 3줄, 새 창 비밀번호 창 미노출."""
+    errs = []
+    PROD = 'https://vfminbae-code.github.io/dku-student-briefing/'
+    DESC = '단국대 죽전·천안 학생자치기구의 공식 인스타그램 소식과 행사 일정, 관련 언론 보도를 매일 한 화면에 정리해 보여 드립니다.'
+    TOAST = '소개 문구와 링크를 복사했습니다.'
+    INTRO0 = '[단국 학생자치 브리핑]'
+    app_txt = open(os.path.join(HERE, 'app.js'), encoding='utf-8').read()
+    for need, why in (
+        ("SHARE_TITLE='단국 학생자치 브리핑'", '공유 제목 상수(단국 학생자치 브리핑)'),
+        (f"SHARE_DESC='{DESC}'", '공유 소개 문구 상수'),
+        (f"SHARE_BASE='{PROD}'", '공유 첫 화면 주소 상수(죽전 /)'),
+        ("shareHome=()=>SHARE_BASE+(cheoC()?'?c=cheonan':'')", '캠퍼스별 첫 화면 주소(천안 ?c=cheonan)'),
+        ("shareIntro=()=>`[${SHARE_TITLE}]\\n${SHARE_DESC}`", '소개 두 줄([단국 학생자치 브리핑] + 소개 문구)'),
+        ("if(t=='special'||t=='everytime'||h=='et'||h.startsWith('sp-'))return shareHome();", '잠긴 화면(특별 보고·업무 참고·#sp-사안·#et)은 첫 화면 주소로'),
+        ("navigator.share({title,text,url})", '휴대폰 공유창 title·text·url 분리'),
+        (f"copy(text+'\\n'+url,'{TOAST}')", '복사 내용 3줄과 복사 알림 문구'),
+    ):
+        if need not in app_txt:
+            errs.append(f'공유 링크: {why} 없음 — {need[:70]}')
+    if '이 화면 링크를 복사했습니다' in app_txt:
+        errs.append('공유 링크: 옛 복사 알림 문구("이 화면 링크를 복사했습니다")가 남아 있음 — 소개 문구와 링크를 함께 복사하고 알림은 "소개 문구와 링크를 복사했습니다."로 쓸 것')
+    _sm = re.search(r"SHARE_TITLE=.{0,1800}?\$\('#cl'\)\.onclick=.{0,900}", app_txt, flags=re.S)
+    if _sm and re.search(r'(?i)password|unlock|token|cookie|staff|localstorage|sessionstorage', _sm.group(0)):
+        errs.append('공유 링크: 공유 코드에 비밀번호·잠금 관련 값이 들어감 — 링크·소개 문구에는 비밀번호·잠금 값을 넣지 말 것')
+
+    try:
+        import functools, http.server, socketserver, threading
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return errs + [f'공유 링크: Playwright를 불러오지 못함 — {exc}']
+    chrome = '/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome'
+    ldp = '/workspace/deps/root/usr/lib/x86_64-linux-gnu'
+    if not os.path.exists(chrome):
+        return errs + ['공유 링크: Chromium 실행 파일 없음 — ' + chrome]
+    if not _pw:
+        return errs + ['공유 링크: EVERYTIME_TAB_PASSWORD 환경변수 없음 — 잠금 해제 상태 검증 불가']
+
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    class _QS(socketserver.TCPServer):
+        allow_reuse_address = True
+        def handle_error(self, request, client_address):
+            pass
+    try:
+        srv = _QS(('127.0.0.1', 0), functools.partial(_Q, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return errs + [f'공유 링크: 로컬 서버를 열지 못함 — {exc}']
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    env = dict(os.environ)
+    env['LD_LIBRARY_PATH'] = ldp + ((':' + env['LD_LIBRARY_PATH']) if env.get('LD_LIBRARY_PATH') else '')
+    CLIP_STUB = "() => { window.__CLIP = null; try { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.__CLIP = String(t); }}}); } catch (e) {} }"
+    targets = []
+
+    def _share(pg):
+        pg.evaluate("() => { window.__CLIP = null; const t = document.querySelector('#toast'); if (t) { t.hidden = true; t.textContent = ''; } document.querySelector('#cl').click(); }")
+        pg.wait_for_function("() => window.__CLIP !== null", timeout=5000)
+        pg.wait_for_timeout(60)
+        return pg.evaluate("() => ({clip: window.__CLIP, toast: document.querySelector('#toast').textContent, hidden: document.querySelector('#toast').hidden})")
+
+    def _chk(where, res, exp_url):
+        clip = (res or {}).get('clip') or ''
+        lines = clip.split('\n')
+        if len(lines) != 3:
+            errs.append(f'공유 링크({where}): 복사 내용이 3줄(소개 2줄+주소)이 아님 — {lines!r}')
+            return
+        if lines[0] != INTRO0:
+            errs.append(f"공유 링크({where}): 복사 내용 첫 줄이 '{INTRO0}'가 아님 — {lines[0]!r}")
+        if lines[1] != DESC:
+            errs.append(f'공유 링크({where}): 복사 내용 둘째 줄 소개 문구가 다름 — {lines[1]!r}')
+        if lines[2] != exp_url:
+            errs.append(f'공유 링크({where}): 공유 주소가 다름 — {lines[2]!r} (기대 {exp_url!r})')
+        if (res.get('toast') or '') != TOAST or res.get('hidden'):
+            errs.append(f"공유 링크({where}): 복사 알림이 '{TOAST}'가 아님 — '{res.get('toast')}' hidden={res.get('hidden')}")
+        low = clip.lower()
+        for bad in ('비밀번호', '잠금', '업무 참고', '특별 보고', 'password', 'unlock'):
+            if bad in low:
+                errs.append(f'공유 링크({where}): 복사 내용에 잠금·업무용 관련 값("{bad}")이 들어감')
+        if exp_url not in targets:
+            targets.append(exp_url)
+
+    def _unlock(pg):
+        pg.click('#lock'); pg.wait_for_timeout(400)
+        pg.fill('#lock-pw', _pw); pg.click('#lock-f button[type=submit]')
+        pg.wait_for_function("()=>document.body.classList.contains('unlocked')", timeout=30000)
+        pg.wait_for_timeout(900)
+        if not pg.evaluate("()=>document.body.classList.contains('unlocked')"):
+            errs.append('공유 링크: 잠금 해제 확인 실패 — 업무용 화면 공유 검증 불가')
+
+    def _post_dialog(pg, campus_key):
+        pg.click('nav button[data-tab="feed"]'); pg.wait_for_timeout(350)
+        pg.click('#list button.p'); pg.wait_for_timeout(400)
+        h = pg.evaluate("()=>location.hash")
+        if not (pg.evaluate("()=>{const d=document.querySelector('#dlg');return !!(d&&d.open)}") and h.startswith('#p-')):
+            errs.append(f'공유 링크({campus_key} 게시물 창): 게시물 창이 열리지 않음 — hash={h!r}')
+        else:
+            _chk(f'{campus_key} 게시물 창', _share(pg), base + ('?c=cheonan' if '천안' in campus_key else '') + h)
+        pg.evaluate("()=>document.querySelector('#dx').click()"); pg.wait_for_timeout(300)
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, env=env)
+        try:
+            # ── ① 잠긴 상태(공개 화면) — 죽전·천안 × 공개 3탭 + 게시물 창 ──
+            ctx = b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            perrs = []
+            pg.on('pageerror', lambda e: perrs.append(str(e)))
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1300)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.wait_for_selector('#list button.p', timeout=15000)
+            pg.evaluate(CLIP_STUB)
+            for tab in ('feed', 'schedule', 'press'):
+                pg.click(f'nav button[data-tab="{tab}"]'); pg.wait_for_timeout(350)
+                _chk(f'죽전 공개(잠김) {tab}', _share(pg), base + '#' + tab)
+            _post_dialog(pg, '죽전 공개(잠김)')
+            pg.click('#csw button[data-c="cheonan"]')
+            pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(800)
+            for tab in ('feed', 'schedule', 'press'):
+                pg.click(f'nav button[data-tab="{tab}"]'); pg.wait_for_timeout(350)
+                _chk(f'천안 공개(잠김) {tab}', _share(pg), base + '?c=cheonan#' + tab)
+            _post_dialog(pg, '천안 공개(잠김)')
+
+            # ── ② 잠금 해제(업무용) — 천안 5탭 + 사안 + 게시물, 죽전 5탭 + 사안 + #et + 게시물 ──
+            _unlock(pg)
+            for tab in ('feed', 'schedule', 'press', 'special', 'everytime'):
+                pg.click(f'nav button[data-tab="{tab}"]')
+                pg.wait_for_timeout(650 if tab in ('special', 'everytime') else 300)
+                exp = PROD + '?c=cheonan' if tab in ('special', 'everytime') else base + '?c=cheonan#' + tab
+                _chk(f'천안 업무용 {tab}', _share(pg), exp)
+            ids = pg.evaluate("()=>[...document.querySelectorAll('#v-special section.tp[id^=\"sp-\"]')].map(e=>e.id)")
+            if not ids:
+                errs.append('공유 링크(천안 업무용 사안): 특별 보고 사안(#sp-…)이 없음 — 사안 공유 검증 불가')
+            else:
+                pg.evaluate("(id)=>{location.hash='#'+id}", ids[0]); pg.wait_for_timeout(500)
+                _chk(f'천안 업무용 사안 #{ids[0]}', _share(pg), PROD + '?c=cheonan')
+            _post_dialog(pg, '천안 업무용')
+            pg.click('#csw button[data-c="jukjeon"]')
+            pg.wait_for_function("()=>!location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(900)
+            for tab in ('feed', 'schedule', 'press', 'special', 'everytime'):
+                pg.click(f'nav button[data-tab="{tab}"]')
+                pg.wait_for_timeout(650 if tab in ('special', 'everytime') else 300)
+                exp = PROD if tab in ('special', 'everytime') else base + '#' + tab
+                _chk(f'죽전 업무용 {tab}', _share(pg), exp)
+            ids = pg.evaluate("()=>[...document.querySelectorAll('#v-special section.tp[id^=\"sp-\"]')].map(e=>e.id)")
+            if not ids:
+                errs.append('공유 링크(죽전 업무용 사안): 특별 보고 사안(#sp-…)이 없음 — 사안 공유 검증 불가')
+            else:
+                pg.evaluate("(id)=>{location.hash='#'+id}", ids[0]); pg.wait_for_timeout(500)
+                _chk(f'죽전 업무용 사안 #{ids[0]}', _share(pg), PROD)
+            pg.evaluate("()=>{location.hash='#et'}"); pg.wait_for_timeout(600)
+            _chk('죽전 업무용 #et', _share(pg), PROD)
+            _post_dialog(pg, '죽전 업무용')
+            if perrs:
+                errs.append(f'공유 링크: 페이지 오류 — {perrs[:2]}')
+            ctx.close()
+
+            # ── ③ 휴대폰 공유창(navigator.share) — title·text·url 분리 ──
+            ctx2 = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg2 = ctx2.new_page()
+            pg2.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg2.goto(base, wait_until='load', timeout=60000)
+            pg2.wait_for_timeout(1300)
+            pg2.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg2.evaluate("() => { window.__SHARE = null; Object.defineProperty(navigator, 'share', {configurable: true, value: async d => { window.__SHARE = d; }}); }")
+
+            def _ns(where, exp_url):
+                pg2.evaluate("() => { window.__SHARE = null; document.querySelector('#cl').click(); }")
+                try:
+                    pg2.wait_for_function("() => window.__SHARE !== null", timeout=5000)
+                except Exception:  # noqa: BLE001
+                    errs.append(f'공유 링크({where}): 휴대폰 공유창(navigator.share)이 열리지 않음')
+                    return
+                sh = pg2.evaluate("() => window.__SHARE")
+                if (sh or {}).get('title') != '단국 학생자치 브리핑':
+                    errs.append(f"공유 링크({where}): navigator.share title이 '단국 학생자치 브리핑'이 아님 — {(sh or {}).get('title')!r}")
+                if (sh or {}).get('text') != INTRO0 + '\n' + DESC:
+                    errs.append(f'공유 링크({where}): navigator.share text가 소개 두 줄이 아님 — {(sh or {}).get("text")!r}')
+                if (sh or {}).get('url') != exp_url:
+                    errs.append(f'공유 링크({where}): navigator.share url이 다름 — {(sh or {}).get("url")!r} (기대 {exp_url!r})')
+
+            _ns('휴대폰 공유창 공개 feed', base + '#feed')
+            _unlock(pg2)
+            pg2.click('nav button[data-tab="special"]'); pg2.wait_for_timeout(700)
+            _ns('휴대폰 공유창 죽전 특별 보고', PROD)
+            pg2.click('#csw button[data-c="cheonan"]')
+            pg2.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg2.wait_for_timeout(800)
+            _ns('휴대폰 공유창 천안 특별 보고', PROD + '?c=cheonan')
+            ctx2.close()
+
+            # ── ④ 새 브라우저 컨텍스트(새 창)에서 각 공유 주소를 열어도 비밀번호 창이 뜨지 않는다 ──
+            def _loc(u):
+                if u == PROD:
+                    return base
+                if u == PROD + '?c=cheonan':
+                    return base + '?c=cheonan'
+                return u
+
+            for u in targets:
+                c2 = b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='Asia/Seoul')
+                p2 = c2.new_page()
+                reqs = []
+                p2.on('request', lambda r: reqs.append(r.url.split('/')[-1].split('?')[0]))
+                p2.route('**/goatcounter.com/**', lambda r: r.abort())
+                try:
+                    p2.goto(_loc(u), wait_until='load', timeout=60000)
+                    p2.wait_for_timeout(1300)
+                    st = p2.evaluate("""()=>({lockdlg:(()=>{const d=document.querySelector('#lockdlg');return !!(d&&d.open)})(),
+                      pw:(()=>{const i=document.querySelector('#lock-pw');if(!i)return false;const r=i.getBoundingClientRect();return r.width>0&&r.height>0})(),
+                      unlocked:document.body.classList.contains('unlocked'),
+                      campus:document.documentElement.getAttribute('data-campus'),
+                      active:(document.querySelector('main > section:not([hidden])')||{id:''}).id,
+                      post:!!(document.querySelector('#dlg')&&document.querySelector('#dlg').open)})""")
+                except Exception as exc:  # noqa: BLE001
+                    errs.append(f'공유 링크: 새 창에서 공유 주소 열기 실패({u}) — {str(exc)[:100]}')
+                    c2.close()
+                    continue
+                staff_reqs = [x for x in reqs if x.startswith('staff-')]
+                if st.get('lockdlg') or st.get('pw'):
+                    errs.append(f'공유 링크: 새 창에서 공유 주소({u})를 열었을 때 비밀번호 창이 뜸 — lockdlg={st.get("lockdlg")} pw={st.get("pw")}')
+                if st.get('unlocked'):
+                    errs.append(f'공유 링크: 새 창에서 공유 주소({u})를 열었을 때 잠금이 풀린 상태임')
+                if u in (PROD, PROD + '?c=cheonan'):
+                    want_campus = 'cheonan' if u.endswith('?c=cheonan') else 'jukjeon'
+                    if st.get('active') != 'v-feed' or st.get('campus') != want_campus:
+                        errs.append(f'공유 링크: 첫 화면 주소({u})가 {want_campus} 자치 소식 첫 화면으로 열리지 않음 — active={st.get("active")} campus={st.get("campus")}')
+                    if staff_reqs:
+                        errs.append(f'공유 링크: 새 창 첫 화면({u})에서 업무용 자료를 내려받음 — {staff_reqs[:3]}')
+                c2.close()
+            for must in (PROD, PROD + '?c=cheonan'):
+                if must not in targets:
+                    errs.append(f'공유 링크: 첫 화면 주소 {must} 검증 누락 — 잠긴 화면 공유가 첫 화면 주소로 바뀌지 않음')
+        finally:
+            b.close()
+            srv.shutdown()
+    return errs
+
+
 def check_campus():
     """2026-12-25 천안캠퍼스 1단계 — 캠퍼스 분리·색 변수·단계 딱지 색 고정·업데이트 지연 알약·공개 자료 평문 금지(캠퍼스별)·게시물 사진 존재."""
     errs = []
@@ -8809,6 +9053,7 @@ def check_campus():
         errs.extend(_cheonan_navy_bg_check())
         errs.extend(_campus_switch_scenarios())
         errs.extend(_csw_toggle_check())
+        errs.extend(_share_link_check())
     # 색 변수 치환 — 테마 색(#14284f·#1d458f·#1e3a8a·#0f1f3d·#14284b) 직접 지정이 단계 딱지 밖에 남지 않았는지
     fixed_sel = ('.lv.l0', '.lv.l1', '.lv.l2', '.lv.l3', '.stg.s0', '.stg.s1', '.stg.s2', '.stg.s3',
                  '#v-everytime .lv.l1', '#v-everytime .lv.l3')

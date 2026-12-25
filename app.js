@@ -1904,8 +1904,13 @@ const leadText=()=>leadItems().map(leadItemFull).join(' · ');
 const leadHtml=()=>{const I=leadItems();return I.map((x,i)=>`<span class="lw"><button type="button" class="lk" data-lk="${x.k}"${x.d?` data-d="${x.d}"`:''}><span class="lf">${E(x.lf)} <b>${x.n}</b>건</span><span class="ls">${E(x.ls)} <b>${x.n}</b>건</span><span class="la" aria-hidden="true">›</span></button>${i<I.length-1?'<span class="lsep" aria-hidden="true">·</span>':''}</span>`).join('')};
 const paintLead=()=>{const l=$('#lead');if(!l||!LEAD)return;const h=leadHtml();if(l.dataset.h===h)return;l.dataset.h=h;l.innerHTML=h};
 leadTick=()=>paintLead();
-const shareUrl=()=>{const d=$('#dlg');if(d&&d.open&&selPost)return home()+'#'+slug(selPost);if(tabNow()=='special'&&selSp)return home()+'#'+selSp;return home()+'#'+tabNow()};
-$('#cl').onclick=()=>{gcEvent(GC_EVENTS.link);copy(shareUrl(),'이 화면 링크를 복사했습니다. 받는 사람이 같은 화면을 엽니다.')};
+/* 2026-12-25 #15112 공유 링크 정리 — 공개 화면은 그 화면 주소, 잠긴 화면(특별 보고·업무 참고·#sp-사안·#et)은 첫 화면 주소로 공유하고 소개 문구를 함께 붙인다(비밀번호·잠금 값은 넣지 않는다). */
+const SHARE_TITLE='단국 학생자치 브리핑',SHARE_DESC='단국대 죽전·천안 학생자치기구의 공식 인스타그램 소식과 행사 일정, 관련 언론 보도를 매일 한 화면에 정리해 보여 드립니다.',SHARE_BASE='https://vfminbae-code.github.io/dku-student-briefing/';
+const shareHome=()=>SHARE_BASE+(cheoC()?'?c=cheonan':'');
+const shareIntro=()=>`[${SHARE_TITLE}]\n${SHARE_DESC}`;
+const shareUrl=()=>{const d=$('#dlg');if(d&&d.open&&selPost)return home()+'#'+slug(selPost);const t=tabNow(),h=location.hash.slice(1);if(t=='special'||t=='everytime'||h=='et'||h.startsWith('sp-'))return shareHome();return home()+'#'+t};
+const sharePayload=()=>{const url=shareUrl();return{title:SHARE_TITLE,text:shareIntro(),url}};
+$('#cl').onclick=async()=>{gcEvent(GC_EVENTS.link);const{title,text,url}=sharePayload();const coarse=(()=>{try{return !!(window.matchMedia&&matchMedia('(pointer: coarse)').matches)}catch{return false}})();if(coarse&&typeof navigator.share==='function'){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}copy(text+'\n'+url,'소개 문구와 링크를 복사했습니다.')};
 const CR=['시국선언','회계·의결','학사','모집','공간·생활','행사'],cr=p=>{const i=CR.indexOf(p.cat);return i<0?3:i};
 const dayText=()=>{const t=String(M.report_date||M.updated).slice(0,10),k=P[0]?P[0].at.slice(0,10):t,U=up().filter(e=>e.s<=add(t,1)).sort((a,b)=>a.s+(a.time||'99')<b.s+(b.time||'99')?-1:1),np=P.filter(p=>p.at.slice(0,10)==t).sort((a,b)=>cr(a)-cr(b));
  const line=t=>{const s=spStat(t),d=t.change_detail&&s!='변동 없음'?t.change_detail:(spBrief(t)[0]||'');return `- ${rpt(t.short||t.title)} (${spStatLabel(t)})${d?': '+decl(d):''}`};
