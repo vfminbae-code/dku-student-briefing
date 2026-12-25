@@ -688,7 +688,7 @@ function feed(){
  /* 필터(기간·기구·분류·검색)를 먼저 적용한 목록(B)에서 규정 확인이 붙은 게시물 수를 세어 버튼 숫자로 씁니다(2026-12-18 밤). */
  const B=P.filter(p=>(cat=='전체'||p.cat==cat)&&(!o||p.acc.includes(o)||(o[0]=='@'&&p.acc.some(a=>A[a]?.lv==o.slice(1))))&&p.at.slice(0,10)>=min&&T.every(t=>hay(p).includes(t)));
  const rc=B.filter(ruleNeed).length;
- const rnb=$('#rnb');if(rnb){if(!STAFF){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
+ const rnb=$('#rnb');if(rnb){if(!STAFF||!rc){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title');if(ruleOnly){ruleOnly=false}}else{rnb.hidden=false;rnb.title='규정 확인이 필요한 게시물 모아 보기';rnb.setAttribute('aria-pressed',ruleOnly);rnb.innerHTML=(ruleOnly?'<span class="rnk" aria-hidden="true">✓</span>':'')+`규정 확인 필요 <span class="rnc"><b>${rc}</b>건</span>`+(ruleOnly?'<span class="rnx" aria-hidden="true">✕</span>':'')}}
  const F=ruleOnly?B.filter(ruleNeed):B;
  const SS=hit?[]:ST_.filter(s=>!stExpired(s)&&!ruleOnly&&cat=='전체'&&(!o||stAccList(s).includes(o)||(o[0]=='@'&&stAccList(s).some(a=>A[a]?.lv==o.slice(1))))&&(!min||String(s.at||'').slice(0,10)>=min)&&T.every(t=>stHay(s).includes(t)));
  const s=$('#st');s.style.display='';shown=hit?hit.map(h=>h.p):F;
@@ -844,8 +844,11 @@ const tabState=()=>{const S=stgInfo(),igRef=chkAt(),prRef=M.updated_press||M.upd
  return{feed:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},schedule:{level:S.instagram.level,ref:igRef,next:igNext,iv:'정기 갱신 때마다 확인',reason:S.instagram.reason},press:{level:S.press.level,ref:prRef,next:prNext,iv:'정기 갱신 때마다 확인',reason:S.press.reason},everytime:{level:S.everytime.level,ref:S.everytime.collected_at||etRef,next:etNext,iv:etIv,reason:S.everytime.reason,new_posts:S.everytime.new_posts,usage_saver:S.everytime.usage_saver,last_check:S.everytime.last_check,last_check_note:S.everytime.last_check_note,checked_count:S.everytime.checked_count,new_related_posts:S.everytime.new_related_posts},special:{level:sp.level,ref:spRef,next:sp.next,iv:sp.iv,reason:sp.reason,src:sp.key,usage_saver:false}};
 };
 const nextLab=n=>{const z=kstNow(),cur=`${z.y}-${pad(z.m)}-${pad(z.d)}`;return n.k===cur?`<strong>${krHm(n.t)}</strong>`:`${n.k===add(cur,1)?'내일':fd(n.k)} <strong>${krHm(n.t)}</strong>`};
-const spRuleTxt=()=>{const rc=spRuleNeedN();return rc>0?`<button type="button" class="trule" id="sp-rc" aria-label="규정 확인 필요 ${rc}건, 첫 해당 사안으로 이동">규정 확인 필요 ${rc}건</button>`:`<span id="sp-rc">규정 확인 필요 ${rc}건</span>`};
-const trefHtml=k=>{if(soon())return '';const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';const rl=k==='special'?' · '+spRuleTxt():'';return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};
+const spRuleTxt=()=>{const rc=spRuleNeedN();return rc>0?`<button type="button" class="trule" id="sp-rc" aria-label="규정 확인 필요 ${rc}건, 첫 해당 사안으로 이동">규정 확인 필요 ${rc}건</button>`:''};
+/* 2026-12-25(#14506): 자료가 없는 '준비 중' 탭(천안 업무 참고·특별 보고 0건)에서는 시각 줄과 업데이트 지연 표시를 그리지 않습니다. */
+const etEmptyNow=()=>{const e=M.everytime||{};return !(e.topics&&e.topics.length)&&!(e.brief&&e.brief.length)};
+const tabSoon=k=>cheoC()&&((k==='everytime'&&etEmptyNow())||(k==='special'&&!T_.length));
+const trefHtml=k=>{if(soon()||tabSoon(k))return '';const t=tabState()[k];if(k==='feed'||!t||!t.ref)return '';const rf=refLab(t.ref);if(!rf)return '';const late=t.next;const nx=t.next?(Date.now()>late.ms+LATE_MS?'<span class="late">업데이트 지연</span>':`다음 ${nextLab(t.next)}`):'';const rl=k==='special'&&spRuleNeedN()>0?' · '+spRuleTxt():'';return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};
 /* 2026-12-20 #11788: 네 탭 머리말은 ① 제목(+오른쪽 버튼) → ② 설명 한 줄(.tdesc) → ③ 시각 한 줄(.tref) 세 줄입니다. 단계 딱지는 사안 카드(특별 보고·업무 참고)에만 둡니다. */
 const tabHead=(k,title,right='')=>`<div class="tabh"><div class="thid"><h2 class="h">${E(title)}</h2>${right}</div><p class="tdesc" data-tdesc="${k}">${E(TDESC[k]||'')}</p><p class="tref" data-tref="${k}">${trefHtml(k)}</p></div>`;
 const spKkBtn=`<button type="button" class="sp-kk" id="sp-kk" aria-label="카카오톡 보고 복사" title="카카오톡 보고 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 3v-4.2A8.5 8.5 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg></button>`;
@@ -1198,38 +1201,80 @@ function special(){
  observeNew();
 }
 /* 업무용 잠금: data.js의 staff_enc({kdf:"argon2id",s,iv,ct}, base64)를 비밀번호로만 풉니다(Argon2id 64MiB·3회·병렬1 → AES-GCM 256bit). 키 유도는 app.js에 번들한 hash-wasm argon2id를 씁니다(외부 CDN 없음). 특별 보고·업무 참고·게시물 회칙 확인 표시·카카오톡 보고 재료를 하나의 페이로드로 잠급니다(2026-12-20). */
-const ETK='dku.et.unlocked.v1',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
+const ETK='dku.et.unlocked.v1',ETK_P='dku.et.unlocked.v1.',ETP='dku.et.pw.v1',ET_KDF='argon2id',ET_MEM=65536,ET_TIME=3,ET_PAR=1,ET_HLEN=32;
 let ET_SRC='단국대학교 죽전캠퍼스 에브리타임 자유게시판·HOT 게시글';
 let ENC=null,STAFF=null,LOCKED=true,STAFF_PENDING='',ET_RAWKEY=null,FP_SUP=null;
 let ENC_URL='',ENC_LOAD=null,ENC_ERR=false;
+const ENC_BY={},ENC_LOAD_BY={},ENC_ERR_BY={},ET_WARM_BY={};
 const PBASE=new Map(),RULE_K=['rule_short','rule_point','rule_detail','rule_dup_of'];
 const etB=s=>{const b=atob(String(s)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const etFp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'-'+s.length};
-const etSaved=()=>{if(!ENC)return null;try{const r=JSON.parse(sessionStorage.getItem(ETK)||'null');return r&&r.fp==etFp(ENC.ct)&&r.d?r.d:null}catch{return null}};
-const etSave=d=>{try{sessionStorage.setItem(ETK,JSON.stringify({fp:etFp(ENC.ct),d}))}catch{}};
-const etClear=()=>{try{sessionStorage.removeItem(ETK)}catch{}};
+/* 2026-12-25(#14506): 세션 저장을 캠퍼스별 키(dku.et.unlocked.v1.jukjeon / .cheonan)로 분리합니다. 옛 키(dku.et.unlocked.v1)는 죽전 키로 옮깁니다. */
+const etSKey=c=>ETK_P+(c||CAMPUS);
+try{const _old=sessionStorage.getItem(ETK);if(_old){if(!sessionStorage.getItem(etSKey('jukjeon')))sessionStorage.setItem(etSKey('jukjeon'),_old);sessionStorage.removeItem(ETK)}}catch(e){}
+const etSaved=(c)=>{const cc=c||CAMPUS,E=ENC_BY[cc]||ENC;if(!E)return null;try{const r=JSON.parse(sessionStorage.getItem(etSKey(cc))||'null');return r&&r.fp==etFp(E.ct)&&r.d?r.d:null}catch{return null}};
+const etSave=(d,c)=>{const cc=c||CAMPUS,E=ENC_BY[cc]||ENC;if(!E)return;try{sessionStorage.setItem(etSKey(cc),JSON.stringify({fp:etFp(E.ct),d}))}catch{}};
+const etClear=()=>{try{for(const c of ['jukjeon','cheonan'])sessionStorage.removeItem(etSKey(c));sessionStorage.removeItem(ETK)}catch{}};
 /* '이 기기에서 기억하기'는 웹 주소(github.io)에서만 켭니다. 피클 미니앱은 localStorage가 서버 공유 저장값으로 동기화되어 비밀번호가 그대로 노출될 수 있으므로, 미니앱에서는 체크박스를 숨기고 읽기·쓰기를 모두 막습니다. */
 const ET_CAN_KEEP=location.host.endsWith('github.io');
 const etPwGet=()=>{if(!ET_CAN_KEEP)return '';try{return localStorage.getItem(ETP)||''}catch{return ''}};
 const etPwSet=v=>{if(!ET_CAN_KEEP)return;try{v?localStorage.setItem(ETP,v):localStorage.removeItem(ETP)}catch{}};
 const etCan=()=>!!(globalThis.crypto&&crypto.subtle&&crypto.subtle.importKey&&crypto.subtle.decrypt&&globalThis.hashwasm&&typeof hashwasm.argon2id==='function');
 const etKdfOK=()=>!!ENC&&ENC.kdf===ET_KDF;
-/* 2026-12-25 2차 최적화: 암호문은 data.js 안이 아니라 별도 파일(staff.enc.json)에 둡니다. 잠금 해제를 시도할 때만 불러옵니다(공개 첫 화면 방문자는 요청 0건).
-   웹(GitHub Pages)은 fetch(staff.enc.json?v=<data.js 쿼리 버전>), 미니앱은 json 파일을 싣지 못하므로(허용 확장자 아님) 같은 이름의 staff.enc.js(window.STAFF_ENC)를 script로 불러옵니다. */
+/* 2026-12-25 2차 최적화: 암호문은 data.js 안이 아니라 캠퍼스별 별도 파일(staff-{campus}.enc.json)에 둡니다. 잠금 해제를 시도할 때만 불러옵니다(공개 첫 화면 방문자는 요청 0건).
+   웹(GitHub Pages)은 fetch(staff-{campus}.enc.json?v=<data.js 쿼리 버전>), 미니앱은 json 파일을 싣지 못하므로(허용 확장자 아님) 같은 이름의 staff-{campus}.enc.js(window.STAFF_ENC)를 script로 불러옵니다.
+   2026-12-25(#14506): 두 캠퍼스 암호문은 같은 비밀번호·같은 Argon2id salt·파라미터, 파일별 별도 iv라 키를 한 번만 파생해 둘 다 풉니다. */
 const encVer=()=>APP_VER?'?v='+APP_VER:'';
-const encLoadJs=()=>new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=ENC_URL.replace(/\.json(\?.*)?$/,'.js');s.onload=()=>res(window.STAFF_ENC||null);s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)}catch(e){rej(e)}});
-function encLoad(){if(ENC)return Promise.resolve(ENC);if(ENC_LOAD)return ENC_LOAD;ENC_ERR=false;ENC_LOAD=(async()=>{try{const r=await fetch(ENC_URL);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j&&j.ct)return ENC=j}catch(e){}try{const j=await encLoadJs();if(j&&j.ct)return ENC=j}catch(e){}ENC_ERR=true;ENC_LOAD=null;return null})();return ENC_LOAD}
+const encLoadJs=u=>new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=String(u).replace(/\.json(\?.*)?$/,'.js');s.onload=()=>res(window.STAFF_ENC||null);s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)}catch(e){rej(e)}});
+const encUrlOf=c=>{const B=DATA_BY[c];let u=(B&&typeof B.staff_enc_url==='string'&&B.staff_enc_url)?B.staff_enc_url:(c==='cheonan'?'staff-cheonan.enc.json':'staff-jukjeon.enc.json');return u+(u.indexOf('?')<0?encVer():'')};
+function encLoad(c){
+ const cc=c||CAMPUS;
+ if(ENC_BY[cc]){if(cc===CAMPUS)ENC=ENC_BY[cc];return Promise.resolve(ENC_BY[cc])}
+ if(ENC_LOAD_BY[cc])return ENC_LOAD_BY[cc];
+ const url=(cc===CAMPUS&&ENC_URL)?ENC_URL:encUrlOf(cc);
+ ENC_ERR_BY[cc]=false;
+ const P=(async()=>{try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j&&j.ct){ENC_BY[cc]=j;if(cc===CAMPUS)ENC=j;return j}}catch(e){}try{const j=await encLoadJs(url);if(j&&j.ct){ENC_BY[cc]=j;if(cc===CAMPUS)ENC=j;return j}}catch(e){}ENC_ERR_BY[cc]=true;if(cc===CAMPUS)ENC_ERR=true;ENC_LOAD_BY[cc]=null;return null})();
+ ENC_LOAD_BY[cc]=P;if(cc===CAMPUS)ENC_LOAD=P;
+ return P;
+}
 const staffNorm=p=>{if(!p||typeof p!=='object')return p;if(p.everytime)admEt(p.everytime);if(p.special)admSp(p);return p};
+const otherCamp=c=>c==='cheonan'?'jukjeon':'cheonan';
+/* Argon2id 키(raw 32바이트) 파생은 비밀번호당 한 번만 — 두 캠퍼스 암호문은 같은 salt라 같은 키로 풀고 파일별 iv로만 다르게 복호화합니다. */
+async function etDerive(pw){
+ if(typeof hashwasm==='undefined'||typeof hashwasm.argon2id!=='function'){const e=new Error('암호화 도구를 불러오지 못했습니다');e.code='ET_LIB';throw e}
+ const key=await hashwasm.argon2id({password:new TextEncoder().encode(pw),salt:etB(ENC.s),parallelism:ET_PAR,iterations:ET_TIME,memorySize:ET_MEM,hashLength:ET_HLEN,outputType:'binary'});
+ return key instanceof Uint8Array?key:new Uint8Array(key);
+}
+async function etDecKey(enc,key){
+ const k=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(enc.iv),tagLength:128},k,etB(enc.ct));
+ return staffNorm(JSON.parse(new TextDecoder().decode(pt)));
+}
 async function etOpen(pw){
  ET_RAWKEY=null;
  if(!ENC)throw new Error('암호문 없음');
  if(!etKdfOK()){const e=new Error('지원하지 않는 암호화 형식');e.code='ET_KDF';throw e}
- if(typeof hashwasm==='undefined'||typeof hashwasm.argon2id!=='function'){const e=new Error('암호화 도구를 불러오지 못했습니다');e.code='ET_LIB';throw e}
- const key=await hashwasm.argon2id({password:new TextEncoder().encode(pw),salt:etB(ENC.s),parallelism:ET_PAR,iterations:ET_TIME,memorySize:ET_MEM,hashLength:ET_HLEN,outputType:'binary'});
- const k=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
- const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(ENC.iv),tagLength:128},k,etB(ENC.ct));
- ET_RAWKEY=key instanceof Uint8Array?key:new Uint8Array(key);
- return staffNorm(JSON.parse(new TextDecoder().decode(pt)));
+ const key=await etDerive(pw);
+ const data=await etDecKey(ENC,key);
+ ET_RAWKEY=key;
+ return data;
+}
+/* 한 번 잠금을 풀면 다른 캠퍼스 자료도 화면이 그려진 뒤 백그라운드에서 받아 같은 키로 풀어 캐시(UNLOCKED_BY)하고 세션에 저장합니다.
+   공개 방문자(LOCKED)는 이 함수를 부르지 않으므로 다른 캠퍼스 업무용 자료를 요청하지 않습니다(요청 0건). */
+function etWarmCampus(c){
+ if(!ET_RAWKEY||!ENC)return Promise.resolve(null);
+ if(UNLOCKED_BY[c])return Promise.resolve(UNLOCKED_BY[c]);
+ if(ET_WARM_BY[c])return ET_WARM_BY[c];
+ ET_WARM_BY[c]=(async()=>{try{const enc=await encLoad(c);if(!enc||!ET_RAWKEY||!ENC||enc.s!==ENC.s)return null;const d=await etDecKey(enc,ET_RAWKEY);UNLOCKED_BY[c]=d;etSave(d,c);return d}catch(e){return null}finally{delete ET_WARM_BY[c]}})();
+ return ET_WARM_BY[c];
+}
+const etWarmOther=()=>etWarmCampus(otherCamp(CAMPUS));
+async function etOtherReady(c){
+ if(UNLOCKED_BY[c])return UNLOCKED_BY[c];
+ if(ET_WARM_BY[c]){try{await ET_WARM_BY[c]}catch(e){}if(UNLOCKED_BY[c])return UNLOCKED_BY[c]}
+ const sd=etSaved(c);if(sd){UNLOCKED_BY[c]=sd;return sd}
+ if(ET_RAWKEY)return await etWarmCampus(c);
+ return null;
 }
 /* 잠금을 풀면 페이로드의 특별 보고·업무 참고·게시물 회칙 확인 표시를 화면 자료에 합칩니다. 잠그면 이 함수들이 넣은 것을 모두 지웁니다. */
 function applyStaff(S){
@@ -1269,7 +1314,7 @@ function paintLockBtn(){
 }
 function paintTabs(){
  const spb=navb('special'),etTab=navb('everytime');
- if(spb)spb.hidden=LOCKED||(!T_.length&&!soon());
+ if(spb)spb.hidden=LOCKED;
  if(etTab)etTab.hidden=LOCKED;
  if(LOCKED){const p=$('#v-special');if(p){p.innerHTML='';p.classList.remove('pc3')}const e=$('#v-everytime');if(e){e.innerHTML='';e.classList.remove('pc3')}const sp=$('#sp');if(sp){sp.hidden=true;sp.innerHTML=''}if(pcObs){pcObs.disconnect();pcObs=null;pcObsV=null;pcVis=new Set()}}
  const q=$('#q');if(q){const ph=LOCKED?'게시물 검색':'게시물·특별 보고 검색';if(q.placeholder!==ph){q.placeholder=ph;q.setAttribute('aria-label',ph)}}
@@ -1279,7 +1324,7 @@ function staffAfterUnlock(){
  paintLockBtn();paintTabs();staffSeenSync();paintUpd();head();cats();feed();schedule();special();everytime();accounts();paintBadges();paintTrefs();syncDetails();stale();observeNew();renderAboutStaff();
 }
 function lockNow(){
- etClear();etPwSet('');etAutoDone=true;clearStaff();ET_RAWKEY=null;fpHideOffer();try{delete UNLOCKED_BY[CAMPUS]}catch(e){}
+ etClear();etPwSet('');etAutoDone=true;clearStaff();ET_RAWKEY=null;fpHideOffer();try{delete UNLOCKED_BY[CAMPUS];delete UNLOCKED_BY[otherCamp(CAMPUS)]}catch(e){}
  const rnb=$('#rnb');if(rnb){rnb.hidden=true;rnb.innerHTML='';rnb.setAttribute('aria-pressed','false');rnb.removeAttribute('title')}
  ruleOnly=false;hit=null;
  paintLockBtn();paintTabs();
@@ -1302,7 +1347,7 @@ function lockDialog(target,notice){
   const i=$('#lock-pw'),b=f.querySelector('button'),er=$('#lock-err');
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
-  try{const data=await etOpen(i.value);etSave(data);if($('#lock-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(data);const pt=STAFF_PENDING;STAFF_PENDING='';d.close();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);fpOffer()}
+  try{const data=await etOpen(i.value);etSave(data);if($('#lock-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(data);const pt=STAFF_PENDING;STAFF_PENDING='';d.close();staffAfterUnlock();etWarmOther();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);fpOffer()}
   catch{const ms=ENC_ERR?'업무용 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':'비밀번호가 맞지 않습니다.';er.textContent=ms;er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast(ms)}
  };
 }
@@ -1317,7 +1362,7 @@ async function etAuto(){
  try{const d=await etOpen(pw);applyStaff(d);etSave(d);ok=true}
  catch{etPwSet('');clearStaff()}
  etAutoBusy=false;etAutoDone=true;
- if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});fpOffer()}
+ if(ok){const pt=STAFF_PENDING;STAFF_PENDING='';const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();paintLockBtn();paintTabs();staffAfterUnlock();etWarmOther();if(pt&&(pt==='everytime'||(pt==='special'&&T_.length)))go(pt);else if(pt==='special')go('feed');if(pt&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});fpOffer()}
  else if(STAFF_PENDING)lockDialog(STAFF_PENDING);
 }
 /* 같은 창(세션) 안에서 새로고침해도 잠금 해제 상태를 유지합니다: 잠금을 풀 때 복호화한 페이로드를 sessionStorage(dku.et.unlocked.v1)에
@@ -1451,7 +1496,7 @@ async function fpTryUnlock(target){
   ET_RAWKEY=raw;etSave(data);etAutoDone=true;applyStaff(data);
   const ptg=target||STAFF_PENDING;STAFF_PENDING='';
   const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();
-  paintLockBtn();paintTabs();staffAfterUnlock();
+  paintLockBtn();paintTabs();staffAfterUnlock();etWarmOther();
   if(ptg&&(ptg==='everytime'||(ptg==='special'&&T_.length)))go(ptg);else if(ptg==='special')go('feed');
   if(ptg&&selSp)requestAnimationFrame(()=>{const el=document.getElementById(selSp);if(el)scrollUnderHeader(el)});
   toast('지문으로 열었습니다.');gcEvent(GC_EVENTS.unlock);
@@ -1474,7 +1519,7 @@ function etLockView(){
   const i=$('#et-pw'),b=f.querySelector('button'),er=$('#et-err');
   if(!i.value.trim()){er.textContent='비밀번호를 입력해 주세요.';er.hidden=false;i.focus();return}
   b.disabled=true;const lbl=b.textContent;b.textContent='확인 중…';
-  try{const d=await etOpen(i.value);etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(d);staffAfterUnlock();go('everytime');toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew();fpOffer()}
+  try{const d=await etOpen(i.value);etSave(d);if($('#et-keep')?.checked)etPwSet(i.value);etAutoDone=true;applyStaff(d);staffAfterUnlock();etWarmOther();go('everytime');toast('잠금을 풀었습니다.');gcEvent(GC_EVENTS.unlock);observeNew();fpOffer()}
   catch{er.textContent='비밀번호가 맞지 않습니다.';er.hidden=false;i.value='';i.setAttribute('aria-invalid','true');b.disabled=false;b.textContent=lbl;i.focus();toast('비밀번호가 맞지 않습니다.')}
  };
 }
@@ -1981,7 +2026,7 @@ function keepTab(v){
 }
 function go(h){
  const oldEl=swCur(),old=oldEl&&oldEl.id.startsWith('v-')?oldEl.id.slice(2):null;
- const v=V.includes(h)&&(h!='special'||T_.length||soon())?h:'feed';
+ const v=V.includes(h)&&(h!='special'||T_.length||soon()||!LOCKED)?h:'feed';
  if(v!='special')selSp='';
  V.forEach(x=>$('#v-'+x).hidden=x!=v);
  document.querySelectorAll('nav button').forEach(a=>a.dataset.tab==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -2069,7 +2114,7 @@ function route(){
  if(!h){const s=ssGet(LASTTAB);if(s&&V.includes(s))t=s}
  if(firstRoute){
   firstRoute=false;
-  const target=V.includes(t)&&(t!='special'||T_.length)?t:'feed';
+  const target=V.includes(t)&&(t!='special'||T_.length||!LOCKED)?t:'feed';
   let p=null;try{p=JSON.parse(ssGet(POSKEY)||'null')}catch(e){}
   /* 같은 탭으로 돌아오는 경우(새로고침 포함)에만 저장해 둔 스크롤 위치를 되돌립니다. */
   if(p&&typeof p.y=='number'&&p.t===target&&p.y>0)pendingY=Math.round(p.y);
@@ -2095,11 +2140,13 @@ const homeEl=$('#homebtn');
 if(homeEl){homeEl.addEventListener('click',goHome)}
 const dataFail=()=>{document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!=='v-feed'});const l=$('#lead');if(l)l.innerHTML='<span class="ldf">자료를 불러오지 못했습니다. 새로고침해 주세요</span>';for(const id of ['#list','#de']){const e=$(id);if(e)e.innerHTML=''}const st=$('#st');if(st){st.style.display='none';st.innerHTML=''}for(const id of ['#dt']){const e=$(id);if(e)e.innerHTML=''}const u=$('#upd');if(u)u.textContent='단국대학교 학생팀';document.querySelectorAll('nav button[data-tab]').forEach(b=>{b.disabled=true});const el=$('#stale');if(el){el.hidden=false;el.textContent='자료를 불러오지 못했습니다. 새로고침해 주세요'}};
 /* ── 2026-12-25 천안캠퍼스 1단계: 캠퍼스 전환 버튼(스크롤 숨김·토스트)·캠퍼스별 자료 동적 로드 ── */
-let CSW_BUSY=false,cswHid=false,cswAcc=0,cswLastY=0,cswLastH=0,cswStopT=0,cswToastT=0;
+let CSW_BUSY=false,cswHid=false,cswAcc=0,cswLastY=0,cswLastH=0,cswStopT=0,cswToastT=0,cswProgT=null;
 const cswEl=()=>$('#csw');
 const cswBlocked=()=>{try{return !!(document.querySelector('dialog[open]')||($('#menu')&&!$('#menu').hidden)||($('#lv-tip')&&!$('#lv-tip').hidden)||(document.activeElement&&document.activeElement.id==='q'))}catch(e){return false}};
 const cswPaint=()=>{const b=cswEl();if(!b)return;const off=cswBlocked()||cswHid;b.classList.toggle('csw-off',off);b.setAttribute('aria-hidden',off?'true':'false');b.tabIndex=off?-1:0;};
 const cswToast=t=>{const e=$('#csw-toast');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(cswToastT);cswToastT=setTimeout(()=>{e.hidden=true},1500);};
+/* 2026-12-25(#14506): 다른 캠퍼스 자료를 받는 중 0.3초 이상 걸릴 때만 머리말 바로 아래에 얇은 진행선을 보여 줍니다. */
+const cswProg=on=>{const e=$('#csw-prog');if(!e)return;if(on){if(cswProgT!==null)return;cswProgT=setTimeout(()=>{cswProgT=null;const el=$('#csw-prog');if(el)el.hidden=false},300)}else{if(cswProgT!==null){clearTimeout(cswProgT);cswProgT=null}e.hidden=true}};
 addEventListener('scroll',()=>{const y=window.scrollY||0,hd=document.querySelector('header'),hh=hd?Math.round(hd.getBoundingClientRect().height):0;
  const dy=y-cswLastY,dh=cswLastH?hh-cswLastH:0,adj=dy-dh;cswLastY=y;cswLastH=hh;   /* 머리말 접힘·펼침으로 문서가 밀린 양(dh)은 사용자 스크롤에서 뺀다 */
  if(y<=0){cswHid=false;cswAcc=0;clearTimeout(cswStopT);cswPaint();return}
@@ -2141,21 +2188,29 @@ const loadCampusData=c=>new Promise((res,rej)=>{
 });
 const validData=B=>!!(B&&typeof B==='object'&&Array.isArray(B.posts)&&B.meta&&typeof B.meta==='object'&&Array.isArray(B.meta.accounts));
 async function switchCampus(){
- if(CSW_BUSY)return;const next=CAMPUS==='cheonan'?'jukjeon':'cheonan';CSW_BUSY=true;
+ if(CSW_BUSY)return;const next=otherCamp(CAMPUS);CSW_BUSY=true;
+ const btn=cswEl();if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+ cswProg(true);
+ const wasUnlocked=!LOCKED;
  try{
-  if(!LOCKED){UNLOCKED_BY[CAMPUS]=STAFF||{};if(!UNLOCKED_BY[next])UNLOCKED_BY[next]={}}
+  if(!LOCKED)UNLOCKED_BY[CAMPUS]=STAFF||{};
+  /* 잠금을 풀어 둔 상태라면 다른 캠퍼스 자료도 준비한다(백그라운드 로드가 끝나기 전이면 이때 바로 받아 같은 키로 푼다). */
+  if(wasUnlocked)await etOtherReady(next);
   let B;try{B=await loadCampusData(next)}catch(e){toast('자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
   if(!validData(B)){toast('자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');return}
   CAMPUS=next;DATA_BY[next]=B;window.BRIEFING_DATA=B;
   try{const ld=$('#lockdlg');if(ld&&ld.open)ld.close()}catch(e){}
   try{history.replaceState(null,'',location.pathname+(CAMPUS==='cheonan'?'?c=cheonan':'')+location.hash)}catch(e){}
-  applyCampusChrome();bootApp(B);
+  applyCampusChrome();await bootApp(B);
   cswHid=false;cswAcc=0;cswPaint();
   cswToast(campusLabel()+'로 바뀌었습니다');
- }finally{CSW_BUSY=false}
+  if(wasUnlocked&&LOCKED&&!['special','everytime'].includes(tabNow())){if(fpIsMobile()&&fpRec())fpTryUnlock('');else lockDialog('')}
+ }finally{cswProg(false);if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}CSW_BUSY=false}
 }
 function bootApp(B){
  P=[];M={accounts:[]};A={};ST_=[];T_=[];PBASE.clear();STAFF=null;ENC=null;ENC_URL='';ENC_LOAD=null;ENC_ERR=false;LOCKED=true;etAutoDone=false;etAutoBusy=false;
+ /* 2026-12-25(#14506): 잠금 해제 때 M(meta)과 게시물에 합쳐 넣는 잠금 자료가 캐시(DATA_BY)를 오염시키지 않도록 작업용 복사본으로 그립니다. */
+ try{B=JSON.parse(JSON.stringify(B))}catch(e){}
  cat='전체';hit=null;day='';sel='';mon=null;shown=[];selSp='';selPost=null;ruleOnly=false;deOpen=false;snkOpen=false;recentOnly=true;etP='all';prCat='전체';LEAD=null;S=undefined;
  try{
   const p=B.posts.slice(),m=B.meta;
@@ -2171,10 +2226,11 @@ function bootApp(B){
    if(UNLOCKED_BY[CAMPUS]&&LOCKED){try{applyStaff(UNLOCKED_BY[CAMPUS]);etAutoDone=true}catch(e){}}
    enrAboutApply();paintLockBtn();paintTabs();head();week();cats();feed();schedule();special();everytime();accounts();press();syncDetails();stale();paintBadges();route();
    if(ENC&&etPwGet()&&etCan()&&!etAutoDone)etAuto();fpSupport().then(()=>{if(!LOCKED)renderAboutStaff()})};
-  let encSaved=false;try{encSaved=!!(sessionStorage.getItem(ETK)||etPwGet())}catch(e){encSaved=!!etPwGet()}
+  let encSaved=false;try{encSaved=!!(sessionStorage.getItem(etSKey(CAMPUS))||etPwGet())}catch(e){encSaved=!!etPwGet()}
   /* 세션 복원(같은 창 새로고침)이나 '이 기기에서 기억하기'가 있을 때만 암호문을 미리 불러온다 — 공개 첫 화면은 불러오지 않는다. */
-  if(ENC||!ENC_URL||!encSaved)initUI();else encLoad().then(initUI);
- }catch(e){dataFail()}
+  if(ENC||!ENC_URL||!encSaved){initUI();return Promise.resolve()}
+  return encLoad().then(initUI);
+ }catch(e){dataFail();return Promise.resolve()}
 }
 applyCampusChrome();
 /* 선택한 캠퍼스 자료만 내려받는다: 죽전은 data-cheonan.js를, 천안은 data-jukjeon.js를 불러오지 않는다. */

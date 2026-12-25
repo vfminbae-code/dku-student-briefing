@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612251005") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif KR";src:url("assets/NotoSerifKR.woff2?v=202612251048") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("assets/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:only light;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#161a22,#f0f2f6);--mute:light-dark(#5d6472,#a3abba);--line:light-dark(#e2e4e8,#272d39);--soft:light-dark(#f5f5f6,#181d27);--blue:#1d458f;--panel:#14284f;--panel-ink:#14284f;--panel-dark:#0f1f3d;--blue-dark:#1e3a8a;--accent-sm:#1d458f;--hot:#b42a20;--lv1-bg:#1d458f;--lv1-fg:#fff;--lv1-bd:#1d458f;--lv3-bg:#e7eefc;--lv3-fg:#1d458f;--lv3-bd:#c7d5f5;--on-1:#b9c6e2;--on-2:#c9d3ea;--on-3:#aebbe0;--on-4:#c7d5f5;--on-5:#dbe5ff;--on-6:#c9d4ec;--on-7:#7f93bb;--on-border:#5b6f9c;--dot-1:#9fb6ea;--dot-2:#9fb2d8;--new-blue:#1d4ed8;--newb-bg:#334155;--rnb-hover:#e0eaff;--rnb-border:#a9bdea;--rnb-press-hover:#162e6e;--link-hover:#15306f;--tint-1:#e7eefc;--tint-2:#eef1f7;--tint-3:#eef3ff;--tint-4:#eef2f9;--tint-5:#edf2fa;--tint-6:#dfe7f6;--tint-7:#e0eaff;--tint-8:#d4dff2;--tint-9:#d7e0f2;--tint-10:#dbe5ff;--tint-11:#c9d4ec;--tint-12:#e9edf4;--tint-13:#e8edf8;--tint-14:#e3eaff;--tint-15:#e7eaf1;--label-tint:#5d73a3;--fs-tab:24px;--fs-sec:20px;--fs-card:18px;--fs-body:15px;--fs-sub:14px;--fs-meta:12.5px;--fs-badge:12px;--pc-gap:22px;--card-pad:18px 20px;--card-radius:12px;--card-line:#e2e4e8;--label-size:12.5px}
 /* 2026-12-25 천안캠퍼스 테마: 넓은 면 --panel(라즈베리)·진한 면 --panel-dark·큰 강조 --blue·작은 강조 --accent-sm(짙은 회색) */
@@ -998,10 +998,18 @@ html:not([data-campus="cheonan"]) .csw .csw-to{color:#7a6440}
 html[data-campus="cheonan"] .csw{border-color:#14284f}
 html[data-campus="cheonan"] .csw .csw-to{color:#14284f}
 .csw.csw-off{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+.csw:disabled{cursor:default;opacity:.65}
 .csw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(min-width:700px){.csw{right:24px;bottom:24px}}
-.csw-toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:41;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:var(--fs-sub);font-weight:600;line-height:1.5;max-width:calc(100vw - 32px);width:max-content;box-shadow:0 4px 14px #0000002e}
+/* 2026-12-25(#14506): 전환 안내 토스트는 전환 버튼 바로 위(오른쪽 정렬)에 띄우고, 자료를 받는 동안(0.3초 이상)은 머리말 바로 아래에 얇은 진행선을 보여 줍니다. */
+.csw-toast{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:41;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:var(--fs-sub);font-weight:600;line-height:1.5;max-width:calc(100vw - 32px);width:max-content;box-shadow:0 4px 14px #0000002e}
 .csw-toast[hidden]{display:none}
+@media(min-width:700px){.csw-toast{right:24px;bottom:76px}}
+.csw-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden;pointer-events:none;z-index:6}
+.csw-prog i{position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:2px;background:var(--panel-ink);animation:cswprog 1.05s cubic-bezier(.4,0,.2,1) infinite}
+.csw-prog[hidden]{display:none}
+body.unlocked header .csw-prog i{background:#fff}
+@keyframes cswprog{0%{transform:translateX(-105%)}100%{transform:translateX(270%)}}
 /* 천안캠퍼스 자료 준비 중 안내 */
 .spjoint{display:inline-block;font-size:var(--fs-meta);font-weight:700;line-height:1.5;padding:0 7px;margin-right:4px;border-radius:999px;background:var(--lv3-bg);color:var(--lv3-fg);border:1px solid var(--lv3-bd);letter-spacing:-.01em}
 #v-feed.soononly aside,#v-feed.soononly .col>.q,#v-feed.soononly .col>.f,#v-feed.soononly .col>.g,#v-feed.soononly .col>.arw{display:none}

@@ -3305,7 +3305,7 @@ if os.path.exists(H):
         ('Math.max(m,innerHeight-m-h)', '말풍선 세로 위치 보정'),
         ("if(k==='feed'||!t||!t.ref)return '';", '자치 소식 .tref는 비움'),
         ("return `${rf} ${TREF_WORD[k]||''}${nx?' · '+nx:''}${rl}`};", '탭 시각 줄 형식(오늘 오후 ○:○○ 확인·정리 · 다음 ○:○○ · 지연 · 규정 확인 필요 ○건)'),
-        ("const rl=k==='special'?' · '+spRuleTxt():'';", '특별 보고 시각 줄 끝 규정 확인 필요 ○건 링크'),
+        ("const rl=k==='special'&&spRuleNeedN()>0?' · '+spRuleTxt():'';", '특별 보고 시각 줄 끝 규정 확인 필요 ○건 링크(0건이면 0건 표시를 그리지 않음)'),
         ("const tabHead=(k,title,right='')=>", '네 탭 3줄 머리말 렌더러(tabHead)'),
         ('${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 사안 카드 단계 딱지 말풍선'),
         ('<li class="et-mini-li">${stgBadgeHtml(lv,TIP_STAGE_IV[lv],t.stage_reason)}', '업무 참고 미니 추이 단계 딱지 말풍선(중첩 버튼 없이 분리)'),
@@ -5460,8 +5460,8 @@ def check_staff_lock_ui():
         ("unlock:'관계자 잠금 해제'", 'GoatCounter 관계자 잠금 해제 이벤트'),
         ('B.staff_enc', 'data.js staff_enc 통합 암호문 사용'),
         ('staff_enc_url', 'data.js의 staff_enc_url 포인터 사용(암호문 분리)'),
-        ('function encLoad(){', '잠금 해제 때 staff.enc.json 지연 로드(encLoad)'),
-        ('fetch(ENC_URL)', '잠금 해제 시에만 staff.enc.json fetch'),
+        ('function encLoad(c){', '잠금 해제 때 캠퍼스별 staff-{campus}.enc.json 지연 로드(encLoad)'),
+        ('const r=await fetch(url);', '잠금 해제 시에만 staff-{campus}.enc.json fetch'),
         ('LOCKED=true', '잠금 상태 초기값'),
     ]:
         if need not in app:
@@ -6716,7 +6716,7 @@ def check_webauthn_prf():
         ("crypto.subtle.importKey('raw',prfOut,'HKDF'", 'PRF 출력 HKDF 키 파생'),
         ("hash:'SHA-256',salt,info:new TextEncoder().encode('dku-briefing-webauthn-prf-wrap-v1')", 'HKDF-SHA-256 파라미터'),
         ("{name:'AES-GCM',length:256}", 'AES-GCM 256비트 래핑 키'),
-        ('ET_RAWKEY=key instanceof Uint8Array?key:new Uint8Array(key)', 'Argon2id raw 키 보관(ET_RAWKEY)'),
+        ('ET_RAWKEY=key;', 'Argon2id raw 키 보관(ET_RAWKEY)'),
         ('const rec={v:1,id:fpB64u(cred.rawId),salt:fpB64u(salt),iv:fpB64u(iv),w:fpB64u(ct),fp:etFp(ENC.ct),at:new Date().toISOString()};', 'localStorage 저장 레코드(credential id·salt·iv·wrappedKey)'),
         ("if(!fpSave(rec))throw fpNamed('QuotaExceededError');", '감싼 키 localStorage 저장'),
         ("const ext=(cred.getClientExtensionResults&&cred.getClientExtensionResults().prf)||{};", '생성 응답의 prf 지원 확인'),
@@ -7734,6 +7734,210 @@ def _cheonan_navy_bg_check():
     return errs
 
 
+def _campus_switch_scenarios():
+    """2026-12-25 #14506 캠퍼스 전환 시나리오 A~E 실제 Playwright 구동 — 한 번 잠금 해제로 두 캠퍼스·탭 유지·새로고침 유지·잠그기·공개 방문자 요청 0건·진행선/전환 버튼 잠금."""
+    errs = []
+    try:
+        import time as _t
+        import functools, http.server, socketserver, threading
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return [f'캠퍼스 전환 시나리오 A~E: Playwright를 불러오지 못함 — {exc}']
+    chrome = '/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome'
+    ldp = '/workspace/deps/root/usr/lib/x86_64-linux-gnu'
+    if not os.path.exists(chrome):
+        return ['캠퍼스 전환 시나리오 A~E: Chromium 실행 파일 없음 — ' + chrome]
+    if not _pw:
+        return ['캠퍼스 전환 시나리오 A~E: EVERYTIME_TAB_PASSWORD 환경변수 없음 — 잠금 해제 시나리오를 실행할 수 없음']
+
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    class _QS(socketserver.TCPServer):
+        allow_reuse_address = True
+        def handle_error(self, request, client_address):
+            pass   # 페이지를 먼저 닫아 끊긴 연결(BrokenPipe) 오류는 무시
+    try:
+        srv = _QS(('127.0.0.1', 0), functools.partial(_Q, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return [f'캠퍼스 전환 시나리오 A~E: 로컬 서버를 열지 못함 — {exc}']
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    env = dict(os.environ)
+    env['LD_LIBRARY_PATH'] = ldp + ((':' + env['LD_LIBRARY_PATH']) if env.get('LD_LIBRARY_PATH') else '')
+
+    ST_JS = """()=>({
+      url: location.href, campus: document.documentElement.getAttribute('data-campus'),
+      lockOn: document.querySelector('#lock').classList.contains('on'),
+      unlocked: document.body.classList.contains('unlocked'),
+      tabs: [...document.querySelectorAll('nav button[data-tab]')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none').map(b=>b.dataset.tab),
+      active: (document.querySelector('nav button[aria-current]')||{dataset:{}}).dataset.tab||null,
+      vis: [...document.querySelectorAll('main > section')].filter(s=>!s.hidden).map(s=>s.id),
+      dlg: document.querySelector('dialog[open]') ? (document.querySelector('dialog[open]').id||'dialog') : null,
+      hasTaekhae: !!document.querySelector('#sp-taekhae'),
+      hasSpjoint: !!document.querySelector('.spjoint'),
+      spText: ((document.querySelector('#v-special')||{}).innerText||'').slice(0,400),
+      etText: ((document.querySelector('#v-everytime')||{}).innerText||'').slice(0,200),
+      toast: (document.querySelector('#csw-toast')||{}).innerText||'',
+      toastHidden: (document.querySelector('#csw-toast')||{}).hidden,
+      late: document.querySelectorAll('.late').length,
+      bodyText: document.body.innerText,
+      cswDisabled: document.querySelector('#csw').disabled,
+      progHidden: document.querySelector('#csw-prog') ? document.querySelector('#csw-prog').hidden : null,
+      progBg: (()=>{const i=document.querySelector('#csw-prog i');return i?getComputedStyle(i).backgroundColor:null})(),
+      rects: (()=>{const t=document.querySelector('#csw-toast').getBoundingClientRect(),b=document.querySelector('#csw').getBoundingClientRect();return {tTop:t.top,tBottom:t.bottom,tRight:t.right,bTop:b.top,bRight:b.right,bLeft:b.left,vw:innerWidth}})(),
+      scrollY: window.scrollY,
+      ss: Object.keys(sessionStorage).filter(k=>k.indexOf('dku.et.unlocked')===0)
+    })"""
+    FIVE = ['feed', 'schedule', 'press', 'special', 'everytime']
+
+    def _chk(cod, msg):
+        if not cod:
+            errs.append(msg)
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, env=env)
+        try:
+            # ── A~D: 한 창(세션)에서 이어서 ──
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            perrs = []
+            pg.on('pageerror', lambda e: perrs.append(str(e)))
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.click('#lock'); pg.wait_for_timeout(450)
+            pg.fill('#lock-pw', _pw); pg.click('#lock-f button[type=submit]')
+            pg.wait_for_function("()=>document.querySelector('#lock').classList.contains('on')", timeout=30000)
+            pg.wait_for_timeout(900)
+            pg.click('nav button[data-tab="special"]'); pg.wait_for_timeout(800)
+            # 시나리오 A: 죽전 잠금 해제 → 특별 보고 → 천안 전환
+            pg.click('#csw')
+            pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(280)
+            s = pg.evaluate(ST_JS)
+            _chk(s['campus'] == 'cheonan' and 'c=cheonan' in s['url'], f"시나리오 A: 천안 주소(?c=cheonan)로 바뀌지 않음 — {s['url']}")
+            _chk(s['dlg'] is None, f"시나리오 A: 천안 전환 뒤 비밀번호 창이 열림 — {s['dlg']}")
+            _chk(s['lockOn'] and s['unlocked'], '시나리오 A: 천안 전환 뒤 잠금 해제 상태가 아님 — 한 번 잠금 해제로 두 캠퍼스가 열려야 함')
+            _chk(s['tabs'] == FIVE, f"시나리오 A: 천안 잠금 해제 메뉴가 5개가 아님 — {s['tabs']}")
+            _chk(s['active'] == 'special' and s['vis'] == ['v-special'], f"시나리오 A: 보던 탭(특별 보고)을 유지하지 않음 — active={s['active']} vis={s['vis']} url={s['url']}")
+            _chk(s['hasTaekhae'] and s['hasSpjoint'] and '단국대 학생총회 소집 추진' in s['spText'], f"시나리오 A: 천안 특별 보고(taekhae·양 캠퍼스 공동)가 그려지지 않음 — {s['spText'][:80]}")
+            _chk(s['toast'] == '천안캠퍼스로 바뀌었습니다' and not s['toastHidden'], f"시나리오 A: 전환 안내 토스트가 보이지 않음 — '{s['toast']}' hidden={s['toastHidden']}")
+            rc = s['rects']
+            _chk(rc['tBottom'] <= rc['bTop'] + 1 and rc['bTop'] - rc['tBottom'] <= 24, f"시나리오 A: 전환 토스트가 전환 버튼 바로 위가 아님 — toast bottom {rc['tBottom']:.0f}, button top {rc['bTop']:.0f}")
+            _chk(abs(rc['tRight'] - rc['bRight']) <= 2 and rc['tRight'] <= rc['vw'], f"시나리오 A: 전환 토스트가 전환 버튼 오른쪽에 맞춰져 있지 않음 — toast right {rc['tRight']:.0f}, button right {rc['bRight']:.0f}")
+            _chk(s['scrollY'] == 0, f"시나리오 A: 전환 뒤 스크롤이 맨 위가 아님 — scrollY={s['scrollY']}")
+            _chk(s['late'] == 0, f"시나리오 A: 천안 화면에 '업데이트 지연' 표시가 남아 있음({s['late']}곳)")
+            _chk('규정 확인 필요 0건' not in s['bodyText'] and '규정 확인 0건' not in s['bodyText'], '시나리오 A: 천안 화면에 0건 표시(규정 확인 필요 0건 등)가 그려짐')
+            # 천안 업무 참고(준비 중) 탭 — 안내 상자만, 지연 표시 없음
+            pg.click('nav button[data-tab="everytime"]'); pg.wait_for_timeout(450)
+            e = pg.evaluate(ST_JS)
+            _chk(e['active'] == 'everytime' and '천안캠퍼스 자료를 모으는 중입니다' in e['etText'], f"시나리오 A: 천안 업무 참고 준비 중 안내 상자가 아님 — {e['etText'][:80]}")
+            _chk(e['late'] == 0 and '업데이트 지연' not in e['etText'], f"시나리오 A: 준비 중 탭(천안 업무 참고)에 업데이트 지연 표시가 붙음 — late={e['late']}")
+            pg.click('nav button[data-tab="special"]'); pg.wait_for_timeout(500)
+
+            # 시나리오 B: 천안에서 새로고침
+            pg.reload(wait_until='load'); pg.wait_for_timeout(1200)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            s = pg.evaluate(ST_JS)
+            _chk(s['campus'] == 'cheonan' and s['lockOn'] and s['unlocked'], '시나리오 B: 천안 새로고침 뒤 잠금 해제가 유지되지 않음')
+            _chk(s['dlg'] is None, f"시나리오 B: 천안 새로고침 뒤 비밀번호 창이 뜸 — {s['dlg']}")
+            _chk(s['tabs'] == FIVE, f"시나리오 B: 천안 새로고침 뒤 메뉴가 5개가 아님 — {s['tabs']}")
+            _chk(s['active'] == 'special' and s['hasTaekhae'], f"시나리오 B: 천안 새로고침 뒤 특별 보고 화면이 복원되지 않음 — active={s['active']}")
+
+            # 시나리오 C: 다시 죽전 전환 → 잠금 해제 유지·보던 탭(특별 보고) 유지
+            pg.click('#csw')
+            pg.wait_for_function("()=>!location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(900)
+            s = pg.evaluate(ST_JS)
+            _chk(s['campus'] == 'jukjeon' and s['lockOn'] and s['unlocked'], '시나리오 C: 죽전으로 되돌아온 뒤 잠금 해제가 유지되지 않음')
+            _chk(s['dlg'] is None, f"시나리오 C: 죽전 전환 뒤 비밀번호 창이 뜸 — {s['dlg']}")
+            _chk(s['tabs'] == FIVE, f"시나리오 C: 죽전 전환 뒤 메뉴가 5개가 아님 — {s['tabs']}")
+            _chk(s['active'] == 'special' and s['vis'] == ['v-special'] and s['hasTaekhae'], f"시나리오 C: 전환 뒤 보던 탭(특별 보고)이 유지되지 않음 — active={s['active']} vis={s['vis']}")
+            _chk(s['toast'] == '죽전캠퍼스로 바뀌었습니다', f"시나리오 C: 죽전 전환 토스트 문구가 다름 — '{s['toast']}'")
+
+            # 시나리오 D: 잠그기 → 두 캠퍼스 모두 잠김(천안 전환해도 잠김, 업무용 탭 없음)
+            pg.click('#lock'); pg.wait_for_timeout(700)
+            s = pg.evaluate(ST_JS)
+            _chk((not s['lockOn']) and (not s['unlocked']) and s['tabs'] == ['feed', 'schedule', 'press'], f"시나리오 D: 잠그기 직후 죽전이 잠긴 3탭 상태가 아님 — {s['tabs']}")
+            _chk(not any(k.endswith('.cheonan') for k in s['ss']) and not any(k.endswith('.jukjeon') for k in s['ss']), f"시나리오 D: 잠그기 뒤 캠퍼스 세션 저장 키가 남아 있음 — {s['ss']}")
+            pg.click('#csw')
+            pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(900)
+            s = pg.evaluate(ST_JS)
+            _chk(s['campus'] == 'cheonan' and (not s['lockOn']) and (not s['unlocked']), '시나리오 D: 잠그기 뒤 천안으로 전환했는데 잠금이 풀려 있음')
+            _chk(s['tabs'] == ['feed', 'schedule', 'press'], f"시나리오 D: 잠긴 천안에 업무용 탭이 보임 — {s['tabs']}")
+            _chk(s['dlg'] is None and not s['hasTaekhae'] and s['vis'] == ['v-feed'], f"시나리오 D: 잠긴 천안에 특별 보고 내용이 남음 — vis={s['vis']} dlg={s['dlg']}")
+            _chk(not perrs, f"시나리오 A~D: 페이지 오류 — {perrs[:2]}")
+            ctx.close()
+
+            # 시나리오 E: 잠긴 상태(새 창)에서 전환 → 공개 탭 3개만, 업무용 자료 내려받기 0건
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            reqs = []
+            pg.on('request', lambda r: reqs.append(r.url.split('/')[-1].split('?')[0]))
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.click('#csw')
+            pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(900)
+            s = pg.evaluate(ST_JS)
+            _chk(s['campus'] == 'cheonan' and s['tabs'] == ['feed', 'schedule', 'press'], f"시나리오 E: 잠긴 천안이 공개 3탭만 보이는 상태가 아님 — {s['tabs']}")
+            _chk(not s['lockOn'] and not s['hasTaekhae'], '시나리오 E: 잠긴 공개 방문자에게 업무용 내용이 보임')
+            staff_reqs = [u for u in reqs if u.startswith('staff-') and (u.endswith('.json') or u.endswith('.js'))]
+            _chk(s['dlg'] is None, f"시나리오 E: 잠긴 상태에서 전환했는데 비밀번호 창이 뜸 — {s['dlg']}")
+            _chk(not staff_reqs, f"시나리오 E: 공개 방문자가 업무용 자료를 내려받음 — {staff_reqs}")
+            _chk('data-cheonan.js' in reqs, f"시나리오 E: 천안 공개 자료(data-cheonan.js)를 불러오지 않음 — {reqs[:12]}")
+            ctx.close()
+
+            # 진행선·전환 버튼 잠금: 다른 캠퍼스 자료를 받는 동안(0.3초 이상) 머리말 아래 얇은 진행선·전환 버튼 disabled
+            ctx = b.new_context(viewport={'width': 412, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='Asia/Seoul')
+            pg = ctx.new_page()
+            pg.route('**/goatcounter.com/**', lambda r: r.abort())
+            held = []
+            def _hold(route):
+                held.append(route)   # 응답을 붙잡아 다른 캠퍼스 자료를 받는 중 상태를 만든다
+            pg.route('**/data-cheonan.js*', _hold)
+            pg.goto(base, wait_until='load', timeout=60000)
+            pg.wait_for_timeout(1100)
+            pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+            pg.click('#csw')
+            pg.wait_for_timeout(180)
+            s0 = pg.evaluate(ST_JS)
+            _chk(s0['cswDisabled'] is True, '진행선: 자료를 받는 동안 캠퍼스 전환 버튼이 disabled가 아님')
+            _chk(s0['progHidden'] is True, '진행선: 0.3초가 지나기 전에 진행선이 보임')
+            pg.wait_for_timeout(520)
+            s1 = pg.evaluate(ST_JS)
+            _chk(s1['progHidden'] is False, '진행선: 다른 캠퍼스 자료를 받는 중(0.3초 이상)인데 진행선(#csw-prog)이 보이지 않음')
+            _chk(s1['cswDisabled'] is True, '진행선: 진행선이 떠 있는 동안 전환 버튼이 disabled가 아님')
+            if s1['progBg'] and s1['campus'] == 'cheonan':
+                m_bg = re.match(r'rgba?\(([^)]+)\)', s1['progBg'])
+                if m_bg:
+                    a_ = [float(x) for x in m_bg.group(1).split(',')]
+                    if len(a_) >= 3 and a_[2] > a_[1] + 3 and a_[2] - a_[0] >= 30:
+                        errs.append(f"진행선: 천안 테마에서 진행선 색이 남색 계열({s1['progBg']}) — var(--panel-ink) 등 테마 변수를 쓸 것")
+            _t0 = _t.time()
+            while not held and _t.time() - _t0 < 5:
+                pg.wait_for_timeout(60)
+            for r_ in held:
+                try:
+                    r_.continue_()
+                except Exception:  # noqa: BLE001
+                    pass
+            pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(500)
+            s2 = pg.evaluate(ST_JS)
+            _chk(s2['progHidden'] is True and s2['cswDisabled'] is False, f"진행선: 전환이 끝난 뒤 진행선·전환 버튼 잠금이 풀리지 않음 — hidden={s2['progHidden']} disabled={s2['cswDisabled']}")
+            ctx.close()
+        finally:
+            b.close()
+            srv.shutdown()
+    return errs
+
+
 def check_campus():
     """2026-12-25 천안캠퍼스 1단계 — 캠퍼스 분리·색 변수·단계 딱지 색 고정·업데이트 지연 알약·공개 자료 평문 금지(캠퍼스별)·게시물 사진 존재."""
     errs = []
@@ -7873,7 +8077,7 @@ def check_campus():
         ("cheoC()&&!prItems().length", '천안 언론 보도 0건이면 안내 상자만'),
         ("fv.classList.add('soononly')", '천안 자치 소식 0건일 때 필터·검색창·달력 숨김(soononly)'),
         ('<span class=\"spjoint\">양 캠퍼스 공동</span>', '양 캠퍼스 공동 딱지(spjoint)'),
-        ("if(soon())return '';const t=tabState()[k];", '천안 준비 중: 탭 시각 줄·지연 표시 없음'),
+        ("if(soon()||tabSoon(k))return '';const t=tabState()[k];", '천안 준비 중: 탭 시각 줄·지연 표시 없음'),
         ("if(soon()){u.textContent='단국대학교 학생팀';return}", '천안 준비 중: 머리말 시각·지연 표시 없음'),
         ("document.title=nm;", '캠퍼스별 문서 제목'),
         ("tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F')", '캠퍼스별 theme-color 갱신'),
@@ -7886,6 +8090,62 @@ def check_campus():
             errs.append(f'app.js: {why} 없음 — {need}')
     if re.search(r"localStorage\.setItem\([^)]*campus", app, re.I):
         errs.append('app.js: 캠퍼스 선택을 localStorage에 저장함 — 마지막 선택은 저장하지 않는다(replaceState 주소만)')
+    # 2026-12-25 #14506: 한 번 잠금 해제로 두 캠퍼스 — 캠퍼스별 세션 키·공유 키 백그라운드 복호화·탭 고정·0건 표시 제거·진행선·토스트 위치
+    for _need, _why in (
+        ("ETK_P='dku.et.unlocked.v1.'", '캠퍼스별 잠금 해제 세션 키 접두사(dku.et.unlocked.v1.)'),
+        ("const etSKey=c=>ETK_P+(c||CAMPUS);", '캠퍼스별 세션 키 생성(etSKey)'),
+        ("sessionStorage.setItem(etSKey('jukjeon'),_old)", '옛 키 dku.et.unlocked.v1 → 죽전 키 마이그레이션'),
+        ("const otherCamp=c=>c==='cheonan'?'jukjeon':'cheonan';", '다른 캠퍼스 계산(otherCamp)'),
+        ('async function etDecKey(enc,key){', '같은 Argon2id 키로 다른 캠퍼스 암호문 복호화(etDecKey — 키 1회 파생·파일별 iv)'),
+        ("if(!enc||!ET_RAWKEY||!ENC||enc.s!==ENC.s)return null;", '다른 캠퍼스 백그라운드 복호화는 같은 salt일 때만(공유 키)'),
+        ('function etWarmCampus(c){', '다른 캠퍼스 백그라운드 로드·복호화 캐시(etWarmCampus)'),
+        ('const etWarmOther=()=>etWarmCampus(otherCamp(CAMPUS));', '잠금 해제 뒤 다른 캠퍼스 백그라운드 준비 호출(etWarmOther)'),
+        ('async function etOtherReady(c){', '백그라운드 로드가 끝나기 전에 전환하면 그때 즉시 받아서 엶(etOtherReady)'),
+        ('staffAfterUnlock();etWarmOther();', '잠금 해제 직후 다른 캠퍼스 백그라운드 복호화 시작'),
+        ("delete UNLOCKED_BY[CAMPUS];delete UNLOCKED_BY[otherCamp(CAMPUS)]", '잠그기에서 두 캠퍼스 메모리 캐시 삭제'),
+        ("for(const c of ['jukjeon','cheonan'])sessionStorage.removeItem(etSKey(c));sessionStorage.removeItem(ETK)", '잠그기에서 두 캠퍼스 세션 키·옛 키 삭제'),
+        ("if(spb)spb.hidden=LOCKED;", '잠금 해제 시 특별 보고 탭 항상 표시(두 캠퍼스 5탭 고정)'),
+        ("if(etTab)etTab.hidden=LOCKED;", '잠금 해제 시 업무 참고 탭 항상 표시(두 캠퍼스 5탭 고정)'),
+        ("const tabSoon=k=>cheoC()&&((k==='everytime'&&etEmptyNow())||(k==='special'&&!T_.length));", "자료 없는 '준비 중' 탭 판별(tabSoon — 시각·지연 표시 없음)"),
+        ("return rc>0?`<button type=\"button\" class=\"trule\" id=\"sp-rc\" aria-label=\"규정 확인 필요 ${rc}건, 첫 해당 사안으로 이동\">규정 확인 필요 ${rc}건</button>`:''};", '규정 확인 필요 0건 표시 제거(spRuleTxt는 rc>0일 때만 그림)'),
+        ("if(!STAFF||!rc){rnb.hidden=true;rnb.innerHTML='';", '자치 소식 규정 확인 필터 버튼 0건일 때 숨김(0건 표시 제거)'),
+        ("const v=V.includes(h)&&(h!='special'||T_.length||soon()||!LOCKED)?h:'feed';", '잠금 해제 시 특별 보고 탭(빈 안내)으로 이동 유지'),
+        ('if(wasUnlocked)await etOtherReady(next);', '전환 시 다른 캠퍼스 자료 준비를 기다림(백그라운드 미완이면 즉시 로드)'),
+        ('const btn=cswEl();if(btn){btn.disabled=true;btn.setAttribute(\'aria-busy\',\'true\')}', '전환 중 캠퍼스 전환 버튼 disabled 처리'),
+        ('const cswProg=on=>{const e=$(\'#csw-prog\');if(!e)return;', '머리말 아래 진행선(#csw-prog) 표시 함수'),
+        ('cswProgT=setTimeout(()=>{cswProgT=null;const el=$(\'#csw-prog\');if(el)el.hidden=false},300)', '다른 캠퍼스 자료를 받는 중 0.3초 이상 걸릴 때만 진행선 표시'),
+        ('await bootApp(B);', '캠퍼스 전환에서 앱 재구성 완료를 기다림(bootApp Promise)'),
+        ("if(wasUnlocked&&LOCKED&&!['special','everytime'].includes(tabNow()))", '전환 뒤 잠금이면 같은 비밀번호로 열도록 비밀번호 창 연결'),
+        ('try{B=JSON.parse(JSON.stringify(B))}catch(e){}', '캠퍼스 캐시(DATA_BY) 오염 방지 — 작업용 복사본으로 그림'),
+    ):
+        if _need not in app:
+            errs.append(f'app.js: {_why} 없음 — {_need[:70]}')
+    for _need, _why in (
+        ('id="csw-prog" class="csw-prog" role="progressbar" aria-label="캠퍼스 자료 불러오는 중" hidden', '머리말 아래 얇은 진행선(#csw-prog)'),
+    ):
+        if _need not in idx:
+            errs.append(f'index.html: {_why} 없음 — {_need}')
+    for _need, _why in (
+        ('.csw-toast{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));', '전환 토스트를 전환 버튼 바로 위에(휴대폰 right 16px·bottom 72px)'),
+        ('@media(min-width:700px){.csw-toast{right:24px;bottom:76px}}', '전환 토스트 PC 위치(전환 버튼 바로 위 right 24px·bottom 76px)'),
+        ('.csw-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;', '머리말 아래 얇은 진행선(.csw-prog 2px)'),
+        ('background:var(--panel-ink);animation:cswprog', '진행선 색은 테마 변수 var(--panel-ink)(남색 리터럴 금지)'),
+        ('.csw:disabled{cursor:default;opacity:.65}', '전환 중 전환 버튼 disabled 모양'),
+    ):
+        if _need not in css:
+            errs.append(f'styles.css: {_why} 없음 — {_need[:70]}')
+    # 두 캠퍼스 잠금 암호문: 같은 비밀번호·같은 Argon2id salt·파라미터, 파일별 별도 iv(한 번 파생한 키로 둘 다 풀기)
+    try:
+        _je = json.load(open(os.path.join(HERE, 'staff-jukjeon.enc.json'), encoding='utf8'))
+        _ce = json.load(open(os.path.join(HERE, 'staff-cheonan.enc.json'), encoding='utf8'))
+        if _je.get('kdf') != 'argon2id' or _ce.get('kdf') != 'argon2id':
+            errs.append('두 캠퍼스 잠금 암호문: kdf가 argon2id가 아님 — Argon2id·같은 salt·파라미터')
+        if not _je.get('s') or _je.get('s') != _ce.get('s'):
+            errs.append('두 캠퍼스 잠금 암호문: Argon2id salt가 다름 — 한 번 잠금 해제로 두 캠퍼스를 풀 수 없음(encrypt_et.py --campus cheonan으로 죽전 salt 공유 재암호화)')
+        if not _je.get('iv') or not _ce.get('iv') or _je.get('iv') == _ce.get('iv'):
+            errs.append('두 캠퍼스 잠금 암호문: 파일별 iv가 따로 있지 않음 — 각 파일 고유 랜덤 iv를 쓸 것')
+    except Exception as exc:  # noqa: BLE001
+        errs.append(f'두 캠퍼스 잠금 암호문 salt·iv 검사 실패: {exc}')
     for _ln in app.splitlines():
         _t = _ln.strip()
         if _t.startswith(('/*', '*')) or 'const C={' in _t or 'PRC={' in _t or 'theme-color' in _t:
@@ -7946,6 +8206,7 @@ def check_campus():
     # 천안 화면(잠금 전·후, 다섯 탭) 남색 계열 backgroundColor 0건 — 브라우저로 실측
     if not _DATA_ONLY:
         errs.extend(_cheonan_navy_bg_check())
+        errs.extend(_campus_switch_scenarios())
     # 색 변수 치환 — 테마 색(#14284f·#1d458f·#1e3a8a·#0f1f3d·#14284b) 직접 지정이 단계 딱지 밖에 남지 않았는지
     fixed_sel = ('.lv.l0', '.lv.l1', '.lv.l2', '.lv.l3', '.stg.s0', '.stg.s1', '.stg.s2', '.stg.s3',
                  '#v-everytime .lv.l1', '#v-everytime .lv.l3')
