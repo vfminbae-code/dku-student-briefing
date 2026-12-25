@@ -1450,7 +1450,7 @@ async function fpEnable(){
  try{
   const cred=await navigator.credentials.create({publicKey:{
    challenge:fpRand(32),
-   rp:{name:`${campusKo()} 학생자치 브리핑`,id:location.hostname},
+   rp:{name:'단국 학생자치 브리핑',id:location.hostname},
    user:{id:fpRand(16),name:'dku-briefing',displayName:'D:briefing 업무용'},
    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
@@ -2163,12 +2163,14 @@ document.addEventListener('focusout',()=>setTimeout(cswPaint,0));
 document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;const box=i.closest('.i')||i.closest('.dd');if(box)box.classList.add('noimg')},true);
 
 const DATA_BY={},UNLOCKED_BY={};
+/* 2026-12-25(#14720): 링크·창 이름은 캠퍼스와 관계없이 하나로 고정하고, 머리말·첫 화면 제목만 캠퍼스명을 붙인다. */
+const SITE_TITLE='단국 학생자치 브리핑',SITE_DESC='단국대학교 죽전·천안캠퍼스 학생자치기구 소식·일정 브리핑';
 function applyCampusChrome(){
  document.documentElement.setAttribute('data-campus',CAMPUS);
  const nm=campusKo()+' 학생자치 브리핑';
- document.title=nm;
- const og=document.querySelector('meta[property="og:title"]');if(og)og.setAttribute('content',nm);
- const od=document.querySelector('meta[property="og:description"]');if(od)od.setAttribute('content',`단국대학교 ${campusLabel()} 학생자치기구 소식·일정 브리핑`);
+ document.title=SITE_TITLE;
+ const og=document.querySelector('meta[property="og:title"]');if(og)og.setAttribute('content',SITE_TITLE);
+ const od=document.querySelector('meta[property="og:description"]');if(od)od.setAttribute('content',SITE_DESC);
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F');
  if(/github\.io$/.test(location.host)){const mf=document.querySelector('link[rel="manifest"]');if(mf)mf.setAttribute('href',CAMPUS==='cheonan'?'manifest-cheonan.json':'manifest.json');
   const ic=CAMPUS==='cheonan'?'assets/icon-512-cheonan.png':'assets/icon-512.png';

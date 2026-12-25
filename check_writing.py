@@ -6710,6 +6710,7 @@ def check_webauthn_prf():
     # 4) 패스키 생성·PRF get 옵션·HKDF 래핑·localStorage 저장
     for need, why in (
         ("extensions:{prf:{}}", '패스키 생성 PRF 확장(extensions:{prf:{}})'),
+        ("rp:{name:'단국 학생자치 브리핑',id:location.hostname}", '패스키 웹 앱 이름(rp.name=단국 학생자치 브리핑)·rp.id=location.hostname 유지'),
         ("authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'}", '패스키 생성 옵션(platform·required·preferred)'),
         ("extensions:{prf:{eval:{first:salt}}}", '지문 확인 get의 PRF 평가 옵션(eval.first)'),
         ("allowCredentials:[{type:'public-key',id}],userVerification:'required'", '지문 확인 get의 credential id·userVerification required'),
@@ -8110,7 +8111,7 @@ def check_campus():
         ('<span class=\"spjoint\">양 캠퍼스 공동</span>', '양 캠퍼스 공동 딱지(spjoint)'),
         ("if(soon()||tabSoon(k))return '';const t=tabState()[k];", '천안 준비 중: 탭 시각 줄·지연 표시 없음'),
         ("if(soon()){u.textContent='단국대학교 학생팀';return}", '천안 준비 중: 머리말 시각·지연 표시 없음'),
-        ("document.title=nm;", '캠퍼스별 문서 제목'),
+        ("document.title=SITE_TITLE;", '창 이름 고정(캠퍼스와 무관 — 단국 학생자치 브리핑)'),
         ("tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F')", '캠퍼스별 theme-color 갱신'),
         ("el.dataset.campusTxt.replace(/죽전/g,campusKo())", "이용 안내 문구의 '죽전' 캠퍼스 이름 치환"),
         ("document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm})", '머리말·첫 화면 제목 캠퍼스 이름 치환'),
@@ -8328,6 +8329,57 @@ def _font_screen_text():
     return {c for c in chars if _font_is_text(c)}
 
 
+def check_site_name():
+    """2026-12-25 #14720 링크·창 이름 '단국 학생자치 브리핑': <title>·og:title·og:description·manifest name·WebAuthn rp.name 고정, 머리말·첫 화면 제목만 캠퍼스명 유지."""
+    errs = []
+    idx = open(os.path.join(HERE, 'index.html'), encoding='utf8').read()
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf8').read()
+    SITE = '단국 학생자치 브리핑'
+    DESC = '단국대학교 죽전·천안캠퍼스 학생자치기구 소식·일정 브리핑'
+    # ① index.html 원본 — <title>·og:title·og:description
+    if idx.count(f'<title>{SITE}</title>') != 1:
+        errs.append(f'index.html: <title>이 "{SITE}"와 다름 — 링크·창 이름은 {SITE} 하나로 고정')
+    if idx.count(f'<meta property="og:title" content="{SITE}">') != 1:
+        errs.append(f'index.html: og:title이 "{SITE}"와 다름 — 링크 미리보기 제목은 {SITE} 하나로 고정')
+    if idx.count(f'<meta property="og:description" content="{DESC}">') != 1:
+        errs.append(f'index.html: og:description이 "{DESC}"와 다름')
+    for bad in ('<title>죽전 학생자치 브리핑</title>', '<title>천안 학생자치 브리핑</title>',
+                'property="og:title" content="죽전 학생자치 브리핑"', 'property="og:title" content="천안 학생자치 브리핑"'):
+        if bad in idx:
+            errs.append(f'index.html: 캠퍼스별 창 이름이 남음 — {bad}')
+    # ② 머리말·첫 화면 제목은 캠퍼스명 그대로(죽전 기본값 2곳: 첫 로딩 화면·머리말)
+    if idx.count('<span class="ko">죽전 학생자치 브리핑</span>') != 2:
+        errs.append('index.html: 첫 로딩 화면(#splash)과 머리말(h1)의 캠퍼스 제목(죽전 학생자치 브리핑)이 2곳 그대로가 아님 — 머리말 제목은 캠퍼스명 유지')
+    # ③ app.js — 캠퍼스와 관계없이 고정, 머리말·첫 화면만 캠퍼스명 치환
+    for need, why in (
+        (f"const SITE_TITLE='{SITE}',SITE_DESC='{DESC}';", '링크·창 이름 고정 상수(SITE_TITLE·SITE_DESC)'),
+        ('document.title=SITE_TITLE;', '창 이름 고정(document.title=SITE_TITLE)'),
+        ("if(og)og.setAttribute('content',SITE_TITLE);", 'og:title 고정 갱신(SITE_TITLE)'),
+        ("if(od)od.setAttribute('content',SITE_DESC);", 'og:description 고정 갱신(SITE_DESC)'),
+        ("document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm})", '머리말·첫 화면 제목만 캠퍼스명 치환'),
+        ("rp:{name:'단국 학생자치 브리핑',id:location.hostname}", '패스키 웹 앱 이름(rp.name) 고정·rp.id(location.hostname) 유지'),
+    ):
+        if need not in app:
+            errs.append(f'app.js: {why} 없음 — {need[:90]}')
+    if 'document.title=nm;' in app:
+        errs.append('app.js: 창 이름이 캠퍼스별 이름(nm)으로 바뀜 — 캠퍼스와 관계없이 단국 학생자치 브리핑으로 고정')
+    if "const nm=campusKo()+' 학생자치 브리핑';" not in app:
+        errs.append("app.js: 머리말·첫 화면 제목 캠퍼스명(nm=campusKo()+' 학생자치 브리핑')이 없음")
+    if 'rp:{name:`${campusKo()}' in app:
+        errs.append('app.js: 패스키 웹 앱 이름(rp.name)이 아직 캠퍼스별 이름 — 단국 학생자치 브리핑으로 고정')
+    # ④ manifest name·short_name
+    for _mf in ('manifest.json', 'manifest-cheonan.json'):
+        try:
+            _m = json.load(open(os.path.join(HERE, _mf), encoding='utf8'))
+            if _m.get('name') != '단국 학생자치 브리핑 · D:briefing':
+                errs.append(f'{_mf}: name이 "단국 학생자치 브리핑 · D:briefing"와 다름 — {_m.get("name")!r}')
+            if _m.get('short_name') != 'D:briefing':
+                errs.append(f'{_mf}: short_name은 "D:briefing" 유지')
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f'{_mf} 읽기 실패: {exc}')
+    return errs
+
+
 def check_font_fixed():
     """2026-12-25 #14652 명조체 고정본(v1): ① 고정본 해시·git 변경 검사 ② 화면 글자 누락 보고 ③ @font-face·preload·대체 글꼴."""
     global _FONT_REPORT
@@ -8402,6 +8454,7 @@ out.extend(check_staff_lock_ui())
 out.extend(check_about_split())
 out.extend(check_staff_theme())
 out.extend(check_campus())
+out.extend(check_site_name())
 out.extend(check_font_fixed())
 out.extend(check_webauthn_prf())
 out.extend(check_pc3_layout())
