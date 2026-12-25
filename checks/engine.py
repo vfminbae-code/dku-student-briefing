@@ -8192,7 +8192,7 @@ def check_campus():
         ("document.title=SITE_TITLE;", '창 이름 고정(캠퍼스와 무관 — 단국 학생자치 브리핑)'),
         ("tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F')", '캠퍼스별 theme-color 갱신'),
         ("el.dataset.campusTxt.replace(/죽전/g,campusKo())", "이용 안내 문구의 '죽전' 캠퍼스 이름 치환"),
-        ("document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm})", '머리말·첫 화면 제목 캠퍼스 이름 치환'),
+        ("document.querySelectorAll('h1 .ko').forEach(el=>{el.textContent=nm})", '머리말(h1) 제목만 캠퍼스 이름 치환(첫 화면은 단국 고정)'),
         ("onerror=\"this.closest('.i').classList.add('noimg')\"", '카드 사진 로드 실패 시 회색 자리 표시(onerror)'),
         ("onerror=\"this.closest('.dd').classList.add('noimg')\"", '상세 사진 로드 실패 시 회색 자리 표시(onerror)'),
     ):
@@ -8425,20 +8425,32 @@ def check_site_name():
                 'property="og:title" content="죽전 학생자치 브리핑"', 'property="og:title" content="천안 학생자치 브리핑"'):
         if bad in idx:
             errs.append(f'index.html: 캠퍼스별 창 이름이 남음 — {bad}')
-    # ② 머리말·첫 화면 제목은 캠퍼스명 그대로(죽전 기본값 2곳: 첫 로딩 화면·머리말)
-    if idx.count('<span class="ko">죽전 학생자치 브리핑</span>') != 2:
-        errs.append('index.html: 첫 로딩 화면(#splash)과 머리말(h1)의 캠퍼스 제목(죽전 학생자치 브리핑)이 2곳 그대로가 아님 — 머리말 제목은 캠퍼스명 유지')
-    # ③ app.js — 캠퍼스와 관계없이 고정, 머리말·첫 화면만 캠퍼스명 치환
+    # ② 첫 화면 제목은 캠퍼스와 무관하게 '단국 학생자치 브리핑' 고정, 머리말(h1)만 캠퍼스명 유지
+    if idx.count('<span class="ko">단국 학생자치 브리핑</span>') != 1:
+        errs.append('index.html: 첫 로딩 화면(#splash .ko)이 "단국 학생자치 브리핑" 고정이 아님 — 캠퍼스와 무관하게 단국 학생자치 브리핑')
+    _spm = re.search(r'<div id="splash">.*?</div>', idx, re.S)
+    if not _spm or '<span class="ko">단국 학생자치 브리핑</span>' not in _spm.group(0):
+        errs.append('index.html: 첫 로딩 화면(#splash) 안 제목이 "단국 학생자치 브리핑"이 아님')
+    if idx.count('<span class="ko">죽전 학생자치 브리핑</span>') != 1:
+        errs.append('index.html: 머리말(h1)의 캠퍼스 제목(죽전 학생자치 브리핑)이 1곳 그대로가 아님')
+    # ③ app.js — 캠퍼스와 관계없이 고정, 머리말(h1)만 캠퍼스명 치환, 첫 화면 2.2초·움직임 줄이기·프리로드
     for need, why in (
         (f"const SITE_TITLE='{SITE}',SITE_DESC='{DESC}';", '링크·창 이름 고정 상수(SITE_TITLE·SITE_DESC)'),
         ('document.title=SITE_TITLE;', '창 이름 고정(document.title=SITE_TITLE)'),
         ("if(og)og.setAttribute('content',SITE_TITLE);", 'og:title 고정 갱신(SITE_TITLE)'),
         ("if(od)od.setAttribute('content',SITE_DESC);", 'og:description 고정 갱신(SITE_DESC)'),
-        ("document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm})", '머리말·첫 화면 제목만 캠퍼스명 치환'),
+        ("document.querySelectorAll('h1 .ko').forEach(el=>{el.textContent=nm})", '머리말(h1) 제목만 캠퍼스명 치환'),
+        ("setTimeout(hide,2200)", '첫 화면 머무는 시간 2.2초(hide 2200ms)'),
+        ("prefers-reduced-motion: reduce", '움직임 줄이기 설정 감지(prefers-reduced-motion: reduce)'),
+        ("l.rel='preload';l.as='script'", '첫 화면 동안 캠퍼스 data-*.js 프리로드'),
         ("rp:{name:'단국 학생자치 브리핑',id:location.hostname}", '패스키 웹 앱 이름(rp.name) 고정·rp.id(location.hostname) 유지'),
     ):
         if need not in app:
             errs.append(f'app.js: {why} 없음 — {need[:90]}')
+    if "querySelectorAll('#splash .ko, h1 .ko')" in app or "querySelector('#splash .ko')" in app:
+        errs.append('app.js: 첫 화면(#splash .ko)을 캠퍼스 이름으로 바꾸는 선택자가 남음 — 머리말(h1 .ko)만 캠퍼스명 치환')
+    if 'setTimeout(hide,1100)' in app:
+        errs.append('app.js: 첫 화면 머무는 시간이 아직 1100ms — 2200ms로 늘린다')
     if 'document.title=nm;' in app:
         errs.append('app.js: 창 이름이 캠퍼스별 이름(nm)으로 바뀜 — 캠퍼스와 관계없이 단국 학생자치 브리핑으로 고정')
     if "const nm=campusKo()+' 학생자치 브리핑';" not in app:

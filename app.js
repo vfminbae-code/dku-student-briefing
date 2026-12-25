@@ -274,6 +274,7 @@ window.goatcounter={endpoint:'https://dku-briefing.goatcounter.com/count',no_onl
 
 
 (function(){var el=document.getElementById('splash'),r=document.documentElement,q=window.matchMedia,
+rm=!!(q&&q('(prefers-reduced-motion: reduce)').matches),
  drop=function(){r.classList.remove('splashing');if(el&&el.parentNode)el.parentNode.removeChild(el)};
 try{
  if(!((q&&q('(pointer: coarse)').matches)||window.innerWidth<=768||(q&&q('(display-mode: standalone)').matches))){drop();return}
@@ -284,13 +285,20 @@ try{
  if(seen||reload){drop();return}
  try{sessionStorage.setItem('dku.splash.shown','1')}catch(e){}
  el.style.display='flex';r.classList.add('splashing');
+ /* 2026-12-25 #14807: 첫 화면이 떠 있는 동안 뒤에서 status.json과 캠퍼스 자료를 미리 받아 둡니다(넘어간 뒤 바로 표시). */
+ try{var pc=/[?&]c=cheonan(?:&|$)/.test(location.search)?'cheonan':'jukjeon';
+  var sp=fetch('status.json',{cache:'no-cache'}).then(function(x){return x.ok?x.json():null}).catch(function(){return null});
+  window.__dkuStatusP=sp;
+  sp.then(function(j){var v=j&&j.data_v?String(j.data_v):'';var l=document.createElement('link');l.rel='preload';l.as='script';l.href='data-'+pc+'.js'+(v?'?v='+v:'');document.head.appendChild(l)});
+ }catch(e){}
  var t1,t2,t3,done=false,revealed=false;
  var remove=function(){clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);r.classList.remove('splashing');if(el&&el.parentNode)el.parentNode.removeChild(el)};
- var hide=function(){if(done)return;done=true;clearTimeout(t3);el.classList.add('out');t2=setTimeout(remove,480)};
- var reveal=function(){if(revealed)return;revealed=true;clearTimeout(t3);el.classList.add('ready');if(!done)t1=setTimeout(hide,1100)};
+ var hide=function(){if(done)return;done=true;clearTimeout(t3);el.classList.add('out');if(rm)remove();else t2=setTimeout(remove,480)};
+ var reveal=function(){if(revealed)return;revealed=true;clearTimeout(t3);el.classList.add('ready');if(!done)t1=setTimeout(hide,2200)};
  el.addEventListener('click',function(){clearTimeout(t1);hide()});
- t3=setTimeout(reveal,400);
- if(document.fonts&&document.fonts.load){document.fonts.load('600 24px "Noto Serif KR"').then(reveal,reveal)}else reveal();
+ if(rm){reveal()}
+ else{t3=setTimeout(reveal,400);
+ if(document.fonts&&document.fonts.load){document.fonts.load('600 24px "Noto Serif KR"').then(reveal,reveal)}else reveal()}
 }catch(e){if(el&&el.parentNode)el.parentNode.removeChild(el)}
 })();
 
@@ -2175,7 +2183,7 @@ const DATA_BY={},UNLOCKED_BY={};
 let STATUS=null,DATA_V='';
 const stCampus=()=>{const s=STATUS&&STATUS.campus;return (s&&s[CAMPUS])||{}};
 const loadStatusJs=()=>new Promise((res,rej)=>{try{const sc=document.createElement('script');sc.src='status.js';sc.onload=()=>res(window.BRIEFING_STATUS||null);sc.onerror=()=>rej(new Error('script'));document.head.appendChild(sc)}catch(e){rej(e)}});
-const loadStatus=async()=>{if(STATUS)return STATUS;try{const r=await fetch('status.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(j&&typeof j==='object'){STATUS=j;DATA_V=String(j.data_v||'');return STATUS}}catch(e){}
+const loadStatus=async()=>{if(STATUS)return STATUS;try{const j=window.__dkuStatusP?await window.__dkuStatusP:await (await fetch('status.json',{cache:'no-cache'})).json();if(j&&typeof j==='object'){STATUS=j;DATA_V=String(j.data_v||'');return STATUS}}catch(e){}
  try{const j=await loadStatusJs();if(j&&typeof j==='object'){STATUS=j;DATA_V=String(j.data_v||'');return STATUS}}catch(e){}
  STATUS={};return STATUS};
 const applyStatus=()=>{const c=stCampus();if(!c||!c.updated)return;['updated','updated_ig','updated_press','updated_et','updated_special','status_asof'].forEach(k=>{if(c[k])M[k]=c[k]});
@@ -2184,7 +2192,7 @@ const applyStatus=()=>{const c=stCampus();if(!c||!c.updated)return;['updated','u
  if(lc.instagram||lc.press){M.source_status=M.source_status||{};if(lc.instagram){(M.source_status.instagram=M.source_status.instagram||{}).last_check=lc.instagram}if(lc.press){(M.source_status.press=M.source_status.press||{}).last_check=lc.press}}
  if(lc.everytime&&M.source_status&&M.source_status.everytime)M.source_status.everytime.last_check=lc.everytime};
 const dataVer=()=>DATA_V||APP_VER;
-/* 2026-12-25(#14720): 링크·창 이름은 캠퍼스와 관계없이 하나로 고정하고, 머리말·첫 화면 제목만 캠퍼스명을 붙인다. */
+/* 2026-12-25(#14720·#14807): 링크·창 이름과 첫 화면 제목은 '단국 학생자치 브리핑' 하나로 고정하고, 머리말(h1) 제목만 캠퍼스명을 붙인다. */
 const SITE_TITLE='단국 학생자치 브리핑',SITE_DESC='단국대학교 죽전·천안캠퍼스 학생자치기구 소식·일정 브리핑';
 function applyCampusChrome(){
  document.documentElement.setAttribute('data-campus',CAMPUS);
@@ -2198,7 +2206,7 @@ function applyCampusChrome(){
   const apt=CAMPUS==='cheonan'?'assets/icon-192-cheonan.png':'assets/icon-192.png';
   document.querySelectorAll('link[rel="icon"]').forEach(l=>l.setAttribute('href',ico));
   document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l=>l.setAttribute('href',apt));}
- document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm});
+ document.querySelectorAll('h1 .ko').forEach(el=>{el.textContent=nm});
  document.querySelectorAll('#about .in').forEach(el=>{if(el.dataset.campusTxt==null)el.dataset.campusTxt=el.innerHTML;el.innerHTML=el.dataset.campusTxt.replace(/죽전/g,campusKo())});
  try{ET_SRC='단국대학교 '+campusLabel()+' 에브리타임 자유게시판·HOT 게시글'}catch(e){}
  const sw=$('#csw');if(sw){const now=campusKo(),to=CAMPUS==='cheonan'?'죽전':'천안';
