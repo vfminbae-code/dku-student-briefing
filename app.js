@@ -890,8 +890,9 @@ const spKakao=()=>{const d=String(M.report_date||M.updated).slice(0,10);
  TT.forEach((t,i)=>{const st0=ST.find(x=>x&&spKey(x)===spKey(t))||{},R=(t.report&&typeof t.report==='object'&&Object.keys(t.report).length)?t.report:(st0.report||{}),tt={...t,overview:(t.overview!=null?t.overview:st0.overview),prev_overview:(t.prev_overview!=null?t.prev_overview:st0.prev_overview),report:R},j=sprJudge(t),sg=v=>((v&&v.src)||[]).map(x=>`[${rpt(srcLabel(x))}]`).join(' ');
   const tr=sprTrend(tt),st=R.change_note?('공식 변동: '+rpt(R.change_note)):spStatLabel(t);
   out.push('',`[${i+1}. ${rpt(t.short||t.title)}] (${[tr,st].filter(Boolean).join(' · ')})`);
-  const ovk=sprOv(tt),ovss=ovk?sprOvSents(ovk):[];
-  if(ovss.length)out.push('개요: '+(ovss.length===1?ovss[0]:ovss[0]+' '+ovss[ovss.length-1]));
+  const ovp=sprOvParts(tt),ovs=ovp?[ovp.head,ovp.lead,ovp.body].filter(Boolean).join(' '):'',ovss=ovs?sprOvSents(ovs):[];
+  if(ovp&&ovp.head&&ovp.lead)out.push('개요: '+ovp.head+' — '+ovp.lead);
+  else if(ovss.length)out.push('개요: '+(ovss.length===1?ovss[0]:ovss[0]+' '+ovss[ovss.length-1]));
   const CC=sprConcl(tt);
   if(CC.next||CC.school||R.situation||R.rule){
    const D=sprDeadlines(tt).slice(0,3);
@@ -1025,10 +1026,14 @@ const SPR_SRC={'자치 소식':'feed','언론':'press','업무 참고':'et','규
 const SRC_LABEL={'자치 소식':'인스타그램','업무 참고':'에브리타임','스토리':'인스타그램 스토리'};
 const srcLabel=s=>{const t=String(s??'');return SRC_LABEL[t]||t};
 const sprRich=x=>E(x).replace(/&#60;(\/?)strong&#62;/g,'<$1strong>');
-/* 2026-12-20 사안별 이야기형 개요(#11332): t.overview(또는 report.overview)를 읽습니다.
-   이전 개요 prev_overview는 문자열 또는 {text, updated_at} 객체를 지원합니다.
+/* 2026-12-25 #14857 특별 보고 개요 — 신문 기사형(제목 head·첫 문장 lead·본문 body): t.overview(또는 report.overview)를 읽습니다.
+   예전 문자열 overview는 body로 읽고, 이전 개요 prev_overview는 문자열 또는 {text, updated_at} 객체를 지원합니다.
    문장 나누기는 check_writing.py sents와 같은 규칙으로 날짜(12.10.)를 문장 경계로 보지 않습니다. */
-const sprOv=t=>{if(!t)return '';let v=t.overview;if(v==null&&t.report&&typeof t.report==='object')v=t.report.overview;if(v&&typeof v==='object')v=v.text;return enrEnsure(String(v||'').trim())};
+const sprOvParts=t=>{if(!t)return null;let v=t.overview;if(v==null&&t.report&&typeof t.report==='object')v=t.report.overview;if(!v)return null;
+ if(typeof v==='string'){const b=enrEnsure(String(v).trim());return b?{head:'',lead:'',body:b,updated_at:''}:null}
+ const head=enrEnsure(String(v.head||'').trim()),lead=enrEnsure(String(v.lead||'').trim()),body=enrEnsure(String(v.body||'').trim());
+ return (head||lead||body)?{head,lead,body,updated_at:String(v.updated_at||v.at||'').trim()}:null};
+const sprOv=t=>{const p=sprOvParts(t);return p?[p.head,p.lead,p.body].filter(Boolean).join(' '):''};
 const sprPrevOv=t=>{if(!t)return null;let v=t.prev_overview;if(v==null&&t.report&&typeof t.report==='object')v=t.report.prev_overview;if(!v)return null;let text='',at='';if(typeof v==='object'){text=String(v.text||'').trim();at=String(v.updated_at||v.at||'').trim()}else{text=String(v).trim()}if(!text)return null;const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(at);return{text,updated_at:at,when:m?`${m[2]}.${m[3]}. ${m[4]}:${m[5]}`:at}};
 const sprOvSents=s=>{const t=String(s||'').trim();if(!t)return [];const out=[];let st=0;for(let i=0;i<t.length;i++){const c=t[i],pv=i>0?t[i-1]:'',nx=i+1<t.length?t[i+1]:'';const bd=(c==='.'&&/[다음함임됨)\]]/.test(pv))||((c==='?'||c==='!')&&i>0);if(bd&&(nx===''||/\s/.test(nx))){out.push(t.slice(st,i+1).trim());st=i+1}}const tl=t.slice(st).trim();if(tl)out.push(tl);return out.filter(Boolean)};
 const sprTag=x=>`<span class="spsrc">${E(x)}</span>`;
@@ -1191,9 +1196,9 @@ function special(){
  s.innerHTML=`<span>특별 보고 ${T_.length}건</span><span class="spl3">${T_.slice(0,3).map((t,i)=>`<b><span class="spn">${i+1}.</span>${E(t.short||t.title)}<i class="${spStat(t)=='변동 없음'?'':'on'}">${spStatLabel(t)}</i></b>`).join('')}</span>${ar(R_)}`;
  const rc=spRuleNeedN();
  const cards=T_.map((t,i)=>{const sn=NEW.special.has(spKey(t)),snid=sn?` data-nid="${E(NBK.special(spKey(t)))}"`:'',R=t.report||{},tr=sprTrend(t);
-  const ov=sprOv(t);
-  const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ov&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
-  const ovb=ov?`<div class="spov"><span class="spov-k">개요</span><p class="spov-p">${E(ov)}</p></div>`:'';
+  const ovp=sprOvParts(t);
+  const band=`<div class="tpband"><span class="tplab">사안 ${i+1}</span><h2 class="tpht">${E(t.title)}</h2>${(!ovp&&R.background)?`<p class="spbg">배경: ${E(R.background)}</p>`:''}</div>`;
+  const ovb=ovp?`<div class="spov"><span class="spov-k">개요</span>${ovp.head?`<p class="spov-h">${E(ovp.head)}</p>`:''}${ovp.lead?`<p class="spov-l">${E(ovp.lead)}</p>`:''}${ovp.body?`<p class="spov-p">${E(ovp.body)}</p>`:''}</div>`:'';
   const badges=`<div class="sphd"${snid}><p class="k"><span class="spno">사안 ${i+1}</span>${sn?NEWB:''}${stgBadgeHtml(t.level,'정기 갱신 때마다 확인',t.stage_reason)}${stgDefHtml(t.level)}${t.joint?'<span class="spjoint">양 캠퍼스 공동</span>':''}${t.kind?`<span class="spkind">${E(t.kind)}</span>`:''}${tr?`<span class="sptrend ${E(R.trend||'')}">${E(tr)}</span>`:''}${spBadge(t)}</p>${R.change?`<p class="spchg" title="${E(t.change_detail||'')}">전일 대비: ${E(R.change)}</p>`:''}</div>`;
   return `<section class="tp" id="${spAnchor(t)}"${snid}><div class="tps"><button type="button" class="tps-b" aria-label="사안 ${i+1} 맨 위로"><span class="tps-n">사안 ${i+1}</span><span class="tps-t">${E(t.title)}</span></button></div>${band}<div class="tpbody">${badges}${ovb}${sprLines(t)}${spDetail(t)}</div></section>`}).join('');
  const toc=`<nav class="pc-toc" aria-label="특별 보고 사안 목차"><p class="pc-h">목차</p><ol class="pc-toc-list">`+T_.map((t,i)=>`<li><button type="button" class="pc-toc-a" data-pc-go="${E(spAnchor(t))}"><span class="pc-toc-top"><span class="pc-toc-n">사안 ${i+1}</span><span class="lv ${sev(t.level)}">${E(t.level||'평시')}</span></span><span class="pc-toc-t">${E(t.title)}</span></button></li>`).join('')+`</ol></nav>`;
