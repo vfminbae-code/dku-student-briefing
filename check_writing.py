@@ -7830,11 +7830,11 @@ def _campus_switch_scenarios():
             _chk(s['scrollY'] == 0, f"시나리오 A: 전환 뒤 스크롤이 맨 위가 아님 — scrollY={s['scrollY']}")
             _chk(s['late'] == 0, f"시나리오 A: 천안 화면에 '업데이트 지연' 표시가 남아 있음({s['late']}곳)")
             _chk('규정 확인 필요 0건' not in s['bodyText'] and '규정 확인 0건' not in s['bodyText'], '시나리오 A: 천안 화면에 0건 표시(규정 확인 필요 0건 등)가 그려짐')
-            # 천안 업무 참고(준비 중) 탭 — 안내 상자만, 지연 표시 없음
+            # 3단계(2026-12-25): 천안 업무 참고 첫 수집 반영 — '모으는 중' 안내 상자 없이 사안 카드가 그려진다
             pg.click('nav button[data-tab="everytime"]'); pg.wait_for_timeout(450)
             e = pg.evaluate(ST_JS)
-            _chk(e['active'] == 'everytime' and '천안캠퍼스 자료를 모으는 중입니다' in e['etText'], f"시나리오 A: 천안 업무 참고 준비 중 안내 상자가 아님 — {e['etText'][:80]}")
-            _chk(e['late'] == 0 and '업데이트 지연' not in e['etText'], f"시나리오 A: 준비 중 탭(천안 업무 참고)에 업데이트 지연 표시가 붙음 — late={e['late']}")
+            _chk(e['active'] == 'everytime' and '에브리타임 동향' in e['etText'] and '천안캠퍼스 자료를 모으는 중입니다' not in e['etText'], f"시나리오 A: 천안 업무 참고 3단계 사안 화면이 아님 — {e['etText'][:80]}")
+            _chk(e['late'] == 0 and '업데이트 지연' not in e['etText'], f"시나리오 A: 천안 업무 참고 탭에 업데이트 지연 표시가 붙음 — late={e['late']}")
             pg.click('nav button[data-tab="special"]'); pg.wait_for_timeout(500)
 
             # 시나리오 B: 천안에서 새로고침
@@ -7970,8 +7970,11 @@ def check_campus():
                 errs.append('data-cheonan.js: stories 배열 없음')
             if cj.get('staff_enc_url') != 'staff-cheonan.enc.json' or 'staff_enc' in cj:
                 errs.append('data-cheonan.js: staff_enc_url은 staff-cheonan.enc.json 포인터만, staff_enc 암호문 금지')
-            if not re.match(r'^\d{2}:\d{2}$', str(cm.get('soon_eta') or '')):
-                errs.append('data-cheonan.js: meta.soon_eta(HH:MM) 없음 — 빈 탭 안내의 첫 반영 예정 시각')
+            # 2026-12-25 3단계: 빈 탭 안내 시각(meta.soon_eta)은 실제 예약 작업이 있을 때만 쓴다(없어도 됨).
+            if cm.get('soon_eta') is not None and not re.match(r'^\d{2}:\d{2}$', str(cm.get('soon_eta') or '')):
+                errs.append('data-cheonan.js: meta.soon_eta는 HH:MM 형식이거나 없어야 함 — 실제 예약 작업이 있을 때만 쓸 것')
+            if 'updated_et' in cm or 'everytime' in (cm.get('source_status') or {}):
+                errs.append('data-cheonan.js: 업무 참고 메타(updated_et·source_status.everytime)가 공개 평문에 남아 있음 — staff-cheonan.enc.json 안에만 둘 것')
             _pe = (((cm.get('enrollment') or {}).get('public') or {}).get('undergrad') or {})
             if _pe.get('jukjeon') != 11649 or _pe.get('cheonan') != 10584:
                 errs.append(f'data-cheonan.js: 재학생 기준값(jukjeon 11,649·cheonan 10,584) 불일치 — {_pe}')
@@ -8032,8 +8035,33 @@ def check_campus():
                         for _need_id in ('DhVlOBSGF_T', 'DhNNp4lkoUW'):
                             if not any(isinstance(q, dict) and q.get('id') == _need_id for q in (cj.get('posts') or [])):
                                 errs.append(f'data-cheonan.js: taekhae 근거 공용 게시물 {_need_id}가 천안 공개 게시물에 없음')
-                    if _cj_staff.get('everytime'):
-                        errs.append('staff-cheonan.enc.json: 2단계 천안 업무 참고(everytime)는 아직 준비 중 — everytime을 넣지 말 것')
+                    # 2026-12-25 3단계: 천안 업무 참고(everytime) — staff-cheonan.enc.json 안에만, 공개 data-cheonan.js 평문 금지(위 검사 유지)
+                    _cet = _cj_staff.get('everytime')
+                    if not isinstance(_cet, dict) or not (_cet.get('topics') or []) or not (_cet.get('brief') or []):
+                        errs.append('staff-cheonan.enc.json: 3단계 천안 업무 참고(everytime: topics·brief) 없음 — staff_cheonan_current.json의 everytime을 encrypt_et.py --campus cheonan으로 잠글 것')
+                    else:
+                        for _ce in check_everytime(_cet):
+                            errs.append(f'천안 업무 참고: {_ce}')
+                        _cmeta = _cj_staff.get('meta') or {}
+                        _css = ((_cmeta.get('source_status') or {}).get('everytime')) or {}
+                        if not _css:
+                            errs.append('staff-cheonan.enc.json: meta.source_status.everytime 없음 — 단계·확인 시각을 함께 잠글 것')
+                        else:
+                            if _css.get('level') != _cet.get('mode'):
+                                errs.append(f"staff-cheonan.enc.json: meta.source_status.everytime.level \"{_css.get('level')}\" ≠ everytime.mode \"{_cet.get('mode')}\" — 같은 값으로 맞출 것")
+                            if str(_css.get('collected_at') or '') != str(_cet.get('collected_at') or ''):
+                                errs.append(f"staff-cheonan.enc.json: source_status.everytime.collected_at \"{_css.get('collected_at')}\" ≠ everytime.collected_at \"{_cet.get('collected_at')}\" — 같은 값으로 맞출 것")
+                            if not str(_css.get('last_check') or '') or str(_css.get('last_check')) != str(_cmeta.get('updated_et') or ''):
+                                errs.append('staff-cheonan.enc.json: source_status.everytime.last_check와 meta.updated_et가 비었거나 다름 — 같은 시각으로 맞출 것')
+                        if not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$', str(_cmeta.get('updated_et') or '')):
+                            errs.append('staff-cheonan.enc.json: meta.updated_et 없음 — 천안 업무 참고 최종 확인 시각')
+                        _etk = [str(t.get('key')) for t in (_cet.get('topics') or []) if isinstance(t, dict)]
+                        _eks = (_tk[0].get('et_keys') or []) if _tk else []
+                        if not _eks:
+                            errs.append('staff-cheonan.enc.json: taekhae.et_keys 없음 — 천안 everytime 사안 key와 연결할 것')
+                        for _ek in _eks:
+                            if _ek not in _etk:
+                                errs.append(f'staff-cheonan.enc.json: taekhae.et_keys \"{_ek}\"가 천안 everytime topics key에 없음 — 일치시킬 것')
                 except Exception as exc:  # noqa: BLE001
                     errs.append(f'staff-cheonan.enc.json 복호화 실패: {exc}')
         except Exception as exc:  # noqa: BLE001
@@ -8068,8 +8096,11 @@ def check_campus():
         ("if(cswAcc>=80){cswHid=true;cswPaint()}", '아래로 80px 이상 스크롤 시 숨김'),
         ("cswStopT=setTimeout(()=>{cswStopT=0;if(cswHid){cswHid=false;cswPaint()}},600)", '0.6초 멈추면 다시 표시'),
         ("if(y<=0){cswHid=false;cswAcc=0;clearTimeout(cswStopT);cswPaint();return}", '페이지 맨 위에서는 항상 표시'),
-        ("천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정", '천안 빈 탭 안내 문구'),
+        ("천안캠퍼스 자료를 모으는 중입니다", '천안 빈 탭 안내 문구'),
         ("M.soon_eta", '빈 탭 안내의 첫 반영 예정 시각(meta.soon_eta)'),
+        ("const soonEta=()=>", '빈 탭 첫 반영 예정 시각 판정(soonEta)'),
+        ("cur-eta>30?'':", 'soon_eta 30분 넘게 지나면 화면에서 시각 숨김'),
+        ("+(soonEta()?' · 첫 반영 예정 '+soonEta():'')", '첫 반영 시각은 soonEta가 있을 때만 표시'),
         ("cheoC()&&!P.length", '천안 자치 소식 0건이면 안내 상자만'),
         ("cheoC()&&!ev().length", '천안 일정 0건이면 빈 달력 대신 안내 상자만'),
         ("cheoC()&&!T_.length&&!LOCKED", '천안 특별 보고 0건이면 안내 상자만'),

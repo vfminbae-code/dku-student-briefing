@@ -305,7 +305,9 @@ const campusLabel=()=>campusKo()+'캠퍼스';
 const soon=()=>!!(M&&M.coming_soon);
 /* 2026-12-25 천안캠퍼스 2단계: 자료가 아직 없는 탭은 빈 달력·필터·검색창을 그리지 않고 안내 상자 하나만 보여 줍니다(죽전 화면은 그대로). */
 const cheoC=()=>CAMPUS==='cheonan';
-const soonTxt=()=>`천안캠퍼스 자료를 모으는 중입니다 · 첫 반영 예정 ${String((M&&M.soon_eta)||'09:10')}`;
+/* 2026-12-25 3단계: 빈 탭 안내의 첫 반영 예정 시각(meta.soon_eta)은 실제 예약 작업이 있을 때만 쓰고, 그 시각이 30분 넘게 지나면 화면에서 시각을 감춘다. */
+const soonEta=()=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String((M&&M.soon_eta)||'').trim());if(!m)return '';const n=new Date(),cur=n.getHours()*60+n.getMinutes(),eta=+m[1]*60+ +m[2];return cur-eta>30?'':(m[1].length<2?'0'+m[1]:m[1])+':'+m[2]};
+const soonTxt=()=>'천안캠퍼스 자료를 모으는 중입니다'+(soonEta()?' · 첫 반영 예정 '+soonEta():'');
 const soonMsg=()=>soon()?'천안캠퍼스 자료 준비 중':soonTxt();
 const APP_VER=(()=>{try{const s=document.querySelector('script[src*="app.js"]'),m=s&&/[?&]v=([^&#]+)/.exec(s.getAttribute('src')||'');return m?m[1]:''}catch(e){return ''}})();
 document.documentElement.setAttribute('data-campus',CAMPUS);
