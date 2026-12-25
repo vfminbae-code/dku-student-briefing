@@ -572,7 +572,7 @@ function collect(stamp){
    R.schedChg.add(k);
   }
  });
- T_.forEach(t=>{const k=spKey(t),isNewTopic=!has(SEEN.sp,k),upd=spVNew(t);if(!isNewTopic&&!upd)return;const nid=NBK.special(k),ct=t.status_asof||t.last||t.first;
+ T_.forEach(t=>{const k=spKey(t),isNewTopic=!has(SEEN.sp,k),upd=spVNew(t);if(!isNewTopic&&!upd)return;const nid=NBK.special(k),ct=t.status_asof||M.status_asof||t.last||t.first;
   if(nwOld(nid)||oldContent(ct)){if(stamp){if(isNewTopic)SEEN.sp[k]=now;if(!t.closed){SEEN.spv[k]=spVer(t);SEEN.spl[k]=spLvRank(t)}delete nw[nid]}return}
   if(stamp&&!has(nw,nid))nw[nid]=now;R.special.add(k)});
  prItems().forEach(x=>{const k=prKey(x);if(!has(SEEN.pr,k))add('press',SEEN.pr,k,x.date)});
@@ -1226,7 +1226,7 @@ const etKdfOK=()=>!!ENC&&ENC.kdf===ET_KDF;
 /* 2026-12-25 2차 최적화: 암호문은 data.js 안이 아니라 캠퍼스별 별도 파일(staff-{campus}.enc.json)에 둡니다. 잠금 해제를 시도할 때만 불러옵니다(공개 첫 화면 방문자는 요청 0건).
    웹(GitHub Pages)은 fetch(staff-{campus}.enc.json?v=<data.js 쿼리 버전>), 미니앱은 json 파일을 싣지 못하므로(허용 확장자 아님) 같은 이름의 staff-{campus}.enc.js(window.STAFF_ENC)를 script로 불러옵니다.
    2026-12-25(#14506): 두 캠퍼스 암호문은 같은 비밀번호·같은 Argon2id salt·파라미터, 파일별 별도 iv라 키를 한 번만 파생해 둘 다 풉니다. */
-const encVer=()=>APP_VER?'?v='+APP_VER:'';
+const encVer=()=>{const v=dataVer();return v?'?v='+v:''};
 const encLoadJs=u=>new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=String(u).replace(/\.json(\?.*)?$/,'.js');s.onload=()=>res(window.STAFF_ENC||null);s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)}catch(e){rej(e)}});
 const encUrlOf=c=>{const B=DATA_BY[c];let u=(B&&typeof B.staff_enc_url==='string'&&B.staff_enc_url)?B.staff_enc_url:(c==='cheonan'?'staff-cheonan.enc.json':'staff-jukjeon.enc.json');return u+(u.indexOf('?')<0?encVer():'')};
 function encLoad(c){
@@ -1247,10 +1247,13 @@ async function etDerive(pw){
  const key=await hashwasm.argon2id({password:new TextEncoder().encode(pw),salt:etB(ENC.s),parallelism:ET_PAR,iterations:ET_TIME,memorySize:ET_MEM,hashLength:ET_HLEN,outputType:'binary'});
  return key instanceof Uint8Array?key:new Uint8Array(key);
 }
+/* 2026-12-25 3차 최적화: 암호화 전 gzip 압축한 암호문(z:"gzip")은 AES-GCM 복호화 뒤 DecompressionStream('gzip')으로 풉니다.
+   z가 없는 이전 암호문은 그대로 JSON으로 읽습니다. */
+const etPlainOf=async(enc,u8)=>{let b=u8;if(enc&&enc.z==='gzip'){if(typeof DecompressionStream==='undefined')throw new Error('압축 해제를 지원하지 않습니다');const ds=new DecompressionStream('gzip');const ab=await new Response(new Blob([b]).stream().pipeThrough(ds)).arrayBuffer();b=new Uint8Array(ab)}return JSON.parse(new TextDecoder().decode(b))};
 async function etDecKey(enc,key){
  const k=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(enc.iv),tagLength:128},k,etB(enc.ct));
- return staffNorm(JSON.parse(new TextDecoder().decode(pt)));
+ return staffNorm(await etPlainOf(enc,new Uint8Array(pt)));
 }
 async function etOpen(pw){
  ET_RAWKEY=null;
@@ -1285,7 +1288,7 @@ function applyStaff(S){
  const pm=S.meta||{};
  if(pm.updated_special)M.updated_special=pm.updated_special;
  if(pm.updated_et)M.updated_et=pm.updated_et;
- if(pm.source_status&&pm.source_status.everytime){M.source_status=M.source_status||{};M.source_status.everytime=pm.source_status.everytime}
+ if(pm.source_status&&pm.source_status.everytime){M.source_status=M.source_status||{};M.source_status.everytime=pm.source_status.everytime;const _lc=(stCampus().last_check||{});if(_lc.everytime)M.source_status.everytime.last_check=_lc.everytime}
  if(S.special)M.special=S.special;
  if(S.everytime)M.everytime=S.everytime;
  const PR=S.posts||{};
@@ -1494,7 +1497,7 @@ async function fpTryUnlock(target){
   stage='open';
   const k=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:etB(ENC.iv),tagLength:128},k,etB(ENC.ct));
-  const data=staffNorm(JSON.parse(new TextDecoder().decode(pt)));
+  const data=staffNorm(await etPlainOf(ENC,new Uint8Array(pt)));
   ET_RAWKEY=raw;etSave(data);etAutoDone=true;applyStaff(data);
   const ptg=target||STAFF_PENDING;STAFF_PENDING='';
   const dlg=$('#lockdlg');if(dlg&&dlg.open)dlg.close();
@@ -1544,8 +1547,11 @@ const etTrigKey=label=>{let w=String(label||'').replace(/[()\[\],]/g,' ').trim()
 const etNormTrig=t=>{let a=[];if(t&&Array.isArray(t.triggers))a=t.triggers.filter(x=>x&&(typeof x==='string'||x.at||x.label)).map(x=>typeof x==='string'?{full:String(x).trim()}:{at:String(x.at||'').trim(),label:String(x.label||'').trim(),short:String(x.short||'').trim()});if(!a.length&&t&&t.trigger)a=[{full:String(t.trigger).trim()}];return a.map(o=>{const full=o.full||((o.at?o.at+' ':'')+o.label).trim(),at=o.at||etTrigShort(full),label=o.label||full.replace(at,'').trim();return {at,label,full,short:o.short||etTrigKey(label)}}).filter(o=>o.full)};
 const etTrigs=(t,start)=>{const a=etNormTrig(t);a.forEach(o=>o.ms=etTriggerMs(o.at||o.full,start));a.sort((x,y)=>x.ms-y.ms);return a.slice(0,ET_TRIG_MAX)};
 const etTrigParts=(trigs,W,x0,x1,y1,mode)=>{if(!trigs||!trigs.length)return {line:'',pill:'',note:''};const mid=x0+(x1-x0)*0.62;let line='',pill='',note='';trigs.forEach((g,r)=>{if(!isFinite(g.tx))return;const tx=g.tx,right=tx>mid,row=r===1?1:0,top=2+row*ET_TRIG_GAP,topB=ET_TRIG_TOP+row*ET_TRIG_GAP;const txt=mode>=2?(g.at||g.short||g.full):mode===1?((g.at?g.at+' ':'')+(g.short||g.label||g.full)).trim():('계기 '+(g.full||g.label||g.at));const pos=right?`right:${(W-tx).toFixed(1)}px`:`left:${tx.toFixed(1)}px`;line+=`<line x1="${tx.toFixed(1)}" y1="${topB}" x2="${tx.toFixed(1)}" y2="${y1}" stroke="#b42a20" stroke-width="1.2" stroke-dasharray="3 3"/>`;pill+=`<span class="et-trig" data-row="${row}" data-mode="${mode}" style="top:${top}px;${pos}">${E(txt)}</span>`;if(mode>=1)note+=`<li class="et-trig-note">계기: ${E(g.full)}</li>`});return {line,pill,note:note?`<ul class="et-trig-notes" aria-label="계기 설명">${note}</ul>`:''}};
-const etCumSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.cum;if(!c)return '';const times=(c.times||[]).map(etPts).filter(Boolean).sort((a,b)=>a-b),total=times.length;if(!total)return '';
- const d0=etDay(c.from)||new Date(Date.UTC(times[0].getUTCFullYear(),times[0].getUTCMonth(),times[0].getUTCDate())),d1=etDay(c.to)||new Date(Date.UTC(times[total-1].getUTCFullYear(),times[total-1].getUTCMonth(),times[total-1].getUTCDate()));
+/* 누적선 자료: 2026-12-25 3차 최적화부터 cum.buckets([{t,n}] — 하루 안 사안은 시간별 'YYYY-MM-DDTHH', 여러 날 사안은 날짜별 'YYYY-MM-DD'). 예전 cum.times도 읽습니다. */
+const etCumList=c=>{if(!c)return [];if(Array.isArray(c.buckets)&&c.buckets.length){const o=[];for(const b of c.buckets){const ts=String((b&&b.t)||'');const dt=ts.length>=13?etPts(ts+':00'):etDay(ts);const n=Math.max(0,+((b&&b.n)||0));if(dt&&n)o.push({ms:dt.getTime(),n})}return o.sort((a,b)=>a.ms-b.ms)}const times=(c.times||[]).map(etPts).filter(Boolean).sort((a,b)=>a-b);return times.map(x=>({ms:x.getTime(),n:1}))};
+const etCumSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.cum;if(!c)return '';const pts=etCumList(c),total=pts.reduce((a,p)=>a+p.n,0);if(!total)return '';
+ const fD=new Date(pts[0].ms),lD=new Date(pts[pts.length-1].ms);
+ const d0=etDay(c.from)||new Date(Date.UTC(fD.getUTCFullYear(),fD.getUTCMonth(),fD.getUTCDate())),d1=etDay(c.to)||new Date(Date.UTC(lD.getUTCFullYear(),lD.getUTCMonth(),lD.getUTCDate()));
  const trigs=etTrigs(t,d0),sh=trigs.length>=2?ET_TRIG_GAP:0,H=130+sh,x0=30,x1=Math.max(140,W-18),y0=40+sh,y1=104+sh,kind=c.kind==='days'?'days':'hours';
  const start=d0.getTime(),end=kind==='days'?new Date(Date.UTC(d1.getUTCFullYear(),d1.getUTCMonth(),d1.getUTCDate()+1)).getTime():start+864e5,span=end-start;
  const X=ms=>x0+Math.max(0,Math.min(1,(ms-start)/span))*(x1-x0),Y=v=>y1-(v/total)*(y1-y0),tk=etTicks(total);
@@ -1553,12 +1559,12 @@ const etCumSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.cum;if(!c)return '';cons
  let xl=`<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#c6d0e0" stroke-width="1"/>`;
  if(kind==='days'){const n=Math.max(1,Math.round(span/864e5));for(let i=0;i<n;i++){const dd=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate()+i)),xx=x0+((i+0.5)/n)*(x1-x0);xl+=`<text x="${xx.toFixed(1)}" y="${121+sh}" text-anchor="middle">${dd.getUTCMonth()+1}.${dd.getUTCDate()}</text>`;if(i>0){const bx=x0+(i/n)*(x1-x0);xl+=`<line x1="${bx.toFixed(1)}" y1="${y1}" x2="${bx.toFixed(1)}" y2="${y1+3}" stroke="#c6d0e0" stroke-width="1"/>`}}}
  else{for(const h of [0,6,12,18,24]){const xx=x0+(h/24)*(x1-x0);xl+=`<line x1="${xx.toFixed(1)}" y1="${y1}" x2="${xx.toFixed(1)}" y2="${y1+3}" stroke="#c6d0e0" stroke-width="1"/><text x="${xx.toFixed(1)}" y="${121+sh}" text-anchor="middle">${h===24?'24시':h}</text>`}}
- let d=`M ${x0} ${y1}`,k=0;for(const p of times){const xx=X(p.getTime()).toFixed(1);d+=` L ${xx} ${Y(k).toFixed(1)} L ${xx} ${Y(k+1).toFixed(1)}`;k++}
+ let d=`M ${x0} ${y1}`,k=0;for(const p of pts){const xx=X(p.ms).toFixed(1);d+=` L ${xx} ${Y(k).toFixed(1)} L ${xx} ${Y(k+p.n).toFixed(1)}`;k+=p.n}
  d+=` L ${x1} ${Y(total).toFixed(1)}`;
  trigs.forEach(g=>g.tx=X(g.ms));const tr=etTrigParts(trigs,W,x0,x1,y1,mode);
  const endLbl=(hm?hm+' · ':'')+total+'건';
  return `<svg class="et-cum-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="height:${H}px" role="img" aria-label="${E(c.title||'')} 누적 ${total}건">${grid}${xl}<path d="${d} L ${x1} ${y1} Z" fill="#dfe7f6"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>${tr.line}<circle cx="${x1}" cy="${Y(total).toFixed(1)}" r="2.8" fill="var(--blue)"/><text class="et-cum-end${low?' et-end-low':''}" x="${x1-4}" y="${(low?Math.min(Y(total)+15,116+sh):Y(total)-6).toFixed(1)}" text-anchor="end">${E(endLbl)}</text></svg>${tr.pill}${tr.note}`};
-const etCumBlock=(t,ci,hm)=>{const c=t&&t.cum;if(!c||!Array.isArray(c.times)||!c.times.length)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum" data-ci="${ci}" data-kind="cum" data-w="358">${etCumSvg(t,358,hm)}</div></div>`};
+const etCumBlock=(t,ci,hm)=>{const c=t&&t.cum;if(!c||!etCumList(c).length)return '';return `<div class="et-cw"><div class="et-chart-head"><span class="et-ct">${E(c.title||'')}</span>${c.interp?`<span class="et-interp">${E(c.interp)}</span>`:''}</div><div class="et-cum" data-ci="${ci}" data-kind="cum" data-w="358">${etCumSvg(t,358,hm)}</div></div>`};
 const etRelN=t=>{const m=(t&&t.metrics)||{},r=m.related;if(typeof r==='number'&&isFinite(r))return r;const n=parseInt(String(r==null?'':r).replace(/[^\d-]/g,''),10);return isFinite(n)?n:((t&&t.picks)||[]).length+((t&&t.more)||[]).length};
 const etGraphKind=t=>{const lv=String((t&&t.level)||'평시');if(!etHiLv(lv))return '';const n=etRelN(t);if(n>=1&&n<=2)return (t&&t.likesline)?'like':'';if(n>=3)return (t&&t.cum)?'cum':'';return ''};
 const etLikeSvg=(t,W,hm,mode=0,low=false)=>{const c=t&&t.likesline;if(!c)return '';const ck=(c.checks||[]).map(x=>{const d=etPts(x&&x.t);return {ms:d?d.getTime():NaN,v:Math.max(0,+((x&&x.likes)||0)),d}}).filter(x=>isFinite(x.ms)&&x.d).sort((a,b)=>a.ms-b.ms);if(ck.length<2)return '';
@@ -1696,7 +1702,7 @@ function everytime(){
   const dfRest=dfSorted.length>3?dfSorted.slice(3):[],dfFold=dfRest.length?`<details class="et-det et-flowmore"><summary data-lbl="이전 날짜 ${dfRest.length}일 더 보기" data-lbl-open="이전 날짜 ${dfRest.length}일 접기">이전 날짜 ${dfRest.length}일 더 보기</summary>${dfList(dfRest)}</details>`:'';
   const flow=(graph||dfL.length)?`<div class="et-flow">${dfL.length?'<p class="et-lab">날짜별 글 흐름</p>':''}${graph}${dfL.length?dfList(dfSorted.slice(0,3))+dfFold:''}</div>`:'';
   const d7=(pk.length||mr.length)?`<p class="et-lab">주요 게시글 및 세부 확산 현황</p>`+(pk.length?`<div class="et-pk"><p class="et-lab">주요 게시글</p><ul>${pk.map(p=>etPost(p,false)).join('')}</ul></div>`:'')+(mr.length?`<div class="et-mr">${pk.length?'':'<p class="et-lab">관련 글</p>'}<ul>${mr.map(p=>etPost(p,true)).join('')}</ul></div>`:''):'';
-  const n7=pk.length+mr.length,scT='자유게시판 1~4면·HOT 수집 범위 기준';
+  const n7=Math.max(pk.length+mr.length,+etRelN(t)||0),scT='자유게시판 1~4면·HOT 수집 범위 기준';
   const s7=`<summary data-lbl="${scT} · 관련 글 ${n7}건 보기" data-lbl-open="${scT} · 관련 글 ${n7}건 접기">${scT} · 관련 글 ${n7}건 보기</summary>`;
   const f7=d7?`<details class="et-det et-d7">${s7}<div class="et-sec">${d7}</div></details>`:'';
   return `<section class="tp evs ettp" id="${cid}"${enid}>${top}${ttl}${b3}${cfB}${ftB}${sit}${flow}${f7}</section>`;
@@ -2163,6 +2169,21 @@ document.addEventListener('focusout',()=>setTimeout(cswPaint,0));
 document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;const box=i.closest('.i')||i.closest('.dd');if(box)box.classList.add('noimg')},true);
 
 const DATA_BY={},UNLOCKED_BY={};
+/* 2026-12-25 3차 최적화: 확인 시각·자료 버전(data_v)은 status.json 한 파일에 둡니다(캠퍼스별, 시각만).
+   첫 화면은 status.json을 짧은 캐시(cache:'no-cache')로 먼저 받아 data_v로 자료 주소(?v=data_v)를 정하고,
+   실패하면(미니앱·오프라인) status.js(window.BRIEFING_STATUS)로 넘어갑니다. 둘 다 없으면 시각 없이 자료만 그립니다. */
+let STATUS=null,DATA_V='';
+const stCampus=()=>{const s=STATUS&&STATUS.campus;return (s&&s[CAMPUS])||{}};
+const loadStatusJs=()=>new Promise((res,rej)=>{try{const sc=document.createElement('script');sc.src='status.js';sc.onload=()=>res(window.BRIEFING_STATUS||null);sc.onerror=()=>rej(new Error('script'));document.head.appendChild(sc)}catch(e){rej(e)}});
+const loadStatus=async()=>{if(STATUS)return STATUS;try{const r=await fetch('status.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(j&&typeof j==='object'){STATUS=j;DATA_V=String(j.data_v||'');return STATUS}}catch(e){}
+ try{const j=await loadStatusJs();if(j&&typeof j==='object'){STATUS=j;DATA_V=String(j.data_v||'');return STATUS}}catch(e){}
+ STATUS={};return STATUS};
+const applyStatus=()=>{const c=stCampus();if(!c||!c.updated)return;['updated','updated_ig','updated_press','updated_et','updated_special','status_asof'].forEach(k=>{if(c[k])M[k]=c[k]});
+ if(c.checked_at){M.collection_status=M.collection_status||{};M.collection_status.checked_at=c.checked_at}
+ const lc=c.last_check||{};
+ if(lc.instagram||lc.press){M.source_status=M.source_status||{};if(lc.instagram){(M.source_status.instagram=M.source_status.instagram||{}).last_check=lc.instagram}if(lc.press){(M.source_status.press=M.source_status.press||{}).last_check=lc.press}}
+ if(lc.everytime&&M.source_status&&M.source_status.everytime)M.source_status.everytime.last_check=lc.everytime};
+const dataVer=()=>DATA_V||APP_VER;
 /* 2026-12-25(#14720): 링크·창 이름은 캠퍼스와 관계없이 하나로 고정하고, 머리말·첫 화면 제목만 캠퍼스명을 붙인다. */
 const SITE_TITLE='단국 학생자치 브리핑',SITE_DESC='단국대학교 죽전·천안캠퍼스 학생자치기구 소식·일정 브리핑';
 function applyCampusChrome(){
@@ -2173,8 +2194,10 @@ function applyCampusChrome(){
  const od=document.querySelector('meta[property="og:description"]');if(od)od.setAttribute('content',SITE_DESC);
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',CAMPUS==='cheonan'?'#a68d5e':'#14284F');
  if(/github\.io$/.test(location.host)){const mf=document.querySelector('link[rel="manifest"]');if(mf)mf.setAttribute('href',CAMPUS==='cheonan'?'manifest-cheonan.json':'manifest.json');
-  const ic=CAMPUS==='cheonan'?'assets/icon-512-cheonan.png':'assets/icon-512.png';
-  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.setAttribute('href',ic));}
+  const ico=CAMPUS==='cheonan'?'assets/icon-32-cheonan.png':'assets/icon-32.png';
+  const apt=CAMPUS==='cheonan'?'assets/icon-192-cheonan.png':'assets/icon-192.png';
+  document.querySelectorAll('link[rel="icon"]').forEach(l=>l.setAttribute('href',ico));
+  document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l=>l.setAttribute('href',apt));}
  document.querySelectorAll('#splash .ko, h1 .ko').forEach(el=>{el.textContent=nm});
  document.querySelectorAll('#about .in').forEach(el=>{if(el.dataset.campusTxt==null)el.dataset.campusTxt=el.innerHTML;el.innerHTML=el.dataset.campusTxt.replace(/죽전/g,campusKo())});
  try{ET_SRC='단국대학교 '+campusLabel()+' 에브리타임 자유게시판·HOT 게시글'}catch(e){}
@@ -2185,7 +2208,7 @@ function applyCampusChrome(){
 const loadCampusData=c=>new Promise((res,rej)=>{
  const B=DATA_BY[c];if(B)return res(B);
  const s=document.createElement('script');
- s.src='data-'+c+'.js'+(APP_VER?'?v='+APP_VER:'');
+ s.src='data-'+c+'.js'+(dataVer()?'?v='+dataVer():'');
  s.onload=()=>{const b=window.BRIEFING_DATA;if(b&&typeof b==='object'){DATA_BY[c]=b;res(b)}else rej(new Error('data'))};
  s.onerror=()=>rej(new Error('load'));
  document.head.appendChild(s);
@@ -2218,7 +2241,7 @@ function bootApp(B){
  cat='전체';hit=null;day='';sel='';mon=null;shown=[];selSp='';selPost=null;ruleOnly=false;deOpen=false;snkOpen=false;recentOnly=true;etP='all';prCat='전체';LEAD=null;S=undefined;
  try{
   const p=B.posts.slice(),m=B.meta;
-  P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;ENC_URL=(soon()||ENC||typeof B.staff_enc_url!=='string'||!B.staff_enc_url)?'':(B.staff_enc_url+(B.staff_enc_url.indexOf('?')<0?encVer():''));M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
+  P=p.sort((a,b)=>a.at<b.at?1:-1);M=m;applyStatus();ST_=Array.isArray(B.stories)?B.stories.slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?1:-1):[];ENC=B.staff_enc&&B.staff_enc.ct?B.staff_enc:null;LOCKED=true;ENC_URL=(soon()||ENC||typeof B.staff_enc_url!=='string'||!B.staff_enc_url)?'':(B.staff_enc_url+(B.staff_enc_url.indexOf('?')<0?encVer():''));M.accounts.forEach(a=>A[a.h]=a);admAll(p,m);P.forEach(x=>PBASE.set(x.id,{sum:x.sum,facts:(x.facts||[]).map(f=>Array.isArray(f)?f.slice():f)}));
   const legacy=!ENC&&((M.special&&M.special.topics)||B.everytime);
   if(legacy){const lm={};if(B.meta.updated_special)lm.updated_special=B.meta.updated_special;if(B.meta.updated_et)lm.updated_et=B.meta.updated_et;if(B.meta.source_status&&B.meta.source_status.everytime)lm.source_status={everytime:B.meta.source_status.everytime};applyStaff({v:1,meta:lm,special:B.meta.special,everytime:B.everytime||null,posts:{}});}
   initSeen();
@@ -2238,5 +2261,5 @@ function bootApp(B){
 }
 applyCampusChrome();
 /* 선택한 캠퍼스 자료만 내려받는다: 죽전은 data-cheonan.js를, 천안은 data-jukjeon.js를 불러오지 않는다. */
-loadCampusData(CAMPUS).then(B=>{if(validData(B)){window.BRIEFING_DATA=B;bootApp(B)}else dataFail()}).catch(()=>dataFail());
+loadStatus().then(()=>loadCampusData(CAMPUS)).then(B=>{if(validData(B)){window.BRIEFING_DATA=B;bootApp(B)}else dataFail()}).catch(()=>dataFail());
 }

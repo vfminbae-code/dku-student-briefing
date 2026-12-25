@@ -40,3 +40,5 @@
 4. 걸리면 스스로 고치고 **최대 3번** 다시 점검한다.
 5. 3번 뒤에도 걸리면 **그 글만 이전 내용을 유지**하고(새 글이면 올리지 않음), **개인정보가 걸린 글은 바로 내린다**.
 
+
+12. **검사 분할 — `check_data.py` · `check_full.py`(2026-12-25 3차 최적화).** 매 업데이트 회차는 `python3 dku-student-briefing/check_data.py`(자료 검사, 10초 이내, `staff-*.enc.json` 150KB 초과 시 실패)만 실행한다. `app.js`·`styles.css`·`index.html`·manifest·글꼴이 바뀐 회차만 `python3 dku-student-briefing/check_full.py`(시나리오 A~E·남색 바탕·PC 정렬·og:title·명조체 고정본 SHA-256 포함, 약 1분)를 실행한다. 출력은 실패 항목만 한 줄씩(`FAIL [장] … → 고치는 법: …`), 통과는 `통과 ○건` 한 줄이다(--verbose로 자세히). 검사 규칙은 `checks/engine.py`, 예전 `check_writing.py`는 호환 래퍼다. `check_*.py`·`checks/*.py`·`CHANGELOG-archive.md`는 열지 말고 실행만 한다.
