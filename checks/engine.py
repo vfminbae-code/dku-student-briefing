@@ -8728,6 +8728,309 @@ def _share_link_check():
     return errs
 
 
+def _et_chart_check():
+    """2026-12-25 #15144 업무 참고 그래프 정리 — 죽전·천안 × 업무 참고 모든 그래프 × 344·360·412·1440px에서
+    보이는 날짜 글자 겹침 0건 · 세로축 숫자 왼쪽 잘림 0건 · 천안 채움색 #dfe7f6 0건(샌드 #efe3cf) · 천 단위 쉼표 ·
+    날짜 솎기 규칙(첫·마지막 표시, 같은 달 'D일', 달 바뀜 'M.D') · 20일 합성(월 경계)·폭 변경 재계산까지 확인한다."""
+    errs = []
+    app = open(os.path.join(HERE, 'app.js'), encoding='utf-8').read()
+    css = open(os.path.join(HERE, 'styles.css'), encoding='utf-8').read()
+
+    # ① 정적 — 코드·변수
+    for need, why in (
+        ("const etNumS=v=>Number(v||0).toLocaleString('ko-KR')", '천 단위 쉼표 변환 etNumS(toLocaleString ko-KR)'),
+        ("const etDateLabels=(d0,n,slot)=>", '가로축 날짜 솎기 etDateLabels'),
+        ('const etTextW=s=>', '글자 폭 측정 etTextW'),
+        ("x0=Math.max(30,Math.max(...tkL.map(etTextW))+8)", '왼쪽 여백 자동(x0 = 가장 긴 눈금 숫자 폭+8, 최소 30px)'),
+        ("(hm?hm+' · ':'')+etNumS(total)+'건'", '누적 끝 값 천 단위 쉼표(예: 15:14 · 4,767건)'),
+        ("' · 공감 '+etNumS(last.v)", '공감 끝 값 천 단위 쉼표'),
+    ):
+        if need not in app:
+            errs.append(f'업무 참고 그래프: {why} 없음 — {need[:70]}')
+    if app.count('x0=Math.max(30,Math.max(...tkL.map(etTextW))+8)') < 2:
+        errs.append('업무 참고 그래프: 왼쪽 여백 자동 계산이 누적(etCumSvg)·공감(etLikeSvg) 두 함수 모두에 있지 않음')
+    if app.count('fill=\\"var(--chart-fill)\\"') < 2:
+        errs.append('업무 참고 그래프: 채움 fill="var(--chart-fill)"이 누적·공감 두 함수 모두에 있지 않음')
+    for tok in ('fill="#dfe7f6"', '#e4e9f2', '#c6d0e0'):
+        if tok in app:
+            errs.append(f'업무 참고 그래프: app.js에 고정색 {tok} 이 남아 있음 — 캠퍼스 변수(--chart-fill·--chart-grid·--chart-axis)로 바꿀 것')
+    _root = re.search(r':root\{[^}]*\}', css)
+    if not _root or '--chart-fill:#dfe7f6' not in _root.group(0):
+        errs.append('styles.css: :root에 --chart-fill:#dfe7f6(죽전 채움색) 없음')
+    elif '--chart-grid:' not in _root.group(0) or '--chart-axis:' not in _root.group(0):
+        errs.append('styles.css: :root에 --chart-grid·--chart-axis 없음')
+    _ch = re.search(r'html\[data-campus="cheonan"\]\{[^}]*\}', css)
+    if not _ch or '--chart-fill:#efe3cf' not in _ch.group(0):
+        errs.append('styles.css: html[data-campus="cheonan"]에 --chart-fill:#efe3cf(천안 샌드 채움색) 없음')
+    elif '--chart-grid:' not in _ch.group(0) or '--chart-axis:' not in _ch.group(0):
+        errs.append('styles.css: html[data-campus="cheonan"]에 --chart-grid·--chart-axis 덮어쓰기 없음 — 천안 그래프에 하늘색 눈금선이 남음')
+    if 'window.__etChartTest={etCumSvg,etLikeSvg,etTextW}' not in app:
+        errs.append('app.js: 그래프 검사용 훅 window.__etChartTest={etCumSvg,etLikeSvg,etTextW} 없음')
+
+    try:
+        import functools, http.server, socketserver, threading
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return errs + [f'업무 참고 그래프: Playwright를 불러오지 못함 — {exc}']
+    chrome = '/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome'
+    ldp = '/workspace/deps/root/usr/lib/x86_64-linux-gnu'
+    if not os.path.exists(chrome):
+        return errs + ['업무 참고 그래프: Chromium 실행 파일 없음 — ' + chrome]
+    if not _pw:
+        return errs + ['업무 참고 그래프: EVERYTIME_TAB_PASSWORD 환경변수 없음 — 잠금 해제 화면 검증 불가']
+
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    class _QS(socketserver.TCPServer):
+        allow_reuse_address = True
+        def handle_error(self, request, client_address):
+            pass
+    try:
+        srv = _QS(('127.0.0.1', 0), functools.partial(_Q, directory=HERE))
+    except Exception as exc:  # noqa: BLE001
+        return errs + [f'업무 참고 그래프: 로컬 서버를 열지 못함 — {exc}']
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    env = dict(os.environ)
+    env['LD_LIBRARY_PATH'] = ldp + ((':' + env['LD_LIBRARY_PATH']) if env.get('LD_LIBRARY_PATH') else '')
+
+    AUDIT = """()=>{
+      const parse=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c||'');if(!m)return null;const a=m[1].split(',').map(x=>parseFloat(x));return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
+      const blueish=c=>{const bg=parse(c);return !!(bg&&bg.a>0.05&&bg.b>bg.g+3&&((bg.b-bg.r>=30&&bg.b>=bg.g+6)||(bg.b-bg.r>=8&&Math.max(bg.r,bg.g,bg.b)>=180)))};
+      const TW=s=>{try{return window.__etChartTest&&window.__etChartTest.etTextW?+window.__etChartTest.etTextW(s).toFixed(1):0}catch(e){return 0}};
+      const out=[];
+      for(const el of document.querySelectorAll('#v-everytime .et-cum[data-ci]')){
+        const svg=el.querySelector('svg'); if(!svg) continue;
+        const sr=svg.getBoundingClientRect();
+        const info=t=>{const r=t.getBoundingClientRect();return {s:t.textContent,anchor:t.getAttribute('text-anchor'),cls:t.getAttribute('class')||'',l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,tw:TW(t.textContent)}};
+        const T=[...svg.querySelectorAll('text')].filter(t=>{const r=t.getBoundingClientRect();return r.width>0&&r.height>0}).map(info);
+        const xl=T.filter(t=>t.anchor==='middle'),ticks=T.filter(t=>t.anchor==='end'&&!t.cls.includes('et-cum-end')),end=T.filter(t=>t.cls.includes('et-cum-end'));
+        const tickLines=[...svg.querySelectorAll('line')].filter(l=>Math.abs((+l.getAttribute('y2'))-(+l.getAttribute('y1'))-3)<0.01).length;
+        const badCols=[];let areaFill=null;
+        for(const e of svg.querySelectorAll('path,circle,line,rect,polygon,text')){
+          const cs=getComputedStyle(e),f=cs.fill,st=cs.stroke;
+          if(blueish(f)||blueish(st))badCols.push([e.tagName,f,st]);
+          if(e.tagName==='path'&&(e.getAttribute('fill')||'').includes('var(--chart-fill)'))areaFill=f;
+        }
+        out.push({ci:el.dataset.ci,kind:el.dataset.kind,w:Math.round(el.clientWidth),svgL:sr.left,svgR:sr.right,xl,ticks,end,tickLines,badN:badCols.length,badCols:badCols.slice(0,3),areaFill});
+      }
+      return out;
+    }"""
+
+    SYNTH = """(w)=>{
+      const host=document.querySelector('#v-everytime')||document.body;
+      const box=document.createElement('div');box.className='et-cum';box.style.cssText='position:absolute;left:-9999px;top:0;width:'+w+'px;visibility:hidden;pointer-events:none';host.appendChild(box);
+      const TW=s=>{try{return +window.__etChartTest.etTextW(s).toFixed(1)}catch(e){return 0}};
+      const grab=(svg)=>{const sr=svg.getBoundingClientRect();const info=t=>{const r=t.getBoundingClientRect();return {s:t.textContent,anchor:t.getAttribute('text-anchor'),cls:t.getAttribute('class')||'',l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,tw:TW(t.textContent)}};
+        const T=[...svg.querySelectorAll('text')].filter(t=>{const r=t.getBoundingClientRect();return r.width>0&&r.height>0}).map(info);
+        const xl=T.filter(t=>t.anchor==='middle'),ticks=T.filter(t=>t.anchor==='end'&&!t.cls.includes('et-cum-end')),end=T.filter(t=>t.cls.includes('et-cum-end'));
+        const tickLines=[...svg.querySelectorAll('line')].filter(l=>Math.abs((+l.getAttribute('y2'))-(+l.getAttribute('y1'))-3)<0.01).length;
+        const fills=[...svg.querySelectorAll('path')].map(p=>getComputedStyle(p).fill);
+        return {svgL:sr.left,svgR:sr.right,xl,ticks,end,tickLines,fills};};
+      const buckets=[];let dayN=0;
+      for(let i=0;i<20;i++){const n=((i%4)+1)*40;dayN+=n;const d=new Date(Date.UTC(2026,11,20+i));buckets.push({t:d.toISOString().slice(0,10),n})}
+      const t={title:'합성 20일',cum:{title:'합성 20일 누적',kind:'days',from:'2026-12-20',to:'2027-01-08',buckets}};
+      box.innerHTML=window.__etChartTest.etCumSvg(t,w,'15:14');
+      const cum=grab(box.querySelector('svg'));
+      const ck=[];for(let i=0;i<8;i++){const d=new Date(Date.UTC(2026,11,23+Math.floor(i/3),9+i*2,10));ck.push({t:d.toISOString().slice(0,16),likes:100+i*187})}
+      const t2={title:'합성 공감',likesline:{title:'합성 공감',checks:ck}};
+      box.innerHTML=window.__etChartTest.etLikeSvg(t2,w,'15:14');
+      const like=grab(box.querySelector('svg'));
+      box.remove();
+      return {cum,like,dayN};
+    }"""
+
+    def _label_errs(tag, xl, kind):
+        xs = sorted(xl, key=lambda t: (t['l'] + t['r']) / 2)
+        ov = 0
+        for i in range(len(xs)):
+            for j in range(i + 1, len(xs)):
+                a, b = xs[i], xs[j]
+                if a['l'] < b['r'] - 0.5 and a['r'] > b['l'] + 0.5 and a['t'] < b['b'] - 0.5 and a['b'] > b['t'] + 0.5:
+                    ov += 1
+                    if ov <= 3:
+                        errs.append(f'업무 참고 그래프({tag}): 가로축 글자 "{a["s"]}" ↔ "{b["s"]}" 겹침 — 간격이 글자 폭+8px 이상일 때만 모두 표시하고 좁으면 솎을 것')
+        if ov > 3:
+            errs.append(f'업무 참고 그래프({tag}): 가로축 글자 겹침 모두 {ov}건')
+        for i in range(len(xs) - 1):
+            a, b = xs[i], xs[i + 1]
+            cd = (b['l'] + b['r']) / 2 - (a['l'] + a['r']) / 2
+            need = max(a.get('tw') or a['w'], b.get('tw') or b['w']) + 8
+            if cd < need - 1.5:
+                errs.append(f'업무 참고 그래프({tag}): "{a["s"]}" ↔ "{b["s"]}" 간격 {cd:.1f}px < 글자 폭+8px({need:.1f}) — 칸 간격보다 촘촘히 표시됨')
+        if kind == 'cum':
+            for t in xs:
+                if not re.match(r'^\d{1,2}\.\d{1,2}$|^\d{1,2}일$', t['s']):
+                    errs.append(f'업무 참고 그래프({tag}): 날짜 표기 "{t["s"]}"가 "12.18"·"14일" 형식이 아님')
+
+    def _num_errs(tag, labels):
+        for t in labels:
+            s = t['s']
+            if re.search(r'(?<![\d,])\d{4,}(?![\d,])', s):
+                errs.append(f'업무 참고 그래프({tag}): 세로축 숫자 "{s}"에 천 단위 쉼표 없음 — toLocaleString(ko-KR)')
+            for tok in re.findall(r'\d[\d,]*\d', s):
+                if ',' in tok and not re.match(r'^\d{1,3}(,\d{3})+$', tok):
+                    errs.append(f'업무 참고 그래프({tag}): 숫자 "{s}"의 쉼표 자리(천 단위)가 맞지 않음')
+
+    def _check_graphs(tag, campus, graphs):
+        if not graphs:
+            errs.append(f'업무 참고 그래프({tag}): 업무 참고 그래프가 0개 — 사안별 그래프가 그려지지 않음')
+            return
+        for g in graphs:
+            tg = f'{tag} ci={g["ci"]} {g["kind"]} w={g["w"]}'
+            xl, ticks, end = g['xl'], g['ticks'], g['end']
+            if len(xl) < 1:
+                errs.append(f'업무 참고 그래프({tg}): 가로축 글자가 없음')
+            _label_errs(tg, xl, g['kind'])
+            _num_errs(tg, ticks + end)
+            if not end:
+                errs.append(f'업무 참고 그래프({tg}): 끝 값 라벨(.et-cum-end) 없음')
+            for t in ticks + end:
+                if t['l'] < g['svgL'] - 0.5:
+                    errs.append(f'업무 참고 그래프({tg}): 세로축 숫자 "{t["s"]}" 왼쪽이 그래프 밖으로 잘림 — x={t["l"]:.1f} < svg.left={g["svgL"]:.1f} (x0=가장 긴 눈금 폭+8)')
+            if g['kind'] == 'cum':
+                n = g['tickLines'] + 1
+                if g['tickLines'] < 1:
+                    errs.append(f'업무 참고 그래프({tg}): 날짜 칸 눈금(작은 세로선)이 없음')
+                if not re.match(r'^\d{1,2}\.\d{1,2}$', xl[0]['s']):
+                    errs.append(f'업무 참고 그래프({tg}): 첫 날짜 표시 "{xl[0]["s"]}"가 "12.12" 형식이 아님')
+                if not re.match(r'^\d{1,2}\.\d{1,2}$|^\d{1,2}일$', xl[-1]['s']):
+                    errs.append(f'업무 참고 그래프({tg}): 마지막 날짜 표시 "{xl[-1]["s"]}"가 "12.25"·"25일" 형식이 아님')
+                if len(xl) == n and not all(re.match(r'^\d{1,2}\.\d{1,2}$', t['s']) for t in xl):
+                    errs.append(f'업무 참고 그래프({tg}): 모든 날을 표시할 때는 전부 "12.18" 형식이어야 함 — {[t["s"] for t in xl][:8]}')
+            if g['kind'] == 'like' and not re.match(r'^\d{2}:\d{2}$|^\d{1,2}\.\d{1,2}$|^\d{1,2}일$|^\d{1,2}:\d{2}$', xl[0]['s']):
+                errs.append(f'업무 참고 그래프({tg}): 공감 추이 첫 표시 "{xl[0]["s"]}" 형식 확인')
+            if g['areaFill'] is None:
+                errs.append(f'업무 참고 그래프({tg}): 누적선 아래 채움(path, var(--chart-fill))을 찾지 못함')
+            elif campus == 'cheonan':
+                if g['areaFill'] != 'rgb(239, 227, 207)':
+                    errs.append(f'업무 참고 그래프({tg}): 천안 채움색 {g["areaFill"]} ≠ rgb(239, 227, 207)(#efe3cf) — --chart-fill 천안 덮어쓰기 확인')
+            elif g['areaFill'] != 'rgb(223, 231, 246)':
+                errs.append(f'업무 참고 그래프({tg}): 죽전 채움색 {g["areaFill"]} ≠ rgb(223, 231, 246)(#dfe7f6)')
+            if campus == 'cheonan' and g.get('badN'):
+                errs.append(f'업무 참고 그래프({tg}): 천안 그래프 안 남색·하늘색 {g["badN"]}건 — {g.get("badCols")[:3]}')
+
+    def _unlock(pg):
+        pg.click('#lock'); pg.wait_for_timeout(400)
+        pg.fill('#lock-pw', _pw); pg.click('#lock-f button[type=submit]')
+        pg.wait_for_function("()=>document.body.classList.contains('unlocked')", timeout=30000)
+        pg.wait_for_timeout(900)
+
+    def _boot(b, W):
+        mob = W < 700
+        ctx = b.new_context(viewport={'width': W, 'height': 900}, is_mobile=mob, has_touch=mob, timezone_id='Asia/Seoul')
+        pg = ctx.new_page()
+        perrs = []
+        pg.on('pageerror', lambda e: perrs.append(str(e)))
+        pg.route('**/goatcounter.com/**', lambda r: r.abort())
+        pg.goto(base, wait_until='load', timeout=60000)
+        pg.wait_for_timeout(1200)
+        pg.evaluate("()=>{const s=document.getElementById('splash');if(s)s.remove()}")
+        _unlock(pg)
+        return ctx, pg, perrs
+
+    def _audit_campus(pg, campus):
+        cur = pg.evaluate("()=>document.documentElement.getAttribute('data-campus')")
+        if cur != campus:
+            pg.click(f'#csw button[data-c="{campus}"]')
+            if campus == 'cheonan':
+                pg.wait_for_function("()=>location.search.includes('cheonan')", timeout=15000)
+            else:
+                pg.wait_for_function("()=>!location.search.includes('cheonan')", timeout=15000)
+            pg.wait_for_timeout(900)
+        pg.click('nav button[data-tab="everytime"]')
+        pg.wait_for_timeout(900)
+        return pg.evaluate(AUDIT)
+
+    def _synth(pg, tag, widths):
+        for w in widths:
+            try:
+                r = pg.evaluate(SYNTH, w)
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f'업무 참고 그래프(합성 20일 {tag} w={w}): 그리기 실패 — {str(exc)[:120]}')
+                continue
+            c = r['cum']
+            tg = f'합성 20일 {tag} w={w}'
+            if c['tickLines'] != 19:
+                errs.append(f'업무 참고 그래프({tg}): 날짜 칸 눈금 {c["tickLines"]}개 ≠ 19개(20일-1) — 글자만 솎고 눈금은 모든 날에 둘 것')
+            _label_errs(tg, c['xl'], 'cum')
+            _num_errs(tg, c['ticks'] + c['end'])
+            labs = [t['s'] for t in c['xl']]
+            if not labs or labs[0] != '12.20':
+                errs.append(f'업무 참고 그래프({tg}): 첫 표시 {labs[:1]} ≠ "12.20"')
+            if not any(re.match(r'^1\.\d{1,2}$', s) for s in labs):
+                errs.append(f'업무 참고 그래프({tg}): 달이 바뀌는 표시 "1.3" 형식이 없음 — {labs}')
+            if not labs or labs[-1] != '8일':
+                errs.append(f'업무 참고 그래프({tg}): 마지막 표시 {labs[-1:]} ≠ "8일"')
+            if not c['end'] or c['end'][0]['s'] != '15:14 · 2,000건':
+                errs.append(f'업무 참고 그래프({tg}): 끝 값 {[t["s"] for t in c["end"]]} ≠ "15:14 · 2,000건"')
+            for t in c['ticks'] + c['end']:
+                if t['l'] < c['svgL'] - 0.5:
+                    errs.append(f'업무 참고 그래프({tg}): 세로축 숫자 "{t["s"]}" 왼쪽 잘림 — x={t["l"]:.1f} < svg.left={c["svgL"]:.1f}')
+            lk = r['like']
+            tgl = f'합성 공감 {tag} w={w}'
+            _label_errs(tgl, lk['xl'], 'like')
+            if not lk['end'] or '1,409' not in lk['end'][0]['s']:
+                errs.append(f'업무 참고 그래프({tgl}): 공감 끝 값 천 단위 쉼표 없음 — {[t["s"] for t in lk["end"]]}')
+            if not all(f == 'rgb(223, 231, 246)' for f in lk['fills'] if f != 'none'):
+                errs.append(f'업무 참고 그래프({tgl}): 공감 그래프 채움색 {lk["fills"]} ≠ #dfe7f6(죽전)')
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, env=env)
+        try:
+            # ② 모바일 한 창에서 344(처음) → 360 → 412(폭 변경 재계산) × 죽전·천안
+            ctx, pg, perrs = _boot(b, 344)
+            for W in (344, 360, 412):
+                if W != 344:
+                    pg.set_viewport_size({'width': W, 'height': 900})
+                    pg.wait_for_timeout(1000)
+                for campus, cname in (('jukjeon', '죽전'), ('cheonan', '천안')):
+                    graphs = _audit_campus(pg, campus)
+                    _check_graphs(f'{cname} {W}px', campus, graphs)
+                    if campus == 'jukjeon':
+                        real14 = any(g['kind'] == 'cum' and g['tickLines'] >= 13 for g in graphs)
+                        if W == 412:
+                            if not real14:
+                                errs.append('업무 참고 그래프(죽전 412px): 14일 이상 사안 그래프(tickLines>=13)가 실제 자료에 없음 — 최장 사안 확인 필요')
+                            # 폭 변경 재계산: 412 → 344 → 412
+                            first = next((g for g in graphs if g['kind'] == 'cum' and g['tickLines'] >= 13), graphs[0] if graphs else None)
+                            labs412 = [t['s'] for t in first['xl']] if first else []
+                            pg.set_viewport_size({'width': 344, 'height': 900}); pg.wait_for_timeout(1000)
+                            g344 = _audit_campus(pg, 'jukjeon')
+                            _check_graphs('죽전 344px(412→344 재계산)', 'jukjeon', g344)
+                            pg.set_viewport_size({'width': 412, 'height': 900}); pg.wait_for_timeout(1000)
+                            g412 = _audit_campus(pg, 'jukjeon')
+                            _check_graphs('죽전 412px(344→412 재계산)', 'jukjeon', g412)
+                            f2 = next((g for g in g412 if g['kind'] == 'cum' and g['tickLines'] >= 13), g412[0] if g412 else None)
+                            labs412b = [t['s'] for t in f2['xl']] if f2 else []
+                            if labs412 != labs412b:
+                                errs.append(f'업무 참고 그래프(죽전 412px): 폭을 되돌렸는데 날짜 표시가 처음과 다름 — {labs412} → {labs412b}')
+                        gw = [g['w'] for g in graphs if g['kind'] == 'cum']
+                        _synth(pg, f'죽전 {W}px', sorted({188, *(gw[:1] or [])}))
+                    elif W == 412 and campus == 'cheonan':
+                        pass
+            if perrs:
+                errs.append(f'업무 참고 그래프: 모바일 창 페이지 오류 — {perrs[:2]}')
+            ctx.close()
+
+            # 3) PC 1440px — 새 창에서 처음부터 한 번
+            ctx, pg, perrs = _boot(b, 1440)
+            for campus, cname in (('jukjeon', '죽전'), ('cheonan', '천안')):
+                graphs = _audit_campus(pg, campus)
+                _check_graphs(f'{cname} 1440px', campus, graphs)
+                if campus == 'jukjeon':
+                    gw = [g['w'] for g in graphs if g['kind'] == 'cum']
+                    _synth(pg, '죽전 1440px', sorted({188, *(gw[:1] or [])}))
+            if perrs:
+                errs.append(f'업무 참고 그래프: PC 창 페이지 오류 — {perrs[:2]}')
+            ctx.close()
+        finally:
+            b.close()
+            srv.shutdown()
+    return errs
+
+
 def check_campus():
     """2026-12-25 천안캠퍼스 1단계 — 캠퍼스 분리·색 변수·단계 딱지 색 고정·업데이트 지연 알약·공개 자료 평문 금지(캠퍼스별)·게시물 사진 존재."""
     errs = []
@@ -9054,6 +9357,7 @@ def check_campus():
         errs.extend(_campus_switch_scenarios())
         errs.extend(_csw_toggle_check())
         errs.extend(_share_link_check())
+        errs.extend(_et_chart_check())
     # 색 변수 치환 — 테마 색(#14284f·#1d458f·#1e3a8a·#0f1f3d·#14284b) 직접 지정이 단계 딱지 밖에 남지 않았는지
     fixed_sel = ('.lv.l0', '.lv.l1', '.lv.l2', '.lv.l3', '.stg.s0', '.stg.s1', '.stg.s2', '.stg.s3',
                  '#v-everytime .lv.l1', '#v-everytime .lv.l3')

@@ -19,7 +19,7 @@ FULL_ONLY_FUNCS = {
     'check_about_split', 'check_staff_theme', 'check_site_name', 'check_font_fixed',
     'check_webauthn_prf', 'check_pc3_layout', 'check_pc_align', 'check_special_section_ui',
     '_story_dom_check', '_cheonan_navy_bg_check', '_campus_switch_scenarios',
-    '_csw_toggle_check', '_share_link_check',
+    '_csw_toggle_check', '_share_link_check', '_et_chart_check',
 }
 _APPEND_NAMES = ('out', 'errs', 'warns')
 
