@@ -134,7 +134,7 @@ def md_dates(s):
         mo, da = int(m.group(2)), int(m.group(3))
         if not (1 <= mo <= 12 and 1 <= da <= 31):
             continue
-        yy = 2000 + int(m.group(1)) if m.group(1) else RY + (1 if mo < RM - 6 else 0)
+        yy = 2000 + int(m.group(1)) if m.group(1) else md_year(mo, da)
         try:
             res.add(datetime.date(yy, mo, da))
         except ValueError:
@@ -143,7 +143,7 @@ def md_dates(s):
         mo, da = int(m.group(1)), int(m.group(2))
         if not (1 <= mo <= 12 and 1 <= da <= 31):
             continue
-        yy = RY + (1 if mo < RM - 6 else 0)
+        yy = md_year(mo, da)
         try:
             res.add(datetime.date(yy, mo, da))
         except ValueError:

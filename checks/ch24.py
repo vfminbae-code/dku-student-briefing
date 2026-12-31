@@ -370,7 +370,7 @@ def check_everytime(et):
                     errs.append(f'{w}: facts_list {_k + 1}번째에 "~다." 서술형 종결 — "~함·~임·~됨" 보고 문체로 쓸 것')
                 _dm = re.match(r'\s*(\d{1,2})\s*\.\s*(\d{1,2})', _fd)
                 if _dm:
-                    _dk = (int(_dm.group(1)), int(_dm.group(2)))
+                    _dk = datetime.date(md_year(int(_dm.group(1)), int(_dm.group(2))), int(_dm.group(1)), int(_dm.group(2)))
                     if _prev_dm is not None and _dk > _prev_dm:
                         errs.append(f'{w}: facts_list가 최신순이 아님 — {_k + 1}번째 "{_fd}"가 윗줄보다 최신')
                     _prev_dm = _dk

@@ -206,6 +206,18 @@ try:
 except ValueError:
     REPORTD, REPORT = REFD, REF
 RY, RM = REFD.year, REFD.month
+
+def md_year(mo, da):
+    """월·일만 적은 날짜의 해 — 기준일(REFD)에 가장 가까운 해를 고른다(해 넘어감 경계 대응)."""
+    opts = []
+    for _yy in (RY - 1, RY, RY + 1):
+        try:
+            opts.append(datetime.date(_yy, mo, da))
+        except ValueError:
+            pass
+    if not opts:
+        return RY
+    return min(opts, key=lambda _d: abs((_d - REFD).days)).year
 WD = '월화수목금토일'
 
 # ── 공통 도구 ────────────────────────────────────────────
@@ -298,7 +310,7 @@ def weekday_check(where, s):
     for m in re.finditer(r'(\d{1,2})\.\s*(\d{1,2})\.\s*\(([월화수목금토])\)', str(s or '')):
         mo, da, w = int(m.group(1)), int(m.group(2)), m.group(3)
         try:
-            d = datetime.date(RY + (1 if mo < RM - 6 else 0), mo, da)
+            d = datetime.date(md_year(mo, da), mo, da)
         except ValueError:
             out.append(f'{where}: 없는 날짜 {m.group(0)}')
             continue
@@ -307,7 +319,7 @@ def weekday_check(where, s):
     for m in re.finditer(r'(\d{1,2})월\s*(\d{1,2})일\s*\(([월화수목금토])\)', str(s or '')):
         mo, da, w = int(m.group(1)), int(m.group(2)), m.group(3)
         try:
-            d = datetime.date(RY, mo, da)
+            d = datetime.date(md_year(mo, da), mo, da)
         except ValueError:
             out.append(f'{where}: 없는 날짜 {m.group(0)}')
             continue
@@ -321,7 +333,7 @@ def text_dates(s):
         mm, dd = int(m.group(2)), int(m.group(3))
         if not (1 <= mm <= 12 and 1 <= dd <= 31):
             continue
-        yy = 2000 + int(m.group(1)) if m.group(1) else RY + (1 if mm < RM - 6 else 0)
+        yy = 2000 + int(m.group(1)) if m.group(1) else md_year(mm, dd)
         ds.add(f'{yy}-{mm:02d}-{dd:02d}')
     return ds
 
@@ -332,7 +344,7 @@ def all_dates(s):
         mm, dd = int(m.group(1)), int(m.group(2))
         if not (1 <= mm <= 12 and 1 <= dd <= 31):
             continue
-        ds.add(f'{RY + (1 if mm < RM - 6 else 0)}-{mm:02d}-{dd:02d}')
+        ds.add(f'{md_year(mm, dd)}-{mm:02d}-{dd:02d}')
     return ds
 
 # ── 일반 소식(posts) ─────────────────────────────────────
@@ -352,7 +364,7 @@ def sched_dates(p):
             mm, dd = int(m.group(2)), int(m.group(3))
             if not (1 <= mm <= 12 and 1 <= dd <= 31):
                 continue
-            yy = int(m.group(1)) if m.group(1) else RY + (1 if mm < RM - 6 else 0)
+            yy = int(m.group(1)) if m.group(1) else md_year(mm, dd)
             ds.add(f'{yy}-{mm:02d}-{dd:02d}')
     return ds
 

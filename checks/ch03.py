@@ -319,10 +319,10 @@ def date_spans(s):
     for m in _DATE_TOK.finditer(raw):
         if m.group('m'):
             mo, da = int(m.group('m')), int(m.group('d'))
-            yy = 2000 + int(m.group('y')) if m.group('y') else RY + (1 if mo < RM - 6 else 0)
+            yy = 2000 + int(m.group('y')) if m.group('y') else md_year(mo, da)
         else:
             mo, da = int(m.group('m2')), int(m.group('d2'))
-            yy = RY + (1 if mo < RM - 6 else 0)
+            yy = md_year(mo, da)
         if not (1 <= mo <= 12 and 1 <= da <= 31):
             continue
         try:
@@ -346,7 +346,7 @@ def expand_dates(s):
         mo1, da1, mo2, da2 = map(int, m.groups())
         if not (1 <= mo1 <= 12 and 1 <= da1 <= 31 and 1 <= mo2 <= 12 and 1 <= da2 <= 31):
             continue
-        y1 = RY + (1 if mo1 < RM - 6 else 0)
+        y1 = md_year(mo1, da1)
         try:
             d1 = datetime.date(y1, mo1, da1)
         except ValueError:
@@ -360,7 +360,7 @@ def expand_dates(s):
         mo1, da1, da2 = map(int, m.groups())
         if not (1 <= mo1 <= 12 and 1 <= da1 <= 31 and 1 <= da2 <= 31) or da2 < da1:
             continue
-        y1 = RY + (1 if mo1 < RM - 6 else 0)
+        y1 = md_year(mo1, da1)
         try:
             fill(datetime.date(y1, mo1, da1), datetime.date(y1, mo1, da2))
         except ValueError:
